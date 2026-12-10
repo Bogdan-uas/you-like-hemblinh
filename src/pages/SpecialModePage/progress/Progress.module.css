@@ -4359,15 +4359,49 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    margin-top: 2px;
+    margin-top: 3px;
     padding: 2px 9px;
     border-radius: var(--ui-radius-pill);
-    background: color-mix(in srgb, var(--hol) 14%, #ffffff);
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
     color: var(--hol);
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
+}
+
+.cal_season svg {
+    color: var(--hol);
+}
+
+.cal_paper .cal_season,
+.cal_paper .cal_legend_item {
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+.cal_night .cal_season svg,
+.cal_night .cal_legend_item svg,
+.cal_blueprint .cal_season svg,
+.cal_blueprint .cal_legend_item svg,
+.cal_chalkboard .cal_season svg,
+.cal_chalkboard .cal_legend_item svg,
+.cal_terminal .cal_season svg,
+.cal_terminal .cal_legend_item svg,
+.cal_ocean .cal_season svg,
+.cal_ocean .cal_legend_item svg,
+.cal_royal .cal_season svg,
+.cal_royal .cal_legend_item svg {
+    color: inherit;
+}
+
+.cal_night .cal_mark,
+.cal_blueprint .cal_mark,
+.cal_chalkboard .cal_mark,
+.cal_terminal .cal_mark,
+.cal_ocean .cal_mark,
+.cal_royal .cal_mark {
+    filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.85));
 }
 
 .cal_legend {
@@ -4381,6 +4415,7 @@
     align-items: center;
     gap: 6px;
     font-size: 12px;
+    font-weight: 600;
     color: #5d6075;
 }
 
@@ -4390,7 +4425,7 @@
 }
 
 .cal_legend_item b {
-    color: var(--ui-text);
+    color: inherit;
     font-weight: 800;
 }
 

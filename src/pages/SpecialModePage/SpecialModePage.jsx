@@ -4124,10 +4124,10 @@ function SpecialModeContent() {
     const liveHistoryEntries = useMemo(
         () =>
             buildLiveEntries(
-                { stages: { stage1, stage2, stage3 }, playoffs, qualifier, qualifierOwner: qualifier?.owner ?? null, cst, gccMatchdays: gcc?.matchdays, pemMain, pemStage1, ecl, skylines, pgxCm, pgxIm, essLq, essCh, essFin, swcSc, swcMain, ewcOq, ewcMain, pmsGroups: premierSeries?.event === "groups" ? premierEvent : null, pmsShowdown: premierSeries?.event === "showdown" ? premierEvent : null, pmsFinal: premierSeries?.event === "final" ? premierEvent : null, pmWorld: premierSeries?.event === "world" ? premierEvent : null },
+                { stages: { stage1, stage2, stage3 }, playoffs, qualifier, qualifierOwner: qualifier?.owner ?? null, cst, gccMatchdays: gcc?.matchdays, pemMain, pemStage1, ecl, skylines, pgxCm, pgxIm, essLq, essCh, essFin, swcSc, swcMain, ewcOq, ewcMain, pmsGroups: premierSeries?.event === "groups" ? premierEvent : null, pmsShowdown: premierSeries?.event === "showdown" ? premierEvent : null, pmsFinal: premierSeries?.event === "final" ? premierEvent : null, pmWorld: premierSeries?.event === "world" ? premierEvent : null, ...(isOpsEvent(opsTwin?.series?.event) && opsTwin?.event ? { [opsTwin.series.event]: opsTwin.event } : {}), ...(isOpsEvent(premierSeries?.event) && premierEvent ? { [premierSeries.event]: premierEvent } : {}) },
                 { isPemBig: isPemBigSeries, pemType },
             ),
-        [stage1, stage2, stage3, playoffs, qualifier, cst, gcc, pemMain, pemStage1, ecl, skylines, pgxCm, pgxIm, essLq, essCh, essFin, swcSc, swcMain, ewcOq, ewcMain, premierEvent, premierSeries?.event, pemType, isPemBigSeries],
+        [stage1, stage2, stage3, playoffs, qualifier, cst, gcc, pemMain, pemStage1, ecl, skylines, pgxCm, pgxIm, essLq, essCh, essFin, swcSc, swcMain, ewcOq, ewcMain, premierEvent, premierSeries?.event, opsTwin, pemType, isPemBigSeries],
     );
 
     const getMatchPlacings = (match, teamId) => {

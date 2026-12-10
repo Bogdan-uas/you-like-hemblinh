@@ -307,7 +307,7 @@ export function DailyStreakSection({ progress }) {
                     <span className={css.cal_month}>
                         {formatMonth(view.y, view.m)}
                         <span className={css.cal_month_count}>{monthDays} {monthDays === 1 ? "day" : "days"} played</span>
-                        <span className={css.cal_season} style={{ "--hol": monthSeason.accent }}>
+                        <span className={`${css.cal_season} ${css.cal_month_count}`} style={{ "--hol": monthSeason.accent }}>
                             <MonthSeasonIcon aria-hidden="true" />
                             {monthSeason.name}
                         </span>
@@ -353,7 +353,7 @@ export function DailyStreakSection({ progress }) {
                             const look = themeOf(holiday.id);
                             const Icon = look.icon;
                             return (
-                                <span key={`${holiday.id}-${holiday.year}`} className={css.cal_legend_item} style={{ "--hol": look.accent }}>
+                                <span key={`${holiday.id}-${holiday.year}`} className={`${css.cal_legend_item} ${css.cal_month_count}`} style={{ "--hol": look.accent }}>
                                     <Icon aria-hidden="true" />
                                     <b>{look.name}</b>
                                     {shortDay(holiday.start)} – {shortDay(holiday.end)}
