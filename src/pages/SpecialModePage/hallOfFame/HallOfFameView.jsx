@@ -2,7 +2,7 @@ import { NeededPerkTag } from "../progress/HudPerks.jsx";
 import React from "react";
 import css from "../SpecialModePage.module.css";
 import Header from "../../../components/Header/Header.jsx";
-import { FaCircle, FaCheck, FaXmark } from "react-icons/fa6";
+import { FaCircle, FaCheck, FaXmark, FaLock, FaArrowTrendUp } from "react-icons/fa6";
 import { ReactFitty } from "react-fitty";
 import { PemPlayoffsLayout, GccKnockoutLayout, PbsStageLayout } from "../components/BracketLayouts.jsx";
 import { PbsTeamTags } from "../components/PbsDraftShow.jsx";
@@ -10,37 +10,74 @@ import { QualifierBadge } from "../components/QualifierBadge.jsx";
 import { QualifierGroupNav } from "../components/QualifierGroupNav.jsx";
 import { StickyBelow } from "../components/StickyBelow.jsx";
 import { SkylinesHallSummary } from "../components/SkylinesView.jsx";
-import { PemSeriesTrophy, PemGoldTrophy, PemSilverTrophy, GplTrophy, PbsTrophy, PgxTrophy, EssTrophy, SwcTrophy, EwcTrophy, Tier15Medal, OfficialTrophy, PlaceMedal } from "../components/Trophies.jsx";
+import { OpsEventTrophy, PemSeriesTrophy, PemGoldTrophy, PemSilverTrophy, FivefoldTrophy, NightfallTrophy, GplTrophy, PbsTrophy, PgxTrophy, EssTrophy, SwcTrophy, EwcTrophy, Tier15Medal, OfficialTrophy, OfficialEditionTrophy, PlaceMedal, PremierSeasonTrophy, PremierWorldTrophy } from "../components/Trophies.jsx";
 import { PGX_CM_GROUPS } from "../logic/pgx.jsx";
 import { ESS_LADDERS, ESS_CH_GROUPS } from "../logic/ess.jsx";
 import { SWC_SC_BRACKETS, SWC_GROUPS } from "../logic/swc.jsx";
 import { EWC_OQ_GROUPS, EWC_GROUPS } from "../logic/ewc.jsx";
 import { EwcTotem } from "../components/EwcCeremonies.jsx";
 import { HostBadge } from "../worldMap/HostCity.jsx";
-import { hostOfRecord } from "../logic/hostCities.js";
+import { hostOfRecord, slotHostOf } from "../logic/hostCities.js";
+import { officialHostOf, officialNameOf } from "../logic/officialHosts.js";
 import { CST_GROUPS } from "../logic/cst.js";
 import { hallRecordTime } from "../logic/hallOfFameDb.js";
-import { PEM_QUALIFIED_HIGHLIGHT, getPemSeriesConfig } from "../logic/pemConfig.js";
+import { PEM_QUALIFIED_HIGHLIGHT, getPemSeriesConfig, isPemTwinType } from "../logic/pemConfig.js";
+import { FM_GROUP, NIGHTFALL_GROUPS, FIVEFOLD_MASTERS_TYPE_ID } from "../logic/masters.jsx";
+import { isOpsEvent, opsEventOf } from "../logic/eventKinds.js";
 import { isPemPlayoffsKind, PEM_MAIN_GROUPS } from "../logic/pemSeries.jsx";
 import { PEM_BIG_STAGE2_AUTO_COUNT } from "../logic/pemStage1.jsx";
 import { getBestOfForPlayoffs } from "../logic/playoffs.js";
 import { OFFICIAL_SWISS_FORMAT } from "../logic/swiss.js";
 import { QUALIFIER_GROUPS, PLAY_IN_GROUP } from "../logic/qualifier.jsx";
-import { formatOrdinal } from "../logic/teamData.js";
+import { formatOrdinal, buildLeaderboard, loadTeamRatings } from "../logic/teamData.js";
 import { PBS_POT_SIZE } from "../logic/pbsConfig.js";
-import { getTournamentTypeConfig, formatTournamentNumber, PEM_SMALL_TYPE_ID, PEM_BIG_TYPE_ID } from "../logic/tournamentTypes.jsx";
-import { getTournamentNumberStyle, GPL_PODIUM_TROPHY_SIZE, GPL_PODIUM_TROPHY_STYLE, PBS_PODIUM_TROPHY_SIZE, PBS_PODIUM_TROPHY_STYLE, PGX_PODIUM_TROPHY_SIZE, PGX_PODIUM_TROPHY_STYLE, ESS_PODIUM_TROPHY_SIZE, ESS_PODIUM_TROPHY_STYLE, SWC_PODIUM_TROPHY_SIZE, SWC_PODIUM_TROPHY_STYLE, EWC_PODIUM_TROPHY_SIZE, EWC_PODIUM_TROPHY_STYLE, OFFICIAL_PODIUM_TROPHY_SIZE, OFFICIAL_PODIUM_TROPHY_STYLE } from "../logic/winnersAndPickem.js";
+import { getTournamentTypeConfig, PEM_SMALL_TYPE_ID, PEM_BIG_TYPE_ID } from "../logic/tournamentTypes.jsx";
+import { formatTournamentNumber, nameCityOf, tournamentLabelOf, tournamentLongLabelOf } from "../logic/tournamentNames.js";
+import { getTournamentNumberStyle, EWC_PODIUM_TROPHY_SIZE, EWC_PODIUM_TROPHY_STYLE, EPIC_PODIUM_TROPHY_SIZE, EPIC_PODIUM_TROPHY_STYLE, SLIM_PODIUM_TROPHY_STYLE, WIDE_PODIUM_TROPHY_SIZE, WIDE_PODIUM_TROPHY_STYLE, OFFICIAL_HOST_PODIUM_TROPHY_SIZE, officialHostPodiumStyle } from "../logic/winnersAndPickem.js";
 import { HallManagerModals } from "./HallManagerModals.jsx";
 import { TournamentNumberText } from "../components/TournamentNumberText.jsx";
 import { HallCard } from "./HallCard.jsx";
+import { hallAccentOf } from "./hallCardStyle.js";
+import { medalVariantOf } from "../logic/placeMedals.js";
+import { HALL_FOCUS_EVENT, peekHallFocus, takeHallFocus, useSeason, seasonNumberByRecord, seasonPosition, openSeasonSummary, seasonSlotInfo } from "../logic/seasons.js";
+import { buildSeasonPreview } from "../logic/seasonFields.js";
+import { seasonRace } from "../logic/seasonStandings.js";
+import { SeasonPillar } from "../seasons/SeasonHall.jsx";
+import { PhantomHall } from "../phantom/PhantomHall.jsx";
+import scss from "../seasons/Season.module.css";
+import { GPL_TYPE_ID, PBS_TYPE_ID, PGX_GM_TYPE_ID, ESS_TYPE_ID, SWC_TYPE_ID, EWC_TYPE_ID, FACEOFF_ELO_TYPE_ID } from "../logic/tournamentTypes.jsx";
 import { setHallMorphSource, setHallReturnSource, takeHallReturnSource, playHallReturn } from "./hallCardStyle.js";
 import hcss from "./HallCard.module.css";
 import { SummaryHero, ModernSectionTitle } from "./HallSummaryParts.jsx";
-import { useSpecialModeSettings } from "../logic/settings.js";
+import { isSecretUnlocked, useSpecialModeSettings } from "../logic/settings.js";
 import { matchDomKey } from "../logic/matchDomKey.js";
 
+const SEASON_PREVIEW_EVENT = {
+    "PEM Small Tournament": "main",
+    "PEM Big Tournament": "main",
+    "Global Pro League": "gpl",
+    "Premier Bounty Series": "pbs",
+    "PGX Grandmasters": "pgxGm",
+    "Elite Star Series": "ess",
+    "Stormdraft World Championship": "swc",
+    "Esports World Cup": "ewc",
+    "Premier Season Groups": "pmsGroups",
+    "Premier Season Showdown": "pmsShowdown",
+    "Premier Season Final": "pmsFinal",
+    "Premier World Final": "pmWorld",
+    "Stormdraft Clash": "sdClash",
+    "Northlight Masters": "nlMain",
+    "Lotus Asia Championship": "lotusMain",
+    "Faceoff Elo Clash": "eloMain",
+    "Fortune Cup": "fortuneMain",
+    "Compass Crown": "compassMain",
+    "Clutch Island": "islandMain",
+};
+
 export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, page }) {
-    const { classicHallCards, classicHallSummary } = useSpecialModeSettings();
+    const hallSettings = useSpecialModeSettings();
+    const { classicHallCards, classicHallSummary } = hallSettings;
+    const secretUnlocked = isSecretUnlocked(hallSettings);
     const [morphingId, setMorphingId] = React.useState(null);
 
     const leaveWithMorph = () => {
@@ -65,8 +102,6 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
         setHallTeamSortMode,
     } = hall;
     const {
-        isHallManagerButtonArmed,
-        setIsHallManagerButtonArmed,
         handleHallManagerClick,
         hallManagerForm,
         isHallManagerCodeModalOpen,
@@ -143,10 +178,51 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
         renderSwcMainSection,
         renderEwcOqSection,
         renderEwcMainSection,
+        renderPremierGroupsSection,
+        renderPremierShowdownSection,
+        renderOpsEventSection,
+        renderPremierFinalsSection,
         hallManagerScrollRef,
         getTypeNumber,
         allTeams,
     } = page;
+
+    const [hallFocusTick, setHallFocusTick] = React.useState(0);
+
+    React.useEffect(() => {
+        const onFocus = () => setHallFocusTick((tick) => tick + 1);
+        window.addEventListener(HALL_FOCUS_EVENT, onFocus);
+        return () => window.removeEventListener(HALL_FOCUS_EVENT, onFocus);
+    }, []);
+
+    const centeredCardLeft = (container, card) => {
+        const box = container.getBoundingClientRect();
+        const rect = card.getBoundingClientRect();
+        return Math.max(0, container.scrollLeft + rect.left - box.left - (container.clientWidth - rect.width) / 2);
+    };
+
+    React.useEffect(() => {
+        if (selectedHallTournament || !peekHallFocus() || peekHallFocus()?.preview) return undefined;
+        let frame = 0;
+        let tries = 0;
+        const run = () => {
+            const focus = peekHallFocus();
+            const container = hallScrollRef.current;
+            const card = focus && container ? container.querySelector(`[data-hall-id="${CSS.escape(String(focus.recordId))}"]`) : null;
+            if (!card) {
+                if (focus && tries++ < 90) frame = requestAnimationFrame(run);
+                else takeHallFocus();
+                return;
+            }
+            takeHallFocus();
+            container.scrollTo({ left: centeredCardLeft(container, card), behavior: "smooth" });
+            container.querySelectorAll("[data-hall-focus]").forEach((el) => el.removeAttribute("data-hall-focus"));
+            card.setAttribute("data-hall-focus", "");
+            setTimeout(() => card.removeAttribute("data-hall-focus"), 3600);
+        };
+        frame = requestAnimationFrame(run);
+        return () => cancelAnimationFrame(frame);
+    }, [selectedHallTournament, hallFocusTick, hallScrollRef]);
 
     React.useLayoutEffect(() => {
         if (selectedHallTournament) return;
@@ -155,7 +231,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
         if (!source || !container) return;
         const card = container.querySelector(`[data-hall-id="${CSS.escape(String(source.recordId))}"]`);
         if (!card) return;
-        container.scrollLeft = Math.max(0, card.offsetLeft - (container.clientWidth - card.offsetWidth) / 2);
+        container.scrollLeft = centeredCardLeft(container, card);
         const faders = [...container.querySelectorAll("button[data-hall-id]"), ...document.querySelectorAll("[data-hall-fade]")].filter((el) => el !== card);
         playHallReturn(source, card, faders);
     }, [selectedHallTournament, hallScrollRef]);
@@ -243,8 +319,14 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
         </div>
     );
 
+    const balancedRowStyle = (count, size) => {
+        if (count <= 24) return null;
+        const perRow = Math.ceil(count / Math.ceil(count / 24));
+        return { maxWidth: perRow * size + (perRow - 1) * 8, marginInline: "auto" };
+    };
+
     const renderHallTeamRow = (teams, size = 38, highlightedIds = null, highlightedNote = "(via the Qualifier)", centered = false) => (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: centered ? "center" : undefined }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: centered ? "center" : undefined, ...(centered ? balancedRowStyle((teams || []).length, size) : null) }}>
             {(teams || []).length === 0
                 ? <span className={css.info_text} style={{ fontSize: 14 }}>No teams saved.</span>
                 : (teams || []).map((team, index) => {
@@ -261,25 +343,34 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
         </div>
     );
 
+    const cityOfItem = (item) => nameCityOf(hostOfRecord(item)?.city ?? null);
+
     const hallRecordLabel = (item) =>
         item?.event === "pgxCm" || item?.event === "pgxIm" || item?.event === "pgxGm"
             ? `${getTournamentTypeConfig(item.type).label} ${item.city ?? ""} #${item.number}`
             : item?.event === "qualifier" && item?.owner
             ? `${getTournamentTypeConfig(item.type).label} Open Qualifier ${formatTournamentNumber(item.type, item.number)}`
             : item?.event === "qualifier"
-            ? `${getPemSeriesConfig(item.type).label} Qualifier #${item.number}`
+            ? `${tournamentLabelOf(item.type, item.number, cityOfItem(item))} Qualifier #${item.number}`
             : item?.event === "main"
-                ? `${getPemSeriesConfig(item.type).longLabel} #${item.number}`
-                : `${getTournamentTypeConfig(item?.type).label} ${formatTournamentNumber(item?.type, item?.number)}`;
+                ? `${tournamentLongLabelOf(item.type, item.number, cityOfItem(item))} #${item.number}`
+                : `${item?.event ? tournamentLabelOf(item?.type, item?.number, cityOfItem(item)) : tournamentLongLabelOf(item?.type, item?.number)} ${formatTournamentNumber(item?.type, item?.number)}`;
 
-    const renderPemHallCardName = (number, type = PEM_SMALL_TYPE_ID) => (
+    const renderPemHallCardName = (number, type = PEM_SMALL_TYPE_ID, city = null) => isPemTwinType(type) ? (
         <>
-            <span style={{ display: "block" }}>Pro</span>
-            <span style={{ display: "block" }}>Extreme</span>
+            <span style={{ display: "block", fontSize: 44, fontStyle: "normal" }}>{getPemSeriesConfig(type).label.split(" ")[0]}</span>
             <span style={{ display: "block" }}>Masters</span>
-            <span style={{ fontSize: 44, fontStyle: "normal" }}>{getPemSeriesConfig(type).sizeWord}</span>
-            <span style={{ display: "block", whiteSpace: "nowrap" }}>
-                <span>Tournament</span>{" "}
+            <span style={{ display: "block", whiteSpace: "nowrap", fontSize: `${city ?? ""} #${number}`.length > 14 ? 32 : 40 }}>
+                {city ? `${city} ` : ""}
+                <span style={getTournamentNumberStyle(getTournamentTheme(number))}>#{number}</span>
+            </span>
+        </>
+    ) : (
+        <>
+            <span style={{ display: "block", fontSize: 44, fontStyle: "normal" }}>PEM</span>
+            {city ? <span style={{ display: "block", whiteSpace: "nowrap", fontSize: city.length > 11 ? 32 : 40 }}>{city}</span> : null}
+            <span style={{ display: "block", whiteSpace: "nowrap", fontSize: 34 }}>
+                <span>{getPemSeriesConfig(type).sizeWord}</span>{" "}
                 <span style={getTournamentNumberStyle(getTournamentTheme(number))}>#{number}</span>
             </span>
         </>
@@ -411,10 +502,12 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
 
     const renderQualifierHallCard = (item) => {
         const won = item.pickemWon;
-        const isEssCh = item.event === "essCh";
+        const isShowdown = item.event === "pmsShowdown";
+        const isEssCh = item.event === "essCh" || isShowdown;
         const isSwcSc = item.event === "swcSc";
         const isEwcOq = item.event === "ewcOq";
-        const qualifiedTeams = item.event === "pgxCm" || item.event === "essLq" || isEssCh || isSwcSc || isEwcOq
+        const isPmsGroups = item.event === "pmsGroups";
+        const qualifiedTeams = item.event === "pgxCm" || item.event === "essLq" || isEssCh || isSwcSc || isEwcOq || isPmsGroups
             ? item.qualifiers || []
             : QUALIFIER_GROUPS.flatMap((group) => item.results?.qualifiers?.[group] || []);
 
@@ -422,6 +515,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             <button
                 type="button"
                 key={item.id}
+                data-hall-id={item.id}
                 onClick={() => {
                     setHallQualifierGroup("A");
                     setHallStage1Group("A");
@@ -512,13 +606,15 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                             ? renderPgxQualifierCardName(item)
                             : item.event === "essLq"
                             ? renderEssCardName(item, "Ladder Qualifier")
+                            : isShowdown || item.event === "pmsGroups"
+                            ? renderPremierCardName(item.type, item.number)
                             : isEssCh
                             ? renderEssCardName(item, "Challenger")
                             : isSwcSc
                             ? renderSwcCardName(item, "Storm Chase")
                             : isEwcOq
                             ? renderEwcCardName(item, "Open Qualifier")
-                            : item.owner ? renderOpenQualifierHallCardName(item) : renderPemHallCardName(item.number, item.type)}
+                            : item.owner ? renderOpenQualifierHallCardName(item) : renderPemHallCardName(item.number, item.type, cityOfItem(item))}
                     </span>
                 </div>
 
@@ -540,7 +636,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                             width: "max-content",
                         }}
                     >
-                        {isEssCh || isSwcSc ? "Two Qualifiers" : "Four Qualifiers"}
+                        {isPmsGroups ? "Six Qualifiers" : isEssCh || isSwcSc ? "Two Qualifiers" : "Four Qualifiers"}
                     </span>
                 </div>
 
@@ -590,6 +686,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             <button
                 type="button"
                 key={item.id}
+                data-hall-id={item.id}
                 onClick={() => setSelectedHallTournament(item)}
                 className={won ? css.cardPickemWin : css.cardPickemLoss}
                 style={{
@@ -724,12 +821,26 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
         <span style={{ fontSize: 30 }}>
             <span style={{ display: "block" }}>Global</span>
             <span style={{ display: "block" }}>Pro</span>
-            <span style={{ display: "block", whiteSpace: "nowrap" }}>
-                League{" "}
-                <span style={getTournamentNumberStyle(getTournamentTheme(number))}>#{number}</span>
-            </span>
+            <span style={{ display: "block" }}>League</span>
+            <span style={{ display: "block", whiteSpace: "nowrap", ...getTournamentNumberStyle(getTournamentTheme(number)) }}>{formatTournamentNumber(GPL_TYPE_ID, number)}</span>
         </span>
     );
+
+    const renderPremierCardName = (type, number, city = null) => {
+        const words = type === FACEOFF_ELO_TYPE_ID && city ? ["Faceoff", city, "Elo", "Clash"] : String(type ?? "").split(" ");
+        const last = words.pop();
+        return (
+            <span style={{ fontSize: 30 }}>
+                {words.map((word) => (
+                    <span key={word} style={{ display: "block" }}>{word}</span>
+                ))}
+                <span style={{ display: "block", whiteSpace: "nowrap" }}>
+                    {last}{" "}
+                    <span style={getTournamentNumberStyle(getTournamentTheme(number))}>#{number}</span>
+                </span>
+            </span>
+        );
+    };
 
     const renderPbsHallCardName = (number) => (
         <span style={{ fontSize: 30 }}>
@@ -751,11 +862,14 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
         const isEss = item.event === "ess";
         const isSwc = item.event === "swc";
         const isEwc = item.event === "ewc";
+        const isOpsMain = isOpsEvent(item.event);
+        const isPremierFinal = item.event === "pmsFinal" || item.event === "pmWorld" || isOpsMain;
 
         return (
             <button
                 type="button"
                 key={item.id}
+                data-hall-id={item.id}
                 onClick={() => {
                     setHallQualifierGroup("A");
                     setHallStage1Group("A");
@@ -800,7 +914,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                             display: "flex",
                         }}
                     >
-                        {isEwc ? <EwcTrophy size={34} keyColor={results.winner?.color} shardColors={item.pickedKeys?.map((team) => team.color)} /> : isSwc ? <SwcTrophy size={30} /> : isEss ? <EssTrophy size={28} /> : isPgx ? <PgxTrophy size={28} /> : isPbs ? <PbsTrophy size={28} /> : isGpl ? <GplTrophy size={28} /> : <PemSeriesTrophy type={item.type} size={28} />}
+                        {isOpsMain ? <OpsEventTrophy type={item.type} size={32} /> : isPremierFinal ? (item.event === "pmWorld" ? <PremierWorldTrophy size={32} /> : <PremierSeasonTrophy size={32} />) : isEwc ? <EwcTrophy size={34} keyColor={results.winner?.color} shardColors={item.pickedKeys?.map((team) => team.color)} /> : isSwc ? <SwcTrophy size={30} /> : isEss ? <EssTrophy size={28} /> : isPgx ? <PgxTrophy size={28} /> : isPbs ? <PbsTrophy size={28} /> : isGpl ? <GplTrophy size={28} /> : <PemSeriesTrophy type={item.type} size={28} />}
                     </span>
                     <span
                         style={{
@@ -827,10 +941,10 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                         lineHeight: 1,
                         textTransform: "none",
                         fontSize: 20,
-                        marginTop: isPbs ? "4px" : isGpl || isPgx || isEss || isSwc || isEwc ? "20px" : ""
+                        marginTop: isPbs ? "4px" : isGpl || isPgx || isEss || isSwc || isEwc || isPremierFinal ? "20px" : ""
                     }}
                 >
-                    {isEwc ? renderEwcMainCardName(item.number) : isSwc ? renderSwcMainCardName(item.number) : isEss ? renderEssMainCardName(item.number) : isPgx ? <span style={{ fontSize: 30 }}>{renderPgxHallCardName(item, ["Grandmasters"])}</span> : isPbs ? renderPbsHallCardName(item.number) : isGpl ? renderGplHallCardName(item.number) : renderPemHallCardName(item.number, item.type)}
+                    {isPremierFinal ? renderPremierCardName(item.type, item.number, cityOfItem(item)) : isEwc ? renderEwcMainCardName(item.number) : isSwc ? renderSwcMainCardName(item.number) : isEss ? renderEssMainCardName(item.number) : isPgx ? <span style={{ fontSize: 30 }}>{renderPgxHallCardName(item, ["Grandmasters"])}</span> : isPbs ? renderPbsHallCardName(item.number) : isGpl ? renderGplHallCardName(item.number) : renderPemHallCardName(item.number, item.type, cityOfItem(item))}
                 </div>
 
                 <div
@@ -838,7 +952,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                         display: "flex",
                         flexDirection: "column",
                         alignItems: "center",
-                        marginTop: isPbs ? 38 : isGpl || isEss || isSwc ? 52 : isEwc ? 82 : isPgx ? 76 - getPgxGmCitySize(item) : 36,
+                        marginTop: isPbs ? 38 : isGpl || isEss || isSwc || isPremierFinal ? 52 : isEwc ? 82 : isPgx ? 76 - getPgxGmCitySize(item) : 36,
                         position: "relative"
                     }}
                 >
@@ -893,27 +1007,20 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
 
     const HALL_TIER_TEXT = { official: "Official", tier1: "Tier 1", tier15: "Tier 1.5", tier2: "Tier 2", qualifier: "Qualifier" };
 
-    const hallAccentOf = (item) => {
-        const type = String(item?.type ?? "");
-        if (!item?.event) return { base: "#3a3b52", deep: "#16171f", glow: "#ffd23c" };
-        if (/Esports World Cup/.test(type)) return { base: "#2a2b30", deep: "#050506", glow: "#c8a24a" };
-        if (/Stormdraft/.test(type)) return { base: "#2f8dff", deep: "#0a2a78", glow: "#8fd3ff" };
-        if (/Elite Star/.test(type)) return { base: "#d9142b", deep: "#5e0612", glow: "#ff7a86" };
-        if (/PGX/.test(type)) return { base: "#7a5a12", deep: "#2b1f05", glow: "#ffd23c" };
-        if (/Premier Bounty/.test(type)) return { base: "#12b36a", deep: "#06452a", glow: "#9dffcf" };
-        if (/Global Pro League/.test(type)) return { base: "#3c4a8c", deep: "#141a3a", glow: "#ffd23c" };
-        if (/Champions Series/.test(type)) return { base: "#7b4fd6", deep: "#2c1466", glow: "#c9b2ff" };
-        if (/Elite Competition/.test(type)) return { base: "#11909f", deep: "#063b42", glow: "#8ff0fa" };
-        if (/Global Challenger/.test(type)) return { base: "#e06a2a", deep: "#6b2508", glow: "#ffc28f" };
-        if (/Skylines/.test(type)) return { base: "#4a6fa5", deep: "#1a2740", glow: "#bcd6ff" };
-        if (type === PEM_BIG_TYPE_ID) return { base: "#c49000", deep: "#4f3900", glow: "#fff1a8" };
-        return { base: "#8a8fa0", deep: "#3a3d4a", glow: "#ffffff" };
-    };
-
     const hallTrophyOf = (item, scale = 1) => {
         const z = (n) => Math.round(n * scale);
         const results = item.results || {};
+        if (isOpsEvent(item.event) && opsEventOf(item.event).main) return <OpsEventTrophy type={item.type} size={z(80)} />;
+        if (item.event === "lotusCh") return <Tier15Medal size={z(74)} />;
         switch (item.event) {
+            case "pmWorld":
+                return <PremierWorldTrophy size={z(80)} />;
+            case "pmsFinal":
+                return <PremierSeasonTrophy size={z(80)} />;
+            case "pmsShowdown":
+                return <Tier15Medal size={z(74)} />;
+            case "pmsGroups":
+                return <QualifierBadge height={z(24)} color="#ffffff" textColor="#2e2f42" />;
             case "ewc":
                 return <EwcTrophy size={z(84)} keyColor={results.winner?.color} shardColors={item.pickedKeys?.map((team) => team.color)} />;
             case "swc":
@@ -943,12 +1050,12 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             case "ewcOq":
                 return <QualifierBadge height={z(24)} color="#ffffff" textColor="#2e2f42" />;
             default:
-                return <OfficialTrophy size={z(84)} gold />;
+                return <OfficialEditionTrophy number={item.number} size={z(84)} gold />;
         }
     };
 
     const hallCardTitle = (item) => {
-        const label = item.event === "main" ? `${getTournamentTypeConfig(item.type).label} #${item.number}` : hallRecordLabel(item);
+        const label = item.event === "main" ? `${tournamentLabelOf(item.type, item.number, cityOfItem(item))} #${item.number}` : !item.event ? `${tournamentLabelOf(item.type, item.number)} ${formatTournamentNumber(item.type, item.number)}` : hallRecordLabel(item);
         const match = label.match(/^(.*?)\s+(#\S+|Season \S+)$/);
         return match ? { title: match[1], numberText: match[2] } : { title: label, numberText: "" };
     };
@@ -975,16 +1082,16 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
 
     const renderModernHallCard = (item) => {
         const results = item.results || {};
-        const isQualifierEvent = ["qualifier", "pgxCm", "essLq", "essCh", "swcSc", "ewcOq"].includes(item.event);
+        const isQualifierEvent = ["qualifier", "pgxCm", "essLq", "essCh", "swcSc", "ewcOq", "pmsGroups", "pmsShowdown", "lotusCh"].includes(item.event);
         const config = getTournamentTypeConfig(item.type);
         const tier = !item.event ? "official" : item.event === "qualifier" ? "qualifier" : config.tier;
         const { title, numberText } = hallCardTitle(item);
         let qualified = null;
         if (isQualifierEvent) {
             const teams = item.event === "qualifier" ? QUALIFIER_GROUPS.flatMap((group) => item.results?.qualifiers?.[group] || []) : item.qualifiers || [];
-            const extraTeams = item.event === "essCh" ? item.bronze || [] : item.event === "swcSc" ? (item.places || []).slice(2, 4).map((entry) => entry.team).filter(Boolean) : [];
+            const extraTeams = item.event === "essCh" || item.event === "pmsShowdown" ? item.bronze || [] : item.event === "swcSc" || item.event === "lotusCh" ? (item.places || []).slice(2, 4).map((entry) => entry.team).filter(Boolean) : [];
             qualified = {
-                title: `${teams.length === 2 ? "Two" : teams.length === 4 ? "Four" : teams.length} qualifiers`,
+                title: `${teams.length === 2 ? "Two" : teams.length === 4 ? "Four" : teams.length === 6 ? "Six" : teams.length} qualifiers`,
                 teams,
                 extraTitle: item.event === "swcSc" ? <><PlaceMedal place={2} size={16} /> Finalists</> : <><PlaceMedal place={3} size={16} /> Bronze medalists</>,
                 extraTeams,
@@ -1008,6 +1115,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     { place: 3, label: "3rd place", team: results.thirdPlace },
                     { place: 4, label: "4th place", team: results.fourthPlace },
                 ].filter((entry) => entry.team)}
+                medal={medalVariantOf(item)}
                 qualified={qualified}
                 badge={item.event === "pgxIm" ? (
                     <span className={hcss.badge}>
@@ -1057,8 +1165,10 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
         if (item.event === "essLq" || item.event === "essCh") return renderQualifierHallCard(item);
         if (item.event === "ess") return renderPemMainHallCard(item);
         if (item.event === "swcSc") return renderQualifierHallCard(item);
-        if (item.event === "swc") return renderPemMainHallCard(item);
+        if (item.event === "swc" || item.event === "pmsFinal" || item.event === "pmWorld" || (isOpsEvent(item.event) && opsEventOf(item.event).main)) return renderPemMainHallCard(item);
+        if (item.event === "lotusCh") return renderQualifierHallCard(item);
         if (item.event === "ewcOq") return renderQualifierHallCard(item);
+        if (item.event === "pmsGroups" || item.event === "pmsShowdown") return renderQualifierHallCard(item);
         if (item.event === "ewc") return renderPemMainHallCard(item);
 
         const won = item.pickemWon;
@@ -1069,6 +1179,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             <button
                 type="button"
                 key={item.id}
+                data-hall-id={item.id}
                 onClick={() => setSelectedHallTournament(item)}
                 className={`${config.highlightCard ? css.cardOfficial : ""} ${won ? css.cardPickemWin : css.cardPickemLoss}`}
                 style={{
@@ -1117,7 +1228,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                 fontSize: "32px"
                             }}
                         >
-                            <OfficialTrophy />
+                            <OfficialEditionTrophy number={item.number} />
                         </span>
                     )}
                     <span
@@ -1561,12 +1672,12 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
         </button>
     );
 
-    const renderHallPodium = (podium, trophy = null, winnerBadge = null, held = false) => (
+    const renderHallPodium = (podium, trophy = null, winnerBadge = null, medal = null) => (
         <div className={css.winnerPodium} style={{ height: "732px" }}>
             {podium.runnerUp && (
                 <div className={css.podiumRow} data-podium-team={podium.runnerUp.id}>
                     <div className={css.runnerUpLogo} style={{ backgroundColor: podium.runnerUp.color, boxShadow: podium.runnerUp.shadow }} />
-                    <span className={css.runnerUpMedal}><PlaceMedal place={2} /></span>
+                    <span className={css.runnerUpMedal}><PlaceMedal place={2} variant={medal} /></span>
                     <div className={css.secondPodium} style={{ height: "500px", marginBottom: "0px" }}>
                         <ReactFitty key={podium.runnerUp?.name} className={css.runnerUpName} maxSize={16} minSize={10}>
                             Team <b>{podium.runnerUp.name}</b>
@@ -1578,8 +1689,8 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             {podium.winner && (
                 <div className={css.podiumRow} data-podium-team={podium.winner.id}>
                     <div className={css.winnerLogo} style={{ backgroundColor: podium.winner.color, boxShadow: podium.winner.shadow }} />
-                    <span className={css.winnerMedal}><PlaceMedal place={1} /></span>
-                    {trophy && <span className={`${css.winnerTrophy} ${held ? css.winnerTrophyHeld : ""}`}>{trophy}</span>}
+                    <span className={css.winnerMedal}><PlaceMedal place={1} variant={medal} /></span>
+                    {trophy && <span className={css.winnerTrophy}>{trophy}</span>}
                     <div className={css.firstPodium} style={{ height: "600px", marginBottom: "0px" }}>
                         <ReactFitty key={podium.winner?.name} className={css.firstPlaceName} maxSize={16} minSize={10}>
                             Team <b>{podium.winner.name}</b>
@@ -1592,7 +1703,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             {podium.thirdPlace && (
                 <div className={css.podiumRow} data-podium-team={podium.thirdPlace.id}>
                     <div className={css.placeLogoThird} style={{ background: podium.thirdPlace.color }} />
-                    <span className={css.thirdPlaceMedal}><PlaceMedal place={3} /></span>
+                    <span className={css.thirdPlaceMedal}><PlaceMedal place={3} variant={medal} /></span>
                     <div className={css.thirdPodium} style={{ height: "300px", marginBottom: "0px" }}>
                         <ReactFitty key={podium.thirdPlace?.name} className={css.thirdPlaceName} maxSize={16} minSize={10}>
                             Team <b>{podium.thirdPlace.name}</b>
@@ -1676,6 +1787,475 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
         );
     };
 
+    const season = useSeason();
+    const seasonOfRecord = React.useMemo(() => seasonNumberByRecord(hallOfFame, season), [hallOfFame, season]);
+    const seasonBoard = buildLeaderboard(allTeams, loadTeamRatings(allTeams));
+
+    const roleSlotOf = (slot, twin = false) => {
+        if (!slot?.parallel?.typeId) return slot;
+        const done = slot.doneTypes ?? [];
+        if (twin) {
+            return { ...slot, typeId: slot.parallel.typeId, city: slot.parallel.city ?? null, parallel: null, parallelTwinOf: slot.typeId, status: done.includes(slot.parallel.typeId) ? "done" : slot.status };
+        }
+        return done.includes(slot.typeId) ? { ...slot, status: "done" } : slot;
+    };
+
+    const previewSlotOf = (record) => {
+        const meta = record?.preview;
+        if (!meta || !season) return null;
+        const list = meta.scope === "upcoming" ? season.upcoming?.slots : season.slots;
+        return roleSlotOf(list?.[meta.index] ?? null, !!meta.twin);
+    };
+
+    const slotsOfScope = (scope) => (scope === "upcoming" ? season?.upcoming?.slots : season?.slots) ?? [];
+
+    const recordsOfScope = (scope) => {
+        const byId = new Map(hallOfFame.map((record) => [record.id, record]));
+        return slotsOfScope(scope).flatMap((slot) => (slot.recordIds || []).map((id) => byId.get(id)).filter(Boolean));
+    };
+
+    const previewRecordOf = (slot, index, scope, seasonNumber) => {
+        const number = slot.status === "live" ? getTypeNumber(slot.typeId) : getTypeNumber(slot.typeId) + 1;
+        const host = slotHostOf(slot, number);
+        const status = slot.status === "live" ? "live" : slot.invites ? "invited" : "predicted";
+        const twin = !!slot.parallelTwinOf;
+        return {
+            id: `preview-${scope}-${seasonNumber}-${index}${twin ? "-twin" : ""}`,
+            preview: { scope, index, seasonNumber, status, twin },
+            type: slot.typeId,
+            event: SEASON_PREVIEW_EVENT[slot.typeId],
+            owner: slot.typeId === GPL_TYPE_ID ? "gpl" : slot.typeId === PBS_TYPE_ID ? "pbs" : undefined,
+            number,
+            city: slot.typeId === PGX_GM_TYPE_ID ? slot.city ?? null : undefined,
+            host: host ? { city: host.city, code: host.code, lat: host.lat, lon: host.lon } : null,
+            results: {},
+            pickemWon: false,
+        };
+    };
+
+    const previewTexts = (status, seasonNumber, index, scope) => ({
+        kicker: `Season ${seasonNumber} · ${(({ stage, short, label }) => (stage ? `Stage ${short}` : label))(seasonSlotInfo(slotsOfScope(scope), index))}`,
+        title: status === "live" ? "Live right now" : status === "invited" ? "Teams invited" : "Teams predicted",
+        note: status === "live" ? "Click to go back to it" : status === "invited" ? "Locked one tournament ahead" : "From the current Leaderboard",
+    });
+
+    React.useEffect(() => {
+        const focus = peekHallFocus();
+        if (!focus?.preview || selectedHallTournament) return;
+        takeHallFocus();
+        const { scope, index } = focus.preview;
+        const list = scope === "upcoming" ? season?.upcoming?.slots : season?.slots;
+        const slot = list?.[index];
+        if (!slot) return;
+        const seasonNumber = scope === "upcoming" ? season.upcoming.number : season.number;
+        setSelectedHallTournament(previewRecordOf(slot, index, scope, seasonNumber));
+    });
+
+    const renderClassicPreviewName = (record) => {
+        switch (record.event) {
+            case "ewc":
+                return renderEwcMainCardName(record.number);
+            case "swc":
+                return renderSwcMainCardName(record.number);
+            case "ess":
+                return renderEssMainCardName(record.number);
+            case "pgxGm":
+                return <span style={{ fontSize: 30 }}>{renderPgxHallCardName(record, ["Grandmasters"])}</span>;
+            case "pbs":
+                return renderPbsHallCardName(record.number);
+            case "gpl":
+                return renderGplHallCardName(record.number);
+            case "pmsGroups":
+            case "pmsShowdown":
+            case "pmsFinal":
+            case "pmWorld":
+            case "sdClash":
+            case "nlMain":
+            case "lotusCh":
+            case "lotusMain":
+            case "eloMain":
+            case "fortuneMain":
+            case "compassMain":
+            case "islandMain":
+                return renderPremierCardName(record.type, record.number, cityOfItem(record));
+            case "main":
+                return renderPemHallCardName(record.number, record.type, cityOfItem(record));
+            default:
+                return <span style={{ fontSize: 40 }}>{renderTournamentLabelFor(record.type, record.number)}</span>;
+        }
+    };
+
+    const renderClassicPreviewCard = (record, status, texts, places, openPreview) => {
+        const statusColor = status === "live" ? "#be3939" : status === "invited" ? "#2e7d32" : "#5b5f7a";
+        const [seasonText, eventText] = texts.kicker.split(" · ");
+        const label = {
+            className: css.finished_modal_team_label,
+            style: { color: "#ffffff", textShadow: "0 0 6px #2e2f42, 0 0 14px #2e2f4266, 0 1px 3px rgba(0,0,0,0.4)", position: "relative", top: "auto", left: "auto", display: "inline-block", width: "max-content" },
+        };
+        return (
+            <button
+                type="button"
+                key={record.id}
+                data-hall-id={record.id}
+                data-status={status}
+                onClick={openPreview}
+                className={hcss.classic_preview}
+                style={{
+                    position: "relative",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "flex-start",
+                    flex: "0 0 auto",
+                    width: 340,
+                    minHeight: 520,
+                    padding: "22px 18px",
+                    borderRadius: 16,
+                    cursor: "pointer",
+                    color: "#2e2f42",
+                    textAlign: "center",
+                    overflow: "visible",
+                }}
+            >
+                <div style={{ top: "-3.2%", left: "-4.75%" }} className={css.modalSuccessPickemIndicator}>
+                    <FaCircle size={32} color={statusColor} />
+                    {status === "live" ? <FaCircle size={11} color="#ffffff" /> : status === "invited" ? <FaLock size={14} color="#ffffff" /> : <FaArrowTrendUp size={16} color="#ffffff" />}
+                </div>
+                {classicHostLine(record)}
+
+                <div style={{ display: "flex", position: "relative", zIndex: 2, marginTop: 12 }}>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: "#fff", position: "absolute", top: "-32px", left: "10px" }}>
+                        <strong style={{ fontSize: 14 }}>{seasonText}</strong> <br /> {eventText}
+                    </span>
+                    <span style={{ position: "absolute", top: "-30px", left: "50%", transform: "translateX(-50%)", display: "flex" }}>
+                        {hallTrophyOf(record, 0.36)}
+                    </span>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: statusColor, position: "absolute", top: "-32px", right: "-8px" }}>
+                        <strong style={{ fontSize: 14 }}><i>{status === "live" ? "Live" : status === "invited" ? "Invited" : "Predicted"}</i></strong> <br /> {status === "live" ? "right now" : "teams"}
+                    </span>
+                </div>
+
+                <div
+                    className={css.game_title}
+                    style={{ margin: "20px 0 0", position: "relative", zIndex: 2, color: "#fff", fontStyle: "oblique", lineHeight: 1, textTransform: "none", fontSize: 20 }}
+                >
+                    <span style={{ display: "flex", flexDirection: "column", justifyContent: "center", minHeight: 124 }}>
+                        {renderClassicPreviewName(record)}
+                    </span>
+                </div>
+
+                {status === "live" ? (
+                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18, position: "relative", zIndex: 2, marginTop: 40 }}>
+                        <span {...label} style={{ ...label.style, fontSize: "36px", textShadow: "0 0 6px #be3939, 0 0 14px #be393966, 0 1px 3px rgba(0,0,0,0.4)" }}>
+                            Live now
+                        </span>
+                        <span className={hcss.classic_preview_label}>{texts.note}</span>
+                    </div>
+                ) : (
+                    <>
+                        <div style={{ position: "relative", zIndex: 2, marginTop: 12 }}>
+                            <span {...label} style={{ ...label.style, fontSize: "36px" }}>
+                                Top Seeds
+                            </span>
+                        </div>
+                        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", position: "relative", zIndex: 2 }}>
+                            {places.map((entry) => (
+                                <React.Fragment key={entry.team.id}>{hallPlaceRow(entry.mark, entry.team, 40)}</React.Fragment>
+                            ))}
+                        </div>
+                    </>
+                )}
+            </button>
+        );
+    };
+
+    const renderSeasonPreviewCard = (slot, index, scope, seasonNumber) => {
+        const record = previewRecordOf(slot, index, scope, seasonNumber);
+        const status = record.preview.status;
+        const built = status === "live" ? null : buildSeasonPreview(slot, allTeams, seasonBoard.sorted, recordsOfScope(scope));
+        const sectionOf = new Map();
+        const typeConfig = getTournamentTypeConfig(slot.typeId);
+        const shortLabel = (label) => (label === typeConfig.label || label === typeConfig.longLabel ? "Main event" : label.replace(/^.* · /, ""));
+        (built?.field.sections ?? []).forEach((section) => section.teamIds.forEach((id) => sectionOf.has(String(id)) || sectionOf.set(String(id), section.short ?? shortLabel(section.label))));
+        const top = built ? built.ranking.filter((id) => sectionOf.has(id)).slice(0, 4) : [];
+        const teamById = new Map(allTeams.map((team) => [String(team.id), team]));
+        const config = getTournamentTypeConfig(slot.typeId);
+        const tier = slot.typeId === "Official" ? "official" : config.tier;
+        const { title, numberText } = hallCardTitle(record);
+        const texts = previewTexts(status, seasonNumber, index, scope);
+        const places = top.map((id) => ({ place: seasonBoard.rankById[id] ?? 0, mark: `#${seasonBoard.rankById[id] ?? "?"}`, label: sectionOf.get(id), team: teamById.get(id) })).filter((entry) => entry.team);
+        const openPreview = (e) => {
+            if (status === "live") {
+                closeHallOfFame();
+                return;
+            }
+            if (morphingId) return;
+            const element = e?.currentTarget ?? null;
+            if (classicHallCards) {
+                setHallStage1Group("A");
+                setHallQualifierGroup("A");
+                setSelectedHallTournament(record);
+                return;
+            }
+            setMorphingId(record.id);
+            window.setTimeout(() => {
+                setHallStage1Group("A");
+                setHallQualifierGroup("A");
+                setHallMorphSource(element);
+                setSelectedHallTournament(record);
+                setMorphingId(null);
+            }, 320);
+        };
+        if (classicHallCards) return renderClassicPreviewCard(record, status, texts, places, openPreview);
+        return (
+            <HallCard
+                key={record.id}
+                item={record}
+                accent={hallAccentOf(record)}
+                tier={tier}
+                tierText={HALL_TIER_TEXT[tier] ?? "Tournament"}
+                hostTitle={`${title} ${numberText}`.trim()}
+                title={title}
+                numberText={numberText}
+                trophy={hallTrophyOf(record)}
+                host={hostOfRecord(record)}
+                champion={null}
+                places={[]}
+                preview={{ status, ...texts, placesTitle: "Top seeds", places }}
+                dimmed={!!morphingId && morphingId !== record.id}
+                chosen={morphingId === record.id}
+                onOpen={openPreview}
+            />
+        );
+    };
+
+    const seasonChampionOf = (number) => {
+        const entry = (season?.history ?? []).find((item) => item.number === number);
+        const ids = new Set((entry?.slots ?? []).flatMap((slot) => slot.recordIds ?? []));
+        const leader = seasonRace(hallOfFame.filter((record) => ids.has(record.id)), entry?.standings)[0];
+        return leader ? allTeams.find((team) => String(team.id) === leader.teamId) ?? null : null;
+    };
+
+    const buildHallRow = () => {
+        const nodes = [];
+        nodes.push(<PhantomHall key="phantom-hall" />);
+        if (season) {
+            const position = seasonPosition(season);
+            nodes.push(<SeasonPillar key={`pillar-${season.number}`} number={season.number} current position={position} classic={classicHallCards} />);
+            const future = season.slots.map((slot, index) => ({ slot, index })).filter(({ slot }) => slot.status !== "done");
+            [...future].reverse().forEach(({ slot, index }) => {
+                if (slot.status === "live" && season.exhibition) return;
+                [roleSlotOf(slot, true), roleSlotOf(slot)]
+                    .filter((roleSlot, i) => roleSlot.status !== "done" && (i === 1 || roleSlot !== slot))
+                    .forEach((roleSlot) => {
+                        const preview = renderSeasonPreviewCard(roleSlot, index, "current", season.number);
+                        nodes.push(classicHallCards && preview ? <div key={preview.key} className={hcss.classic_slot}>{preview}</div> : preview);
+                    });
+            });
+        }
+        let group = season?.number ?? null;
+        hallOfFame.forEach((record) => {
+            const number = seasonOfRecord.get(record.id) ?? group;
+            if (number != null && number !== group) {
+                group = number;
+                const hasSummary = !!(season?.history ?? []).find((item) => item.number === number && item.slots?.length);
+                nodes.push(
+                    <SeasonPillar
+                        key={`pillar-${number}`}
+                        number={number}
+                        champion={seasonChampionOf(number)}
+                        classic={classicHallCards}
+                        onSummary={hasSummary ? () => openSeasonSummary(number) : null}
+                    />,
+                );
+            }
+            nodes.push(classicHallCards ? <div key={record.id} className={hcss.classic_slot}>{renderHallCard(record)}</div> : renderHallCard(record));
+        });
+        return nodes;
+    };
+
+    const teamRow = (teams) => <div className={scss.preview_row}>{renderHallTeamRow(teams, 38, null, "", true)}</div>;
+
+    const renderSeasonPreviewSummary = (record, hallHeader) => {
+        const slot = previewSlotOf(record);
+        if (!slot) return null;
+        const built = buildSeasonPreview(slot, allTeams, seasonBoard.sorted, recordsOfScope(record.preview.scope));
+        const sections = built.field.sections;
+        const get = (key) => sections.find((section) => section.key === key);
+        const status = built.status;
+        const finale = slot.typeId === "Official";
+        const meta = record.preview;
+        const texts = previewTexts(status, meta.seasonNumber, meta.index, meta.scope);
+        const allIds = new Set(sections.flatMap((section) => section.teamIds.map(String)));
+        const allSorted = built.ranking.filter((id) => allIds.has(id)).map((id) => allTeams.find((team) => String(team.id) === id)).filter(Boolean);
+        const tier = finale ? "official" : getTournamentTypeConfig(slot.typeId).tier;
+        const { title, numberText } = hallCardTitle(record);
+        const opening = built.opening;
+        const staticBlock = (node) => <div className={scss.preview_static}>{node}</div>;
+        const navBlock = (groups, render, labelOf = undefined) => {
+            const value = groups.includes(hallStage1Group) ? hallStage1Group : groups[0];
+            return (
+                <div style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center" }}>
+                    <StickyBelow anchor='[data-sticky-anchor="hall-preview"]' style={{ width: "calc(100% + 12vw)", margin: "0 -6vw", paddingTop: 6 }}>
+                        <QualifierGroupNav value={value} onChange={setHallStage1Group} groups={groups} labelOf={labelOf} anchorId="hall-preview-groups" />
+                    </StickyBelow>
+                    {staticBlock(render(value))}
+                </div>
+            );
+        };
+
+        let body = null;
+        if (finale) {
+            body = (
+                <>
+                    <HallOfFameSectionTitle text="Joining in Stage III" marginTop="64px" />
+                    {teamRow(get("stage3")?.teams)}
+                    <HallOfFameSectionTitle text="Joining in Stage II" marginTop="64px" />
+                    {teamRow(get("stage2")?.teams)}
+                    <HallOfFameSectionTitle text="Stage I" marginTop="64px" />
+                    {staticBlock(renderSwissBracket(opening.stage1, { archived: true, record }))}
+                    <HallOfFameSectionTitle text="Official Skylines · Round 1" marginTop="64px" />
+                    {staticBlock(renderSkylinesBuilding(opening.skylines, { archived: true, record, roundView: 0 }))}
+                </>
+            );
+        } else if (slot.typeId === PEM_SMALL_TYPE_ID || slot.typeId === PEM_BIG_TYPE_ID || isPemTwinType(slot.typeId)) {
+            const second = sections.find((section) => section.key === "cst" || section.key === "ecl");
+            body = (
+                <>
+                    <HallOfFameSectionTitle text="Invited to the main event" marginTop="64px" />
+                    {teamRow(get("main")?.teams)}
+                    <HallOfFameSectionTitle text="Qualifier" marginTop="64px" />
+                    {navBlock(QUALIFIER_GROUPS, (group) => renderQualifierBracket(opening.qualifier?.[group], { archived: true, record }))}
+                    {second ? (
+                        <>
+                            <HallOfFameSectionTitle text={second.label} marginTop="64px" />
+                            {teamRow(second.teams)}
+                        </>
+                    ) : null}
+                </>
+            );
+        } else if (slot.typeId === GPL_TYPE_ID || slot.typeId === PBS_TYPE_ID) {
+            const oq = opening.openQualifier;
+            const isGpl = slot.typeId === GPL_TYPE_ID;
+            body = (
+                <>
+                    {isGpl ? (
+                        <>
+                            <HallOfFameSectionTitle text="Invited to Stage II" marginTop="64px" />
+                            {teamRow(get("stage2Auto")?.teams)}
+                            <HallOfFameSectionTitle text="Invited to Stage I" marginTop="64px" />
+                            {teamRow(get("stage1")?.teams)}
+                            <HallOfFameSectionTitle text="Global Challenger Cup" marginTop="64px" />
+                            {teamRow(get("gcc")?.teams)}
+                        </>
+                    ) : (
+                        <>
+                            <HallOfFameSectionTitle text="Invited to the Premier Bounty Series" marginTop="64px" />
+                            {teamRow(get("direct")?.teams)}
+                        </>
+                    )}
+                    <HallOfFameSectionTitle text="Open Qualifier" marginTop="64px" />
+                    {navBlock([PLAY_IN_GROUP, ...QUALIFIER_GROUPS], (group) => renderQualifierBracket(oq?.[group], { archived: true, record }))}
+                </>
+            );
+        } else if (slot.typeId === PGX_GM_TYPE_ID) {
+            body = (
+                <>
+                    <HallOfFameSectionTitle text="Invited to the PGX Grandmasters" marginTop="64px" />
+                    {teamRow(get("gm")?.teams)}
+                    <HallOfFameSectionTitle text="Invited to the International Masters" marginTop="64px" />
+                    {teamRow(get("im")?.teams)}
+                    <HallOfFameSectionTitle text="Candidate Masters · Group Stage" marginTop="64px" />
+                    {teamRow(get("cmGroups")?.teams)}
+                    <HallOfFameSectionTitle text="Candidate Masters · Play-ins" marginTop="64px" />
+                    {staticBlock(renderPgxCandidateSection(opening.candidate, "P", { archived: true, record }))}
+                </>
+            );
+        } else if (slot.typeId === ESS_TYPE_ID) {
+            body = (
+                <>
+                    <HallOfFameSectionTitle text="Invited to the Elite Star Series" marginTop="64px" />
+                    {teamRow(get("finals")?.teams)}
+                    <HallOfFameSectionTitle text="Invited to the Challenger" marginTop="64px" />
+                    {teamRow(get("challenger")?.teams)}
+                    <HallOfFameSectionTitle text="Ladder Qualifier" marginTop="64px" />
+                    {staticBlock(renderEssLadders(opening.ladder, { archived: true, record }))}
+                </>
+            );
+        } else if (slot.typeId === SWC_TYPE_ID) {
+            body = (
+                <>
+                    <HallOfFameSectionTitle text="Taking a break" marginTop="64px" />
+                    {teamRow(get("resting")?.teams)}
+                    <HallOfFameSectionTitle text="Invited to the Stormdraft World Championship" marginTop="64px" />
+                    {teamRow(get("direct")?.teams)}
+                    <HallOfFameSectionTitle text="Storm Chase" marginTop="64px" />
+                    {navBlock(SWC_SC_BRACKETS, (bracket) => renderSwcStormChase(opening.stormChase, bracket, { archived: true, record }), (bracket) => `Bracket ${bracket}`)}
+                </>
+            );
+        } else if (slot.typeId === EWC_TYPE_ID) {
+            body = (
+                <>
+                    <HallOfFameSectionTitle text="Invited to the Esports World Cup" marginTop="64px" />
+                    {teamRow(get("direct")?.teams)}
+                    <HallOfFameSectionTitle text="Open Qualifier" marginTop="64px" />
+                    {navBlock(["PI", ...EWC_OQ_GROUPS], (group) => renderEwcOqSection(opening.ewcOq, group, { archived: true, record }), (group) => (group === "PI" ? "Play-in" : `Group ${group}`))}
+                </>
+            );
+        } else {
+            body = (
+                <>
+                    {sections.map((section) => (
+                        <React.Fragment key={section.key}>
+                            <HallOfFameSectionTitle text={section.label} marginTop="64px" />
+                            {section.teams?.length ? teamRow(section.teams) : null}
+                            {section.pending ? (
+                                <div className={scss.preview_row} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, marginTop: section.teams?.length ? 16 : 0 }}>
+                                    <div className={scss.pending_row} title={section.pendingLabel}>
+                                        {Array.from({ length: section.pending }, (_, i) => (
+                                            <span key={i} className={scss.pending_dot}>?</span>
+                                        ))}
+                                    </div>
+                                    {section.pendingLabel ? <span className={scss.section_note}>{section.pendingLabel}</span> : null}
+                                </div>
+                            ) : null}
+                        </React.Fragment>
+                    ))}
+                </>
+            );
+        }
+
+        return (
+            <>
+                {hallHeader}
+                <div className={css.page_container} style={{ position: "relative", padding: "12vh 6vw 32px" }}>
+                    <button type="button" className={css.gamble_button} onClick={leaveWithMorph} style={{ position: "fixed", top: "7%", left: "2%", zIndex: 21 }}>
+                        Back to Hall of Fame
+                    </button>
+                    <SummaryHero
+                        record={record}
+                        accent={hallAccentOf(record)}
+                        tier={tier}
+                        tierText={HALL_TIER_TEXT[tier] ?? "Tournament"}
+                        title={title}
+                        numberText={numberText}
+                        trophy={hallTrophyOf(record)}
+                        host={hostOfRecord(record)}
+                        anchor="hall-preview"
+                        preview={{ status, ...texts }}
+                    />
+                    <span className={scss.preview_note}>
+                        {status === "invited"
+                            ? "These teams are invited. The draws for the later stages happen when the tournament gets there."
+                            : "These teams are predicted from the current Leaderboard. The invites get locked one tournament ahead."}
+                    </span>
+                    <HallOfFameSectionTitle text="All teams" />
+                    {teamRow(allSorted)}
+                    {body}
+                </div>
+            </>
+        );
+    };
+
     const renderHallOfFame = () => {
         const record = selectedHallTournament;
         const hallPickemWonCount = hallOfFame.filter((item) => item.pickemWon).length;
@@ -1694,10 +2274,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                 isIntroClosed={false}
                 isLeaderboardOpen={false}
                 isHallOfFameOpen
-                setIsHallOfFameClose={() => {
-                    setIsHallManagerButtonArmed(false);
-                    closeHallOfFame();
-                }}
+                setIsHallOfFameClose={() => closeHallOfFame()}
                 isButtonLocked={isButtonLocked}
                 isScoreBoardButtonLocked={true}
                 isScoreBoardResetButtonLocked={true}
@@ -1728,91 +2305,16 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             </div>
         );
 
-        const hallTimeline = [...hallOfFame].sort((a, b) => hallRecordTime(a) - hallRecordTime(b));
-        const hallStreaks = hallTimeline.reduce((acc, item) => {
-            const current = item.pickemWon ? acc.current + 1 : 0;
-            return { current, best: Math.max(acc.best, current) };
-        }, { current: 0, best: 0 });
-        const hallBest = hallOfFame.reduce((best, item) => {
-            const diff = (Number(item.achievedPickemPoints) || 0) - (Number(item.neededPickemPoints) || 0);
-            return !best || diff > best.diff ? { diff, item } : best;
-        }, null);
-        const hallTitleCounts = {};
-        hallOfFame.forEach((item) => {
-            const winner = item.results?.winner;
-            if (!winner?.id) return;
-            const entry = (hallTitleCounts[winner.id] ||= { team: winner, n: 0 });
-            entry.n += 1;
-        });
-        const hallTopTeam = Object.values(hallTitleCounts).sort((a, b) => b.n - a.n)[0] ?? null;
-        const hallWinRate = hallOfFame.length ? Math.round((hallPickemWonCount / hallOfFame.length) * 100) : 0;
-        const signed = (n) => `${n > 0 ? "+" : ""}${n}`;
-        const hallStats = (
-            <div className={hcss.stats} data-hall-fade="" style={{ opacity: morphingId ? 0 : 1, transition: "opacity 280ms ease" }}>
-                <span className={hcss.stat} data-tone={hallPickemScore >= 0 ? "good" : "bad"}>
-                    <span className={hcss.stat_label}>Pick&apos;em score</span>
-                    <span className={hcss.stat_value}>{signed(hallPickemScore)}</span>
-                </span>
-                <span className={hcss.stat} data-tone="good">
-                    <span className={hcss.stat_label}>Challenges won</span>
-                    <span className={hcss.stat_value}>{hallPickemWonCount}</span>
-                </span>
-                <span className={hcss.stat} data-tone="bad">
-                    <span className={hcss.stat_label}>Challenges lost</span>
-                    <span className={hcss.stat_value}>{hallPickemLostCount}</span>
-                </span>
-                <span className={hcss.stat}>
-                    <span className={hcss.stat_label}>Win rate</span>
-                    <span className={hcss.stat_value}>{hallWinRate}%</span>
-                    <span className={hcss.stat_bar}><span style={{ width: `${hallWinRate}%` }} /></span>
-                </span>
-                <span className={hcss.stat}>
-                    <span className={hcss.stat_label}>Win streak</span>
-                    <span className={hcss.stat_value}>{hallStreaks.current}<small> now · best {hallStreaks.best}</small></span>
-                </span>
-                {hallBest ? (
-                    <span className={hcss.stat} data-tone={hallBest.diff >= 0 ? "good" : "bad"}>
-                        <span className={hcss.stat_label}>Best challenge</span>
-                        <span className={hcss.stat_value}>{signed(hallBest.diff)}<small> <TournamentNumberText text={hallRecordLabel(hallBest.item)} /></small></span>
-                    </span>
-                ) : null}
-                {hallTopTeam ? (
-                    <span className={hcss.stat}>
-                        <span className={hcss.stat_label}>Most titles</span>
-                        <span className={hcss.stat_value}>
-                            <span className={hcss.stat_dot} style={{ background: hallTopTeam.team.color }} />
-                            {hallTopTeam.n}<small> Team {hallTopTeam.team.name}</small>
-                        </span>
-                    </span>
-                ) : null}
-            </div>
-        );
-
-        const managerButton = (
+        const managerButton = secretUnlocked ? (
             <button
                 type="button"
                 className={css.gamble_button}
-                onClick={() => {
-                    if (!isHallManagerButtonArmed) {
-                        setIsHallManagerButtonArmed(true);
-                        return;
-                    }
-                    handleHallManagerClick();
-                }}
-                style={{
-                    position: "fixed",
-                    top: "7%",
-                    left: "2%",
-                    zIndex: 6,
-                    opacity: isHallManagerButtonArmed ? 1 : 0,
-                    pointerEvents: "auto",
-                    cursor: isHallManagerButtonArmed ? "pointer" : "default",
-                    transition: "none"
-                }}
+                onClick={handleHallManagerClick}
+                style={{ position: "fixed", top: "7%", left: "2%", zIndex: 6, transition: "none" }}
             >
                 Manage tournaments
             </button>
-        );
+        ) : null;
 
         if (!record) {
             return (
@@ -1838,7 +2340,6 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                 Hall of Fame
                             </div>
                         </div>
-                        {classicHallCards ? null : hallStats}
 
                         <div
                             ref={hallScrollRef}
@@ -1861,11 +2362,11 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                 cursor: "grab",
                             }}
                         >
-                            {hallOfFame.length === 0 ? (
+                            {hallOfFame.length === 0 && !season ? (
                                 <div className={css.info_text} style={{ width: "100%", textAlign: "center" }}>
                                     No finished tournaments yet. Finish a tournament and it will show up right here.
                                 </div>
-                            ) : hallOfFame.map(renderHallCard)}
+                            ) : buildHallRow()}
                         </div>
 
                         {renderHallManagerModals()}
@@ -1873,6 +2374,8 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                 </div>
             );
         }
+
+        if (record.preview) return renderSeasonPreviewSummary(record, hallHeader);
 
         if (record.event === "cst") {
             const groups = record.groups || {};
@@ -2119,7 +2622,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                     <span>
                                         Global Pro League{" "}
                                         <span style={getTournamentNumberStyle(getTournamentTheme(record.number))}>
-                                            #{record.number}
+                                            {formatTournamentNumber(GPL_TYPE_ID, record.number)}
                                         </span>
                                     </span>
                                 </h2>
@@ -2161,7 +2664,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                         <div>{renderArchivedPlayoffsBracket(record)}</div>
 
                         <HallOfFameSectionTitle text="Podium" marginTop="102px" />
-                        {renderHallPodium(podium, <GplTrophy size={GPL_PODIUM_TROPHY_SIZE} style={GPL_PODIUM_TROPHY_STYLE} />)}
+                        {renderHallPodium(podium, <GplTrophy size={EPIC_PODIUM_TROPHY_SIZE} style={SLIM_PODIUM_TROPHY_STYLE} />, null, medalVariantOf(record))}
 
                         <HallOfFameSectionTitle text="5th - 8th places" marginTop="82px" />
                         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
@@ -2269,7 +2772,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                         <div>{renderArchivedPlayoffsBracket(record, "pbsFinals")}</div>
 
                         <HallOfFameSectionTitle text="Podium" marginTop="102px" />
-                        {renderHallPodium(podium, <PbsTrophy size={PBS_PODIUM_TROPHY_SIZE} style={PBS_PODIUM_TROPHY_STYLE} />)}
+                        {renderHallPodium(podium, <PbsTrophy size={EPIC_PODIUM_TROPHY_SIZE} style={EPIC_PODIUM_TROPHY_STYLE} />, null, medalVariantOf(record))}
 
                         <HallOfFameSectionTitle text="5th - 8th places" marginTop="82px" />
                         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
@@ -2282,9 +2785,9 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             );
         }
 
-        if (record.event === "ewcOq" || record.event === "ewc") {
+        if (record.event === "ewcOq" || record.event === "ewc" || record.event === "pmsGroups" || record.event === "pmsShowdown" || record.event === "pmsFinal" || record.event === "pmWorld" || isOpsEvent(record.event)) {
             const findEwcRecord = (event) => hallOfFame.find((item) => item.event === event && item.number === record.number) ?? null;
-            const titleName = record.event === "ewcOq" ? "Esports World Cup Open Qualifier" : "Esports World Cup";
+            const titleName = record.event === "pmsFinal" || record.event === "pmWorld" || isOpsEvent(record.event) ? tournamentLabelOf(record.type, record.number, cityOfItem(record)) : record.event === "pmsShowdown" ? "Premier Season Showdown" : record.event === "pmsGroups" ? "Premier Season Groups" : record.event === "ewcOq" ? "Esports World Cup Open Qualifier" : "Esports World Cup";
             const idsOf = (teams) => new Set((teams || []).map((team) => team?.id));
             const divisionRow = (columns, highlightedIds = null, highlightedNote) => (
                 <div style={{ display: "flex", gap: 24, marginTop: 36, flexWrap: "wrap", justifyContent: "center", alignItems: "center", flexDirection: "column" }}>
@@ -2312,7 +2815,162 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
 
             let content = null;
 
-            if (record.event === "ewcOq") {
+            if (record.event === "pmsGroups") {
+                const pg = record.groupsEvent;
+                const group = ["A", "B", "C", "D"].includes(hallStage1Group) ? hallStage1Group : "A";
+                const qualifiedIds = idsOf(record.qualifiers);
+
+                content = (
+                    <>
+                        <HallOfFameSectionTitle text="All teams" />
+                        {renderHallTeamRow(record.teams, 38, qualifiedIds, "(qualified to the Premier Season Final)", true)}
+
+                        <HallOfFameSectionTitle text="Groups" marginTop="64px" />
+                        <div style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center" }}>
+                            {stickyNav(group, ["A", "B", "C", "D"])}
+                            {renderPremierGroupsSection(pg, group, { archived: true, record })}
+                        </div>
+
+                        <HallOfFameSectionTitle text="Qualification Matches" marginTop="64px" />
+                        <div style={{ width: "100%", display: "flex", justifyContent: "center" }}>
+                            {renderPremierGroupsSection(pg, "Q", { archived: true, record })}
+                        </div>
+
+                        <HallOfFameSectionTitle text="Qualified to the Premier Season Final" marginTop="64px" />
+                        {renderEssQualifierWinnersBlock(record.qualifiers, { kind: "pmsGroups", number: record.number })}
+
+                        <HallOfFameSectionTitle text="Dropped to the Premier Season Showdown" marginTop="64px" />
+                        {renderHallTeamRow(record.eliminated, 38, null, undefined, true)}
+                        {hallLinkRow(findEwcRecord("pmsShowdown"), `See how they did in Premier Season Showdown #${record.number}`)}
+                    </>
+                );
+            } else if (isOpsEvent(record.event) && opsEventOf(record.event).main) {
+                const podium = record.results || {};
+                const restPlaces = (record.places || []).filter((entry) => entry.place >= 5 && entry.place <= 8);
+                const placementColors = { 5: "#40e0d0", 6: "#ba68c8", 7: "#ff5e2d", 8: "#81c784" };
+                const lotusChallenger = record.event === "lotusMain" ? findEwcRecord("lotusCh") : null;
+                const chIds = idsOf(record.eventState?.challengerQualified);
+                const chNote = "(via the Lotus Challenger)";
+
+                content = (
+                    <>
+                        <HallOfFameSectionTitle text="All teams" />
+                        {renderHallTeamRow(record.teams, 38, chIds, chNote, true)}
+                        {hallLinkRow(lotusChallenger, `See how the glowing teams came through Lotus Challenger #${record.number}`, 24)}
+
+                        {(opsEventOf(record.event).hallSections ?? (record.event === "sdClash" ? [["Bracket", null]] : record.event === "nlMain" ? [["Lives Stage", null], ["Playoffs", "PO"]] : [["Group Stage", "G"], ["Playoffs", "PO"]])).map(([title, view]) => (
+                            <React.Fragment key={title}>
+                                <HallOfFameSectionTitle text={title} marginTop="64px" />
+                                <div style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center", paddingBottom: view === "PO" ? 40 : 0 }}>
+                                    {renderOpsEventSection(record.event, record.eventState, { archived: true, record, view })}
+                                </div>
+                            </React.Fragment>
+                        ))}
+
+                        <HallOfFameSectionTitle text="Podium" marginTop="64px" />
+                        {renderHallPodium(podium, <OpsEventTrophy type={record.type} size={EPIC_PODIUM_TROPHY_SIZE} style={EPIC_PODIUM_TROPHY_STYLE} />, null, medalVariantOf(record))}
+
+                        <HallOfFameSectionTitle text="5th - 8th places" marginTop="82px" />
+                        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+                            {restPlaces.map((entry) => renderHallPlaceEntry(entry, placementColors))}
+                        </div>
+                    </>
+                );
+            } else if (record.event === "lotusCh") {
+                content = (
+                    <>
+                        <HallOfFameSectionTitle text="All teams" />
+                        {renderHallTeamRow(record.teams, 38, idsOf(record.qualifiers), "(qualified)", true)}
+
+                        <HallOfFameSectionTitle text="Bracket" marginTop="64px" />
+                        <div style={{ width: "100%", display: "flex", justifyContent: "center" }}>
+                            {renderOpsEventSection("lotusCh", record.eventState, { archived: true, record })}
+                        </div>
+
+                        <HallOfFameSectionTitle text="Qualified teams" marginTop="64px" />
+                        {renderEssQualifierWinnersBlock(record.qualifiers, { kind: "lotusCh", number: record.number })}
+                        {hallLinkRow(findEwcRecord("lotusMain"), `See how the qualified teams did in Lotus Asia Championship #${record.number}`)}
+                    </>
+                );
+            } else if (record.event === "pmsFinal" || record.event === "pmWorld") {
+                const ev = record.finalsEvent;
+                const podium = record.results || {};
+                const isWorld = record.event === "pmWorld";
+                const highlighted = isWorld ? record.qualified : record.fromShowdown;
+                const highlightedIds = idsOf(highlighted);
+                const note = isWorld ? "(qualified as a Season winner)" : "(via the Premier Season Showdown)";
+                const group = ["A", "B"].includes(hallStage1Group) ? hallStage1Group : "A";
+                const playoffTeams = [...(ev?.playoffs?.qf || []), ...(ev?.playoffs?.sf || [])].flatMap((match) => [match.slotA, match.slotB]).filter(Boolean);
+                const seenPlayoff = new Set();
+                const uniquePlayoffTeams = playoffTeams.filter((team) => (seenPlayoff.has(team.id) ? false : seenPlayoff.add(team.id)));
+                const restPlaces = (record.places || []).filter((entry) => entry.place >= 5);
+                const placementColors = { 5: "#40e0d0", 6: "#ba68c8", 7: "#ff5e2d", 8: "#81c784" };
+                const divisions = isWorld
+                    ? [["Qualified as Season winners", record.qualified], ["Invited via the Leaderboard", record.fill]]
+                    : [["Qualified via the Premier Season Groups", record.fromGroups], ["Qualified via the Premier Season Showdown", record.fromShowdown]];
+                const spotNotes = isWorld
+                    ? (record.spots || []).filter((spot) => spot.team).map((spot) => (
+                        <div key={spot.key} className={css.info_text} style={{ fontSize: 15, textAlign: "center" }}>
+                            <b>Team {spot.team.name}</b> · {spot.label}
+                        </div>
+                    ))
+                    : null;
+
+                content = (
+                    <>
+                        <HallOfFameSectionTitle text="All teams" />
+                        {renderHallTeamRow(record.teams, 38, highlightedIds, note, true)}
+                        {divisionRow(divisions, highlightedIds, note)}
+                        {spotNotes ? <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 20 }}>{spotNotes}</div> : null}
+                        {isWorld ? null : (
+                            <>
+                                {hallLinkRow(findEwcRecord("pmsGroups"), `See how the 6 teams qualified in Premier Season Groups #${record.number}`, 24)}
+                                {hallLinkRow(findEwcRecord("pmsShowdown"), `See how the 2 teams qualified in Premier Season Showdown #${record.number}`, 12)}
+                            </>
+                        )}
+
+                        <HallOfFameSectionTitle text="Group Stage" marginTop="64px" />
+                        <div style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center" }}>
+                            {stickyNav(group, ["A", "B"])}
+                            {renderPremierFinalsSection(ev, group, { archived: true, record })}
+                        </div>
+
+                        <HallOfFameSectionTitle text="All teams to the Playoffs" marginTop="64px" />
+                        {renderHallTeamRow(uniquePlayoffTeams, 38, highlightedIds, note)}
+
+                        <HallOfFameSectionTitle text="Playoffs" marginTop="64px" />
+                        {renderPremierFinalsSection(ev, "PO", { archived: true, record })}
+
+                        <HallOfFameSectionTitle text="Podium" marginTop="64px" />
+                        {renderHallPodium(podium, isWorld ? <PremierWorldTrophy size={EPIC_PODIUM_TROPHY_SIZE} style={EPIC_PODIUM_TROPHY_STYLE} /> : <PremierSeasonTrophy size={EPIC_PODIUM_TROPHY_SIZE} style={EPIC_PODIUM_TROPHY_STYLE} />, null, medalVariantOf(record))}
+
+                        <HallOfFameSectionTitle text="5th - 8th places" marginTop="82px" />
+                        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+                            {restPlaces.map((entry) => renderHallPlaceEntry(entry, placementColors))}
+                        </div>
+                    </>
+                );
+            } else if (record.event === "pmsShowdown") {
+                const qualifiedIds = idsOf(record.qualifiers);
+                const fromGroupsIds = idsOf(record.fromGroups);
+
+                content = (
+                    <>
+                        <HallOfFameSectionTitle text="All teams" />
+                        {renderHallTeamRow(record.teams, 38, qualifiedIds, "(qualified to the Premier Season Final)", true)}
+                        {divisionRow([["Dropped from the Premier Season Groups", record.fromGroups], ["Invited via the Leaderboard", record.direct]], fromGroupsIds, "(via the Premier Season Groups)")}
+                        {hallLinkRow(findEwcRecord("pmsGroups"), `See where the 10 teams came from in Premier Season Groups #${record.number}`, 24)}
+
+                        <HallOfFameSectionTitle text="Bracket" marginTop="64px" />
+                        <div style={{ width: "100%", display: "flex", justifyContent: "center" }}>
+                            {renderPremierShowdownSection(record.showdownEvent, { archived: true, record })}
+                        </div>
+
+                        <HallOfFameSectionTitle text="Qualified to the Premier Season Final" marginTop="64px" />
+                        {renderEssQualifierWinnersBlock(record.qualifiers, { kind: "pmsShowdown", number: record.number })}
+                    </>
+                );
+            } else if (record.event === "ewcOq") {
                 const oq = record.openQualifier;
                 const group = EWC_OQ_GROUPS.includes(hallStage1Group) ? hallStage1Group : "A";
 
@@ -2373,7 +3031,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                         </div>
 
                         <HallOfFameSectionTitle text="Podium" marginTop="64px" />
-                        {renderHallPodium(podium, <EwcTrophy size={EWC_PODIUM_TROPHY_SIZE} style={EWC_PODIUM_TROPHY_STYLE} keyColor={podium.winner?.color} motto={record.motto} shardColors={record.pickedKeys?.map((team) => team.color)} />)}
+                        {renderHallPodium(podium, <EwcTrophy size={EWC_PODIUM_TROPHY_SIZE} style={EWC_PODIUM_TROPHY_STYLE} keyColor={podium.winner?.color} motto={record.motto} shardColors={record.pickedKeys?.map((team) => team.color)} />, null, medalVariantOf(record))}
 
                         {(record.pickedKeys || []).length ? (
                             <>
@@ -2421,7 +3079,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                         {classicHallSummary ? (
                             <div className={css.second_header} data-sticky-anchor="hall-ewc">
                                 <h2 style={{ fontStyle: "oblique", textTransform: "none" }} className={css.game_title}>
-                                    {record.event === "ewcOq"
+                                    {record.event === "ewcOq" || record.event === "pmsGroups"
                                         ? renderQualifierTitle({ badgeHeight: 36, label: titleLabel })
                                         : <span>{titleLabel}</span>}
                                 </h2>
@@ -2525,7 +3183,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                         {renderSwcMainSection(main, "PO", { archived: true, record })}
 
                         <HallOfFameSectionTitle text="Podium" marginTop="64px" />
-                        {renderHallPodium(podium, <SwcTrophy size={SWC_PODIUM_TROPHY_SIZE} style={SWC_PODIUM_TROPHY_STYLE} />)}
+                        {renderHallPodium(podium, <SwcTrophy size={EPIC_PODIUM_TROPHY_SIZE} style={EPIC_PODIUM_TROPHY_STYLE} />, null, medalVariantOf(record))}
 
                         <HallOfFameSectionTitle text="5th - 8th places" marginTop="82px" />
                         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
@@ -2679,7 +3337,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                         {renderEssFinalsBracket(record.finals, { archived: true, record })}
 
                         <HallOfFameSectionTitle text="Podium" marginTop="102px" />
-                        {renderHallPodium(podium, <EssTrophy size={ESS_PODIUM_TROPHY_SIZE} style={ESS_PODIUM_TROPHY_STYLE} />)}
+                        {renderHallPodium(podium, <EssTrophy size={EPIC_PODIUM_TROPHY_SIZE} style={EPIC_PODIUM_TROPHY_STYLE} />, null, medalVariantOf(record))}
 
                         <HallOfFameSectionTitle text="5th - 8th places" marginTop="82px" />
                         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
@@ -2876,7 +3534,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                         <div>{renderArchivedPlayoffsBracket(record)}</div>
 
                         <HallOfFameSectionTitle text="Podium" marginTop="102px" />
-                        {renderHallPodium(podium, <PgxTrophy size={PGX_PODIUM_TROPHY_SIZE} style={PGX_PODIUM_TROPHY_STYLE} />)}
+                        {renderHallPodium(podium, <PgxTrophy size={EPIC_PODIUM_TROPHY_SIZE} style={EPIC_PODIUM_TROPHY_STYLE} />, null, medalVariantOf(record))}
 
                         <HallOfFameSectionTitle text="5th - 8th places" marginTop="82px" />
                         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
@@ -3000,7 +3658,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                         {officialRecord && (
                             <div style={{ marginTop: 40 }}>
                                 {renderHallLink(
-                                    `See how the top 32 teams did in Official #${officialRecord.number}`,
+                                    `See how the top 32 teams did in ${officialNameOf(officialRecord.number)} #${officialRecord.number}`,
                                     () => openLinkedHallRecord(officialRecord)
                                 )}
                             </div>
@@ -3074,6 +3732,107 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             );
         }
 
+        if (record.event === "main" && isPemTwinType(record.type)) {
+            const isFivefold = record.type === FIVEFOLD_MASTERS_TYPE_ID;
+            const stage1Groups = record.stage1Groups || {};
+            const groupKeys = isFivefold ? PEM_MAIN_GROUPS : NIGHTFALL_GROUPS;
+            const qualifiedTeamIds = new Set(record.qualifiedTeamIds || []);
+            const qualifierRecord = findPemCounterpartRecord(record, "qualifier");
+            const autoTeams = isFivefold ? (record.teams || []).slice(0, PEM_BIG_STAGE2_AUTO_COUNT) : [];
+            const stage1Teams = isFivefold ? (record.stage1Teams?.length ? record.stage1Teams : (record.teams || []).slice(PEM_BIG_STAGE2_AUTO_COUNT)) : record.teams || [];
+            const podium = record.results || {};
+            const restPlaces = (record.places || []).filter((entry) => entry.place >= 5);
+            const placementColors = { 5: "#40e0d0", 6: "#ba68c8", 7: "#81c784", 8: "#f9e4a1" };
+            const anchor = isFivefold ? "hall-fivefold" : "hall-nightfall";
+            const stage1Group = groupKeys.includes(hallStage1Group) ? hallStage1Group : "A";
+
+            return (
+                <>
+                    {hallHeader}
+                    <div className={css.page_container} style={{ position: "relative", padding: "12vh 6vw 32px" }}>
+                        <button type="button" className={css.gamble_button} onClick={leaveWithMorph} style={{ position: "fixed", top: "7%", left: "2%", zIndex: 21 }}>
+                            Back to Hall of Fame
+                        </button>
+
+                        {classicHallSummary ? (
+                            <div className={css.second_header} data-sticky-anchor={anchor}>
+                                <h2 style={{ fontStyle: "oblique", textTransform: "none" }} className={css.game_title}>
+                                    <span>
+                                        {tournamentLongLabelOf(record.type, record.number, cityOfItem(record))}{" "}
+                                        <span style={getTournamentNumberStyle(getTournamentTheme(record.number))}>#{record.number}</span>
+                                    </span>
+                                </h2>
+                                {renderHallChallengeInfo(record)}
+                            </div>
+                        ) : renderSummaryHero(record, anchor)}
+
+                        <HallOfFameSectionTitle text="Tournament start" />
+                        <div style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "center", width: "max-content" }}>
+                            {isFivefold ? (
+                                <div>
+                                    <h4 className={css.game_title} style={{ fontSize: 22, color: "#999" }}>
+                                        Auto-qualifiers to the Main Bracket
+                                    </h4>
+                                    {renderHallTeamRow(autoTeams)}
+                                </div>
+                            ) : null}
+                            <div>
+                                <h4 className={css.game_title} style={{ fontSize: 22, color: "#999" }}>
+                                    {isFivefold ? "Qualifiers to Stage I" : "All teams"}
+                                </h4>
+                                {renderHallTeamRow(stage1Teams, 38, qualifiedTeamIds)}
+                            </div>
+                        </div>
+
+                        {qualifierRecord && (
+                            <div style={{ marginTop: 20 }}>
+                                {renderHallLink("See how the glowing teams came through the Qualifier", () => openLinkedHallRecord(qualifierRecord, "qualifier-bracket"))}
+                            </div>
+                        )}
+
+                        <div style={{ display: "flex", gap: 64, marginTop: 24, flexWrap: "wrap", justifyContent: "center", alignItems: "flex-start" }}>
+                            {groupKeys.map((group) => (
+                                <div key={group} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+                                    <h4 className={css.game_title} style={{ fontSize: 22, color: "#999" }}>
+                                        Group {group}
+                                    </h4>
+                                    {renderHallTeamRow(stage1Groups[group], 38, qualifiedTeamIds)}
+                                </div>
+                            ))}
+                        </div>
+
+                        <HallOfFameSectionTitle text={isFivefold ? "Stage I" : "Group Stage"} marginTop="64px" />
+                        <div style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center" }}>
+                            <StickyBelow anchor={`[data-sticky-anchor="${anchor}"]`} style={{ width: "calc(100% + 12vw)", margin: "0 -6vw", paddingTop: 6 }}>
+                                <QualifierGroupNav value={stage1Group} onChange={setHallStage1Group} groups={groupKeys} />
+                            </StickyBelow>
+                            {renderPemStage1Bracket(record.stage1?.[stage1Group], { archived: true, record })}
+                        </div>
+
+                        {isFivefold ? (
+                            <>
+                                <HallOfFameSectionTitle text="Main Bracket" marginTop="64px" />
+                                <div style={{ marginTop: 24 }}>{renderPemGroupBracket(record.groupStage?.[FM_GROUP], { archived: true, record })}</div>
+                            </>
+                        ) : (
+                            <>
+                                <HallOfFameSectionTitle text="Playoffs" marginTop="64px" marginBottom="88px" />
+                                <div>{renderArchivedPlayoffsBracket(record)}</div>
+                            </>
+                        )}
+
+                        <HallOfFameSectionTitle text="Podium" marginTop="102px" />
+                        {renderHallPodium(podium, isFivefold ? <FivefoldTrophy size={EPIC_PODIUM_TROPHY_SIZE} style={EPIC_PODIUM_TROPHY_STYLE} /> : <NightfallTrophy size={EPIC_PODIUM_TROPHY_SIZE} style={EPIC_PODIUM_TROPHY_STYLE} />, null, medalVariantOf(record))}
+                        <div style={{ display: "flex", gap: 96, justifyContent: "center", alignItems: "flex-start", marginTop: 48, flexWrap: "wrap" }}>
+                            {restPlaces.map((entry) => renderHallPlaceEntry(entry, placementColors))}
+                        </div>
+
+                        {renderHallManagerModals()}
+                    </div>
+                </>
+            );
+        }
+
         if (record.event === "main" && record.type === PEM_BIG_TYPE_ID) {
             const groups = record.groups || {};
             const stage1Groups = record.stage1Groups || {};
@@ -3123,7 +3882,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                             <div className={css.second_header} data-sticky-anchor="hall-pem-big">
                                 <h2 style={{ fontStyle: "oblique", textTransform: "none" }} className={css.game_title}>
                                     <span>
-                                        {getPemSeriesConfig(record.type).longLabel}{" "}
+                                        {tournamentLongLabelOf(record.type, record.number, cityOfItem(record))}{" "}
                                         <span style={getTournamentNumberStyle(getTournamentTheme(record.number))}>
                                             #{record.number}
                                         </span>
@@ -3190,7 +3949,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                         <div>{renderArchivedPlayoffsBracket(record)}</div>
 
                         <HallOfFameSectionTitle text="Podium" marginTop="102px" />
-                        {renderHallPodium(podium, <PemGoldTrophy style={{ marginLeft: "6px", marginTop: "-52px" }} />)}
+                        {renderHallPodium(podium, <PemGoldTrophy size={EPIC_PODIUM_TROPHY_SIZE} style={SLIM_PODIUM_TROPHY_STYLE} />, null, medalVariantOf(record))}
                         <div style={{ display: "flex", gap: 96, justifyContent: "center", alignItems: "flex-start", marginTop: 48 }}>
                             {restPlaces.map((entry) => renderHallPlaceEntry(entry, placementColors))}
                         </div>
@@ -3235,7 +3994,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                 <h2 style={{ fontStyle: "oblique", textTransform: "none" }} className={css.game_title}>
                                     <span style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
                                         <span>
-                                            Pro Extreme Masters Small Tournament{" "}
+                                            {tournamentLongLabelOf(record.type, record.number, cityOfItem(record))}{" "}
                                             <span style={getTournamentNumberStyle(getTournamentTheme(record.number))}>
                                                 #{record.number}
                                             </span>
@@ -3284,7 +4043,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                         <div>{renderArchivedPlayoffsBracket(record)}</div>
 
                         <HallOfFameSectionTitle text="Podium" marginTop="102px" />
-                        {renderHallPodium(podium, <PemSilverTrophy style={{ marginLeft: "6px", marginTop: "-52px" }} />)}
+                        {renderHallPodium(podium, <PemSilverTrophy size={WIDE_PODIUM_TROPHY_SIZE} style={WIDE_PODIUM_TROPHY_STYLE} />, null, medalVariantOf(record))}
                         <div style={{ display: "flex", gap: 96, justifyContent: "center", alignItems: "flex-start", marginTop: 48 }}>
                             {restPlaces.map((entry) => renderHallPlaceEntry(entry, placementColors))}
                         </div>
@@ -3330,7 +4089,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                         badgeHeight: 36,
                                         label: (
                                             <>
-                                                {openOwner ? `${getTournamentTypeConfig(record.type).label} Open Qualifier` : getPemSeriesConfig(record.type).longLabel}{" "}
+                                                {openOwner ? `${getTournamentTypeConfig(record.type).label} Open Qualifier` : tournamentLongLabelOf(record.type, record.number, cityOfItem(record))}{" "}
                                                 <span style={getTournamentNumberStyle(getTournamentTheme(record.number))}>
                                                     {openOwner ? formatTournamentNumber(record.type, record.number) : `#${record.number}`}
                                                 </span>
@@ -3654,7 +4413,9 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     )}
 
                     <HallOfFameSectionTitle text="Podium" marginTop="102px" />
-                    {renderHallPodium(podium, <OfficialTrophy size={OFFICIAL_PODIUM_TROPHY_SIZE} style={OFFICIAL_PODIUM_TROPHY_STYLE} />, null, true)}
+                    {record.number == null || officialHostOf(record.number).creator
+                        ? renderHallPodium(podium, <OfficialEditionTrophy number={record.number} size={WIDE_PODIUM_TROPHY_SIZE} style={WIDE_PODIUM_TROPHY_STYLE} />, null, medalVariantOf(record))
+                        : renderHallPodium(podium, <OfficialEditionTrophy number={record.number} size={OFFICIAL_HOST_PODIUM_TROPHY_SIZE} style={officialHostPodiumStyle(officialHostOf(record.number).host.id)} />, null, medalVariantOf(record))}
 
                     <HallOfFameSectionTitle text={isThirtyTwoTeamOfficial ? "5th - 8th places" : "5th - 16th places"} marginTop="82px" />
                     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>

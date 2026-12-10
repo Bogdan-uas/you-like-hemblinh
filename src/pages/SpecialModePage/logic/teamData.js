@@ -14,6 +14,7 @@ import {
 } from "./storageKeys.js";
 import { STAT_KEYS, DEFAULT_TEAM_STAT_VALUES } from "./teamStats.js";
 import { regionIndexOfTeam, ewcHomeOf } from "./ewcHomes.js";
+import { isOpsEvent } from "./eventKinds.js";
 
 export const clampMin0 = (n) => Math.max(0, Number.isFinite(n) ? n : 0);
 
@@ -60,7 +61,7 @@ export const buildModalStatsKey = ({ modalContext, currentModalMatch, hallRecord
                             ? `ecl:${modalContext.stage}`
                             : modalContext.type === "skyline"
                             ? `skyline:${modalContext.stage}`
-                            : modalContext.type === "pgxCm" || modalContext.type === "pgxIm" || modalContext.type === "essLq" || modalContext.type === "essCh" || modalContext.type === "essFin" || modalContext.type === "swcSc" || modalContext.type === "swcMain" || modalContext.type === "ewcOq" || modalContext.type === "ewcMain"
+                            : modalContext.type === "pgxCm" || modalContext.type === "pgxIm" || modalContext.type === "essLq" || modalContext.type === "essCh" || modalContext.type === "essFin" || modalContext.type === "swcSc" || modalContext.type === "swcMain" || modalContext.type === "ewcOq" || modalContext.type === "ewcMain" || modalContext.type === "pmsGroups" || modalContext.type === "pmsShowdown" || modalContext.type === "pmsFinal" || modalContext.type === "pmWorld" || isOpsEvent(modalContext.type)
                             ? `${modalContext.type}:${modalContext.stage}`
                             : modalContext.type === "pemStage1"
                                 ? `pemStage1:${modalContext.group}:${modalContext.stage}`
@@ -300,6 +301,13 @@ const RATING_BASED_STAT_RANGES = {
     topSeed: [30, 84],
     streakBreaker: [36, 74],
     unbeatenStreakBreaker: [34, 72],
+    bo1Nerve: [36, 76],
+    marathon: [34, 80],
+    finalPedigree: [0, 70],
+    favNerve: [32, 82],
+    giantHunter: [30, 70],
+    earlyForm: [38, 76],
+    endurance: [34, 78],
 };
 
 const RATING_BASED_POINTS_WEIGHT = 0.75;
@@ -349,7 +357,20 @@ export const saveRatingBasedStatsTeamIds = (ids) => {
     }
 };
 
-export const TROPHY_WEIGHTS = { wins: 100, ewcWins: 90, pemBigWins: 70, gplWins: 70, pbsWins: 60, tier1Wins: 50, pgxWins: 50, essWins: 45, swcWins: 40, tier15Wins: 30, tier2Wins: 15 };
+export const PLACEMENT_COLORS = {
+    1: "gold",
+    2: "silver",
+    3: "#cd7f32",
+    4: "#4fc3f7",
+    5: "#40e0d0",
+    6: "#ba68c8",
+    7: "#ff5e2d",
+    8: "#81c784",
+    9: "#f9e4a1",
+    10: "#b0bec5",
+};
+
+export const TROPHY_WEIGHTS = { wins: 100, ewcWins: 90, pmWorldWins: 85, pemBigWins: 70, fivefoldWins: 70, nightfallWins: 50, clashWins: 50, northlightWins: 50, lotusWins: 50, pmsFinalWins: 50, gplWins: 70, pbsWins: 60, tier1Wins: 50, pgxWins: 50, essWins: 45, eloClashWins: 45, compassWins: 45, swcWins: 40, fortuneWins: 40, islandWins: 40, tier15Wins: 30, tier2Wins: 15 };
 export const SECOND_PLACE_WEIGHTS = { seconds: 50, ewcSeconds: 35, tier1Seconds: 30, tier15Seconds: 15, tier2Seconds: 8 };
 export const THIRD_PLACE_WEIGHTS = { thirds: 30, ewcThirds: 21, tier1Thirds: 18, tier15Thirds: 9, tier2Thirds: 5 };
 
@@ -375,7 +396,7 @@ export const sortLeaderboardTeams = (teams, { mode, ratings, placings, stats }) 
     teams.forEach((t) => {
         const p = placings?.[t.id];
         switch (mode) {
-            case "trophies": primaryById[t.id] = [weightedPlacings(p, TROPHY_WEIGHTS), p?.wins ?? 0, p?.ewcWins ?? 0, (p?.pemBigWins ?? 0) + (p?.gplWins ?? 0), p?.pbsWins ?? 0, (p?.tier1Wins ?? 0) + (p?.pgxWins ?? 0), p?.essWins ?? 0, p?.swcWins ?? 0, p?.tier15Wins ?? 0, p?.tier2Wins ?? 0]; break;
+            case "trophies": primaryById[t.id] = [weightedPlacings(p, TROPHY_WEIGHTS), p?.wins ?? 0, p?.ewcWins ?? 0, p?.pmWorldWins ?? 0, (p?.pemBigWins ?? 0) + (p?.fivefoldWins ?? 0) + (p?.gplWins ?? 0), p?.pbsWins ?? 0, (p?.tier1Wins ?? 0) + (p?.nightfallWins ?? 0) + (p?.clashWins ?? 0) + (p?.northlightWins ?? 0) + (p?.lotusWins ?? 0) + (p?.pgxWins ?? 0) + (p?.pmsFinalWins ?? 0), (p?.essWins ?? 0) + (p?.eloClashWins ?? 0) + (p?.compassWins ?? 0), (p?.swcWins ?? 0) + (p?.fortuneWins ?? 0) + (p?.islandWins ?? 0), p?.tier15Wins ?? 0, p?.tier2Wins ?? 0]; break;
             case "seconds": primaryById[t.id] = [weightedPlacings(p, SECOND_PLACE_WEIGHTS), p?.seconds ?? 0, p?.ewcSeconds ?? 0, p?.tier1Seconds ?? 0, p?.tier15Seconds ?? 0, p?.tier2Seconds ?? 0, totalSecondPlaces(p)]; break;
             case "thirds": primaryById[t.id] = [weightedPlacings(p, THIRD_PLACE_WEIGHTS), p?.thirds ?? 0, p?.ewcThirds ?? 0, p?.tier1Thirds ?? 0, p?.tier15Thirds ?? 0, p?.tier2Thirds ?? 0, totalThirdPlaces(p)]; break;
             case "stats": primaryById[t.id] = getTeamStatPoints(stats?.[t.id]); break;

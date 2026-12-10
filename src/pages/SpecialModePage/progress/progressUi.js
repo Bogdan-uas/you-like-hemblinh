@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useMotionValueEvent } from "framer-motion";
 import Lenis from "lenis";
 import {
+    FaArrowRotateLeft,
     FaArrowTrendUp,
     FaArrowUpWideShort,
     FaAward,
@@ -19,6 +20,7 @@ import {
     FaCalendarCheck,
     FaCalendarDay,
     FaCalendarDays,
+    FaCalendarPlus,
     FaCalendarWeek,
     FaCamera,
     FaChartLine,
@@ -28,7 +30,10 @@ import {
     FaCircleCheck,
     FaCircleDot,
     FaCircleHalfStroke,
+    FaCircleNodes,
+    FaClapperboard,
     FaClock,
+    FaCloudBolt,
     FaCloudRain,
     FaClover,
     FaCoins,
@@ -39,6 +44,7 @@ import {
     FaDoorClosed,
     FaDoorOpen,
     FaDragon,
+    FaEarthAmericas,
     FaEarthEurope,
     FaEye,
     FaFaceSadTear,
@@ -66,6 +72,7 @@ import {
     FaHourglassEnd,
     FaHourglassHalf,
     FaInfinity,
+    FaKey,
     FaLandmark,
     FaLandmarkDome,
     FaLayerGroup,
@@ -80,6 +87,7 @@ import {
     FaMoon,
     FaMountain,
     FaMountainSun,
+    FaPeopleGroup,
     FaPersonRunning,
     FaRankingStar,
     FaRegCircle,
@@ -105,21 +113,29 @@ import {
     FaStopwatch,
     FaSun,
     FaTableList,
+    FaTicket,
+    FaTornado,
     FaTrophy,
     FaUmbrella,
-    FaUserTie,
     FaUsers,
+    FaUserTie,
     FaWandMagicSparkles,
     FaWind,
-    FaTornado,
-    FaKey,
-    FaEarthAmericas,
-    FaCloudBolt,
+    FaRotateRight,
+    FaCertificate,
+    FaEnvelopeOpenText,
+    FaGhost,
+    FaQuestion,
 } from "react-icons/fa6";
-import { ONE_TIME_LOOK, TIERS, anniversaryRank, levelInfo } from "./progressConfig.js";
+import { ONE_TIME_LOOK, TIERS, anniversaryRank, dailyWarmUpXp, levelInfo, achievementById } from "./progressConfig.js";
+import { perksOf } from "./skillTree.js";
+import { dailyStreakStatus } from "./progressEngine.js";
+import { useProgress } from "./progressStore.js";
 import { getAnniversaryTheme } from "../logic/winnersAndPickem.js";
 
 export const ACHIEVEMENT_ICONS = {
+    beyondTheVeil: FaGhost,
+    hiddenSecret: FaQuestion,
     regular: FaFlagCheckered,
     hallOfFamer: FaLandmark,
     globetrotter: FaEarthEurope,
@@ -233,11 +249,48 @@ export const ACHIEVEMENT_ICONS = {
     circuitMaster: FaRoute,
     legendaryCollector: FaInfinity,
     fullyInsured: FaUmbrella,
+    seasonVeteran: FaCalendarCheck,
+    onTheCalendar: FaCalendarPlus,
+    curtainRaiser: FaTicket,
+    everyOtherYear: FaEarthAmericas,
+    crowned: FaCrown,
+    winningSeason: FaChartLine,
+    grandFinale: FaClapperboard,
+    seasonHaul: FaSackDollar,
+    seasonTicket: FaListCheck,
+    seasonForm: FaCircleNodes,
+    openingNight: FaDoorOpen,
+    strongFinish: FaFlagCheckered,
+    turnaround: FaArrowRotateLeft,
+    doubleCrown: FaChessQueen,
+    splitCrowns: FaScaleBalanced,
+    dominantForce: FaHandFist,
+    titleDefence: FaRepeat,
+    spreadTheWealth: FaPeopleGroup,
+    consistency: FaMedal,
+    cleanSheet: FaShieldHalved,
+    perfectSeason: FaGem,
+    calledIt: FaHatWizard,
+    era: FaLandmarkDome,
+    premierGroups: FaLayerGroup,
+    premierShowdown: FaRotateRight,
+    premierFinal: FaTrophy,
+    premierWorld: FaGlobe,
+    premierSeason: FaRoute,
+    backFromTheBrink: FaStairs,
+    premierDouble: FaCertificate,
+    openInvitation: FaEnvelopeOpenText,
+    dailyRitual: FaCalendarCheck,
+    busyDay: FaPersonRunning,
+    dayOff: FaUmbrella,
 };
 
 export const formatXp = (value) => Math.round(value || 0).toLocaleString("en-US");
 
 const FX_PALETTES = [
+    { min: 10000, colors: ["#ffffff", "#ffd1f7", "#a8f0ff", "#fff3b0", "#c9b8ff", "#1a1033"], glow: "#f4e9ff", spark: "#ffffff" },
+    { min: 5000, colors: ["#e8f0ff", "#7a9cff", "#3b2bd6", "#ff5ec8", "#14093d"], glow: "#7a6cff", spark: "#e6e9ff" },
+    { min: 2500, colors: ["#d8fff1", "#3dffb4", "#14c2a3", "#2a7bd6", "#7a3bd6"], glow: "#33f0c0", spark: "#e6fff7" },
     { min: 1000, colors: ["#fff1a0", "#ffcf1a", "#ffe98a", "#3fd8ff", "#d4a017"], glow: "#ffcc33", spark: "#fff3a6" },
     { min: 500, colors: ["#ff3b3b", "#ff9f1a", "#ffe600", "#2ee66b", "#1ab8ff", "#9b4dff", "#ff2d95"], glow: "#ff6ad5", spark: "#ffffff" },
     { min: 250, colors: ["#e2b8ff", "#c77dff", "#9d4edd", "#5a189a"], glow: "#b56cff", spark: "#f1dcff" },
@@ -278,6 +331,10 @@ export const levelFx = (level) => {
 };
 
 export const levelNumberStyle = (level) => levelFx(level).text ?? undefined;
+
+export const SECRET_LOOK = { key: "secret", label: "Secret", color: "#2a2b38", light: "#b9c2ea", dark: "#06060a" };
+
+export const achievementLook = (id, tierIndex) => (achievementById[id]?.secret ? SECRET_LOOK : tierLook(tierIndex));
 
 export const tierLook = (tierIndex) => (tierIndex == null || tierIndex < 0 ? ONE_TIME_LOOK : TIERS[tierIndex]);
 
@@ -350,3 +407,29 @@ const TASK_POP_HOLD_MS = [1650, 2000, 2450, 3200];
 export const taskTierOf = (task) => TASK_CAT_TIER[task?.cat] ?? 0;
 export const taskDiffOf = (task) => TASK_DIFF_INDEX[task?.difficultyKey ?? String(task?.difficulty ?? "").toLowerCase()] ?? 1;
 export const taskPopHoldMs = (task) => TASK_POP_HOLD_MS[taskTierOf(task)] + taskDiffOf(task) * 150;
+
+export const useMinuteTick = () => {
+    const [now, setNow] = useState(() => Date.now());
+    useEffect(() => {
+        const timer = setInterval(() => setNow(Date.now()), 60000);
+        return () => clearInterval(timer);
+    }, []);
+    return now;
+};
+
+const dailyStreakTitle = (status) => {
+    if (status.today) return `Daily streak: ${status.streak} ${status.streak === 1 ? "day" : "days"} · today's warm-up is done`;
+    if (status.streak > 0) {
+        const rest = status.rests ? ` (${status.rests} ${status.rests === 1 ? "Rest day" : "Rest days"} will keep it alive)` : "";
+        return `Daily streak: ${status.streak} ${status.streak === 1 ? "day" : "days"} · play a series today to make it ${status.next}${rest} (+${formatXp(dailyWarmUpXp(status.next))} XP warm-up)`;
+    }
+    return `No daily streak right now · play a series today to start one (+${formatXp(dailyWarmUpXp(1))} XP warm-up)`;
+};
+
+export const useDailyStreakTitle = () => {
+    const { progress } = useProgress();
+    const now = useMinuteTick();
+    if (!progress.stats.lastDay) return "";
+    const perks = perksOf(progress);
+    return dailyStreakTitle(dailyStreakStatus(progress.stats, perks, now));
+};

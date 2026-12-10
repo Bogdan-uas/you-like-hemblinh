@@ -56,6 +56,14 @@ export const PGX_CITIES = [
     "Melbourne", "Sydney", "Brisbane", "Perth",
 ];
 
+export const rememberPgxCity = (city) => {
+    try {
+        localStorage.setItem(PGX_LAST_CITY_LS_KEY, city);
+    } catch {
+        return;
+    }
+};
+
 export const pickPgxCity = () => {
     let previousCity = null;
     try {

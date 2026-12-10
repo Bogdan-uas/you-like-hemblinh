@@ -3,13 +3,19 @@ import toastLib from "react-hot-toast";
 let commentaryMuted = false;
 let seriesToastMode = false;
 let seriesHud = null;
-const LOWER_THIRD_HUDS = new Set(["pem", "gpl", "pbs", "pgx", "cst", "ess", "gcc", "swc", "ewc"]);
+const LOWER_THIRD_HUDS = new Set(["pem", "gpl", "pbs", "pgx", "cst", "ess", "gcc", "swc", "ewc", "faceoff", "lotus", "nightfall", "fortune", "compass", "island"]);
 
 const HUD_TOAST_POSITION = {
     pem: "bottom-center",
     gpl: "bottom-center",
     gcc: "bottom-center",
     cst: "bottom-center",
+    faceoff: "bottom-center",
+    lotus: "bottom-center",
+    nightfall: "bottom-center",
+    fortune: "bottom-center",
+    compass: "bottom-center",
+    island: "bottom-center",
     pbs: "bottom-right",
     ess: "bottom-right",
     swc: "bottom-right",

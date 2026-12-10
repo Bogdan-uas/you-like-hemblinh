@@ -2,9 +2,10 @@ import { decodeMiniRounds } from "./series.js";
 import { hallRecordTime } from "./hallOfFameDb.js";
 import { matchTitleOf, matchSmallLabelOf } from "./matchLabels.js";
 import { recordName, recordTier, overtimeBlocks } from "../progress/progressEngine.js";
-import { PEM_BIG_TYPE_ID } from "./tournamentTypes.jsx";
+import { PEM_BIG_TYPE_ID, FIVEFOLD_MASTERS_TYPE_ID } from "./tournamentTypes.jsx";
 import { comebackSizeOf, wonSetFromBehind } from "./comebacks.js";
 import { COMEBACK } from "./statEffects.js";
+import { OPS_EVENTS, isOpsEvent } from "./eventKinds.js";
 import { BASE_ROUNDS_TO_WIN, OT_ROUNDS_TO_WIN } from "./gameConstants.js";
 
 const SET_COMEBACK_RULE = {
@@ -129,6 +130,30 @@ const collectFrom = (src, push) => {
         arraysOf(src.ewcOq.knockout).forEach(([stage, items]) => list(items, (m) => ({ type: "ewcOq", section: "knockout", stage: m.stage ?? stage, group: "K" })));
     }
 
+    if (src.pmsGroups) {
+        Object.entries(src.pmsGroups.groups || {}).forEach(([group, holder]) =>
+            arraysOf(holder).forEach(([stage, items]) => list(items, (m) => ({ type: "pmsGroups", section: "groups", stage: m.stage ?? stage, group: m.group ?? group }))),
+        );
+        arraysOf(src.pmsGroups.qualification).forEach(([stage, items]) => list(items, (m) => ({ type: "pmsGroups", section: "qualification", stage: m.stage ?? stage, group: "Q" })));
+    }
+    if (src.pmsShowdown) {
+        arraysOf(src.pmsShowdown.bracket).forEach(([stage, items]) => list(items, (m) => ({ type: "pmsShowdown", section: "bracket", stage: m.stage ?? stage, group: "S" })));
+    }
+    Object.entries(OPS_EVENTS).forEach(([type, info]) => {
+        if (!src[type]) return;
+        info.holdersOf(src[type]).forEach(({ section, group, holder }) => {
+            if (!holder) return;
+            arraysOf(holder).forEach(([stage, items]) => list(items, (m) => ({ type, section, stage: m.stage ?? stage, group: m.group ?? group })));
+        });
+    });
+    ["pmsFinal", "pmWorld"].forEach((type) => {
+        if (!src[type]) return;
+        Object.entries(src[type].groups || {}).forEach(([group, holder]) =>
+            arraysOf(holder).forEach(([stage, items]) => list(items, (m) => ({ type, section: "groups", stage: m.stage ?? stage, group: m.group ?? group }))),
+        );
+        arraysOf(src[type].playoffs).forEach(([stage, items]) => list(items, (m) => ({ type, section: "playoffs", stage: m.stage ?? stage, group: "P" })));
+    });
+
     if (src.ewcMain) {
         Object.entries(src.ewcMain.groups || {}).forEach(([group, holder]) =>
             arraysOf(holder).forEach(([stage, items]) => list(items, (m) => ({ type: "ewcMain", section: "groups", stage: m.stage ?? stage, group: m.group ?? group }))),
@@ -154,12 +179,16 @@ const hallSourceOf = (record) => {
     if (event === "swcSc") return { swcSc: record.chase };
     if (event === "swc") return { swcMain: record.main };
     if (event === "ewcOq") return { ewcOq: record.openQualifier };
+    if (event === "pmsGroups") return { pmsGroups: record.groupsEvent };
+    if (event === "pmsShowdown") return { pmsShowdown: record.showdownEvent };
+    if (event === "pmsFinal" || event === "pmWorld") return { [event]: record.finalsEvent };
+    if (isOpsEvent(event)) return { [event]: record.eventState };
     if (event === "ewc") return { ewcMain: record.main };
     if (event === "pbs") return { playoffs: record.playoffs };
     return base;
 };
 
-const makeEntry = ({ match, idx, ctx, source, record = null, order, fallbackTime, isPemBig }) => {
+const makeEntry = ({ match, idx, ctx, source, record = null, order, fallbackTime, isPemBig, pemType = null }) => {
     const playedAt = playedAtOf(match);
     return {
         key: `${source}:${record?.id ?? "live"}:${ctx.type}:${ctx.stageKey ?? ""}:${ctx.net ?? ""}:${ctx.group ?? ""}:${ctx.stage ?? ""}:${ctx.matchday ?? ""}:${match.id ?? idx}:${idx}`,
@@ -173,7 +202,7 @@ const makeEntry = ({ match, idx, ctx, source, record = null, order, fallbackTime
         eventName: record ? recordName(record) : null,
         tier: record ? recordTier(record) : null,
         stageTitle: matchTitleOf(ctx),
-        stageCaption: matchSmallLabelOf(ctx, isPemBig),
+        stageCaption: matchSmallLabelOf(ctx, isPemBig, pemType),
         signature: matchSignature(match),
     };
 };
@@ -182,22 +211,22 @@ export const buildHallEntries = (hallOfFame) => {
     const entries = [];
     (hallOfFame || []).forEach((record) => {
         if (!record) return;
-        const isPemBig = record.event === "main" && record.type === PEM_BIG_TYPE_ID;
+        const isPemBig = record.event === "main" && (record.type === PEM_BIG_TYPE_ID || record.type === FIVEFOLD_MASTERS_TYPE_ID);
         const recordTime = hallRecordTime(record);
         const local = [];
         collectFrom(hallSourceOf(record), (match, idx, ctx) => local.push({ match, idx, ctx }));
         local.forEach(({ match, idx, ctx }, i) =>
-            entries.push(makeEntry({ match, idx, ctx, source: "hall", record, order: i, fallbackTime: recordTime - (local.length - i) * 1000, isPemBig })),
+            entries.push(makeEntry({ match, idx, ctx, source: "hall", record, order: i, fallbackTime: recordTime - (local.length - i) * 1000, isPemBig, pemType: record.type ?? null })),
         );
     });
     return entries;
 };
 
-export const buildLiveEntries = (live, { isPemBig = false } = {}) => {
+export const buildLiveEntries = (live, { isPemBig = false, pemType = null } = {}) => {
     const local = [];
     collectFrom(live || {}, (match, idx, ctx) => local.push({ match, idx, ctx }));
     const now = Date.now();
-    return local.map(({ match, idx, ctx }, i) => makeEntry({ match, idx, ctx, source: "live", order: i, fallbackTime: now - (local.length - i) * 1000, isPemBig }));
+    return local.map(({ match, idx, ctx }, i) => makeEntry({ match, idx, ctx, source: "live", order: i, fallbackTime: now - (local.length - i) * 1000, isPemBig, pemType }));
 };
 
 const pushTo = (map, id, entry) => {

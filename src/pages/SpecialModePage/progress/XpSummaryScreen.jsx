@@ -10,8 +10,11 @@ import { TASK_LOOKS, formatXp, useScreenLenis } from "./progressUi.js";
 import { FaCheck } from "react-icons/fa6";
 import { useSpecialModeSettings } from "../logic/settings.js";
 import { barTargetOf, centerOf, flyToken, playLevelUp, tweenXp } from "./progressMotion.js";
+import { WinConfetti } from "./Cosmetics.jsx";
+import { summaryClassOf, useWorn } from "./cosmeticLooks.js";
+import { SceneDecor } from "./Showcase.jsx";
 
-const EVENT_SOURCES = new Set(["finish", "pickemWon", "margin", "champion", "perfectRound"]);
+const EVENT_SOURCES = new Set(["finish", "pickemWon", "margin", "champion", "perfectRound", "sharpEye"]);
 
 const momentsOf = (gains) => {
     const moments = [];
@@ -25,7 +28,7 @@ const momentsOf = (gains) => {
         }
         moments.push({
             key,
-            title: gain.source === "achievement" ? gain.label : gain.source === "task" ? `${TASK_LOOKS[gain.task?.cat]?.title.replace(" tasks", "") ?? ""} task · ${gain.label}` : key === "event" ? "Tournament results" : key === "boost" ? "Achievement boost" : gain.detail || gain.label,
+            title: gain.source === "achievement" ? gain.label : gain.source === "task" ? `${TASK_LOOKS[gain.task?.cat]?.title.replace(" tasks", "") ?? ""} task · ${gain.label}` : key === "event" ? "Tournament results" : key === "boost" ? "Collector's Eye" : gain.detail || gain.label,
             gains: [gain],
             xp: gain.xp,
             unlock: gain.unlock ?? null,
@@ -110,9 +113,14 @@ export function XpSummaryScreen({ mode, data, replay = false }) {
 
     const close = () => (isCatchUp ? progressCloseCatchUp() : progressCloseSummary());
     const total = endXp - startXp;
+    const worn = useWorn();
+    const confetti = worn.confetti;
+    const winRow = rows.findIndex((row) => row.gains.some((gain) => gain.source === "pickemWon"));
+    const showConfetti = !!confetti && winRow >= 0 && (active >= winRow || done);
 
     return (
-        <motion.div ref={wrapperRef} className={css.screen} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
+        <motion.div ref={wrapperRef} className={`${css.screen} ${summaryClassOf(worn.summary)}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
+            <SceneDecor category="summary" kind={worn.summary} fixed />
             <div ref={contentRef} className={css.screen_inner} style={{ paddingTop: 36 }}>
                 <div className={css.summary_head}>
                     <span className={css.ach_kicker}>{isCatchUp ? "Level progression" : "Level progress"}</span>
@@ -216,6 +224,7 @@ export function XpSummaryScreen({ mode, data, replay = false }) {
                     </button>
                 </div>
             </div>
+            {showConfetti ? <WinConfetti kind={confetti} /> : null}
         </motion.div>
     );
 }

@@ -1,4 +1,5 @@
 import { LONG_SHOT_CHANCE, STREAK_STEP, UPSET_CHANCE } from "./progressConfig.js";
+import { perksOf } from "./skillTree.js";
 
 export const TASK_CATEGORIES = [
     { key: "daily", label: "Daily", count: [3, 3], rerolls: 1, rerollPeriod: "day", once: false },
@@ -77,6 +78,16 @@ const METRICS = {
     eventSeries: (f) => (event(f) ? f.eventSeries : 0),
     eventCorrect: (f) => (event(f) ? f.eventCorrect : 0),
     pickemTier1: (f) => (event(f) && f.pickemWon && (f.tier === "tier1" || f.tier === "official") ? 1 : 0),
+    seasonEvent: (f) => (event(f) && f.seasonFinal ? 1 : 0),
+    seasonPickem: (f) => (event(f) && f.seasonFinal && f.pickemWon ? 1 : 0),
+    seasonChampion: (f) => (event(f) && f.seasonFinal && f.champion ? 1 : 0),
+    seasonOpener: (f) => (event(f) && f.seasonOpener ? 1 : 0),
+    seasonOpenerPickem: (f) => (event(f) && f.seasonOpener && f.pickemWon ? 1 : 0),
+    seasonComplete: (f) => (event(f) && f.seasonComplete ? 1 : 0),
+    seasonFinaleChampion: (f) => (event(f) && f.seasonComplete && f.champion ? 1 : 0),
+    seasonFinalePickem: (f) => (event(f) && f.seasonComplete && f.pickemWon ? 1 : 0),
+    seasonStreak: (f) => (event(f) && f.seasonFinal ? f.seasonStreak : 0),
+    seasonPoints: (f) => (event(f) && f.seasonFinal ? f.eventPoints : 0),
     xp: (f) => f.xp,
     achSteps: (f) => f.achSteps,
     levelUps: (f) => f.levelUps,
@@ -119,8 +130,8 @@ export const TASK_TEMPLATES = [
     T("blowout", "blowout", "sum", (n) => `Play ${n} ${s(n, "set")}, which are won by 8 rounds or more`, { daily: [2, 4, 6], weekly: [10, 18], monthly: [40, 60], crazy: [120, 180] }),
     T("insured", "insured", "sum", (n) => `Use the Pick'em Insurance ${n} ${s(n, "time")}`, { daily: [1, 2], weekly: [2, 3], monthly: [6, 10], crazy: [25, 35] }),
     T("insPaid", "insPaid", "sum", (n) => `Get points back from the Pick'em Insurance ${n} ${s(n, "time")}`, { weekly: [1, 2], monthly: [3, 5], crazy: [12, 18] }),
-    T("bonus", "bonus", "sum", (n) => `Activate your chosen level bonus ${n} ${s(n, "time")}`, { daily: [1, 2, 3], weekly: [4, 7], monthly: [15, 25], crazy: [50, 80] }),
-    T("bonusPts", "bonusPts", "sum", (n) => `Earn ${n} bonus Pick'em ${s(n, "point")} from level bonuses`, { daily: [1, 2, 3], weekly: [5, 8], monthly: [15, 25], crazy: [50, 80] }),
+    T("bonus", "bonus", "sum", (n) => `Activate your chosen bonus skill ${n} ${s(n, "time")}`, { daily: [1, 2, 3], weekly: [4, 7], monthly: [15, 25], crazy: [50, 80] }),
+    T("bonusPts", "bonusPts", "sum", (n) => `Earn ${n} bonus Pick'em ${s(n, "point")} from bonus skills`, { daily: [1, 2, 3], weekly: [5, 8], monthly: [15, 25], crazy: [50, 80] }),
     T("streak", "streak", "max", (n) => `Reach a pick streak of ${n}`, { daily: [3, 4, STREAK_STEP], weekly: [6, 8], monthly: [10, 12], crazy: [20, 25] }),
     T("xp", "xp", "sum", (n) => `Earn ${fmt(n)} XP from series, tournaments and achievements`, { daily: [300, 600, 1000, 1500], weekly: [3000, 5000], monthly: [15000, 25000], crazy: [60000, 90000] }),
     T("otSingle", "ot", "single", (n) => `Play ${n} Overtimes in a single series`, { daily: [2], weekly: [3], monthly: [4, 5], crazy: [8, 10] }),
@@ -142,6 +153,16 @@ export const TASK_TEMPLATES = [
     T("eventPoints", "eventPoints", "single", (n) => `Earn ${n} Pick'em points in a single tournament`, { weekly: [60, 90], monthly: [120, 180], crazy: [300, 400] }),
     T("eventSeries", "eventSeries", "single", (n) => `Play ${n} series in a single tournament`, { daily: [8], weekly: [15, 25], monthly: [40], crazy: [70] }),
     T("eventCorrect", "eventCorrect", "single", (n) => `Pick ${n} winners in a single tournament`, { daily: [5], weekly: [12, 20], monthly: [30], crazy: [50, 60] }),
+    T("seasonEvent", "seasonEvent", "sum", (n) => `Finish ${n} Season ${s(n, "event")}`, { daily: [1], weekly: [2, 3, 4], monthly: [6, 9], crazy: [18, 27] }),
+    T("seasonPickem", "seasonPickem", "sum", (n) => `Win the Pick'em challenge of ${n} Season ${s(n, "event")}`, { daily: [1], weekly: [1, 2, 3], monthly: [4, 6], crazy: [12, 18] }),
+    T("seasonChampion", "seasonChampion", "sum", (n) => `Guess the champion of ${n} Season ${s(n, "event")}`, { daily: [1], weekly: [1, 2], monthly: [3, 5], crazy: [9, 14] }),
+    T("seasonOpener", "seasonOpener", "sum", (n) => `Finish ${n} Season ${s(n, "opener")}`, { monthly: [1], crazy: [2, 3] }),
+    T("seasonOpenerPickem", "seasonOpenerPickem", "sum", (n) => `Win the Pick'em challenge of ${n} Season ${s(n, "opener")}`, { monthly: [1], crazy: [2] }),
+    T("seasonComplete", "seasonComplete", "sum", (n) => `Complete ${n} ${s(n, "Season")} (finish its Official)`, { monthly: [1], crazy: [2, 3] }),
+    T("seasonFinalePickem", "seasonFinalePickem", "sum", (n) => `Win the Pick'em challenge of ${n} Season ${s(n, "finale")}`, { monthly: [1], crazy: [2] }),
+    T("seasonFinaleChampion", "seasonFinaleChampion", "sum", (n) => `Guess the champion of ${n} Season ${s(n, "finale")}`, { monthly: [1], crazy: [2] }),
+    T("seasonStreak", "seasonStreak", "max", (n) => `Win the Pick'em challenges of ${n} Season events in a row`, { weekly: [2], monthly: [3, 4], crazy: [6, 8] }),
+    T("seasonPoints", "seasonPoints", "sum", (n) => `Earn ${fmt(n)} Pick'em points in Season events (their main events)`, { daily: [40, 80], weekly: [100, 200], monthly: [400, 700], crazy: [1500, 2500] }),
     T("achSteps", "achSteps", "sum", (n) => `Reach ${n} new achievement ${s(n, "step")}`, { daily: [1, 2], weekly: [2, 4], monthly: [6, 10], crazy: [25, 35] }),
     T("levelUps", "levelUps", "sum", (n) => `Gain ${n} ${s(n, "level")}`, { daily: [1, 2], weekly: [2, 3], monthly: [4, 6], crazy: [12, 18] }),
 ];
@@ -239,26 +260,38 @@ export const ensureTasks = (state, now = Date.now()) => {
             }
         }
     });
+    const daily = next.daily;
+    if (daily && daily.list.length === 3 && perksOf(state).extraDaily) {
+        const used = new Set(daily.list.map((t) => t.template));
+        next.daily = { ...daily, list: [...daily.list, makeTask("daily", pickFrom("daily", used))] };
+        changed = true;
+    }
     return changed ? { ...state, tasks: next } : state;
 };
 
-export const rerollsLeft = (tasks, cat) => {
+export const rerollAllowance = (cat, extra = 0) => {
     const def = TASK_CATEGORIES.find((c) => c.key === cat);
-    if (!def?.rerolls || !tasks?.[cat]) return 0;
-    return Math.max(0, def.rerolls - (tasks[cat].rerollsUsed ?? 0));
+    return def?.rerolls ? def.rerolls + Math.max(0, extra || 0) : 0;
 };
 
-export const canReroll = (tasks, cat, task) => {
+export const rerollsLeft = (tasks, cat, extra = 0) => {
+    const allowance = rerollAllowance(cat, extra);
+    if (!allowance || !tasks?.[cat]) return 0;
+    return Math.max(0, allowance - (tasks[cat].rerollsUsed ?? 0));
+};
+
+export const canReroll = (tasks, cat, task, extra = 0) => {
     const def = TASK_CATEGORIES.find((c) => c.key === cat);
     if (!def?.rerolls || task.done) return false;
     if (def.once && task.rerolled) return false;
-    return rerollsLeft(tasks, cat) > 0;
+    return rerollsLeft(tasks, cat, extra) > 0;
 };
 
 export const rerollTask = (state, cat, taskUid) => {
     const group = state.tasks?.[cat];
     const task = group?.list.find((t) => t.uid === taskUid);
-    if (!task || !canReroll(state.tasks, cat, task)) return state;
+    const extra = perksOf(state).taskRerolls;
+    if (!task || !canReroll(state.tasks, cat, task, extra)) return state;
     const exclude = new Set(group.list.map((t) => t.template));
     const fresh = { ...makeTask(cat, pickFrom(cat, exclude)), rerolled: true };
     return {
@@ -289,7 +322,7 @@ export const applyTaskRun = (state, facts) => {
             touched = true;
             if (progress < task.target) return { ...task, progress };
             const info = taskInfo(task);
-            const boost = facts.taskBoost ?? 0;
+            const boost = (facts.taskBoost ?? 0) + (facts.taskFocus === key ? 100 : 0);
             const earned = boostedTaskXp(info.xp, boost);
             gains.push({
                 id: `task-${Date.now().toString(36)}-${(gainCounter++).toString(36)}`,

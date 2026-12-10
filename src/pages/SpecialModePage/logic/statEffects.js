@@ -1,11 +1,23 @@
 import { expectedScore } from "./ratings.js";
 import { DEFAULT_TEAM_STAT_VALUES, clampStat } from "./teamStats.js";
+import { fatiguePenalty } from "./fatigue.js";
 
-const ROLL_GAP_CAP = 0.2;
+const ROLL_GAP_MAX = 0.11;
+const ROLL_GAP_SOFTNESS = 0.17;
+
+export const softRollGap = (rawGap) => ROLL_GAP_MAX * Math.tanh((Number(rawGap) || 0) / ROLL_GAP_SOFTNESS);
 
 export const splitRollEdge = (leftBonus, rightBonus) => {
-    const gap = Math.max(-ROLL_GAP_CAP, Math.min(ROLL_GAP_CAP, (leftBonus || 0) - (rightBonus || 0)));
+    const gap = softRollGap((leftBonus || 0) - (rightBonus || 0));
     return { left: gap / 2, right: -gap / 2 };
+};
+
+const STAT_GAIN_FADE = 0.7;
+
+export const statGainScale = (value, max = 100) => {
+    if (!(max > 0) || max !== 100) return 1;
+    const share = Math.max(0, Math.min(1, (Number(value) || 0) / max));
+    return 1 - STAT_GAIN_FADE * share * share;
 };
 
 const clutchRollEffect = (value) => ((value - 50) / 50) * 0.08;
@@ -60,7 +72,10 @@ const unbeatenNerveRollEffect = (value, active) => {
     return ((value - 50) / 50) * 0.05;
 };
 
-const battleTestedRollEffect = (value) => (value / 100) * 0.05;
+export const BATTLE_EFFECT_FULL_XP = 12;
+
+const battleTestedRollEffect = (value, experience) =>
+    (value / 100) * 0.05 * Math.max(0, Math.min(1, (Number(experience) || 0) / BATTLE_EFFECT_FULL_XP));
 
 const topSeedRollEffect = (value, active) => {
     if (!active) return 0;
@@ -76,6 +91,10 @@ const unbeatenStreakBreakerRollEffect = (value, active) => {
     if (!active) return 0;
     return ((value - 50) / 50) * 0.05;
 };
+
+const swingEffect = (value, active, scale) => (active ? ((value - 50) / 50) * scale : 0);
+
+const finalPedigreeRollEffect = (value, active) => (active ? (value / 100) * 0.06 : 0);
 
 const UNBEATEN_BREAKER_STREAK_CAP = 14;
 
@@ -97,8 +116,8 @@ export const ratingRollEdge = (ownRating, oppRating) => {
 };
 
 export const computeRollBonus = (side, rawRoll, ctx) => {
-    const stat = { ...DEFAULT_TEAM_STAT_VALUES, ...(ctx.liveStats?.[side] ?? {}) };
     const matchCtx = ctx.matchCtx;
+    const stat = { ...DEFAULT_TEAM_STAT_VALUES, ...(ctx.liveStats?.[side] ?? {}) };
     const active = matchCtx?.active?.[side] ?? {};
     const foe = otherSide(side);
 
@@ -119,17 +138,25 @@ export const computeRollBonus = (side, rawRoll, ctx) => {
     bonus += finisherRollEffect(stat.finisher, ctx.finisherActive);
     bonus += elimNerveRollEffect(stat.elimNerve, !!active.elimNerve);
     bonus += unbeatenNerveRollEffect(stat.unbeatenNerve, !!active.unbeatenNerve);
-    bonus += battleTestedRollEffect(stat.battleTested);
+    bonus += battleTestedRollEffect(stat.battleTested, stat.battleXp);
     bonus += topSeedRollEffect(stat.topSeed, !!active.topSeed);
     bonus += streakBreakerRollEffect(
         stat.streakBreaker,
         (ctx.liveStats?.[foe]?.momentum ?? 0) >= 5
     );
     bonus += matchCtx?.ratingEdge?.[side] ?? 0;
+    bonus -= fatiguePenalty(matchCtx?.fatigue?.[side]);
     bonus += unbeatenStreakBreakerRollEffect(
         stat.unbeatenStreakBreaker,
         !!active.unbeatenStreakBreaker
     );
+    bonus += swingEffect(stat.bo1Nerve, !!active.bo1Nerve, 0.04);
+    bonus += swingEffect(stat.marathon, !!active.marathon, 0.05);
+    bonus += finalPedigreeRollEffect(stat.finalPedigree, !!active.finalPedigree);
+    bonus += swingEffect(stat.favNerve, !!active.favNerve, 0.05);
+    bonus += swingEffect(stat.giantHunter, !!active.giantHunter, 0.05);
+    bonus += swingEffect(stat.earlyForm, !!active.earlyForm, 0.04);
+    bonus += swingEffect(stat.endurance, !!active.endurance, 0.04);
 
     return bonus;
 };
@@ -295,18 +322,28 @@ export const computeClutchRoundFlag = (
 };
 
 export const normalizeLiveStats = (liveStats) => ({
+    ...(liveStats?.caps ? { caps: liveStats.caps } : {}),
     left: { ...DEFAULT_TEAM_STAT_VALUES, ...(liveStats?.left ?? {}) },
     right: { ...DEFAULT_TEAM_STAT_VALUES, ...(liveStats?.right ?? {}) },
 });
 
+const raisedGainScale = (value, cap) => {
+    const share = Math.max(0, Math.min(1, (Number(value) || 0) / cap));
+    return 1 - STAT_GAIN_FADE * share * share;
+};
+
 export const bumpStat = (liveStats, side, key, delta, min = 0, max = 100) => {
     const base = liveStats?.[side] ?? DEFAULT_TEAM_STAT_VALUES;
-    const raw = (base[key] ?? DEFAULT_TEAM_STAT_VALUES[key]) + delta;
+    const current = base[key] ?? DEFAULT_TEAM_STAT_VALUES[key];
+    const cap = max === 100 ? Math.max(max, Number(liveStats?.caps?.[side]?.[key]) || max) : max;
+    const scale = cap > max ? raisedGainScale(current, cap) : statGainScale(current, max);
+    const raw = delta > 0 ? (current >= cap ? current : current + delta * scale) : current + delta;
+    const upper = Math.max(cap, current);
     return {
         ...liveStats,
         [side]: {
             ...base,
-            [key]: Math.round(clampStat(raw, min, max) * 100) / 100,
+            [key]: Math.round(clampStat(raw, min, upper) * 100) / 100,
         },
     };
 };

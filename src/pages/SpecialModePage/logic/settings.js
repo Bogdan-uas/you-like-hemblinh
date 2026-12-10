@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect } from "react";
 import { SETTINGS_LS_KEY, SECRET_KEY_CODE_HASH } from "./storageKeys.js";
 import { isSecretCodeConfigured } from "./codeHash.js";
+import { notifyFestiveSettings } from "../../../festive/festiveState.js";
 
 export const DEFAULT_SETTINGS = {
     gambleKey: null,
@@ -19,6 +20,7 @@ export const DEFAULT_SETTINGS = {
     classicHallCards: false,
     classicHallSummary: false,
     xpAllAtOnce: false,
+    dailyBadgePlace: "ring",
     simulateEnabled: true,
     simulateMode: "set",
     simulateSpeed: 1,
@@ -27,6 +29,9 @@ export const DEFAULT_SETTINGS = {
     simulateKeepOpen: false,
     simulateInSeries: true,
     simulateKey: null,
+    quickSimEnabled: true,
+    festiveLook: true,
+    festiveEvents: true,
     mapUpKey: "KeyW",
     mapLeftKey: "KeyA",
     mapDownKey: "KeyS",
@@ -45,6 +50,12 @@ const RETIRED_SETTING_KEYS = ["secretKey", "secretScoreKey"];
 export const SIMULATE_MODES = [
     { value: "set", label: "One set at a time" },
     { value: "series", label: "The whole series" },
+];
+
+export const DAILY_BADGE_PLACES = [
+    { value: "ring", label: "On the ring" },
+    { value: "below", label: "Below" },
+    { value: "hidden", label: "Hidden" },
 ];
 
 export const SIMULATE_SPEEDS = [1, 2, 4, 8];
@@ -124,6 +135,7 @@ export const saveSettings = (settings) => {
     } catch {
         return;
     }
+    notifyFestiveSettings();
 };
 
 const SECRET_SETTING_KEYS = ["secretPanelKey", "secretLeftKey", "secretRightKey", "secretUnlock"];

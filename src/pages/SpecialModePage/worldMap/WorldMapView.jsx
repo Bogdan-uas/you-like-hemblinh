@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 // eslint-disable-next-line no-unused-vars
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { FaArrowLeft, FaArrowRight, FaEarthEurope } from "react-icons/fa6";
 import css from "./WorldMap.module.css";
 import pcss from "../progress/Progress.module.css";
@@ -10,6 +10,11 @@ import { ewcHomeOf, EWC_COUNTRIES, EWC_LANGUAGES } from "../logic/ewcHomes.js";
 import { formatOrdinal } from "../logic/teamData.js";
 import { formatKeyCode, mapKeysOf, useSpecialModeSettings } from "../logic/settings.js";
 import { lockPageScroll } from "../../../components/PageScrollbar/scrollLock.js";
+import { useProgress, progressPatchEgg } from "../progress/progressStore.js";
+import { PHANTOM_CITY, eggOf, stageAtLeast, witnessOf } from "../phantom/phantomQuest.js";
+import { pickWitness } from "../phantom/phantomWitness.js";
+import { GhostHistory, GhostMarker } from "../phantom/GhostCity.jsx";
+import { loadTeamPlacings } from "../logic/placings.jsx";
 
 const headerBottom = () => {
     const header = document.querySelector("header");
@@ -34,6 +39,35 @@ export default function WorldMapView({ teams, rankById, onClose, onOpenProfile, 
     const [selection, setSelection] = useState(null);
     const [activeId, setActiveId] = useState(null);
     const [playId, setPlayId] = useState(0);
+    const { progress } = useProgress();
+    const egg = eggOf(progress);
+    const [ghostOpen, setGhostOpen] = useState(false);
+    const ghostWitness = witnessOf(teams, egg.witnessId);
+    const ghostExtras = useMemo(
+        () =>
+            stageAtLeast(egg, "cracked")
+                ? [
+                      {
+                          key: "ghost",
+                          lat: PHANTOM_CITY.lat,
+                          lon: PHANTOM_CITY.lon,
+                          node: (
+                              <GhostMarker
+                                  onOpen={() => {
+                                      if (!egg.witnessId) {
+                                          const found = pickWitness(teams, loadTeamPlacings(teams));
+                                          if (found) progressPatchEgg((current) => ({ ...current, witnessId: found.id, stage: stageAtLeast(current, "witness") ? current.stage : "witness" }));
+                                      }
+                                      setGhostOpen(true);
+                                  }}
+                              />
+                          ),
+                      },
+                  ]
+                : null,
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [egg.stage, egg.witnessId, teams],
+    );
 
     const rows = useMemo(
         () =>
@@ -68,13 +102,13 @@ export default function WorldMapView({ teams, rankById, onClose, onOpenProfile, 
 
     useEffect(() => {
         const onKey = (e) => {
-            if (e.key !== "Escape" || e.defaultPrevented || !onTop) return;
+            if (e.key !== "Escape" || e.defaultPrevented || !onTop || ghostOpen) return;
             e.preventDefault();
             onClose();
         };
         window.addEventListener("keydown", onKey, true);
         return () => window.removeEventListener("keydown", onKey, true);
-    }, [onClose, onTop]);
+    }, [onClose, onTop, ghostOpen]);
 
     const pickTeam = (row) => {
         if (String(row.team.id) === String(activeId)) return;
@@ -131,6 +165,7 @@ export default function WorldMapView({ teams, rankById, onClose, onOpenProfile, 
                 onCountryClick={pickCountry}
                 onDotClick={(id) => setActiveId((cur) => (String(cur) === String(id) ? null : id))}
                 onReset={resetWorld}
+                extras={ghostExtras}
             />
 
             <aside className={css.wm_panel} data-lenis-prevent>
@@ -220,6 +255,7 @@ export default function WorldMapView({ teams, rankById, onClose, onOpenProfile, 
                     </div>
                 </motion.div>
             ) : null}
+            <AnimatePresence>{ghostOpen ? <GhostHistory key="ghost" teams={teams} witness={ghostWitness} onClose={() => setGhostOpen(false)} /> : null}</AnimatePresence>
         </motion.div>
     );
 }

@@ -37,12 +37,12 @@ const switchLabel = (id) => (id === "skylines"
     ? <span className={css.skylines_switch_option}><FaBuilding aria-hidden="true" />Official Skylines</span>
     : "Official");
 
-export const SkylinesSwitch = ({ value, onChange }) => (
+export const SkylinesSwitch = ({ value, onChange, only = false }) => (
     <QualifierGroupNav
         fixed
         value={value}
         onChange={onChange}
-        groups={SWITCH_OPTIONS}
+        groups={only ? ["skylines"] : SWITCH_OPTIONS}
         labelOf={switchLabel}
         anchorId="skylines-switch"
     />

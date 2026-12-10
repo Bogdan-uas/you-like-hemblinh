@@ -15,6 +15,13 @@ export const STAT_KEYS = [
     "topSeed",
     "streakBreaker",
     "unbeatenStreakBreaker",
+    "bo1Nerve",
+    "marathon",
+    "finalPedigree",
+    "favNerve",
+    "giantHunter",
+    "earlyForm",
+    "endurance",
 ];
 
 const ALL_STAT_KEYS = [...STAT_KEYS, "momentum", "unbeatenStreak", "battleXp"];
@@ -34,6 +41,13 @@ export const STAT_DEFINITIONS = [
     { key: "topSeed", label: "Top-Seed Pressure", max: 100 },
     { key: "streakBreaker", label: "Streak Breaker", max: 100 },
     { key: "unbeatenStreakBreaker", label: "Unbeaten Streak Breaker", max: 100 },
+    { key: "bo1Nerve", label: "Best-of-One Nerve", max: 100 },
+    { key: "marathon", label: "Marathon Grit", max: 100 },
+    { key: "finalPedigree", label: "Grand-Final Pedigree", max: 100 },
+    { key: "favNerve", label: "Favourite Nerve", max: 100 },
+    { key: "giantHunter", label: "Giant Hunter", max: 100 },
+    { key: "earlyForm", label: "Early Form", max: 100 },
+    { key: "endurance", label: "Endurance", max: 100 },
 ];
 
 const STATS_PER_TAB = 7;
@@ -62,6 +76,13 @@ export const DEFAULT_TEAM_STAT_VALUES = {
     topSeed: 50,
     streakBreaker: 50,
     unbeatenStreakBreaker: 50,
+    bo1Nerve: 50,
+    marathon: 50,
+    finalPedigree: 0,
+    favNerve: 50,
+    giantHunter: 50,
+    earlyForm: 50,
+    endurance: 50,
     momentum: 0,
     unbeatenStreak: 0,
     battleXp: 0,

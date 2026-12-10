@@ -5,6 +5,9 @@ import { checkResetCode, isResetCodeConfigured } from "../logic/codeHash.js";
 import { loadRatingBasedStatsTeamIds, buildDefaultTeamRatings, saveTeamRatings, saveTournamentNumber, classifyTeamsForStages, clearRatingsSnapshot, getTeamStatAverage, estimateStatsFromStrength, getRatingBasedStrength, getStatsDistance, RATING_BASED_FAR_OFF_DISTANCE, saveRatingBasedStatsTeamIds } from "../logic/teamData.js";
 import { buildDefaultTeamStats, saveTeamStats, clearStatsSnapshot, DEFAULT_TEAM_STAT_VALUES, clampStat, MANAGE_STAT_DEFINITIONS, parseStatInput, STAT_DEFINITIONS, statToInputString, sanitizeStatInput } from "../logic/teamStats.js";
 import { saveTournamentNumbers } from "../logic/tournamentTypes.jsx";
+import { resetOfficialHosts } from "../logic/officialHosts.js";
+import { overloadCapOf, useOverload } from "../progress/overload.js";
+import { clearRatingRebalance } from "../logic/ratingRebalance.js";
 
 export function useStatsAdmin({
     allTeams,
@@ -24,6 +27,7 @@ export function useStatsAdmin({
     rankById,
     teamRatings,
 }) {
+    useOverload();
     const [isScoreBoardResetModalOpen, setIsScoreBoardResetModalOpen] = useState(false);
     const [isScoreBoardResetConfirmModalOpen, setIsScoreBoardResetConfirmModalOpen] = useState(false);
 
@@ -75,6 +79,7 @@ export function useStatsAdmin({
         setTeamRatings(defaults);
         teamRatingsRef.current = defaults;
         saveTeamRatings(defaults);
+        clearRatingRebalance();
 
         const defaultPlacings = buildDefaultTeamPlacings(allTeams);
         setTeamPlacings(defaultPlacings);
@@ -88,6 +93,7 @@ export function useStatsAdmin({
 
         setTournamentNumber(0);
         saveTournamentNumber(0);
+        resetOfficialHosts();
 
         setTournamentNumbers({});
         saveTournamentNumbers({});
@@ -151,10 +157,14 @@ export function useStatsAdmin({
         ? teamStats?.[manageStatsTeam.id] ?? DEFAULT_TEAM_STAT_VALUES
         : DEFAULT_TEAM_STAT_VALUES;
 
-    const roundManageStatValue = (def, typed) =>
+    const limitFor = (teamId, def) => (def.integer ? def.max : overloadCapOf(teamId, def.key, def.max));
+
+    const manageStatLimitOf = (def) => limitFor(manageStatsTeamId, def);
+
+    const roundManageStatValue = (def, typed, teamId = manageStatsTeamId) =>
         def.integer
             ? Math.round(clampStat(typed, 0, def.max))
-            : Math.round(clampStat(typed, 0, def.max) * 100) / 100;
+            : Math.round(clampStat(typed, 0, limitFor(teamId, def)) * 100) / 100;
 
     const getManageStatsChanges = (teamId, values) => {
         if (!teamId) return [];
@@ -163,7 +173,7 @@ export function useStatsAdmin({
         return MANAGE_STAT_DEFINITIONS.reduce((acc, def) => {
             const typed = parseStatInput(values?.[def.key]);
             if (typed === null) return acc;
-            const next = roundManageStatValue(def, typed);
+            const next = roundManageStatValue(def, typed, teamId);
             const from = Number(current[def.key] ?? DEFAULT_TEAM_STAT_VALUES[def.key]) || 0;
             if (Math.abs(next - from) > 0.0001) acc.push({ key: def.key, label: def.label, from, to: next });
             return acc;
@@ -259,7 +269,7 @@ export function useStatsAdmin({
         if (def.integer) cleaned = cleaned.replace(/\..*$/, "");
         const typed = parseStatInput(cleaned);
 
-        if (typed !== null && typed > def.max) {
+        if (typed !== null && typed > limitFor(manageStatsTeamId, def)) {
             toast.error("This is higher than the limit", { id: "manage-stats-limit" });
             return;
         }
@@ -272,7 +282,7 @@ export function useStatsAdmin({
         if (!def) return;
         setManageStatsValues((prev) => ({
             ...prev,
-            [key]: statToInputString(clampStat(value, 0, def.max)),
+            [key]: statToInputString(clampStat(value, 0, limitFor(manageStatsTeamId, def))),
         }));
     };
 
@@ -326,6 +336,7 @@ export function useStatsAdmin({
     };
 
     return {
+        manageStatLimitOf,
         isScoreBoardResetModalOpen,
         isScoreBoardResetConfirmModalOpen,
         isStatsAdminModalOpen,

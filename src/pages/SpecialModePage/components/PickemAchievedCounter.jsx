@@ -13,15 +13,21 @@ import {
     PICKEM_INTRO_MOVE_S,
 } from "../logic/winnersAndPickem.js";
 
-export const PickemAchievedCounter = ({ run, instant, finalPoints, neededPoints, onSettled, className, style }) => {
+export const PickemAchievedCounter = ({ run, instant, finalPoints, neededPoints, onSettled, onProgress, className, style }) => {
     const anchorRef = useRef(null);
     const controls = useAnimation();
     const onSettledRef = useRef(onSettled);
+    const onProgressRef = useRef(onProgress);
     const [display, setDisplay] = useState(() => (instant ? finalPoints : 0));
 
     useEffect(() => {
         onSettledRef.current = onSettled;
+        onProgressRef.current = onProgress;
     });
+
+    useEffect(() => {
+        if (run && instant) setDisplay(finalPoints);
+    }, [run, instant, finalPoints]);
 
     useEffect(() => {
         if (!run) {
@@ -102,6 +108,7 @@ export const PickemAchievedCounter = ({ run, instant, finalPoints, neededPoints,
                 const t = now - startTime;
                 const done = t >= duration;
                 const value = done ? endValue : Math.floor(valueAt(t) + 1e-6);
+                onProgressRef.current?.(done ? endValue : valueAt(t));
                 if (value !== last) {
                     last = value;
                     setDisplay(value);

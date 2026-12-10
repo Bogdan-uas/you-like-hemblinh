@@ -37,7 +37,7 @@ const coverBox = ([x0, y0, x1, y1]) => {
     const h = y1 - y0;
     const width = Math.max(w, (h * 4) / 3) * 1.04;
     const height = (width * 3) / 4;
-    return { x: (x0 + x1) / 2 - width / 2, y: (y0 + y1) / 2 - height / 2, width, height };
+    return { width: 640, height: 480, transform: `translate(${(x0 + x1) / 2 - width / 2} ${(y0 + y1) / 2 - height / 2}) scale(${width / 640})` };
 };
 
 const anchor = (x, y) => ({ "--mx": x, "--my": y });
@@ -116,6 +116,7 @@ export default function CountryStage({
     onReset,
     className = "",
     onDone,
+    extras = null,
 }) {
     const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
     const wrapRef = useRef(null);
@@ -139,12 +140,12 @@ export default function CountryStage({
     const layers = useMemo(() => {
         if (!data) return { backdrop: "", clickables: [] };
         const open = new Set(clickableKey ? clickableKey.split(",") : []);
-        const rest = Object.entries(data.WORLD_COUNTRIES).filter(([c]) => c !== stage.code);
+        const all = Object.entries(data.WORLD_COUNTRIES);
         return {
-            backdrop: data.WORLD_BACKDROP + rest.filter(([c]) => !open.has(c)).map(([, v]) => v.d).join(""),
-            clickables: rest.filter(([c]) => open.has(c)),
+            backdrop: data.WORLD_BACKDROP + all.filter(([c]) => !open.has(c)).map(([, v]) => v.d).join(""),
+            clickables: all.filter(([c]) => open.has(c)),
         };
-    }, [data, stage.code, clickableKey]);
+    }, [data, clickableKey]);
 
     const stageW = size?.width;
     const stageH = size?.height;
@@ -397,6 +398,16 @@ export default function CountryStage({
             {size && data ? (
                 <svg className={css.stage_svg} width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`}>
                     <defs>
+                        <radialGradient id={`sea-${uid}`} gradientUnits="userSpaceOnUse" cx="1000" cy="380" r="1150">
+                            <stop offset="0" stopColor="#dfe9f6" />
+                            <stop offset="0.6" stopColor="#d2dff0" />
+                            <stop offset="1" stopColor="#bfd0e6" />
+                        </radialGradient>
+                        <linearGradient id={`soil-${uid}`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="908">
+                            <stop offset="0" stopColor="#d2d6de" />
+                            <stop offset="0.45" stopColor="#c5cad4" />
+                            <stop offset="1" stopColor="#bcc2cd" />
+                        </linearGradient>
                         <linearGradient id={`gold-${uid}`} x1="0" y1="0" x2="1" y2="1">
                             <stop offset="0" stopColor="#fff4c2" />
                             <stop offset="0.35" stopColor="#f3cf62" />
@@ -411,6 +422,14 @@ export default function CountryStage({
                                 <clipPath id={`clip-${uid}`}>
                                     <path d={country.d} />
                                 </clipPath>
+                                {(country.parts ?? []).map(([x0, y0, x1, y1], i) => {
+                                    const pad = Math.max(0.6, Math.min(x1 - x0, y1 - y0) * 0.08);
+                                    return (
+                                        <clipPath key={i} id={`part-${uid}-${i}`}>
+                                            <rect x={x0 - pad} y={y0 - pad} width={x1 - x0 + pad * 2} height={y1 - y0 + pad * 2} />
+                                        </clipPath>
+                                    );
+                                })}
                                 <mask id={`out-${uid}`} maskUnits="userSpaceOnUse" x="-10000" y="-10000" width="30000" height="30000">
                                     <rect x="-10000" y="-10000" width="30000" height="30000" fill="#fff" />
                                     <path d={country.d} fill="#000" />
@@ -420,13 +439,16 @@ export default function CountryStage({
                     </defs>
                     <rect className={css.ocean} width={size.width} height={size.height} />
                     <g ref={camGroupRef} transform={worldCam ? cameraTransform(camRef.current ?? worldCam) : undefined}>
-                        <path className={css.land} d={layers.backdrop} />
-                        {layers.clickables.map(([c, v]) => (
-                            <path key={c} className={`${css.land} ${css.land_click}`} d={v.d} data-code={c} />
+                        {data.WORLD_SPHERE ? <path className={css.sphere} d={data.WORLD_SPHERE} fill={`url(#sea-${uid})`} /> : null}
+                        {data.WORLD_GRATICULE ? <path className={css.graticule} d={data.WORLD_GRATICULE} /> : null}
+                        {data.WORLD_COAST ? <path className={css.shallows} d={data.WORLD_COAST} /> : null}
+                        <path className={css.land} d={layers.backdrop} fill={`url(#soil-${uid})`} />
+                        {layers.clickables.filter(([c]) => c !== stage.code).map(([c, v]) => (
+                            <path key={c} className={`${css.land} ${css.land_click}`} d={v.d} data-code={c} fill={`url(#soil-${uid})`} />
                         ))}
                         {country ? (
                             <g key={stage.code}>
-                                <path ref={shapeRef} className={css.land} d={country.d} />
+                                <path ref={shapeRef} className={css.land} d={country.d} fill={`url(#soil-${uid})`} />
                                 <g mask={`url(#out-${uid})`} className={css.fade} data-on={showReveal && at("flag")}>
                                     <path d={country.core ?? country.d} fill="none" stroke="#2e2f42" strokeOpacity={0.3} strokeWidth={BAND * 2 * flagColors.length + 2.4} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
                                     {flagColors
@@ -442,7 +464,9 @@ export default function CountryStage({
                                     <g clipPath={`url(#clip-${uid})`} className={css.fade_slow} data-on={showReveal && at("flag")}>
                                         <image href={flagUrl} {...coverBox(box)} preserveAspectRatio="none" />
                                         {(country.parts ?? []).map((part, i) => (
-                                            <image key={i} href={flagUrl} {...coverBox(part)} preserveAspectRatio="none" />
+                                            <g key={i} clipPath={`url(#part-${uid}-${i})`}>
+                                                <image href={flagUrl} {...coverBox(part)} preserveAspectRatio="none" />
+                                            </g>
                                         ))}
                                     </g>
                                 ) : null}
@@ -474,6 +498,16 @@ export default function CountryStage({
                         </div>
                     </div>
                 ) : null}
+                {data && extras
+                    ? extras.map((extra) => {
+                          const [x, y] = projectLatLon(data.WORLD_PROJECTION, extra.lat, extra.lon);
+                          return (
+                              <div key={extra.key} className={css.anchor} style={{ ...anchor(x, y), zIndex: 2 }}>
+                                  {extra.node}
+                              </div>
+                          );
+                      })
+                    : null}
                 {showReveal
                     ? dots.map((dot, i) => {
                           const active = String(dot.id) === String(activeId);

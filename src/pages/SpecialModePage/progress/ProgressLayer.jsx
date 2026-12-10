@@ -2,11 +2,22 @@ import { useEffect, useMemo, useRef, useState } from "react";
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion, useMotionValue } from "framer-motion";
 import css from "./Progress.module.css";
-import { PROGRESS_VERSION, TIERS, achievementById, isTiered } from "./progressConfig.js";
+import { DailyStreakBadge } from "./DailyStreak.jsx";
+import { PROGRESS_VERSION, TIERS, achievementById, isTiered, levelInfo } from "./progressConfig.js";
+import { getOverload, openOverloadScreen, setOverloadPerks, useOverload } from "./overload.js";
+import { hasSkillToBuy, perksOf, titleNameOf, wornOf } from "./skillTree.js";
+import { FrameDecor, LookNumber, PantheonCrown } from "./Cosmetics.jsx";
+import { PantheonCeremony } from "./PantheonAward.jsx";
+import { PhantomArena } from "../phantom/PhantomArena.jsx";
+import { RainbowGlint } from "../phantom/RainbowClue.jsx";
+import { achPopClassOf, badgeClassOf, chipClassOf, trailClassesOf, useWorn, widgetClassOf } from "./cosmeticLooks.js";
+import { OverloadScreen } from "./OverloadScreen.jsx";
 import {
     closeProgressScreen,
+    getProgress,
     openProgressScreen,
     progressCompleteQueueItem,
+    progressMarkPantheonSeen,
     progressRecheck,
     progressRunBackfill,
     progressRefreshTasks,
@@ -16,7 +27,7 @@ import {
     useProgress,
 } from "./progressStore.js";
 import { AchievementMedal, DifficultyChip, LevelBar, LevelCircle, LevelNumber, LevelRing, WaapiParticles } from "./ProgressParts.jsx";
-import { formatXp, taskPopHoldMs, tierLook, useLevelOf } from "./progressUi.js";
+import { achievementLook, formatXp, taskPopHoldMs, useDailyStreakTitle, useLevelOf } from "./progressUi.js";
 import { LevelUpOverlay } from "./LevelUpOverlay.jsx";
 import { TaskPop } from "./TaskPop.jsx";
 import { ProgressScreen } from "./ProgressScreen.jsx";
@@ -40,7 +51,11 @@ const SOURCE_LABELS = {
     bagel: "Bagel",
     streak: "Pick streak",
     daily: "Daily warm-up",
-    boost: "XP boost",
+    bounceBack: "Bounce back",
+    busyDay: "Busy day",
+    momentum: "Momentum",
+    fresh: "Fresh Legs",
+    boost: "Experience",
     finish: "Tournament finished",
     pickemWon: "Pick'em challenge won",
     margin: "Pick'em margin",
@@ -48,14 +63,21 @@ const SOURCE_LABELS = {
     champion: "Champion guessed",
     perfectRound: "Perfect round",
     flawless: "Flawless Pick'em",
+    sharpEye: "Sharp eye",
     firstTime: "First time",
     anniversary: "Anniversary tournament",
-    achievementBoost: "Achievement boost",
+    achievementBoost: "Collector's Eye",
+    warmHands: "Warm Hands",
+    giantSlayer: "Giant Slayer",
+    marathon: "Marathon",
+    podium: "Podium",
+    festiveQuest: "Holiday quest",
+    festiveStamp: "Holiday stamp",
 };
 
 const LEVEL_UP_DELAY_MS = 1100;
+const OVERLOAD_OPEN_DELAY_MS = 700;
 
-const SOUL_CLASSES = { soul: css.soul, wisp: css.soul_wisp, impact: css.soul_impact, spark: css.soul_spark, label: css.soul_label };
 
 const BURST = Array.from({ length: 24 }, (_, i) => {
     const angle = (i / 24) * Math.PI * 2;
@@ -87,7 +109,7 @@ function SoulLayer() {
     const ref = useRef(null);
 
     useEffect(() => {
-        bridge.token = (token) => launchSouls(ref.current, SOUL_CLASSES, token);
+        bridge.token = (token) => launchSouls(ref.current, trailClassesOf(wornOf(getProgress().progress).trail), token);
         return () => {
             bridge.token = null;
         };
@@ -97,14 +119,15 @@ function SoulLayer() {
 }
 
 function AchievementPop({ gain }) {
+    const worn = useWorn();
     const unlock = gain.unlock;
     const a = achievementById[unlock.id];
     const tierIndex = unlock.tier;
     const tier = tierIndex >= 0 ? TIERS[tierIndex] : null;
-    const look = tierLook(tierIndex);
+    const look = achievementLook(unlock.id, tierIndex);
     const upgraded = tierIndex > 0;
     const previous = upgraded ? TIERS[tierIndex - 1] : null;
-    const word = tier ? tier.label.toUpperCase() : "UNLOCKED";
+    const word = a.secret ? "SECRET" : tier ? tier.label.toUpperCase() : "UNLOCKED";
     const text = isTiered(a) ? a.text(a.tiers[tierIndex]) : a.text();
     const landAt = upgraded ? 0.95 : 0.4;
     const burst = useMemo(
@@ -145,7 +168,7 @@ function AchievementPop({ gain }) {
                 transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             >
                 <motion.span
-                    className={css.ach_shake}
+                    className={`${css.ach_shake} ${achPopClassOf(worn.achPop)}`}
                     initial={{ x: 0, y: 0 }}
                     animate={{ x: [0, -7, 6, -4, 2, 0], y: [0, 3, -2, 1, 0, 0] }}
                     transition={{ duration: 0.42, delay: landAt, ease: "easeOut" }}
@@ -228,7 +251,7 @@ function useQueueRunner({ xpMV, barRef, setWidget, setChips, setAchievement, set
     const runningRef = useRef(null);
     const closeTimerRef = useRef(null);
     const widgetOpenRef = useRef(false);
-    const blocked = !!(ui.summary || ui.catchUp);
+    const blocked = !!(ui.summary || ui.catchUp || ui.arena || ui.holds);
 
     const openWidget = async () => {
         clearTimeout(closeTimerRef.current);
@@ -314,9 +337,13 @@ function useQueueRunner({ xpMV, barRef, setWidget, setChips, setAchievement, set
 
 export function ProgressLayer() {
     const { progress, ui } = useProgress();
-    const { closeWithEscape, xpAllAtOnce } = useSpecialModeSettings();
+    const dailyTitle = useDailyStreakTitle();
+    const { closeWithEscape, xpAllAtOnce, dailyBadgePlace } = useSpecialModeSettings();
     const xpMV = useMotionValue(ui.displayXp);
     const level = useLevelOf(xpMV);
+    const worn = useMemo(() => wornOf(progress), [progress]);
+    const wornTitle = useMemo(() => titleNameOf(progress), [progress]);
+    const pointsReady = useMemo(() => hasSkillToBuy(progress), [progress]);
     const [widget, setWidget] = useState(false);
     const [chips, setChips] = useState([]);
     const [achievement, setAchievement] = useState(null);
@@ -327,6 +354,23 @@ export function ProgressLayer() {
     const unseenAch = unseenAchievementIds(progress).length;
     const unseenTasks = unseenTaskIds(progress).length;
     const unseen = unseenAch + unseenTasks;
+    const overload = useOverload();
+    const realLevel = levelInfo(progress.xp).level;
+    const treePerks = perksOf(progress);
+    const overloadKey = `${treePerks.overloadTeams}|${treePerks.overloadStats}|${treePerks.overloadPct}`;
+    const pantheonCanOpen = !!progress.pantheon && !progress.pantheon.seen && !ui.arena && !levelUp && !ui.queue.length && !ui.summary && !ui.catchUp && !overload.ui.open && progress.catchUpDone;
+    const overloadCanOpen = overload.needsChoice && !pantheonCanOpen && !ui.arena && !overload.ui.open && !levelUp && !ui.queue.length && !ui.summary && !ui.catchUp && !ui.screen && progress.catchUpDone;
+
+    useEffect(() => {
+        setOverloadPerks(perksOf(progress), realLevel);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [overloadKey, realLevel]);
+
+    useEffect(() => {
+        if (!overloadCanOpen) return undefined;
+        const timer = setTimeout(() => openOverloadScreen("unlock"), OVERLOAD_OPEN_DELAY_MS);
+        return () => clearTimeout(timer);
+    }, [overloadCanOpen]);
 
     useEffect(() => {
         bridge.levelUp = (next) =>
@@ -354,7 +398,7 @@ export function ProgressLayer() {
     useEffect(() => {
         if (!ui.screen || !closeWithEscape) return undefined;
         const onKey = (e) => {
-            if (e.key === "Escape") closeProgressScreen();
+            if (e.key === "Escape" && !getOverload().ui.open) closeProgressScreen();
         };
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
@@ -372,26 +416,36 @@ export function ProgressLayer() {
             <button
                 type="button"
                 className={`${css.level_button} ${ui.screen ? css.level_button_open : ""}`}
-                aria-label={`Level ${level}${unseen ? `, ${unseen} new` : ""}. Open the Level, Achievements and Tasks`}
-                title={
+                aria-label={`Level ${level}${unseen ? `, ${unseen} new` : ""}. Open the Level, Achievements, Tasks and Stats`}
+                title={`${wornTitle ? `${wornTitle} · ` : ""}${
                     unseen
                         ? `Level ${level}${unseenAch ? ` · ${unseenAch} new achievement${unseenAch === 1 ? "" : "s"}` : ""}${unseenTasks ? ` · ${unseenTasks} completed task${unseenTasks === 1 ? "" : "s"}` : ""}`
                         : `Level ${level}`
-                }
+                }${pointsReady ? " · skill points to spend" : ""}${dailyTitle ? `
+${dailyTitle}` : ""}`}
                 onClick={() => (ui.screen ? closeProgressScreen() : openProgressScreen(unseenAch ? "achievements" : unseenTasks ? "tasks" : "level"))}
             >
                 <LevelRing xpMV={xpMV} size={40}>
                     <span className={css.button_lv}>LVL</span>
-                    <LevelNumber level={level} className={`${css.button_level} ${level >= 1000 ? css.button_level_d4 : level >= 100 ? css.button_level_d3 : ""}`} sparkles={false} />
+                    {worn.number ? (
+                        <LookNumber level={level} look={worn.number} className={`${css.button_level} ${level >= 10000 ? css.button_level_d5 : level >= 1000 ? css.button_level_d4 : level >= 100 ? css.button_level_d3 : ""}`} />
+                    ) : (
+                        <LevelNumber level={level} className={`${css.button_level} ${level >= 10000 ? css.button_level_d5 : level >= 1000 ? css.button_level_d4 : level >= 100 ? css.button_level_d3 : ""}`} sparkles={false} />
+                    )}
                 </LevelRing>
-                {unseen ? <span className={css.button_new}>{unseen > 9 ? "9+" : unseen}</span> : null}
+                <FrameDecor kind={worn.frame} />
+                {progress.pantheon ? <PantheonCrown /> : null}
+                {ui.eggGlint ? <RainbowGlint key={ui.eggGlint.key} glint={ui.eggGlint} /> : null}
+                {dailyBadgePlace === "hidden" ? null : <DailyStreakBadge place={dailyBadgePlace} />}
+                {pointsReady ? <span className={css.button_points} aria-hidden="true" /> : null}
+                {unseen ? <span className={`${css.button_new} ${badgeClassOf(worn.badge)}`}>{unseen > 9 ? "9+" : unseen}</span> : null}
             </button>
 
             <AnimatePresence>
                 {widget ? (
                     <motion.div
                         key="widget"
-                        className={css.widget}
+                        className={`${css.widget} ${widgetClassOf(worn.widget)}`}
                         initial={{ opacity: 0, scale: 0.35, y: -16 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.35, y: -16 }}
@@ -410,7 +464,7 @@ export function ProgressLayer() {
                     {chips.map((chip, i) => (
                         <motion.span
                             key={`${chip.key}-${i}`}
-                            className={`${css.chip} ${chip.state === "fly" ? css.chip_flying : ""}`}
+                            className={`${css.chip} ${chipClassOf(worn.chip)} ${chip.state === "fly" ? css.chip_flying : ""}`}
                             initial={{ opacity: 0, x: 40 }}
                             animate={{ opacity: chip.state === "done" ? 0.35 : 1, x: 0 }}
                             exit={{ opacity: 0, x: 30 }}
@@ -436,8 +490,13 @@ export function ProgressLayer() {
             {ui.screen ? <ProgressScreen tab={ui.screen} /> : null}
             {ui.summary ? <XpSummaryScreen key={ui.summary.data.id} mode="event" data={ui.summary.data} replay={!!ui.summary.replay} /> : null}
             {ui.catchUp ? <XpSummaryScreen key="catch-up" mode="catchUp" data={ui.catchUp} /> : null}
+            {overload.ui.open ? <OverloadScreen key={`overload-${overload.level}`} /> : null}
 
             <SoulLayer />
+
+            <AnimatePresence>{ui.arena ? <PhantomArena key={ui.arena.key} arena={ui.arena} /> : null}</AnimatePresence>
+
+            <AnimatePresence>{pantheonCanOpen ? <PantheonCeremony key="pantheon" award={progress.pantheon} onDone={progressMarkPantheonSeen} /> : null}</AnimatePresence>
 
             <AnimatePresence>
                 {levelUp ? (

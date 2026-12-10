@@ -2,19 +2,24 @@ import { useEffect, useMemo, useRef } from "react";
 // eslint-disable-next-line no-unused-vars
 import { motion } from "framer-motion";
 import css from "./Progress.module.css";
-import { PERK_MILESTONES, anniversaryRank, perkLines } from "./progressConfig.js";
+import { anniversaryRank } from "./progressConfig.js";
+import { COSMETIC_CATEGORIES, levelUpPoints, openedAtLevel } from "./skillTree.js";
 import { levelFx } from "./progressUi.js";
 import { LevelNumber, WaapiParticles } from "./ProgressParts.jsx";
+import { LevelUpTheme, LookNumber } from "./Cosmetics.jsx";
+import { levelUpTextClassOf, levelUpTitleClassOf, useWorn } from "./cosmeticLooks.js";
 
 const SPARK_COUNT = 26;
 const CONFETTI_COLORS = ["#ffd700", "#747bff", "#ff4d6d", "#2ecc71", "#4fd8ff", "#ffffff", "#f2994a"];
 
 const MIN_SHOWN_MS = 1200;
 
-const durationFor = (rank) => [2.6, 3.2, 3.8, 4.2, 4.6, 5.2, 5.8, 6.2, 6.8][rank] ?? 6.8;
+const durationFor = (rank) => [2.6, 3.2, 3.8, 4.2, 4.6, 5.2, 5.8, 6.2, 6.8, 7.2, 7.6, 8][rank] ?? 8;
+
+const GRAND_TITLES = { 1000: "Legendary Anniversary", 2500: "Mythic Anniversary", 5000: "Celestial Anniversary", 10000: "Eternal Anniversary" };
 
 const subtitleFor = (level, rank) => {
-    if (rank >= 2) return level === 1000 ? "Legendary Anniversary" : `Big Anniversary · Level ${level}`;
+    if (rank >= 2) return GRAND_TITLES[level] ?? `Big Anniversary · Level ${level}`;
     if (rank === 1) return `Anniversary · Level ${level}`;
     return "New level reached";
 };
@@ -25,6 +30,8 @@ const rand = (seed) => {
 };
 
 export function LevelUpOverlay({ level, onDone }) {
+    const worn = useWorn();
+    const theme = worn.levelUp;
     const rank = anniversaryRank(level);
     const duration = durationFor(rank);
     const fx = levelFx(level);
@@ -59,8 +66,12 @@ export function LevelUpOverlay({ level, onDone }) {
     }, []);
 
     const unlockedPerks = useMemo(() => {
-        const milestone = PERK_MILESTONES.find((m) => m.level === level);
-        return milestone ? perkLines(milestone.set) : [];
+        const opened = openedAtLevel(level);
+        const lines = [
+            ...opened.skills.map(({ skill, index, value }) => `${skill.name}${skill.ranks.length > 1 ? ` rank ${index + 1}` : ""}: ${skill.describe(value)}`),
+            ...opened.cosmetics.map((item) => `${item.name} (${COSMETIC_CATEGORIES.find((c) => c.key === item.category)?.label ?? "Cosmetic"})`),
+        ].map((line) => `Now open: ${line}`);
+        return lines.length > 4 ? [...lines.slice(0, 3), `Now open: ${lines.length - 3} more in the skill tree`] : lines;
     }, [level]);
 
     const sparks = useMemo(() => Array.from({ length: SPARK_COUNT + rank * 6 }, (_, i) => {
@@ -96,7 +107,7 @@ export function LevelUpOverlay({ level, onDone }) {
         };
     }) : []), [rank]);
 
-    const fireworks = useMemo(() => (rank >= 4 ? Array.from({ length: Math.min(8, rank) }, (_, b) => {
+    const fireworks = useMemo(() => (rank >= 4 || theme === "fireworks" ? Array.from({ length: Math.min(8, Math.max(rank, theme === "fireworks" ? 6 : 0)) }, (_, b) => {
         const fx = (rand(b + 31) - 0.5) * 1100;
         const fy = (rand(b + 37) - 0.5) * 520;
         const color = CONFETTI_COLORS[b % CONFETTI_COLORS.length];
@@ -115,7 +126,7 @@ export function LevelUpOverlay({ level, onDone }) {
                 timing: { duration: 1100, delay: (1 + b * 0.38) * 1000, easing: "cubic-bezier(.2,.7,.3,1)" },
             };
         });
-    }).flat() : []), [rank]);
+    }).flat() : []), [rank, theme]);
 
     const rings = rank >= 3 ? [0, 0.35, 0.7] : [0];
     const title = level >= 100 && rank >= 5 ? `LEVEL ${level}` : "LEVEL UP";
@@ -134,6 +145,7 @@ export function LevelUpOverlay({ level, onDone }) {
             aria-live="polite"
         >
             <div className={css.lvl_back} />
+            <LevelUpTheme kind={theme} />
             <motion.div
                 className={css.lvl_rays_wrap}
                 initial={{ scale: 0.6, opacity: 0 }}
@@ -148,7 +160,7 @@ export function LevelUpOverlay({ level, onDone }) {
             <WaapiParticles items={confetti} />
             <WaapiParticles items={fireworks} />
             <div className={css.lvl_stage}>
-                <div className={css.lvl_title}>
+                <div className={`${css.lvl_title} ${levelUpTitleClassOf(theme)}`}>
                     {title.split("").map((ch, i) => (
                         <motion.span
                             key={i}
@@ -192,21 +204,20 @@ export function LevelUpOverlay({ level, onDone }) {
                         animate={{ rotateX: 0, y: 0, opacity: 1 }}
                         transition={{ duration: 0.5, delay: 1.05, ease: [0.22, 1, 0.36, 1] }}
                     >
-                        <LevelNumber level={level} />
+                        {worn.number ? <LookNumber level={level} look={worn.number} /> : <LevelNumber level={level} />}
                     </motion.span>
                 </motion.div>
-                <motion.div className={css.lvl_sub} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.3, duration: 0.4 }}>
+                <motion.div className={`${css.lvl_sub} ${levelUpTextClassOf(theme)}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.3, duration: 0.4 }}>
                     {subtitleFor(level, rank)}
                 </motion.div>
-                {unlockedPerks.length ? (
-                    <motion.div className={css.lvl_perks} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.6, duration: 0.4 }}>
-                        {unlockedPerks.map((line) => (
-                            <span key={line}>New benefit: {line}</span>
-                        ))}
-                    </motion.div>
-                ) : null}
+                <motion.div className={css.lvl_perks} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.6, duration: 0.4 }}>
+                    <span className={css.lvl_point}>+{levelUpPoints(level)} skill {levelUpPoints(level) === 1 ? "point" : "points"}</span>
+                    {unlockedPerks.map((line) => (
+                        <span key={line}>{line}</span>
+                    ))}
+                </motion.div>
             </div>
-            <span className={css.lvl_skip}>Click or press any key to continue</span>
+            <span className={`${css.lvl_skip} ${levelUpTextClassOf(theme)}`}>Click or press any key to continue</span>
         </motion.div>
     );
 }

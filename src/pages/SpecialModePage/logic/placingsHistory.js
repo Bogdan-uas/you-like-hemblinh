@@ -1,6 +1,7 @@
 import { EMPTY_TEAM_PLACINGS } from "./placings.jsx";
 import { getPemSeriesConfig } from "./pemConfig.js";
 import { hallRecordTime } from "./hallOfFameDb.js";
+import { isOpsEvent, opsEventOf } from "./eventKinds.js";
 
 const TIER1_PODIUM = ["tier1Seconds", "tier1Thirds"];
 const TIER15 = ["tier15Wins", "tier15Seconds", "tier15Thirds"];
@@ -14,6 +15,9 @@ const awardKeysOf = (record) => {
     if (event === "ess") return ["essWins", ...TIER1_PODIUM];
     if (event === "swc") return ["swcWins", ...TIER1_PODIUM];
     if (event === "ewc") return ["ewcWins", "ewcSeconds", "ewcThirds"];
+    if (isOpsEvent(event) && opsEventOf(event).main) return [opsEventOf(event).winsKey, ...TIER1_PODIUM];
+    if (event === "pmsFinal") return ["pmsFinalWins", ...TIER1_PODIUM];
+    if (event === "pmWorld") return ["pmWorldWins", ...TIER1_PODIUM];
     if (event === "pbs") return ["pbsWins", ...TIER1_PODIUM];
     if (event === "gpl") return ["gplWins", ...TIER1_PODIUM];
     if (event === "pgxGm") return ["pgxWins", ...TIER1_PODIUM];
@@ -22,10 +26,11 @@ const awardKeysOf = (record) => {
 };
 
 export const recordPlacingAwards = (record) => {
-    if (record?.event === "essCh") {
+    if (record?.event === "essCh" || record?.event === "pmsShowdown" || record?.event === "lotusCh") {
+        const bronze = record.event === "lotusCh" ? (record.places || []).slice(2, 4).map((entry) => entry.team) : record.bronze || [];
         return [
             ...(record.qualifiers || []).map((team) => ({ teamId: String(team?.id), key: TIER15[0] })),
-            ...(record.bronze || []).map((team) => ({ teamId: String(team?.id), key: TIER15[2] })),
+            ...bronze.map((team) => ({ teamId: String(team?.id), key: TIER15[2] })),
         ].filter((award) => award.teamId !== "undefined");
     }
     const keys = awardKeysOf(record);

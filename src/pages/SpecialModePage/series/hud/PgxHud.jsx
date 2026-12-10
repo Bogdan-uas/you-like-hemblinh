@@ -298,8 +298,16 @@ const Centre = ({ tone, big, bigKey = null, small, team, celebrate = true, onSma
     </div>
 );
 
-export const PgxBar = ({ left, right, centre, alert = false, className = "", children = null }) => (
+const OfficialFrame = () => (
+    <span className={css.off_frame} aria-hidden="true">
+        <span className={css.off_glint} />
+        <span className={css.off_glow} />
+    </span>
+);
+
+export const PgxBar = ({ left, right, centre, alert = false, className = "", official = false, children = null }) => (
     <div className={`${css.bar_wrap} ${className}`}>
+        {official ? <OfficialFrame /> : null}
         <div className={`${css.bar} ${alert ? css.bar_alert : ""} ${centre.tone === "gg" && centre.celebrate !== false ? css.bar_gg : ""}`}>
             <Half side="left" {...left} />
             <Centre {...centre} />
@@ -525,8 +533,8 @@ const liveCentre = ({ s, setsToWin, displayedRound, point, penaltyAttempt, sudde
     };
 };
 
-export const PgxSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, extra = null }) => (
-    <div className={`${css.hud} ${css.sets_wrap}`}>
+export const PgxSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, extra = null, official = null }) => (
+    <div className={`${css.hud} ${css.sets_wrap} ${official === true || official === "pgx" ? css.off : ""}`}>
         {extra}
         <div className={css.sets}>
             <span className={`${css.set} ${css.set_bo}`}>
@@ -565,6 +573,32 @@ export const PgxSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, 
             })}
         </div>
         {extra ? cloneElement(extra, { ghost: true }) : null}
+    </div>
+);
+
+const OfficialCrest = ({ eventName, eventNumber, stageText, pemType, city }) => (
+    <div className={`${css.top} ${css.crest_row}`}>
+        <span className={`${css.crest_plate} ${css.crest_plate_left}`}>
+            <span className={css.crest_kicker}>{city ?? "Official"}</span>
+            <span className={css.crest_title}>
+                {eventName} <span className={css.crest_number}>{eventNumber}</span>
+            </span>
+        </span>
+        <span className={css.crest}>
+            <span className={css.crest_shield} aria-hidden="true" />
+            <span className={css.crest_trophy}>
+                <PemTrophy type={pemType} size={36} />
+            </span>
+        </span>
+        <span className={`${css.crest_plate} ${css.crest_plate_right}`}>
+            <span className={css.crest_kicker}>
+                <span className={css.crest_live} aria-hidden="true" />
+                Live
+            </span>
+            <span className={css.crest_title} title={stageText}>
+                {stageText}
+            </span>
+        </span>
     </div>
 );
 
@@ -607,6 +641,8 @@ export function PgxScorebug({
     penaltyAttempts,
     overtimeToWin,
     entrance = false,
+    official = false,
+    officialCity = null,
 }) {
     const perksShown = useHudPerksShown();
     const s = seriesState;
@@ -673,15 +709,20 @@ export function PgxScorebug({
                 : undefined;
 
     return (
-        <div className={`${css.hud} ${entrance ? css.entrance : ""}`}>
+        <div className={`${css.hud} ${entrance ? css.entrance : ""} ${official ? css.off : ""}`}>
             {setsToWin > 1 || perksShown ? <PgxSets chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="pgx" hud={css} seriesState={s} />} /> : null}
-            <TopTab eventName={eventName} eventNumber={eventNumber} stageText={stageText} pemType={pemType} />
+            {official ? (
+                <OfficialCrest eventName={eventName} eventNumber={eventNumber} stageText={stageText} pemType={pemType} city={officialCity} />
+            ) : (
+                <TopTab eventName={eventName} eventNumber={eventNumber} stageText={stageText} pemType={pemType} />
+            )}
             <PgxBar
                 left={sideProps("left")}
                 right={sideProps("right")}
                 centre={liveCentre({ s: view, setsToWin, displayedRound: roundShown, point, penaltyAttempt, suddenDeath, winnerTeam, celebrate })}
                 alert={!!point}
                 className={css.bar_wrap_tab}
+                official={official}
             >
                 <div className={css.tab_slot}>
                     <AnimatePresence initial={false} custom={fromMorph}>
@@ -740,6 +781,7 @@ export const PgxRow = ({
     ggBanner = null,
     leftMomentumStreak = null,
     rightMomentumStreak = null,
+    official = null,
 }) => {
     const ref = useRef(null);
     const inView = useInView(ref, { once: true, amount: 0.6 });
@@ -810,8 +852,8 @@ export const PgxRow = ({
 
     return (
         <div ref={ref} className={css.row_wrap}>
-            <div className={`${css.hud} ${css.row}`}>
-                <PgxBar left={sideProps("left")} right={sideProps("right")} centre={centre} alert={!!label} />
+            <div className={`${css.hud} ${css.row} ${official === "pgx" ? css.off : ""}`}>
+                <PgxBar left={sideProps("left")} right={sideProps("right")} centre={centre} alert={!!label} official={official === "pgx"} />
             </div>
         </div>
     );
@@ -830,6 +872,7 @@ export const PgxBoard = ({
     roundsPlayed = null,
     roundsLabel = "Rounds",
     ggBanner = null,
+    official = null,
 }) => {
     const ggTeam = ggBanner?.team ?? null;
     const centre = ggBanner
@@ -849,13 +892,13 @@ export const PgxBoard = ({
     });
 
     return (
-        <div className={`${css.hud} ${css.board}`}>
-            <PgxBar left={sideProps("left")} right={sideProps("right")} centre={centre} />
+        <div className={`${css.hud} ${css.board} ${official === "pgx" ? css.off : ""}`}>
+            <PgxBar left={sideProps("left")} right={sideProps("right")} centre={centre} official={official === "pgx"} />
         </div>
     );
 };
 
-export function PgxIntro({ seriesState, eventName, eventNumber, stageText, setsToWin, pemType, onDone }) {
+export function PgxIntro({ seriesState, eventName, eventNumber, stageText, setsToWin, pemType, onDone, official = false }) {
     const [open, setOpen] = useState(() => isFreshPemSeries(seriesState));
 
     useEffect(() => {
@@ -874,7 +917,7 @@ export function PgxIntro({ seriesState, eventName, eventNumber, stageText, setsT
             {open ? (
                 <motion.div
                     key="pgx-intro"
-                    className={`${css.hud} ${css.intro}`}
+                    className={`${css.hud} ${css.intro} ${official ? css.off : ""}`}
                     onClick={() => setOpen(false)}
                     initial={{ opacity: 1 }}
                     animate={{ opacity: 1 }}

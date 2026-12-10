@@ -1,70 +1,142 @@
 import { COMEBACK_RULE_TEXT, comebackMaxFor } from "../logic/comebacks.js";
+import { STAT_KEYS } from "../logic/teamStats.js";
+
+export const OVERLOAD_ALL_STATS = STAT_KEYS.length;
 
 export const PROGRESS_LS_KEY = "specialMode_progress_v1";
 export const PROGRESS_SNAPSHOT_LS_KEY = "specialMode_progressSnapshot_v1";
 
-export const xpToNext = (level) => Math.round((120 * Math.pow(Math.min(level, 30), 1.15) * (level > 30 ? Math.pow(level / 30, 0.35) : 1)) / 10) * 10;
+export const FLAT_CURVE_FROM = 20;
+export const FLAT_LEVEL_XP = 16300;
+export const XP_CURVE = 2;
 
-export const levelInfo = (totalXp) => {
-    let level = 1;
-    let rest = Math.max(0, Math.floor(totalXp || 0));
-    let need = xpToNext(level);
-    while (rest >= need) {
-        rest -= need;
-        level += 1;
-        need = xpToNext(level);
-    }
-    return { level, into: rest, need, progress: need ? rest / need : 0 };
+export const xpToNext = (level) => Math.round((FLAT_LEVEL_XP * Math.pow(Math.min(level, FLAT_CURVE_FROM) / FLAT_CURVE_FROM, 1.15)) / 10) * 10;
+
+const legacyXpToNext = (level) =>
+    Math.round(
+        (120 *
+            Math.pow(Math.min(level, 30), 1.15) *
+            (level > 30 ? Math.pow(Math.min(level, 50) / 30, 0.35) : 1) *
+            (level > 50 ? Math.pow(level / 50, 0.2) : 1)) /
+            10,
+    ) * 10;
+
+const makeCurve = (stepOf) => {
+    const cumulative = [0, 0];
+    const grow = (level) => {
+        while (cumulative.length <= level) {
+            const next = cumulative.length;
+            cumulative.push(cumulative[next - 1] + stepOf(next - 1));
+        }
+    };
+    const total = (level) => {
+        if (level <= 1) return 0;
+        grow(level);
+        return cumulative[level];
+    };
+    const info = (totalXp) => {
+        const xp = Math.max(0, Math.floor(totalXp || 0));
+        while (cumulative[cumulative.length - 1] <= xp) grow(cumulative.length * 2);
+        let lo = 1;
+        let hi = cumulative.length - 1;
+        while (lo < hi) {
+            const mid = Math.ceil((lo + hi) / 2);
+            if (cumulative[mid] <= xp) lo = mid;
+            else hi = mid - 1;
+        }
+        const need = stepOf(lo);
+        const into = xp - cumulative[lo];
+        return { level: lo, into, need, progress: need ? into / need : 0 };
+    };
+    return { total, info };
 };
 
-export const totalXpForLevel = (level) => {
-    let total = 0;
-    for (let l = 1; l < level; l++) total += xpToNext(l);
-    return total;
+const curve = makeCurve(xpToNext);
+const legacyCurve = makeCurve(legacyXpToNext);
+
+export const totalXpForLevel = curve.total;
+
+export const levelInfo = curve.info;
+
+export const migrateCurveXp = (xp) => {
+    const value = Math.max(0, Math.floor(Number(xp) || 0));
+    if (!value) return 0;
+    const { level, progress } = legacyCurve.info(value);
+    return totalXpForLevel(level) + Math.floor(progress * xpToNext(level));
 };
 
-export const BIG_ANNIVERSARY_LEVELS = [10, 25, 50, 100, 250, 500, 1000];
+export const curveXpOf = (raw) => {
+    const xp = Number(raw?.xp);
+    if (!Number.isFinite(xp) || xp <= 0) return 0;
+    return (raw?.curve ?? 1) >= XP_CURVE ? xp : migrateCurveXp(xp);
+};
+
+export const BIG_ANNIVERSARY_LEVELS = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
+
+const ANNIVERSARY_STEPS = [
+    [5, 100, 5],
+    [100, 250, 10],
+    [250, 500, 25],
+    [500, 1000, 50],
+    [1000, 2500, 100],
+    [2500, 5000, 250],
+    [5000, 10000, 500],
+    [10000, Infinity, 1000],
+];
 
 export const anniversaryRank = (level) => {
     const big = BIG_ANNIVERSARY_LEVELS.indexOf(level);
     if (big >= 0) return big + 2;
-    if (level >= 5 && level < 100 && level % 5 === 0) return 1;
-    if (level >= 100 && level < 250 && level % 10 === 0) return 1;
-    if (level >= 250 && level < 500 && level % 25 === 0) return 1;
-    if (level >= 500 && level < 1000 && level % 50 === 0) return 1;
-    if (level >= 1000 && level % 100 === 0) return 1;
-    return 0;
+    return ANNIVERSARY_STEPS.some(([from, to, every]) => level >= from && level < to && level % every === 0) ? 1 : 0;
 };
 
-export const PROGRESS_VERSION = 5;
+export const PROGRESS_VERSION = 8;
 
 export const XP = {
-    series: 15,
-    extraSet: 8,
-    pickemPoint: 5,
-    upset: 40,
-    longShot: 60,
-    comeback: { 1: 25, 2: 60, 3: 120 },
-    sweep: 15,
-    decider: 15,
-    grandFinal: 30,
-    overtime: 8,
-    extendedRounds: 25,
-    penalties: 40,
-    bagel: 30,
-    streak: 30,
+    series: 40,
+    extraSet: 22,
+    pickemPoint: 14,
+    upset: 110,
+    upsetPerPct: 8,
+    longShot: 280,
+    longShotPerPct: 28,
+    longShotMax: 700,
+    comeback: { 1: 70, 2: 165, 3: 330 },
+    sweep: { 3: 55, 5: 125, 7: 220, 9: 345 },
+    decider: { 3: 40, 5: 85, 7: 150, 9: 250 },
+    grandFinal: 55,
+    grandFinalPerSet: 14,
+    overtime: 22,
+    extendedRounds: 70,
+    penalties: 110,
+    bagel: 700,
+    streakPerPick: 16,
+    streakMax: 800,
     daily: 50,
-    finish: { qualifier: 150, tier2: 225, tier15: 300, tier1: 450, official: 450 },
-    pickemWon: { qualifier: 75, tier2: 110, tier15: 150, tier1: 225, official: 225 },
-    marginPerPoint: 3,
-    marginMax: 150,
-    pickemStreak: 40,
+    dailyStep: 5,
+    dailyStepLate: 1,
+    dailyStepDays: 50,
+    bounceBack: 28,
+    bounceBackMin: 3,
+    bounceBackMax: 280,
+    busyDay: { 10: 110, 25: 275, 50: 550, 100: 1100 },
+    sharpEyeFrom: 0.7,
+    sharpEyePerPct: 28,
+    sharpEyeMin: 6,
+    championPerPct: 11,
+    perfectRoundPerMatch: 40,
+    flawlessPerSeries: 55,
+    flawlessMax: 2750,
+    finish: { qualifier: 410, tier2: 620, tier15: 825, tier1: 1240, official: 1240 },
+    pickemWon: { qualifier: 200, tier2: 300, tier15: 410, tier1: 620, official: 620 },
+    marginPerPoint: 8,
+    marginMax: 410,
+    pickemStreak: 110,
     pickemStreakMax: 6,
-    champion: 50,
-    perfectRound: 60,
-    flawless: 300,
-    firstTime: 150,
-    anniversary: 80,
+    champion: 140,
+    flawless: 825,
+    firstTime: 410,
+    anniversary: 220,
 };
 
 export const UPSET_CHANCE = 0.35;
@@ -74,25 +146,58 @@ export const STREAK_STEP = 5;
 export const PERFECT_ROUND_MIN = 4;
 export const FLAWLESS_MIN = 6;
 export const INSURANCE_MIN_BEST_OF = 3;
+export const DOMINATION_MARGIN = 5;
+
+const pctOf = (chance) => Math.round((chance ?? 0) * 100);
+const byBestOf = (table, bestOf) => {
+    const keys = Object.keys(table).map(Number).sort((a, b) => a - b);
+    const key = keys.filter((k) => k <= bestOf).pop();
+    return key ? table[key] : 0;
+};
+
+export const upsetXp = (chance) => XP.upset + Math.max(0, pctOf(UPSET_CHANCE) - pctOf(chance)) * XP.upsetPerPct;
+export const longShotXp = (chance) => Math.min(XP.longShotMax, XP.longShot + Math.max(0, pctOf(LONG_SHOT_CHANCE) - pctOf(chance)) * XP.longShotPerPct);
+export const sweepXp = (bestOf) => byBestOf(XP.sweep, bestOf);
+export const deciderXp = (bestOf) => byBestOf(XP.decider, bestOf);
+export const grandFinalXp = (bestOf) => XP.grandFinal + XP.grandFinalPerSet * Math.max(1, bestOf || 1);
+export const pickStreakXp = (streak) => Math.min(XP.streakMax, streak * XP.streakPerPick);
+export const dailyWarmUpXp = (day) => {
+    const days = Math.max(1, day || 1);
+    const early = Math.min(days, XP.dailyStepDays) - 1;
+    const late = Math.max(0, days - XP.dailyStepDays);
+    return XP.daily + early * XP.dailyStep + late * XP.dailyStepLate;
+};
+export const bounceBackXp = (misses) => (misses >= XP.bounceBackMin ? Math.min(XP.bounceBackMax, misses * XP.bounceBack) : 0);
+export const busyDayXp = (series) => XP.busyDay[series] ?? 0;
+export const sharpEyeXp = (correct, series) => {
+    if (series < XP.sharpEyeMin || correct >= series) return 0;
+    const pct = Math.floor((correct / series) * 100);
+    return pct >= XP.sharpEyeFrom * 100 ? (pct - (XP.sharpEyeFrom * 100 - 5)) * XP.sharpEyePerPct : 0;
+};
+export const championXp = (chance) => XP.champion + (Number.isFinite(chance) ? Math.max(0, 50 - pctOf(chance)) * XP.championPerPct : 0);
+export const perfectRoundXp = (matches) => matches * XP.perfectRoundPerMatch;
+export const flawlessXp = (series) => Math.min(XP.flawlessMax, XP.flawless + Math.max(0, series - FLAWLESS_MIN) * XP.flawlessPerSeries);
 
 export const XP_SOURCE_GROUPS = [
     {
         title: "Every series",
         rows: [
             { source: "Series played", criteria: "Any series that is played to its end", xp: `+${XP.series}, +${XP.extraSet} for every set after the first one` },
-            { source: "Pick'em points", criteria: "Every Pick'em point a series gives you (level benefits included)", xp: `+${XP.pickemPoint} per point` },
-            { source: "Upset pick", criteria: `Your pick had ${Math.round(UPSET_CHANCE * 100)}% or less predicted and still won`, xp: `+${XP.upset}` },
-            { source: "Long shot", criteria: `Your pick had ${Math.round(LONG_SHOT_CHANCE * 100)}% or less predicted and still won (on top of the upset)`, xp: `+${XP.longShot}` },
+            { source: "Pick'em points", criteria: "Every Pick'em point a series gives you (skills included)", xp: `+${XP.pickemPoint} per point` },
+            { source: "Upset pick", criteria: `Your pick had more than ${Math.round(LONG_SHOT_CHANCE * 100)}% and up to ${Math.round(UPSET_CHANCE * 100)}% predicted and still won. The smaller its chance, the more XP`, xp: `+${upsetXp(UPSET_CHANCE)} at ${Math.round(UPSET_CHANCE * 100)}%, +${XP.upsetPerPct} for every % less (+${upsetXp(LONG_SHOT_CHANCE + 0.01)} at ${Math.round(LONG_SHOT_CHANCE * 100) + 1}%)` },
+            { source: "Long shot", criteria: `Your pick had ${Math.round(LONG_SHOT_CHANCE * 100)}% or less predicted and still won (instead of the upset). The smaller its chance, the more XP`, xp: `+${XP.longShot} at ${Math.round(LONG_SHOT_CHANCE * 100)}%, +${XP.longShotPerPct} for every % less (at most +${XP.longShotMax})` },
             { source: "Comeback", criteria: `Your pick came back ${COMEBACK_RULE_TEXT}, and won. A big comeback (3 sets behind, or 2 with the opponent one set from winning) and a huge one (from 0-3 in a Best of 7 or 0-4 in a Best of 9) give more`, xp: `+${XP.comeback[1]} / +${XP.comeback[2]} / +${XP.comeback[3]}` },
-            { source: "Sweep", criteria: "Your pick won a Best of 3 or longer without losing a set", xp: `+${XP.sweep}` },
-            { source: "Down to the wire", criteria: "The series went all the way to its last possible set", xp: `+${XP.decider}` },
-            { source: "Grand Final", criteria: "Any Grand Final played", xp: `+${XP.grandFinal}` },
+            { source: "Sweep", criteria: "Your pick won a Best of 3 or longer without losing a set. The longer the series, the more XP", xp: `Best of 3 / 5 / 7 / 9: +${sweepXp(3)} / ${sweepXp(5)} / ${sweepXp(7)} / ${sweepXp(9)}` },
+            { source: "Down to the wire", criteria: "The series went all the way to its last possible set. The longer the series, the more XP", xp: `Best of 3 / 5 / 7 / 9: +${deciderXp(3)} / ${deciderXp(5)} / ${deciderXp(7)} / ${deciderXp(9)}` },
+            { source: "Grand Final", criteria: "Any Grand Final played. The longer the series, the more XP", xp: `+${XP.grandFinal} and +${XP.grandFinalPerSet} for every set of its Best of (+${grandFinalXp(1)} in a Best of 1, +${grandFinalXp(7)} in a Best of 7)` },
             { source: "Overtime", criteria: "Every Overtime played in a set", xp: `+${XP.overtime}` },
             { source: "Extended Rounds", criteria: "A set goes into the Extended Rounds", xp: `+${XP.extendedRounds}` },
             { source: "Penalties", criteria: "A set goes into the Penalties", xp: `+${XP.penalties}` },
-            { source: "Bagel", criteria: "A set ends 13-0", xp: `+${XP.bagel}` },
-            { source: "Pick streak", criteria: `Every ${STREAK_STEP} correct picks in a row`, xp: `+${XP.streak}` },
-            { source: "Daily warm-up", criteria: "The first series you play on a day", xp: `+${XP.daily}` },
+            { source: "Bagel", criteria: "A set ends 13-0 (it's even rarer than the Penalties)", xp: `+${XP.bagel}` },
+            { source: "Pick streak", criteria: `Every ${STREAK_STEP} correct picks in a row. The longer the streak, the more XP`, xp: `+${XP.streakPerPick} for every pick of the streak (+${pickStreakXp(STREAK_STEP)} at ${STREAK_STEP}, at most +${XP.streakMax} from ${XP.streakMax / XP.streakPerPick} on)` },
+            { source: "Bounce back", criteria: `Needs the Bounce Back skill (Endurance). Your pick is correct after ${XP.bounceBackMin} or more wrong picks in a row`, xp: `+${XP.bounceBack} for every wrong pick before it (at most +${XP.bounceBackMax})` },
+            { source: "Daily warm-up", criteria: "The first series you play on a day. Your daily streak (days in a row with a played series) makes it bigger", xp: `+${XP.daily} and +${XP.dailyStep} for every day of the streak after the first one (day 2: +${dailyWarmUpXp(2)}), from day ${XP.dailyStepDays + 1} on only +${XP.dailyStepLate} per day` },
+            { source: "Busy day", criteria: `Needs the Busy Day skill (Endurance). Your ${Object.keys(XP.busyDay).map((n) => `${n}th`).join(", ").replace(/, (?=[^,]*$)/, " and ")} series of the same day`, xp: Object.values(XP.busyDay).map((xp) => `+${xp}`).join(" / ") },
         ],
     },
     {
@@ -102,19 +207,26 @@ export const XP_SOURCE_GROUPS = [
             { source: "Pick'em challenge won", criteria: "Half of the XP of finishing it", xp: `+${XP.pickemWon.qualifier} / ${XP.pickemWon.tier2} / ${XP.pickemWon.tier15} / ${XP.pickemWon.tier1}` },
             { source: "Pick'em margin", criteria: `Every Pick'em point above the needed ones (at most +${XP.marginMax})`, xp: `+${XP.marginPerPoint} per point` },
             { source: "Pick'em win streak", criteria: `Every Pick'em challenge won in a row from the 2nd one on (counts up to ${XP.pickemStreakMax} in a row)`, xp: `+${XP.pickemStreak} for every challenge of the streak` },
-            { source: "Champion guessed", criteria: "Your pick won the last match of the tournament", xp: `+${XP.champion}` },
-            { source: "Perfect round", criteria: `Every pick of a knockout round with ${PERFECT_ROUND_MIN} or more matches is correct`, xp: `+${XP.perfectRound}` },
-            { source: "Flawless Pick'em", criteria: `Every single pick of a tournament with ${FLAWLESS_MIN} or more series is correct`, xp: `+${XP.flawless}` },
+            { source: "Champion guessed", criteria: "Your pick won the last match of the tournament. The smaller its chance in that match, the more XP", xp: `+${XP.champion}, +${XP.championPerPct} for every % below 50%` },
+            { source: "Perfect round", criteria: `Every pick of a knockout round with ${PERFECT_ROUND_MIN} or more matches is correct`, xp: `+${XP.perfectRoundPerMatch} for every match of the round (+${perfectRoundXp(PERFECT_ROUND_MIN)} for ${PERFECT_ROUND_MIN})` },
+            { source: "Sharp eye", criteria: `Needs the Sharp Eye skill (Scholar). At least ${Math.round(XP.sharpEyeFrom * 100)}% of your picks of a tournament with ${XP.sharpEyeMin} or more series are correct (but not all of them)`, xp: `+${sharpEyeXp(7, 10)} at ${Math.round(XP.sharpEyeFrom * 100)}%, +${XP.sharpEyePerPct} for every % more` },
+            { source: "Flawless Pick'em", criteria: `Every single pick of a tournament with ${FLAWLESS_MIN} or more series is correct`, xp: `+${XP.flawless}, +${XP.flawlessPerSeries} for every series after the ${FLAWLESS_MIN}th (at most +${XP.flawlessMax.toLocaleString("en-US")})` },
             { source: "First time", criteria: "The first time you finish a kind of event (every qualifier, tier 2 event and main event kind counts once)", xp: `+${XP.firstTime}` },
             { source: "Anniversary tournament", criteria: "A tournament with an anniversary number (#5, #10, #25, #50...)", xp: `+${XP.anniversary}` },
         ],
     },
     {
-        title: "Level benefits",
+        title: "Skills",
         rows: [
-            { source: "XP boost", criteria: "From Level 3 on, your level adds a share on top of all the XP of every series and tournament (not of achievements)", xp: "+2% up to +100%" },
-            { source: "Achievement boost", criteria: "From Level 4 on, your level adds a share on top of the XP of every achievement step", xp: "+5% up to +75%" },
-            { source: "Task boost", criteria: "From Level 8 on, your level adds a share on top of the XP of every completed task", xp: "+5% up to +80%" },
+            { source: "Experience", criteria: "Scholar skill: adds a share on top of all the XP of every series and tournament (not of achievements and tasks)", xp: "+2% up to +200%" },
+            { source: "Giant Slayer", criteria: "Scholar skill: adds a share on top of the XP of Upset picks and Long shots", xp: "+10% up to +100%" },
+            { source: "Marathon", criteria: "Scholar skill: adds a share on top of the XP of Sweeps, Down to the wire, Grand Finals, Overtimes, Extended Rounds and Penalties", xp: "+10% up to +100%" },
+            { source: "Podium", criteria: "Scholar skill: adds a share on top of the XP of every finished tournament (all of its results)", xp: "+10% up to +100%" },
+            { source: "Momentum", criteria: "Endurance skill: adds a share on top of the XP of your Pick streak, Bounce back, Daily warm-up and Pick'em win streak", xp: "+10% up to +150%" },
+            { source: "Warm Hands", criteria: "Endurance skill: adds a share on top of the Daily warm-up", xp: "+10% up to +100%" },
+            { source: "Fresh Legs", criteria: "Endurance skill: the first series of every day give a share more XP (the Daily warm-up not counted). Long Morning makes it work for more series", xp: "+25% up to +100%, for 1 up to 6 series" },
+            { source: "Collector's Eye", criteria: "Scholar skill: adds a share on top of the XP of every achievement step", xp: "+5% up to +130%" },
+            { source: "Diligence", criteria: "Scholar skill: adds a share on top of the XP of every completed task. The Focus keystone doubles the XP of one kind of tasks", xp: "+5% up to +150%, Focus +100%" },
         ],
     },
 ];
@@ -125,7 +237,10 @@ export const DIFFICULTIES = {
     hard: { label: "Hard", xp: 250, color: "#f2994a" },
     extreme: { label: "Extreme", xp: 500, color: "#e53935" },
     legendary: { label: "Legendary", xp: 1000, color: "#9b51e0" },
+    secret: { label: "Secret", xp: 10000, color: "#121218" },
 };
+
+export const PUBLIC_DIFFICULTIES = Object.keys(DIFFICULTIES).filter((key) => key !== "secret");
 
 export const TIERS = [
     { key: "bronze", label: "Bronze", mult: 1, color: "#cd7f32", light: "#f0c08a", dark: "#7a4616" },
@@ -145,7 +260,8 @@ export const ACHIEVEMENT_CATEGORIES = [
     { key: "stories", label: "Stories" },
     { key: "circuits", label: "Circuits" },
     { key: "milestones", label: "Milestones" },
-    { key: "benefits", label: "Level Benefits" },
+    { key: "seasons", label: "Seasons" },
+    { key: "benefits", label: "Skill Tree" },
 ];
 
 const s = (n, one, many = `${one}s`) => (n === 1 ? one : many);
@@ -230,7 +346,7 @@ export const ACHIEVEMENTS = [
 
     { id: "insured", name: "Safety Net", category: "benefits", difficulty: "easy", flag: true, text: () => "Get points back from a Pick'em Insurance on a pick that loses" },
     { id: "riskManager", name: "Risk Manager", category: "benefits", difficulty: "medium", since: 2, stat: "insurancePaid", tiers: [1, 3, 8, 15, 30], text: (n) => `Get ${n} ${s(n, "payout")} from your Pick'em Insurance` },
-    { id: "bonusHunter", name: "Bonus Hunter", category: "benefits", difficulty: "easy", since: 2, stat: "perkPoints", tiers: [10, 50, 200, 600, 1500], text: (n) => `Collect ${n} bonus Pick'em points from your level benefits` },
+    { id: "bonusHunter", name: "Bonus Hunter", category: "benefits", difficulty: "easy", since: 2, stat: "perkPoints", tiers: [10, 50, 200, 600, 1500], text: (n) => `Collect ${n} bonus Pick'em points from your skills` },
     { id: "trimmedDown", name: "Trimmed Down", category: "benefits", difficulty: "easy", since: 2, stat: "neededCuts", tiers: [1, 10, 30, 75, 150], text: (n) => `Play ${n} ${s(n, "event")} with fewer needed Pick'em points` },
     { id: "secondWind", name: "Second Wind", category: "benefits", difficulty: "hard", since: 2, flag: true, text: () => "Keep your pick streak alive with a Streak Shield" },
 
@@ -254,13 +370,17 @@ export const ACHIEVEMENTS = [
     { id: "eyeOfTheStorm", name: "Eye of the Storm", category: "circuits", difficulty: "medium", since: 4, stat: "kind:swc", tiers: [1, 3, 6, 12, 25], text: (n) => `Finish ${n} Stormdraft World ${s(n, "Championship")}` },
     { id: "openWorld", name: "Open World", category: "circuits", difficulty: "easy", since: 5, stat: "event:ewcOq", tiers: [1, 3, 6, 12, 25], text: (n) => `Finish ${n} Esports World Cup Open ${s(n, "Qualifier")}` },
     { id: "worldStage", name: "World Stage", category: "circuits", difficulty: "medium", since: 5, stat: "kind:ewc", tiers: [1, 3, 6, 12, 25], text: (n) => `Finish ${n} Esports World ${s(n, "Cup")}` },
+    { id: "premierGroups", name: "Group Draw", category: "circuits", difficulty: "easy", since: 7, stat: "event:pmsGroups", tiers: [1, 3, 6, 12, 25], text: (n) => `Finish ${n} Premier Season Groups` },
+    { id: "premierShowdown", name: "Showdown", category: "circuits", difficulty: "easy", since: 7, stat: "event:pmsShowdown", tiers: [1, 3, 6, 12, 25], text: (n) => `Finish ${n} Premier Season ${s(n, "Showdown")}` },
+    { id: "premierFinal", name: "Season Finalist", category: "circuits", difficulty: "medium", since: 7, stat: "kind:pmsFinal", tiers: [1, 3, 6, 12, 25], text: (n) => `Finish ${n} Premier Season ${s(n, "Final")}` },
+    { id: "premierWorld", name: "World Finalist", category: "circuits", difficulty: "medium", since: 7, stat: "kind:pmWorld", tiers: [1, 3, 6, 12, 25], text: (n) => `Finish ${n} Premier World ${s(n, "Final")}` },
     { id: "challengerCircuit", name: "Challenger", category: "circuits", difficulty: "easy", since: 3, stat: "event:essCh", tiers: [1, 3, 6, 12, 25], text: (n) => `Finish ${n} Elite Star Series ${s(n, "Challenger")}` },
-    { id: "benefitCollector", name: "Benefit Collector", category: "milestones", difficulty: "medium", since: 3, stat: "perkMilestones", tiers: [5, 15, 30, 50, 75], text: (n) => `Unlock ${n} level benefit milestones` },
+    { id: "benefitCollector", name: "Benefit Collector", category: "milestones", difficulty: "medium", since: 3, stat: "perkMilestones", tiers: [5, 15, 30, 50, 75], text: (n) => `Equip ${n} skill ranks in the skill tree` },
     { id: "nightOwl", name: "Night Owl", category: "milestones", difficulty: "easy", since: 3, flag: true, text: () => "Play a series between midnight and 5 AM" },
     { id: "earlyBird", name: "Early Bird", category: "milestones", difficulty: "easy", since: 3, flag: true, text: () => "Play a series between 5 AM and 8 AM" },
     { id: "shieldBearer", name: "Shield Bearer", category: "benefits", difficulty: "medium", since: 3, stat: "shieldSaves", tiers: [1, 3, 8, 15, 30], text: (n) => `Keep your pick streak alive ${n} ${s(n, "time")} with a Streak Shield` },
     { id: "boosted", name: "Boosted", category: "benefits", difficulty: "easy", since: 3, stat: "boostXp", tiers: [500, 2500, 10000, 30000, 80000], text: (n) => `Earn ${n.toLocaleString("en-US")} XP from your XP and achievement boosts` },
-    { id: "luckyCharm", name: "Lucky Charm", category: "benefits", difficulty: "medium", since: 3, flag: true, text: () => "Get 3 or more bonus Pick'em points from level benefits in a single series" },
+    { id: "luckyCharm", name: "Lucky Charm", category: "benefits", difficulty: "medium", since: 3, flag: true, text: () => "Get 3 or more bonus Pick'em points from your skills in a single series" },
     { id: "overtimePayday", name: "Overtime Payday", category: "benefits", difficulty: "easy", since: 3, stat: "overtimeBonusPoints", tiers: [5, 25, 75, 200, 500], text: (n) => `Collect ${n} bonus Pick'em points from the overtime bonus` },
     { id: "knockoutArtist", name: "Knockout Artist", category: "benefits", difficulty: "easy", since: 3, stat: "knockoutBonusPoints", tiers: [5, 25, 75, 200, 500], text: (n) => `Collect ${n} bonus Pick'em points from the knockout bonus` },
 
@@ -272,9 +392,46 @@ export const ACHIEVEMENTS = [
     { id: "circuitMaster", name: "Circuit Master", category: "circuits", difficulty: "legendary", since: 4, stat: "circuitGolds", once: 0, text: () => "Reach Gold in every Circuits achievement" },
     { id: "legendaryCollector", name: "Legendary Collector", category: "milestones", difficulty: "legendary", since: 4, stat: "legendaryUnlocked", once: 0, text: () => "Unlock every other Legendary achievement" },
     { id: "fullyInsured", name: "Fully Insured", category: "benefits", difficulty: "legendary", since: 4, flag: true, text: () => "Get points back from 3 Pick'em Insurances in a single event" },
+
+    { id: "seasonVeteran", name: "Season Veteran", category: "seasons", difficulty: "medium", since: 6, stat: "seasonsCompleted", tiers: [1, 3, 6, 12, 25], text: (n) => `Complete ${n} ${s(n, "Season")} (its Official closes it)` },
+    { id: "onTheCalendar", name: "On the Calendar", category: "seasons", difficulty: "easy", since: 6, stat: "seasonEvents", tiers: [5, 20, 50, 100, 200], text: (n) => `Finish ${n} Season ${s(n, "event")} (an event counts, when its main event is over)` },
+    { id: "curtainRaiser", name: "Curtain Raiser", category: "seasons", difficulty: "easy", since: 6, stat: "seasonOpeners", tiers: [1, 3, 6, 12, 25], text: (n) => `Finish ${n} Season ${s(n, "opener")} (the first event of a Season)` },
+    { id: "everyOtherYear", name: "Every Other Season", category: "seasons", difficulty: "medium", since: 6, stat: "showpieceSeasons", tiers: [1, 2, 4, 7, 12], text: (n) => `Complete ${n} ${s(n, "Season")} with the Esports World Cup` },
+    { id: "crowned", name: "Crowned", category: "seasons", difficulty: "hard", since: 6, stat: "seasonChampionCount", tiers: [2, 4, 6, 9, 12], text: (n) => `Watch ${n} different teams become Season Champion` },
+    { id: "winningSeason", name: "Winning Season", category: "seasons", difficulty: "hard", since: 6, stat: "winningSeasons", tiers: [1, 3, 6, 10, 18], text: (n) => `Win more Pick'em challenges than you lose in ${n} ${s(n, "Season")}` },
+    { id: "grandFinale", name: "Grand Finale", category: "seasons", difficulty: "hard", since: 6, stat: "seasonFinalesGuessed", tiers: [1, 3, 6, 10, 18], text: (n) => `Guess the champion of ${n} Season ${s(n, "finale")} (the Official, which closes a Season)` },
+    { id: "seasonHaul", name: "Season Haul", category: "seasons", difficulty: "hard", since: 6, stat: "bestSeasonPoints", tiers: [500, 1000, 1500, 2100, 2800], text: (n) => `Collect ${n.toLocaleString("en-US")} Pick'em points in a single Season` },
+    { id: "seasonTicket", name: "Season Ticket", category: "seasons", difficulty: "hard", since: 6, stat: "bestSeasonPickem", tiers: [4, 8, 12, 16, 20], text: (n) => `Win ${n} Pick'em challenges in a single Season (every tournament of it counts)` },
+    { id: "seasonForm", name: "In Form", category: "seasons", difficulty: "extreme", since: 6, stat: "bestSeasonPickemStreak", tiers: [2, 3, 5, 7, 9], text: (n) => `Win the Pick'em challenges of ${n} Season events in a row` },
+    { id: "openingNight", name: "Opening Night", category: "seasons", difficulty: "easy", since: 6, flag: true, text: () => "Win the Pick'em challenge of a Season opener" },
+    { id: "strongFinish", name: "Strong Finish", category: "seasons", difficulty: "hard", since: 6, flag: true, text: () => "Win the Pick'em challenges of the last 3 events of a whole Season" },
+    { id: "turnaround", name: "Turnaround", category: "seasons", difficulty: "medium", since: 6, flag: true, text: () => "Lose the Pick'em challenges of the first 2 events of a whole Season, but win the one of its Official" },
+    { id: "doubleCrown", name: "Double Crown", category: "seasons", difficulty: "medium", since: 6, flag: true, text: () => "Watch the winner of the Official become the Season Champion of a whole Season as well" },
+    { id: "splitCrowns", name: "Split Crowns", category: "seasons", difficulty: "easy", since: 6, flag: true, text: () => "Watch a whole Season, whose Season Champion didn't win its Official" },
+    { id: "dominantForce", name: "Dominant Force", category: "seasons", difficulty: "medium", since: 6, flag: true, text: () => "Watch the same team win 4 or more events of a single Season" },
+    { id: "titleDefence", name: "Title Defence", category: "seasons", difficulty: "hard", since: 6, flag: true, text: () => "Watch the same team become Season Champion 2 Seasons in a row" },
+    { id: "spreadTheWealth", name: "Spread the Wealth", category: "seasons", difficulty: "extreme", since: 6, flag: true, text: () => "Watch every event of a whole Season be won by a different team" },
+    { id: "consistency", name: "Consistency", category: "seasons", difficulty: "extreme", since: 6, flag: true, text: () => "Watch a team become Season Champion without winning a single event of the Season" },
+    { id: "cleanSheet", name: "Clean Sheet", category: "seasons", difficulty: "extreme", since: 6, flag: true, text: () => "Win the Pick'em challenge of every event of a whole Season" },
+    { id: "perfectSeason", name: "Perfect Season", category: "seasons", difficulty: "legendary", since: 6, flag: true, text: () => "Win every single Pick'em challenge of a whole Season (qualifiers and side events included)" },
+    { id: "calledIt", name: "Called It", category: "seasons", difficulty: "legendary", since: 6, flag: true, text: () => "Guess the champion of every event of a whole Season" },
+    { id: "premierSeason", name: "Premier Season", category: "seasons", difficulty: "medium", since: 7, stat: "premierSeasons", tiers: [1, 2, 4, 7, 12], text: (n) => `Complete ${n} ${s(n, "Season")} with the Premier circuit` },
+    { id: "backFromTheBrink", name: "Back from the Brink", category: "stories", difficulty: "hard", since: 7, flag: true, text: () => "Watch a team, which dropped to the Premier Season Showdown, win the Premier Season Final" },
+    { id: "premierDouble", name: "Premier Double", category: "stories", difficulty: "hard", since: 7, flag: true, text: () => "Watch the winner of the Premier Season Final win the Premier World Final as well" },
+    { id: "openInvitation", name: "Open Invitation", category: "stories", difficulty: "medium", since: 7, flag: true, text: () => "Watch a team, which was invited via the Leaderboard, win the Premier World Final" },
+    { id: "era", name: "Era", category: "seasons", difficulty: "legendary", since: 6, flag: true, text: () => "Watch the same team become Season Champion 3 Seasons in a row" },
+    { id: "dailyRitual", name: "Daily Ritual", category: "milestones", difficulty: "hard", since: 8, stat: "bestDailyStreak", tiers: [3, 7, 21, 60, 180], text: (n) => `Reach a daily streak of ${n} ${s(n, "day")} (play a series on ${n} days in a row)` },
+    { id: "busyDay", name: "Busy Day", category: "milestones", difficulty: "medium", since: 8, flag: true, text: () => "Play 50 series on a single day" },
+    { id: "dayOff", name: "Day Off", category: "benefits", difficulty: "easy", since: 8, flag: true, text: () => "Keep your daily streak alive with a Rest day" },
 ];
 
-export const achievementById = Object.fromEntries(ACHIEVEMENTS.map((a) => [a.id, a]));
+export const SECRET_ID = "beyondTheVeil";
+
+export const SECRET_ACHIEVEMENTS = [
+    { id: SECRET_ID, name: "Beyond the Veil", category: "secrets", difficulty: "secret", flag: true, secret: true, text: () => "Follow the rainbow, find Team Phantom and beat it" },
+];
+
+export const achievementById = Object.fromEntries([...ACHIEVEMENTS, ...SECRET_ACHIEVEMENTS].map((a) => [a.id, a]));
 
 export const CIRCUIT_IDS = ACHIEVEMENTS.filter((a) => a.category === "circuits" && Array.isArray(a.tiers)).map((a) => a.id);
 export const LEGENDARY_IDS = ACHIEVEMENTS.filter((a) => a.difficulty === "legendary" && a.id !== "legendaryCollector").map((a) => a.id);
@@ -292,42 +449,20 @@ completionist.text = (n) =>
         ? `Get every step of every other achievement (all ${COMPLETIONIST_MASTER_STEPS} steps)`
         : `Reach ${n} achievement steps (every tier counts)`;
 
+export const PANTHEON = { name: "The Pantheon", levels: 10, xp: 10 * xpToNext(FLAT_CURVE_FROM) };
+
+export const pantheonProgress = (achievements = {}) => {
+    const done = ACHIEVEMENTS.reduce((sum, a) => {
+        if (a.id === "completionist") return sum;
+        const tier = achievements[a.id]?.tier ?? 0;
+        return sum + Math.min(tier, isTiered(a) ? a.tiers.length : 1);
+    }, 0);
+    return { done, total: COMPLETIONIST_MASTER_STEPS, complete: done >= COMPLETIONIST_MASTER_STEPS };
+};
+
 export const achievementXp = (a, tierIndex = 0) => DIFFICULTIES[a.difficulty].xp * (isTiered(a) ? TIERS[tierIndex].mult : 1);
 
 export const MAIN_TOURNAMENT_KINDS = ["official", "pemSmall", "pemBig", "gpl", "pbs", "pgxGm", "ess", "swc", "ewc"];
-
-const PERK_SCHEDULE = {
-    xpBoost: [[3, 2], [28, 5], [45, 8], [65, 10], [85, 13], [100, 16], [140, 20], [190, 25], [250, 30], [375, 40], [500, 50], [625, 60], [750, 70], [875, 85], [1000, 100]],
-    insurance: [[5, 1], [20, 2], [60, 3], [100, 4], [150, 5], [300, 6], [550, 7], [750, 8], [1000, 10]],
-    insurePct: [[5, 50], [20, 55], [40, 60], [60, 65], [90, 70], [150, 75], [225, 80], [350, 85], [500, 90], [800, 95]],
-    needed: [[10, 2], [15, 4], [25, 6], [40, 8], [50, 10], [75, 11], [100, 12], [200, 13], [325, 14], [500, 15], [650, 16], [850, 17], [950, 18], [1000, 20]],
-    gfBonus: [[30, 2], [125, 3], [250, 4], [450, 5], [700, 6], [1000, 8]],
-    upsetBonus: [[45, 1], [175, 2], [350, 3], [600, 4], [900, 5]],
-    longShotBonus: [[22, 1], [70, 2], [180, 3], [475, 4], [775, 5]],
-    streakBonus: [[8, 1], [65, 2], [160, 3], [425, 4], [725, 5]],
-    comebackBonus: [[12, 1], [55, 2], [100, 3]],
-    sweepBonus: [[18, 1], [110, 2], [275, 3], [575, 4], [925, 5]],
-    streakShield: [[35, 1], [200, 2], [500, 3], [950, 4]],
-    overtimeBonus: [[6, 1], [95, 2], [230, 3], [540, 4], [860, 5]],
-    deciderBonus: [[13, 1], [105, 2], [260, 3], [560, 4], [880, 5]],
-    knockoutBonus: [[16, 1], [120, 2], [290, 3], [610, 4], [910, 5]],
-    longSeriesBonus: [[24, 1], [130, 2], [310, 3], [620, 4], [940, 5]],
-    bonusCap: [[6, 5], [20, 7], [40, 10], [75, 12], [100, 14], [175, 16], [250, 18], [350, 20], [500, 22], [750, 23], [1000, 25]],
-    bonusPicks: [[50, 2], [100, 3], [250, 4], [500, 5]],
-    taskBoost: [[8, 5], [25, 10], [45, 15], [70, 20], [100, 25], [150, 30], [250, 40], [400, 50], [600, 60], [800, 70], [1000, 80]],
-    achievementBoost: [[4, 5], [33, 10], [66, 15], [115, 20], [170, 25], [240, 30], [400, 40], [650, 50], [1000, 75]],
-};
-
-export const PERK_MILESTONES = Object.entries(
-    Object.entries(PERK_SCHEDULE).reduce((byLevel, [key, steps]) => {
-        steps.forEach(([level, value]) => {
-            byLevel[level] = { ...(byLevel[level] || {}), [key]: value };
-        });
-        return byLevel;
-    }, {}),
-)
-    .map(([level, set]) => ({ level: Number(level), set }))
-    .sort((x, y) => x.level - y.level);
 
 export const NO_PERKS = {
     insurance: 0,
@@ -349,43 +484,31 @@ export const NO_PERKS = {
     achievementBoost: 0,
     taskBoost: 0,
     bonusPicks: 0,
+    overloadTeams: 0,
+    overloadPct: 0,
+    overloadStats: 0,
+    restDays: 0,
+    momentum: 0,
+    freshSeries: 0,
+    freshPct: 0,
+    taskRerolls: 0,
+    closeSetBonus: 0,
+    bagelBonus: 0,
+    dominationBonus: 0,
 };
 
-export const bonusPicksFor = (perks) => Math.max(1, Math.min(5, perks?.bonusPicks || 1));
+export const MAX_BONUS_PICKS = 7;
+
+export const bonusPicksFor = (perks) => Math.max(1, Math.min(MAX_BONUS_PICKS, perks?.bonusPicks || 1));
 
 export const pickedBonusesOf = (pick) =>
     pick?.bonuses?.length ? pick.bonuses : pick?.bonus ? [{ type: pick.bonus, value: pick.bonusValue || 0, ready: !!pick.bonusReady }] : [];
 
-export const perksForLevel = (level) =>
-    PERK_MILESTONES.filter((m) => m.level <= level).reduce((acc, m) => ({ ...acc, ...m.set }), { ...NO_PERKS });
-
-export const perkLines = (set) => [
-    set.insurance && `Pick'em Insurance: ${set.insurance} per tournament (Best of ${INSURANCE_MIN_BEST_OF} and longer)`,
-    set.insurePct && `an insured wrong pick wins back ${set.insurePct}% of the points it missed`,
-    set.needed && `${set.needed}% fewer needed Pick'em points`,
-    set.gfBonus && `+${set.gfBonus} Pick'em ${s(set.gfBonus, "point")} for a correct Grand Final pick`,
-    set.upsetBonus && `+${set.upsetBonus} Pick'em ${s(set.upsetBonus, "point")} for a correct upset pick`,
-    set.longShotBonus && `+${set.longShotBonus} more for a correct long shot pick (${Math.round(LONG_SHOT_CHANCE * 100)}% or less)`,
-    set.streakBonus && `+${set.streakBonus} Pick'em ${s(set.streakBonus, "point")} for every ${STREAK_STEP}th correct pick in a row`,
-    set.comebackBonus && (set.comebackBonus > 1 ? `Comeback bonus: up to +${set.comebackBonus} Pick'em points, when your pick comes back and wins (+1 for a comeback, +2 for a big one${set.comebackBonus > 2 ? ", +3 for a huge one" : ""})` : `+1 Pick'em point, when your pick comes back and wins (${COMEBACK_RULE_TEXT})`),
-    set.sweepBonus && `+${set.sweepBonus} Pick'em ${s(set.sweepBonus, "point")}, when your pick wins a Best of 3 or longer without losing a set`,
-    set.streakShield && `Streak Shield: ${set.streakShield} wrong ${s(set.streakShield, "pick")} per tournament won't break your pick streak`,
-    set.overtimeBonus && `+${set.overtimeBonus} Pick'em ${s(set.overtimeBonus, "point")}, when your pick wins a series with an Overtime`,
-    set.deciderBonus && `+${set.deciderBonus} Pick'em ${s(set.deciderBonus, "point")}, when your pick wins a series that goes to its last possible set`,
-    set.knockoutBonus && `+${set.knockoutBonus} Pick'em ${s(set.knockoutBonus, "point")} for every correct pick in a knockout match (its loser is out)`,
-    set.longSeriesBonus && `+${set.longSeriesBonus} Pick'em ${s(set.longSeriesBonus, "point")} for a correct pick in a Best of 5 or longer`,
-    set.bonusCap && `Bonus Pick'em points: up to ${set.bonusCap}% of the needed ones per tournament (you choose the bonuses for each pick)`,
-    set.bonusPicks && `Choose up to ${set.bonusPicks} level bonuses for a single pick`,
-    set.xpBoost && `+${set.xpBoost}% XP from every series and tournament`,
-    set.achievementBoost && `+${set.achievementBoost}% XP from achievements`,
-    set.taskBoost && `+${set.taskBoost}% XP from tasks`,
-].filter(Boolean);
-
-export const BONUS_PERK_TYPES = ["gfBonus", "upsetBonus", "longShotBonus", "streakBonus", "comebackBonus", "sweepBonus", "overtimeBonus", "deciderBonus", "knockoutBonus", "longSeriesBonus"];
+export const BONUS_PERK_TYPES = ["hotHand", "gfBonus", "upsetBonus", "longShotBonus", "streakBonus", "comebackBonus", "sweepBonus", "overtimeBonus", "deciderBonus", "knockoutBonus", "longSeriesBonus", "closeSetBonus", "bagelBonus", "dominationBonus"];
 
 export const BONUS_OPTIONS = [
     { type: "gfBonus", label: "Grand Final", when: "your pick wins the Grand Final" },
-    { type: "upsetBonus", label: "Upset", when: `your pick has ${Math.round(UPSET_CHANCE * 100)}% or less predicted and still wins` },
+    { type: "upsetBonus", label: "Upset", when: `your pick has more than ${Math.round(LONG_SHOT_CHANCE * 100)}% and up to ${Math.round(UPSET_CHANCE * 100)}% predicted and still wins` },
     { type: "longShotBonus", label: "Long shot", when: `your pick has ${Math.round(LONG_SHOT_CHANCE * 100)}% or less predicted and still wins` },
     { type: "streakBonus", label: "Streak", when: `your pick wins and it is your ${STREAK_STEP}th correct pick in a row` },
     { type: "comebackBonus", label: "Comeback", when: `your pick comes back ${COMEBACK_RULE_TEXT}, and wins` },
@@ -394,6 +517,9 @@ export const BONUS_OPTIONS = [
     { type: "deciderBonus", label: "Decider", when: "your pick wins in the last possible set" },
     { type: "knockoutBonus", label: "Knockout", when: "your pick wins this knockout match" },
     { type: "longSeriesBonus", label: "Long series", when: "your pick wins this Best of 5 or longer" },
+    { type: "closeSetBonus", label: "Close set", when: "your pick wins and takes at least one set 13-11" },
+    { type: "bagelBonus", label: "Bagel", when: "your pick wins and takes at least one set 13-0" },
+    { type: "dominationBonus", label: "Domination", when: `your pick wins every set by ${DOMINATION_MARGIN} or more rounds` },
 ];
 
 const NON_KNOCKOUT_CONTEXTS = ["swiss", "gccLeague", "cstGroup"];
@@ -405,12 +531,27 @@ export const isKnockoutContext = (context) => {
     return !UPPER_BRACKET_STAGES.includes(context.stage);
 };
 
+export const isUpsetBonusChance = (chance) => Number.isFinite(chance) && chance > LONG_SHOT_CHANCE && chance <= UPSET_CHANCE;
+
+export const isLongShotBonusChance = (chance) => Number.isFinite(chance) && chance <= LONG_SHOT_CHANCE;
+
+const BONUS_CONFLICTS = {
+    sweepBonus: ["deciderBonus", "comebackBonus"],
+    deciderBonus: ["sweepBonus", "dominationBonus"],
+    comebackBonus: ["sweepBonus", "dominationBonus"],
+    overtimeBonus: ["dominationBonus"],
+    closeSetBonus: ["dominationBonus"],
+    dominationBonus: ["deciderBonus", "comebackBonus", "overtimeBonus", "closeSetBonus"],
+};
+
+export const bonusConflictOf = (type, chosen = []) => chosen.find((other) => BONUS_CONFLICTS[type]?.includes(other)) ?? null;
+
 export const bonusOptionsFor = ({ perks, stage = null, bestOf = 1, knockout = false, streakReady = false, chance = null }) =>
     BONUS_OPTIONS.filter((option) => {
         if (!(perks?.[option.type] > 0)) return false;
         if (option.type === "gfBonus") return stage === "gf";
-        if (option.type === "upsetBonus") return Number.isFinite(chance) && chance <= UPSET_CHANCE;
-        if (option.type === "longShotBonus") return Number.isFinite(chance) && chance <= LONG_SHOT_CHANCE;
+        if (option.type === "upsetBonus") return isUpsetBonusChance(chance);
+        if (option.type === "longShotBonus") return isLongShotBonusChance(chance);
         if (option.type === "streakBonus") return streakReady;
         if (["comebackBonus", "sweepBonus", "deciderBonus"].includes(option.type)) return bestOf >= 3;
         if (option.type === "knockoutBonus") return knockout;
@@ -422,13 +563,14 @@ export const bonusCapPoints = (needed, pct) => (pct && Number.isFinite(needed) &
 
 export const bonusPointsUsed = (event) => (event?.perkUses ?? []).reduce((sum, use) => sum + (BONUS_PERK_TYPES.includes(use.type) ? use.points || 0 : 0), 0);
 
-export const applyNeededPerk = (points, level) => {
-    const cut = perksForLevel(level).needed;
+export const applyNeededPerk = (points, perks) => {
+    const cut = perks?.needed;
     if (!cut || !Number.isFinite(points)) return points;
     return Math.max(1, Math.round(points * (1 - cut / 100)));
 };
 
-export const insurancePayout = (fullPoints, basePoints, pct) => {
+export const insurancePayout = (fullPoints, basePoints, pct, roundUp = false) => {
     const missed = Math.max(0, (fullPoints || 0) - (basePoints || 0));
-    return Math.floor((missed * (pct || 50)) / 100);
+    const share = (missed * (pct || 50)) / 100;
+    return roundUp ? Math.ceil(share) : Math.floor(share);
 };

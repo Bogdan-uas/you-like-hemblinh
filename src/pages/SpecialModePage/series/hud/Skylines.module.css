@@ -66,6 +66,11 @@
     pointer-events: none;
 }
 
+.frame_roof {
+    width: 1280px;
+    margin-left: -640px;
+}
+
 .band {
     position: absolute;
     left: 0;
@@ -446,6 +451,13 @@
     bottom: -42px;
     width: 720px;
     margin-left: -360px;
+}
+
+.frame_roof.frame_row {
+    top: -42px;
+    bottom: -40px;
+    width: 1280px;
+    margin-left: -640px;
 }
 
 .frame_unlit .band::after {

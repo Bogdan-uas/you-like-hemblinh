@@ -3,7 +3,8 @@ import { TeamCircle } from "../components/SwissMatch.jsx";
 import { CST_GROUPS } from "../logic/cst.js";
 import { PEM_QUALIFIED_HIGHLIGHT } from "../logic/pemConfig.js";
 import { PEM_MAIN_GROUPS, buildPemMainEventTeams } from "../logic/pemSeries.jsx";
-import { PEM_BIG_STAGE2_AUTO_COUNT, buildPemStage1Teams } from "../logic/pemStage1.jsx";
+import { PEM_BIG_STAGE2_AUTO_COUNT, buildPemStage1Teams, pemStage1GroupsOf } from "../logic/pemStage1.jsx";
+import { FIVEFOLD_MASTERS_TYPE_ID, NIGHTFALL_MASTERS_TYPE_ID } from "../logic/masters.jsx";
 import { QUALIFIER_GROUPS, PLAY_IN_GROUP } from "../logic/qualifier.jsx";
 import { FadeOut } from "../components/FadeOut.jsx";
 import { PbsTeamTags } from "../components/PbsDraftShow.jsx";
@@ -11,15 +12,25 @@ import { PBS_POT_SIZE } from "../logic/pbsConfig.js";
 import { splitPbsEntrants } from "../logic/pbs.jsx";
 import { SKYLINES_FLOOR_COUNT, getSkylinesFloorName } from "../logic/skylines.jsx";
 import { OFFICIAL_STAGE3_AUTO_COUNT, OFFICIAL_STAGE2_AUTO_COUNT, OFFICIAL_TEAM_COUNT } from "../logic/gameConstants.js";
+import { useSeason, seasonPosition } from "../logic/seasons.js";
+
+function SeasonIntroTag() {
+    const season = useSeason();
+    const position = seasonPosition(season);
+    if (!position) return null;
+    const text = season.exhibition ? "Exhibition · outside the Season" : position.live ? `Season ${position.number} · ${position.label}` : null;
+    if (!text) return null;
+    return <span className={css.season_intro_tag}>{text}</span>;
+}
 
 const PBS_INTRO_STAGES = { ro16: "Stage II", qf: "Finals" };
 
 export function TournamentIntros({ intro, phase, labels, tournament }) {
     const { showTournamentIntro, handleCloseTournamentIntro } = intro;
-    const { isQualifierPhase, isCstPhase, isEclPhase, isPemMainPhase, isPemBigSeries, isGccPhase, isGplMainPhase, isPbsPhase, isSkylinesPhase, isPgxCmPhase, isPgxImPhase, isPgxMainPhase, isEssLqPhase, isEssChPhase, isEssMainPhase, isSwcScPhase, isSwcMainPhase, isEwcOqPhase, isEwcMainPhase } = phase;
-    const { renderQualifierTitle, renderCstTitle, eclLabel, pemLabel, gccLabel, pbsLabel, skylinesLabel, pgxCmLabel, pgxImLabel, pgxGmLabel, essLqLabel, essChLabel, essLabel, swcScLabel, swcLabel, ewcOqLabel, ewcLabel, tournamentLabel } = labels;
-    const { ecl, pemSeries, leaderboard, qualifier, teamRatings, cst, pemStage1, pemMain, gcc, gplSeries, pbs, pbsTeamsById, skylines, pgxSeries, pgxCm, pgxIm, essSeries, essLq, essCh, essFin, swcSc, swcMain, ewcOq, ewcMain } = tournament;
-    const isPgxPhase = isPgxCmPhase || isPgxImPhase || isPgxMainPhase || isEssLqPhase || isEssChPhase || isEssMainPhase || isSwcScPhase || isSwcMainPhase || isEwcOqPhase || isEwcMainPhase;
+    const { isQualifierPhase, isCstPhase, isEclPhase, isPemMainPhase, isPemBigSeries, isGccPhase, isGplMainPhase, isPbsPhase, isSkylinesPhase, isPgxCmPhase, isPgxImPhase, isPgxMainPhase, isEssLqPhase, isEssChPhase, isEssMainPhase, isSwcScPhase, isSwcMainPhase, isEwcOqPhase, isEwcMainPhase, isPmsGroupsPhase, isPmsShowdownPhase, isPmsFinalPhase, isPmWorldPhase, isOpsEventPhase } = phase;
+    const { renderQualifierTitle, renderCstTitle, eclLabel, pemLabel, gccLabel, pbsLabel, skylinesLabel, pgxCmLabel, pgxImLabel, pgxGmLabel, essLqLabel, essChLabel, essLabel, swcScLabel, swcLabel, ewcOqLabel, ewcLabel, premierLabel, tournamentLabel } = labels;
+    const { ecl, pemSeries, leaderboard, qualifier, teamRatings, cst, pemStage1, pemMain, gcc, gplSeries, pbs, pbsTeamsById, skylines, pgxSeries, pgxCm, pgxIm, essSeries, essLq, essCh, essFin, swcSc, swcMain, ewcOq, ewcMain, premierEvent } = tournament;
+    const isPgxPhase = isPgxCmPhase || isPgxImPhase || isPgxMainPhase || isEssLqPhase || isEssChPhase || isEssMainPhase || isSwcScPhase || isSwcMainPhase || isEwcOqPhase || isEwcMainPhase || isPmsGroupsPhase || isPmsShowdownPhase || isPmsFinalPhase || isPmWorldPhase || isOpsEventPhase;
 
     const renderTeamsIntro = (titleNode, sections) => (
         <div className={css.intro_overlay}>
@@ -85,6 +96,7 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
 
     return (
         <>
+                {showTournamentIntro ? <SeasonIntroTag /> : null}
                 <FadeOut variant="overlay">{showTournamentIntro && isQualifierPhase && (
                     <div className={css.intro_overlay}>
                         <div className={css.intro_content}>
@@ -243,7 +255,7 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                                 </div>
 
                                 <div className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
-                                    Auto-qualifiers to Stage II
+                                    {pemSeries?.type === FIVEFOLD_MASTERS_TYPE_ID ? "Auto-qualifiers to the Main Bracket" : "Auto-qualifiers to Stage II"}
                                 </div>
 
                                 <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", width: "36%", margin: "0 auto" }}>
@@ -352,15 +364,15 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                                 </div>
                             </div>
 
-                            <div className={css.fade_in_delay} style={{ flexDirection: "row", alignItems: "flex-start", gap: 72, justifyContent: "center", marginTop: 22 }}>
-                                {PEM_MAIN_GROUPS.map((group) => (
+                            <div className={css.fade_in_delay} style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: pemSeries?.type === NIGHTFALL_MASTERS_TYPE_ID ? 48 : 72, justifyContent: "center", marginTop: 22 }}>
+                                {(pemSeries?.type === NIGHTFALL_MASTERS_TYPE_ID ? pemStage1GroupsOf(pemStage1) : PEM_MAIN_GROUPS).map((group) => (
                                     <div key={group} style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
                                         <div className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                             Group {group}
                                         </div>
 
                                         <div style={{ display: "flex", flexDirection: "row", gap: 10, alignItems: "center" }}>
-                                            {(pemMain?.[group]?.teams || []).map((t) => (
+                                            {((pemSeries?.type === NIGHTFALL_MASTERS_TYPE_ID ? pemStage1 : pemMain)?.[group]?.teams || []).map((t) => (
                                                 <TeamCircle
                                                     key={t.id}
                                                     team={t}
@@ -462,7 +474,7 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                                 </div>
 
                                 <div className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
-                                    Auto-qualifiers to Stage II
+                                    {pemSeries?.type === FIVEFOLD_MASTERS_TYPE_ID ? "Auto-qualifiers to the Main Bracket" : "Auto-qualifiers to Stage II"}
                                 </div>
 
                                 <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", width: "36%", margin: "0 auto" }}>
@@ -605,6 +617,69 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                         { title: "Invited via the Leaderboard", teams: swcMain?.directTeams, width: "50%" },
                         { title: "Qualified via the Storm Chase", teams: swcMain?.chaseQualified, width: "50%", highlighted: true },
                     ]
+                )}</FadeOut>
+                <FadeOut variant="overlay">{showTournamentIntro && isPmsGroupsPhase && renderTeamsIntro(
+                    renderQualifierTitle({ badgeHeight: 40, label: premierLabel }),
+                    ["A", "B", "C", "D"].map((group) => ({ title: `Group ${group}`, teams: premierEvent?.groups?.[group]?.teams, width: "25%" })),
+                )}</FadeOut>
+                <FadeOut variant="overlay">{showTournamentIntro && isPmsShowdownPhase && renderTeamsIntro(
+                    premierLabel,
+                    [
+                        { title: "Dropped from the Premier Season Groups", teams: premierEvent?.fromGroups, width: "60%" },
+                        { title: "Invited via the Leaderboard", teams: premierEvent?.direct, width: "40%", highlighted: true },
+                    ]
+                )}</FadeOut>
+                <FadeOut variant="overlay">{showTournamentIntro && isPmsFinalPhase && renderTeamsIntro(
+                    premierLabel,
+                    [
+                        { title: "Qualified via the Premier Season Groups", teams: premierEvent?.fromGroups, width: "70%" },
+                        { title: "Qualified via the Premier Season Showdown", teams: premierEvent?.fromShowdown, width: "30%", highlighted: true },
+                    ]
+                )}</FadeOut>
+                <FadeOut variant="overlay">{showTournamentIntro && isPmWorldPhase && renderTeamsIntro(
+                    premierLabel,
+                    [
+                        { title: "Qualified as Season winners", teams: premierEvent?.qualified, width: "40%", highlighted: true },
+                        { title: "Invited via the Leaderboard", teams: premierEvent?.fill, width: "60%" },
+                    ]
+                )}</FadeOut>
+                <FadeOut variant="overlay">{showTournamentIntro && isOpsEventPhase && premierEvent?.kind === "sdClash" && renderTeamsIntro(
+                    premierLabel,
+                    [
+                        { title: "Straight to the Upper Quarterfinals", teams: premierEvent?.teams?.slice(0, 4), width: "40%", highlighted: true },
+                        { title: "Opening Round", teams: premierEvent?.teams?.slice(4), width: "60%" },
+                    ],
+                )}</FadeOut>
+                <FadeOut variant="overlay">{showTournamentIntro && isOpsEventPhase && premierEvent?.kind === "lotusCh" && renderTeamsIntro(
+                    premierLabel,
+                    [{ title: "Two spots in the Lotus Asia Championship", teams: premierEvent?.teams, width: "60%" }],
+                )}</FadeOut>
+                <FadeOut variant="overlay">{showTournamentIntro && isOpsEventPhase && premierEvent?.kind === "lotusMain" && renderTeamsIntro(
+                    premierLabel,
+                    ["A", "B"].map((group) => ({ title: `Group ${group}`, teams: premierEvent?.groups?.[group]?.teams, width: "50%" })),
+                )}</FadeOut>
+                <FadeOut variant="overlay">{showTournamentIntro && isOpsEventPhase && premierEvent?.kind === "nlMain" && renderTeamsIntro(
+                    premierLabel,
+                    [{ title: "Three lives each", teams: premierEvent?.teams, width: "60%", highlighted: true }],
+                )}</FadeOut>
+                <FadeOut variant="overlay">{showTournamentIntro && isOpsEventPhase && premierEvent?.kind === "eloMain" && renderTeamsIntro(
+                    premierLabel,
+                    [{ title: "Climb into the top 8 by Elo", teams: premierEvent?.teams, width: "60%" }],
+                )}</FadeOut>
+                <FadeOut variant="overlay">{showTournamentIntro && isOpsEventPhase && premierEvent?.kind === "fortuneMain" && renderTeamsIntro(
+                    premierLabel,
+                    [{ title: "Every round is a new draw", teams: premierEvent?.teams, width: "60%" }],
+                )}</FadeOut>
+                <FadeOut variant="overlay">{showTournamentIntro && isOpsEventPhase && premierEvent?.kind === "compassMain" && renderTeamsIntro(
+                    premierLabel,
+                    [
+                        { title: "Starts as King", teams: premierEvent?.teams?.slice(0, 1), width: "40%", highlighted: true },
+                        { title: "Challengers", teams: premierEvent?.teams?.slice(1), width: "60%" },
+                    ],
+                )}</FadeOut>
+                <FadeOut variant="overlay">{showTournamentIntro && isOpsEventPhase && premierEvent?.kind === "islandMain" && renderTeamsIntro(
+                    premierLabel,
+                    (premierEvent?.rounds?.[0]?.pods ?? []).map((pod) => ({ title: `Pod ${pod.key}`, teams: pod.teams, width: "50%" })),
                 )}</FadeOut>
                 <FadeOut variant="overlay">{showTournamentIntro && isEwcOqPhase && renderTeamsIntro(
                     renderQualifierTitle({ badgeHeight: 40, label: ewcOqLabel }),

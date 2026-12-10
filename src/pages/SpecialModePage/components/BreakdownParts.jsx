@@ -20,15 +20,17 @@ const miniTapeFill = (team, isClincher) => ({
     boxShadow: isClincher ? BREAKDOWN_GLOW(team.color) : undefined,
 });
 
-export const MiniRoundTimeline = ({ minis, leftTeam, rightTeam }) => {
+export const MiniRoundTimeline = ({ minis, leftTeam, rightTeam, edge = null, hud = "official" }) => {
     const ref = useRef(null);
     const shown = useInView(ref, { once: true, amount: 0.3 });
     const rounds = decodeMiniRounds(minis);
     if (!rounds.length) return null;
 
-    const rows = Math.ceil(rounds.length / MINI_TAPE_MAX_COLUMNS);
-    let leftTally = 0;
-    let rightTally = 0;
+    const columns = rounds.length + (edge ? 1 : 0);
+    const rows = Math.ceil(columns / MINI_TAPE_MAX_COLUMNS);
+    const edgeTeam = edge === "left" ? leftTeam : rightTeam;
+    let leftTally = edge === "left" ? 1 : 0;
+    let rightTally = edge === "right" ? 1 : 0;
 
     const renderCell = (value, side, mini, isClincher) => {
         const team = side === "left" ? leftTeam : rightTeam;
@@ -47,12 +49,24 @@ export const MiniRoundTimeline = ({ minis, leftTeam, rightTeam }) => {
         <div
             ref={ref}
             className={`${css.mini_tape} ${shown ? css.mini_tape_shown : ""}`}
-            style={{ "--mini-cols": Math.ceil(rounds.length / rows), marginTop: 32 }}
+            data-hud={hud}
+            style={{ "--mini-cols": Math.ceil(columns / rows), marginTop: 32 }}
         >
             <div className={css.mini_tape_legend} aria-hidden="true">
                 <span className={css.mini_tape_key} style={{ background: leftTeam?.color }} />
                 <span className={css.mini_tape_key} style={{ background: rightTeam?.color }} />
             </div>
+
+            {edge ? (
+                <div className={css.mini_tape_column} title={`Advantage: Team ${edgeTeam?.name} started this round one mini-round up (${leftTally}:${rightTally})`}>
+                    {["left", "right"].map((side) => (
+                        <span key={side} className={`${css.mini_tape_cell} ${side === edge ? css.mini_tape_cell_won : ""}`} style={side === edge && edgeTeam?.color ? miniTapeFill(edgeTeam, false) : undefined}>
+                            {side === edge ? "+1" : "-"}
+                        </span>
+                    ))}
+                    <span className={css.mini_tape_tally}>{leftTally}:{rightTally}</span>
+                </div>
+            ) : null}
 
             {rounds.map((mini, i) => {
                 if (mini.winner === "left") leftTally += 1;
@@ -65,7 +79,7 @@ export const MiniRoundTimeline = ({ minis, leftTeam, rightTeam }) => {
                     <div
                         key={i}
                         className={css.mini_tape_column}
-                        style={{ animationDelay: `${i * 25}ms` }}
+                        style={{ animationDelay: `${(columns - rounds.length + i) * 25}ms` }}
                         title={winnerTeam
                             ? `Mini-round ${i + 1}: Team ${winnerTeam.name} (${leftTally}:${rightTally})`
                             : `Mini-round ${i + 1}: nobody gets it (${leftTally}:${rightTally})`}

@@ -1,0 +1,128 @@
+.root {
+    position: fixed;
+    left: 24px;
+    bottom: 22px;
+    z-index: 9997;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    transition: none;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 16px;
+    border: none;
+    border-radius: var(--ui-radius-pill);
+    background: #ffffff;
+    color: var(--ui-text);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: var(--ui-shadow);
+    transition: translate 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.pill:hover,
+.pill_open {
+    translate: 0 -2px;
+    box-shadow: var(--ui-shadow-raised);
+}
+
+.pill_running {
+    background: #2e2f42;
+    color: #ffffff;
+}
+
+.pill_icon {
+    font-size: 14px;
+    flex-shrink: 0;
+    transition: none;
+}
+
+.pill_text {
+    white-space: nowrap;
+    transition: none;
+}
+
+.spinner {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    border-top-color: #ffd23c;
+    animation: quick_spin 0.8s linear infinite;
+    transition: none;
+}
+
+@keyframes quick_spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 300px;
+    padding: 14px;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: var(--ui-shadow-raised);
+    transform-origin: bottom left;
+    transition: none;
+}
+
+.menu_title {
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--ui-text);
+    transition: none;
+}
+
+.menu_note {
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #8a8d99;
+    transition: none;
+}
+
+.option {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 12px;
+    background: var(--ui-chip);
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s ease, translate 0.2s ease;
+}
+
+.option:hover {
+    background: #e3e5ee;
+    translate: 0 -1px;
+}
+
+.option_label {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ui-text);
+    transition: none;
+}
+
+.option_hint {
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b6e80;
+    transition: none;
+}

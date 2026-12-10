@@ -2,26 +2,35 @@ import { EWC_COUNTRIES } from "./ewcHomes.js";
 import {
     PEM_SMALL_TYPE_ID,
     PEM_BIG_TYPE_ID,
+    FIVEFOLD_MASTERS_TYPE_ID,
+    NIGHTFALL_MASTERS_TYPE_ID,
+    STORMDRAFT_CLASH_TYPE_ID,
+    FACEOFF_ELO_TYPE_ID,
+    COMPASS_TYPE_ID,
+    FORTUNE_TYPE_ID,
+    CLUTCH_ISLAND_TYPE_ID,
+    NORTHLIGHT_TYPE_ID,
+    LOTUS_TYPE_ID,
     GPL_TYPE_ID,
     PBS_TYPE_ID,
     PGX_GM_TYPE_ID,
     ESS_TYPE_ID,
     SWC_TYPE_ID,
     EWC_TYPE_ID,
+    PREMIER_GROUPS_TYPE_ID,
+    PREMIER_FINAL_TYPE_ID,
+    PREMIER_WORLD_TYPE_ID,
 } from "./tournamentTypes.jsx";
 import { SKYLINES_TYPE_ID } from "./skylines.jsx";
+import { officialHostOf } from "./officialHosts.js";
+import { GPL_CITIES, PEM_BIG_CITIES, PEM_SMALL_CITIES } from "./pemCities.js";
 
 export const OFFICIAL_TYPE_ID = "Official";
 const HOST_CITIES_LS_KEY = "specialMode_hostCities_v1";
 
 const CITY = {
     budapest: { city: "Budapest", code: "HU", lat: 47.5, lon: 19.04 },
-    rio: { city: "Rio de Janeiro", code: "BR", lat: -22.91, lon: -43.17 },
     berlin: { city: "Berlin", code: "DE", lat: 52.52, lon: 13.4 },
-    krakow: { city: "Kraków", code: "PL", lat: 50.06, lon: 19.94 },
-    stockholm: { city: "Stockholm", code: "SE", lat: 59.33, lon: 18.07 },
-    cologne: { city: "Cologne", code: "DE", lat: 50.94, lon: 6.96 },
-    katowice: { city: "Katowice", code: "PL", lat: 50.26, lon: 19.02 },
     malta: { city: "Malta", code: "MT", lat: 35.92, lon: 14.49 },
     madrid: { city: "Madrid", code: "ES", lat: 40.42, lon: -3.7 },
     riyadh: { city: "Riyadh", code: "SA", lat: 24.71, lon: 46.68 },
@@ -31,6 +40,9 @@ const CITY = {
     abuDhabi: { city: "Abu Dhabi", code: "AE", lat: 24.45, lon: 54.38 },
     tokyo: { city: "Tokyo", code: "JP", lat: 35.68, lon: 139.69 },
     seoul: { city: "Seoul", code: "KR", lat: 37.57, lon: 126.98 },
+    copenhagen: { city: "Copenhagen", code: "DK", lat: 55.68, lon: 12.57 },
+    lisbon: { city: "Lisbon", code: "PT", lat: 38.72, lon: -9.14 },
+    singapore: { city: "Singapore", code: "SG", lat: 1.35, lon: 103.82 },
 };
 
 const PGX_CITY_INFO = {
@@ -119,16 +131,57 @@ const PGX_CITY_INFO = {
     Perth: ["AU", -31.95, 115.86],
 };
 
+const EXTRA_CITY_INFO = {
+    "Rio de Janeiro": ["BR", -22.91, -43.17],
+    Kyiv: ["UA", 50.45, 30.52],
+    Malta: ["MT", 35.92, 14.49],
+    Hangzhou: ["CN", 30.27, 120.16],
+    Denver: ["US", 39.74, -104.99],
+    Innsbruck: ["AT", 47.27, 11.39],
+    "Salt Lake City": ["US", 40.76, -111.89],
+    Tampere: ["FI", 61.5, 23.76],
+    Tromsø: ["NO", 69.65, 18.96],
+    Muscat: ["OM", 23.59, 58.41],
+    Bahrain: ["BH", 26.07, 50.56],
+    "Kuwait City": ["KW", 29.38, 47.99],
+    Monaco: ["MC", 43.74, 7.42],
+    "Las Vegas": ["US", 36.17, -115.14],
+    Riga: ["LV", 56.95, 24.11],
+    Tallinn: ["EE", 59.44, 24.75],
+    Vilnius: ["LT", 54.69, 25.28],
+};
+
+const cityInfoOf = (city) => {
+    const info = PGX_CITY_INFO[city] ?? EXTRA_CITY_INFO[city];
+    if (!info) return null;
+    const [code, lat, lon] = info;
+    return { city, code, lat, lon };
+};
+
+const isOfficialLine = (typeId) => typeId === OFFICIAL_TYPE_ID || typeId === SKYLINES_TYPE_ID;
+
 export const HOST_CITIES = {
     [OFFICIAL_TYPE_ID]: [CITY.budapest],
     [SKYLINES_TYPE_ID]: [CITY.budapest],
-    [PEM_SMALL_TYPE_ID]: [CITY.rio, CITY.berlin, CITY.krakow, CITY.stockholm],
-    [PEM_BIG_TYPE_ID]: [CITY.cologne, CITY.katowice],
-    [GPL_TYPE_ID]: [CITY.stockholm, CITY.katowice],
+    [PEM_SMALL_TYPE_ID]: PEM_SMALL_CITIES.map(cityInfoOf),
+    [PEM_BIG_TYPE_ID]: PEM_BIG_CITIES.map(cityInfoOf),
+    [FIVEFOLD_MASTERS_TYPE_ID]: ["Budapest", "Seoul", "Berlin", "Toronto", "Madrid"].map(cityInfoOf),
+    [NIGHTFALL_MASTERS_TYPE_ID]: ["Jönköping", "Malmö", "Valencia", "Marseille", "Dallas"].map(cityInfoOf),
+    [STORMDRAFT_CLASH_TYPE_ID]: ["Denver", "Vancouver", "Zürich", "Innsbruck", "Salt Lake City"].map(cityInfoOf),
+    [NORTHLIGHT_TYPE_ID]: ["Helsinki", "Oslo", "Stockholm", "Tampere", "Tromsø"].map(cityInfoOf),
+    [LOTUS_TYPE_ID]: ["Shanghai", "Shenzhen", "Hangzhou", "Tokyo", "Seoul"].map(cityInfoOf),
+    [FACEOFF_ELO_TYPE_ID]: ["London", "Amsterdam", "Dublin", "Birmingham", "Los Angeles"].map(cityInfoOf),
+    [COMPASS_TYPE_ID]: ["Doha", "Riyadh", "Muscat", "Bahrain", "Kuwait City"].map(cityInfoOf),
+    [FORTUNE_TYPE_ID]: ["Monaco", "Las Vegas", "Macau", "Malta", "Lisbon"].map(cityInfoOf),
+    [CLUTCH_ISLAND_TYPE_ID]: ["Kyiv", "Riga", "Tallinn", "Vilnius", "Warsaw"].map(cityInfoOf),
+    [GPL_TYPE_ID]: GPL_CITIES.map(cityInfoOf),
     [PBS_TYPE_ID]: [CITY.malta],
     [ESS_TYPE_ID]: [CITY.madrid, CITY.budapest],
     [SWC_TYPE_ID]: [CITY.malta],
     [EWC_TYPE_ID]: [CITY.riyadh, CITY.paris, CITY.berlin, CITY.jeddah, CITY.london, CITY.abuDhabi, CITY.tokyo, CITY.seoul],
+    [PREMIER_GROUPS_TYPE_ID]: [CITY.copenhagen],
+    [PREMIER_FINAL_TYPE_ID]: [CITY.copenhagen, CITY.london, CITY.lisbon],
+    [PREMIER_WORLD_TYPE_ID]: [CITY.abuDhabi, CITY.singapore],
 };
 
 export const isHostedType = (typeId) => !!HOST_CITIES[typeId];
@@ -176,7 +229,10 @@ export const pgxHostOf = (city, relation = "host") => {
     return withCountry({ city, code, lat, lon }, relation);
 };
 
+export const officialCityOf = (number, relation = "host") => withCountry(cityInfoOf(officialHostOf(number).city), relation);
+
 export const hostCityFor = (typeId, number, { draw = false, relation = "host" } = {}) => {
+    if (isOfficialLine(typeId)) return Number(number) > 0 ? officialCityOf(number, relation) : null;
     const list = HOST_CITIES[typeId];
     if (!list || !(Number(number) > 0)) return null;
     if (list.length === 1) return withCountry(list[0], relation);
@@ -184,15 +240,17 @@ export const hostCityFor = (typeId, number, { draw = false, relation = "host" } 
     const key = keyOf(typeId, number);
     const stored = cityByName(typeId, store[key]?.city);
     if (stored) return withCountry(stored, relation);
+    const previous = store[keyOf(typeId, Number(number) - 1)]?.city;
+    const pool = list.length > 2 ? list.filter((entry) => entry.city !== previous) : list;
     if (draw) {
-        const picked = list[Math.floor(Math.random() * list.length)];
+        const picked = pool[hashOf(key) % pool.length];
         writeStore({ ...store, [key]: { ...(store[key] ?? {}), city: picked.city } });
         return withCountry(picked, relation);
     }
-    return withCountry(list[hashOf(key) % list.length], relation);
+    return withCountry(pool[hashOf(key) % pool.length], relation);
 };
 
-const MAIN_EVENTS = ["main", "gpl", "pbs", "ess", "swc", "ewc"];
+const MAIN_EVENTS = ["main", "gpl", "pbs", "ess", "swc", "ewc", "sdClash", "nlMain", "lotusMain", "eloMain", "fortuneMain", "compassMain", "islandMain"];
 
 export const hostLinkOf = (record) => {
     if (!record) return null;
@@ -207,8 +265,12 @@ export const hostLinkOf = (record) => {
     }
     if (event === "essLq") return { typeId: ESS_TYPE_ID, number: record.number, relation: "main" };
     if (event === "essCh") return { typeId: ESS_TYPE_ID, number: record.number, relation: "host" };
+    if (event === "lotusCh") return { typeId: LOTUS_TYPE_ID, number: record.number, relation: "main" };
     if (event === "swcSc") return { typeId: SWC_TYPE_ID, number: record.number, relation: "main" };
     if (event === "ewcOq") return { typeId: EWC_TYPE_ID, number: record.number, relation: "main" };
+    if (event === "pmsGroups") return { typeId: PREMIER_GROUPS_TYPE_ID, number: record.number, relation: "host" };
+    if (event === "pmsFinal") return { typeId: PREMIER_FINAL_TYPE_ID, number: record.number, relation: "host" };
+    if (event === "pmWorld") return { typeId: PREMIER_WORLD_TYPE_ID, number: record.number, relation: "host" };
     if (event === "pgxCm") return { typeId: PGX_GM_TYPE_ID, number: record.number, city: record.city, relation: "main" };
     if (event === "pgxIm" || event === "pgxGm") return { typeId: PGX_GM_TYPE_ID, number: record.number, city: record.city, relation: "host" };
     return null;
@@ -223,6 +285,7 @@ export const hostOfLink = (link, options = {}) => {
 export const hostOfRecord = (record) => {
     const link = hostLinkOf(record);
     if (!link) return null;
+    if (isOfficialLine(link.typeId)) return hostOfLink(link);
     if (record.host?.city && record.host?.code) return withCountry(record.host, link.relation);
     return hostOfLink(link);
 };
@@ -230,6 +293,21 @@ export const hostOfRecord = (record) => {
 export const hostRecordField = (typeId, number) => {
     const host = hostCityFor(typeId, number);
     return host ? { city: host.city, code: host.code, lat: host.lat, lon: host.lon } : null;
+};
+
+export const slotHostOf = (slot, number) => (slot?.city && !isOfficialLine(slot.typeId) ? hostByCity(slot.typeId, slot.city) : hostCityFor(slot?.typeId, number));
+
+export const hostByCity = (typeId, city) => {
+    if (!city) return null;
+    if (typeId === PGX_GM_TYPE_ID) return pgxHostOf(city);
+    return withCountry(cityByName(typeId, city));
+};
+
+export const presetHostCity = (typeId, number, city) => {
+    if (!cityByName(typeId, city) || !(Number(number) > 0)) return;
+    const store = readStore();
+    const key = keyOf(typeId, number);
+    writeStore({ ...store, [key]: { ...(store[key] ?? {}), city } });
 };
 
 export const isHostRevealed = (typeId, number) => !!readStore()[keyOf(typeId, number)]?.revealed;

@@ -74,8 +74,6 @@ import hallOfFameOfficialOnePartSix from "../../../assets/images/image-24.7.png"
 import hallOfFameOfficialOnePartSeven from "../../../assets/images/image-24.8.png";
 import hallOfFameOfficialOnePartEight from "../../../assets/images/image-24.9.png";
 import tournamentIntroScreenImgTwo from "../../../assets/images/image-25.png";
-import hardChoiceToMake from "../../../assets/images/image-26.png";
-import hardChoiceToMakeTwo from "../../../assets/images/image-27.png";
 // eslint-disable-next-line no-unused-vars
 import { motion } from "framer-motion";
 import Lenis from "lenis";
@@ -84,6 +82,7 @@ import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 import { useGlobalTips } from "../SpecialModePage/logic/useGlobalTips.js";
 import { PlaceMedal } from "../SpecialModePage/components/Trophies.jsx";
 import { MomentumStreakBadge } from "../SpecialModePage/components/StreakBadges.jsx";
+import { RainbowClue } from "../SpecialModePage/phantom/RainbowClue.jsx";
 
 const hexToRgb = (hex) => {
     const clean = hex.replace("#", "");
@@ -280,12 +279,20 @@ const OFFICIAL_SECTIONS = [
         label: "Host cities",
     },
     {
+        id: "official-hosts",
+        label: "Official hosts",
+    },
+    {
         id: "trophy-room",
         label: "The Trophy room",
     },
     {
         id: "levels-explained",
         label: "Levels, XP, Tasks and Achievements",
+    },
+    {
+        id: "holidays-explained",
+        label: "Holidays and seasons",
     },
     {
         id: "official-skylines",
@@ -299,6 +306,61 @@ const OFFICIAL_SECTIONS = [
         id: "finale",
         label: "Finale? Or not?"
     }
+];
+
+const SEASONS_SECTIONS = [
+    {
+        id: "seasons-overview",
+        label: "What is a Season?",
+    },
+    {
+        id: "seasons-screen",
+        label: "The Season screen",
+    },
+    {
+        id: "seasons-invites",
+        label: "Invited one tournament ahead",
+    },
+    {
+        id: "seasons-hall",
+        label: "Seasons in the Hall of Fame",
+    },
+    {
+        id: "seasons-summary",
+        label: "Season summary and the Season Champion",
+    },
+    {
+        id: "seasons-balance",
+        label: "Nobody rules forever",
+    },
+    {
+        id: "seasons-parallel",
+        label: "Two tournaments at the same time",
+    },
+];
+
+const MASTERS_SECTIONS = [
+    { id: "masters-overview", label: "The twins of the PEM tournaments" },
+    { id: "masters-fivefold", label: "Fivefold Masters" },
+    { id: "masters-nightfall", label: "Nightfall Masters" },
+    { id: "masters-rewards", label: "The trophies and Hall of Fame" },
+];
+
+const HIGHS_SECTIONS = [
+    { id: "highs-overview", label: "The third big slot" },
+    { id: "highs-clash", label: "Stormdraft Clash" },
+    { id: "highs-northlight", label: "Northlight Masters" },
+    { id: "highs-lotus", label: "Lotus Asia Championship" },
+    { id: "highs-rewards", label: "The trophies and Hall of Fame" },
+];
+
+const LOWS_SECTIONS = [
+    { id: "lows-overview", label: "The three smaller slots" },
+    { id: "lows-elo", label: "Faceoff Elo Clash" },
+    { id: "lows-compass", label: "Compass Crown" },
+    { id: "lows-fortune", label: "Fortune Cup" },
+    { id: "lows-island", label: "Clutch Island" },
+    { id: "lows-rewards", label: "The trophies and Hall of Fame" },
 ];
 
 const PEM_BIG_SECTIONS = [
@@ -485,6 +547,15 @@ const EWC_SECTIONS = [
     },
 ];
 
+const PREMIER_SECTIONS = [
+    { id: "premier-overview", label: "A circuit through the Season" },
+    { id: "premier-groups", label: "Premier Season Groups" },
+    { id: "premier-showdown", label: "Premier Season Showdown" },
+    { id: "premier-final", label: "Premier Season Final" },
+    { id: "premier-world", label: "Premier World Final" },
+    { id: "premier-rewards", label: "The triangle trophies and Hall of Fame" },
+];
+
 const TeamCircle = ({ team }) => {
     return (
         <div
@@ -550,7 +621,7 @@ const STAT_EXPLANATIONS = [
             {
                 name: "Clutch Factor",
                 meta: ["Starts at 50", KEPT],
-                when: <>Your team is behind: losing on mini-rounds inside a round, trailing by several rounds in a set (from a 5-round gap, like 7-12, or when the opponent already has a Set or Match Point), or trailing on sets in a Bo3 or longer.</>,
+                when: <>Your team is behind: losing on mini-rounds inside a round, trailing by several rounds in a set (from a 5-round gap, like 7-12, or from 3 rounds behind when the opponent already has a Set or Match Point), or trailing on sets in a Bo3 or longer.</>,
                 up: <>Your team completes the comeback. The bigger the comeback, the bigger the gain: turning a round around gives a little, turning a set around gives more (even more in deeper Overtimes) and turning a whole series around gives the most, especially in a Bo5, Bo7 or Bo9.</>,
                 down: <>Your team doesn't manage to turn it around. The loss grows the same way as the gain.</>,
                 effect: <>Always on. Above 50, all of the team's multipliers get a small push up; below 50, a small push down (up to ±0.08 at the extremes).</>,
@@ -596,7 +667,7 @@ const STAT_EXPLANATIONS = [
             {
                 name: "Upset Pedigree",
                 meta: ["Starts at 0", KEPT],
-                when: <>One team is a clear favourite before the match: if the predicted winning chances differ by at least 12% (e.g. 56% vs 44%). Otherwise, the stat shows <span style={{ color: "#8a8d99", fontStyle: "normal", fontWeight: 600, lineHeight: "9px", whiteSpace: "nowrap" }}>Not activated</span> for both teams (it can be shown also only for one team: if a team is a favorite and has 0 points in Upset Pedigree).</>,
+                when: <>One team is a clear favourite before the match: if the predicted winning chances differ by at least 12% (e.g. 56% vs 44%). Otherwise, the stat shows <span style={{ color: "#8a8d99", fontStyle: "italic", fontWeight: 600, lineHeight: "9px", whiteSpace: "nowrap" }}>Not activated</span> for both teams (it can be shown also only for one team: if a team is a favorite and has 0 points in Upset Pedigree).</>,
                 up: <>The underdog gets +1 to +5 for every set it wins against the favourite. The bigger the difference in chances, the bigger the gain.</>,
                 down: <>The favourite gets -1 to -3 for every set it loses to the underdog, scaled the same way.</>,
                 effect: <>Helps only the underdog, only in that match. It can at most bring the underdog level with the favourite, but never ahead of it. The percentage bar in the match modal already includes this bonus (up to +0.05 at 100).</>,
@@ -644,7 +715,7 @@ const STAT_EXPLANATIONS = [
                 when: (
                     <>
                         The team is on an <b style={{ color: "#f28c28" }}>Unbeaten Streak</b> <UnbeatenFireBadge value={2} />: it has won at least one match and hasn&apos;t lost any yet. The streak carries over to the next Stage, into the Playoffs and even into the next tournament.
-                        The streak is shown with a fire icon with the number inside: next to the trophies in the Leaderboard and next to the team circles in the match modals (in a finished match, it shows the streak right after that match). It can also be changed by hand in the "Stats management" modal.
+                        The streak is shown with a fire icon with the number inside: next to the trophies in the Leaderboard and next to the team circles in the match modals (in a finished match, it shows the streak right after that match).
                     </>
                 ),
                 up: <>+1 for every Swiss Stage win. In the Playoffs, every win gives more: +3, then +4, +5 and so on.</>,
@@ -657,7 +728,7 @@ const STAT_EXPLANATIONS = [
                 when: <>The team gathers experience in the current tournament: the more matches it plays and the tougher the opponents are, the more experience it has. The experience starts from zero in every tournament (the stat itself is kept).</>,
                 up: <>+1 to +6 for good results, especially against tough opponents.</>,
                 down: <>-1 to -5, mostly for losing to weaker opponents.</>,
-                effect: <>Only helps, once the team has gathered enough experience in the tournament (up to +0.05 at 100).</>,
+                effect: <>Only helps, and only once the team has some experience in the current tournament: it is off in the team&apos;s first match of a tournament and reaches its full strength after a few matches (up to +0.05 at 100).</>,
             },
             {
                 name: "Top-Seed Pressure",
@@ -682,6 +753,67 @@ const STAT_EXPLANATIONS = [
                 up: <>+1.5 to +7.5 for beating that opponent. The longer its streak was, the bigger the gain.</>,
                 down: <>-1 to -5 for losing to that opponent, scaled the same way (a win counts 1.5 times as much, because the team facing an unbeaten one is usually the underdog).</>,
                 effect: <>Only in that match: above 50 it helps, below 50 it hurts (up to ±0.05).</>,
+            },
+        ],
+    },
+    {
+        group: "Tab 3",
+        stats: [
+            {
+                name: "Best-of-One Nerve",
+                meta: ["Starts at 50", KEPT],
+                when: <>Only in a Best of 1. In longer series, it shows "Not activated".</>,
+                up: <>+1 for winning a Best of 1.</>,
+                down: <>-1 for losing a Best of 1.</>,
+                effect: <>Above 50 it helps, below 50 it hurts (up to ±0.04).</>,
+            },
+            {
+                name: "Marathon Grit",
+                meta: ["Starts at 50", KEPT],
+                when: <>Only in a Best of 5 or longer.</>,
+                up: <>+2 for winning such a series (+3 from a Best of 7 on).</>,
+                down: <>-2 for losing such a series (-3 from a Best of 7 on).</>,
+                effect: <>Above 50 it helps, below 50 it hurts (up to ±0.05).</>,
+            },
+            {
+                name: "Grand-Final Pedigree",
+                meta: ["Starts at 0", KEPT],
+                when: <>Only in a Grand Final (or a final of a bracket), but not in the finals of qualifiers.</>,
+                up: <>+6 for winning the final.</>,
+                down: <>-2 for losing the final.</>,
+                effect: <>Only helps: up to +0.06 at 100.</>,
+            },
+            {
+                name: "Favourite Nerve",
+                meta: ["Starts at 50", KEPT],
+                when: <>The team is the clear favourite of the match: the other team has the Upset Pedigree activated as the underdog.</>,
+                up: <>+1 for winning as the favourite.</>,
+                down: <>-3 for losing as the favourite.</>,
+                effect: <>Above 50 it helps, below 50 it hurts (up to ±0.05).</>,
+            },
+            {
+                name: "Giant Hunter",
+                meta: ["Starts at 50", KEPT],
+                when: <>The opponent is in the top 10 of the Leaderboard and above the team.</>,
+                up: <>+2 for beating such an opponent.</>,
+                down: <>-1 for losing to it.</>,
+                effect: <>Above 50 it helps, below 50 it hurts (up to ±0.05).</>,
+            },
+            {
+                name: "Early Form",
+                meta: ["Starts at 50", KEPT],
+                when: <>The calm matches: neither the Elimination Nerve nor the Big-Stage Pedigree of the team is activated.</>,
+                up: <>+0.5 for winning such a match.</>,
+                down: <>-0.5 for losing it.</>,
+                effect: <>Above 50 it helps, below 50 it hurts (up to ±0.04).</>,
+            },
+            {
+                name: "Endurance",
+                meta: ["Starts at 50", KEPT],
+                when: <>The team is tired: its fatigue is at 40 or higher.</>,
+                up: <>+1 for winning while tired.</>,
+                down: <>-1.5 for losing while tired.</>,
+                effect: <>Above 50 it helps, below 50 it hurts (up to ±0.04), and it comes on top of the fatigue itself.</>,
             },
         ],
     },
@@ -732,10 +864,10 @@ const StatExplanations = () => (
         <p className={css.info_text}>
             Before going through them, a few simple rules:
             <br />• For stats starting at <b>50</b>, 50 is neutral: above 50 the stat helps the team, below 50 it hurts it. Stats starting at <b>0</b> can only help.
-            <br />• A stat only works in the situations it's made for. When it doesn't apply to the current match, the stats panel shows it as <span style={{ color: "#8a8d99", fontStyle: "normal", fontWeight: 600, lineHeight: "9px", whiteSpace: "nowrap" }}>Not activated</span>.
-            <br />• The numbers in &quot;What it does&quot; are added to the team&apos;s multiplier on every roll. They look tiny, but a match is decided by dozens of mini-rounds in a row, so even a small difference makes a team a clear favourite. What counts is only the <b>difference</b> between both teams: all pushes of each team are added up, and if one team is ahead by more than <b>0.20</b>, the difference is limited to 0.20. So two strong teams still keep their real difference, and even the most one-sided match is never a sure thing.
+            <br />• A stat only works in the situations it's made for. When it doesn't apply to the current match, the stats panel shows it as <span style={{ color: "#8a8d99", fontStyle: "italic", fontWeight: 600, lineHeight: "9px", whiteSpace: "nowrap" }}>Not activated</span>.
+            <br />• The numbers in &quot;What it does&quot; are added to the team&apos;s multiplier on every roll. They look tiny, but a match is decided by dozens of mini-rounds in a row, so even a small difference makes a team a clear favourite. What counts is only the <b>difference</b> between both teams: all pushes of each team are added up, and the bigger that difference gets, the less every extra push adds: it can never go past <b>0.11</b>. So two strong teams still keep their real difference, and even the most one-sided match is never a sure thing.
             <br />• The Leaderboard points count as well: 100 points ahead is worth about +0.04 against the opponent, roughly a 59/41 Bo1.
-            <br />• The stats that are mostly earned by winning (Big-Stage Pedigree, Battle-Tested, Elimination Nerve, Finisher and Unbeaten Nerve) move <b>15% of the way back</b> to their starting value every time a new tournament is started, so a team can&apos;t stay on top forever just because it once collected a lot. All the other stats only change through matches.
+            <br />• The stats that are mostly earned by winning (Big-Stage Pedigree, Battle-Tested, Elimination Nerve, Finisher, Unbeaten Nerve and Grand-Final Pedigree) move <b>15% of the way back</b> to their starting value every time a new tournament is started, so a team can&apos;t stay on top forever just because it once collected a lot. All the other stats only change through matches.
             <br />• All the changes a team collects during a match are added to its stats once the match is over. The finished match modal shows them as green and red numbers:
         </p>
         <div className={css.image_container}>
@@ -776,14 +908,16 @@ const BEST_OF_WEIGHTS = [
 ];
 
 const POINTS_EXAMPLES = [
-    { match: "Two equal teams (1,100 vs 1,100)", where: "Stage I, BO1", win: 10, loss: 5 },
-    { match: "Favourite beats underdog (1,150 vs 1,050)", where: "Stage I, BO1", win: 6, loss: 3 },
-    { match: "Underdog beats favourite (1,050 vs 1,150)", where: "Stage I, BO1", win: 12, loss: 9 },
-    { match: "Two equal teams, close win 2:1", where: "Stage I, BO3", win: 13, loss: 7 },
-    { match: "Two equal teams, clean win 2:0", where: "Stage I, BO3", win: 14, loss: 7 },
-    { match: "Two equal teams, 3:1", where: "Quarterfinals, BO5", win: 41, loss: 22 },
-    { match: "Two equal teams, 4:2", where: "Semifinals, BO7", win: 65, loss: 34 },
-    { match: "Two equal teams, 5:3", where: "Grand Final, BO9", win: 162, loss: 32 },
+    { match: "Two equal teams (1,100 vs 1,100)", where: "Stage I, BO1", win: 15, loss: 15 },
+    { match: "Favourite beats underdog (1,150 vs 1,050)", where: "Stage I, BO1", win: 11, loss: 11 },
+    { match: "Underdog beats favourite (1,050 vs 1,150)", where: "Stage I, BO1", win: 18, loss: 18 },
+    { match: "The best team beats the 8th (1,550 vs 1,200)", where: "Stage I, BO1", win: 4, loss: 4 },
+    { match: "The 8th beats the best team (1,200 vs 1,550)", where: "Stage I, BO1", win: 22, loss: 22 },
+    { match: "Two equal teams, close win 2:1", where: "Stage III, BO3", win: 29, loss: 29 },
+    { match: "Two equal teams, clean win 2:0", where: "Stage III, BO3", win: 30, loss: 30 },
+    { match: "Two equal teams, 3:1", where: "Quarterfinals, BO5", win: 61, loss: 61 },
+    { match: "Two equal teams, 4:2", where: "Semifinals, BO7", win: 97, loss: 97 },
+    { match: "Two equal teams, 5:3", where: "Grand Final, BO9", win: 165, loss: 165 },
 ];
 
 const WeightBars = ({ title, rows }) => {
@@ -851,8 +985,8 @@ const LeaderboardExplained = ({ scrollToAnchor }) => {
             </p>
             <div className={css.lb_rules}>
                 <div className={css.lb_rule}>
-                    <b>1. The winner always gains, the loser always loses less.</b>
-                    A loss costs less than the win was worth (only when a match is worth a single point, both sides get ±1), and points can never go below 0.
+                    <b>1. The winner takes its points from the loser.</b>
+                    Every match is a fair trade: the loser loses exactly as many points as the winner gains, and points can never go below 0. No new points come out of nowhere, so the average of all teams stays the same, and the Leaderboard doesn&apos;t climb higher and higher with every tournament.
                 </div>
                 <div className={css.lb_rule}>
                     <b>2. Beating a stronger team is worth more.</b>
@@ -861,7 +995,7 @@ const LeaderboardExplained = ({ scrollToAnchor }) => {
                 </div>
                 <div className={css.lb_rule}>
                     <b>3. Losing hurts the favorite more.</b>
-                    A favorite that loses gives away about <b>three quarters</b> of what the winner gained. An underdog that loses only about <b>half</b>.
+                    A favorite that loses hands over the big reward of an upset. An underdog that loses only gives away the small win of the favorite.
                 </div>
                 <div className={css.lb_rule}>
                     <b>4. Bigger matches are worth more.</b>
@@ -876,12 +1010,12 @@ const LeaderboardExplained = ({ scrollToAnchor }) => {
                     In BO3 and longer, winning without dropping sets (e.g. 3:0 instead of 3:2) adds up to +10%.
                 </div>
                 <div className={css.lb_rule}>
-                    <b>6. Huge gaps are softened.</b>
-                    When two teams are very far apart in points, the result counts less, so one match can&apos;t turn the Leaderboard upside down.
+                    <b>6. Big upsets are softened.</b>
+                    When a team beats another one with far more points, the upset counts a bit less, so one match can&apos;t turn the Leaderboard upside down. A win of the favorite is never softened, so even the best team still earns real points for its wins.
                 </div>
                 <div className={css.lb_rule}>
-                    <b>7. The Grand Final is special.</b>
-                    Losing the Grand Final is already painful enough, so the runner-up only loses <b>20%</b> of what the champion gains.
+                    <b>7. Old successes fade.</b>
+                    When a new Season starts, the points of every team move <b>20%</b> of the way to the average of all teams. A team, which stops winning, slowly sinks back, and a team has to keep winning to stay on top.
                     A single win can never give more than <b>165</b> points.
                 </div>
             </div>
@@ -904,16 +1038,17 @@ const LeaderboardExplained = ({ scrollToAnchor }) => {
                 ))}
             </div>
             <p className={css.info_text}>
-                The first example is exactly what happened in the very first match above: the winner got <b>+10p</b> and the loser <b>-5p</b>.
+                The first example is the very first match above: today, it gives <b>+15p</b> to the winner and <b>-15p</b> to the loser.
             </p>
 
             <details className={css.lb_details}>
                 <summary>For the curious: the exact formula</summary>
                 <ol>
                     <li>The favourite&apos;s chance to win is calculated from the points difference: <i>1 / (1 + 10<sup>(loser − winner) / 400</sup>)</i>. Equal points = 50%, 100 points more ≈ 64%.</li>
-                    <li>The match value is <i>20 × Stage × Best of × clean-win bonus × upset bonus × gap softening</i>.</li>
+                    <li>The match value is <i>30 × Stage × Best of × clean-win bonus × upset bonus × upset softening</i>. The upset softening is <i>1 / (1 + points difference / 600)</i>, but only when the team with fewer points wins (otherwise it is 1).</li>
                     <li>The winner gets <i>match value × (1 − winner&apos;s chance to win)</i>, rounded, at least 1 and at most 165.</li>
-                    <li>The loser loses a share of that: about 44–53% if the winner was the favourite, about 68–79% if the winner was the underdog, and 20% in the Grand Final.</li>
+                    <li>The loser loses exactly as much (but never goes below 0).</li>
+                    <li>When a new Season starts: <i>new points = average + (points − average) × 0.8</i>, with the average of all teams.</li>
                 </ol>
             </details>
 
@@ -924,7 +1059,7 @@ const LeaderboardExplained = ({ scrollToAnchor }) => {
             </p>
             <div className={css.lb_rules}>
                 <div className={css.lb_rule}>
-                    <b>1st places:</b> Official <b>100</b> · PEM Big and Global Pro League <b>70</b> · Premier Bounty Series <b>60</b> · PEM Small and PGX Grandmasters <b>50</b> · Elite Star Series <b>45</b> · Tier 1.5 <b>30</b> · Tier 2 <b>15</b>
+                    <b>1st places:</b> Official <b>100</b> · Esports World Cup <b>90</b> · Premier World Final <b>85</b> · PEM Big, Fivefold Masters and Global Pro League <b>70</b> · Premier Bounty Series <b>60</b> · PEM Small, Nightfall Masters, PGX Grandmasters, Stormdraft Clash, Northlight Masters, Lotus Asia Championship and Premier Season Final <b>50</b> · Elite Star Series, Faceoff Elo Clash and Compass Crown <b>45</b> · Stormdraft World Championship, Fortune Cup and Clutch Island <b>40</b> · Tier 1.5 <b>30</b> · Tier 2 <b>15</b>
                 </div>
                 <div className={css.lb_rule}>
                     <b>2nd places:</b> Official <b>50</b> · Tier 1 <b>30</b> · Tier 1.5 <b>15</b> · Tier 2 <b>8</b>
@@ -948,13 +1083,13 @@ const LeaderboardExplained = ({ scrollToAnchor }) => {
             <ProfileShot n={1} alt="Everything around the clicked circle of Team Indigo turns white" />
             <p className={css.info_text}>
                 The head of the profile shows the points inside the circle, the place in the Leaderboard, the home country, the unbeaten streak, the record, the win rate, the average multiplier and every trophy and medal of the team (or the button of its <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("trophy-room")} href='#trophy-room'>Trophy room</a>, once it has enough of them). While scrolling, it stays at the top and gets smaller, just like the second header of every tournament.
-                Below it, "Match statistics" tells everything about the matches of the team: the win rate, the won sets, the round difference, the average multiplier (compared to the one of its opponents) and its best one, the won mini-rounds, the series and Best of 1 records, the Overtime sets, the deciders, the current run, the comebacks (of a whole series and inside a single set), the sweeps and upsets, the points, which it got from its matches,
+                Below it, "Home" shows the country of the team with its headquarters on the map, and "Match statistics" tells everything about the matches of the team: the win rate, the won sets, the round difference, the average multiplier (compared to the one of its opponents) and its best one, the won mini-rounds, the series and Best of 1 records, the Overtime sets, the deciders, the current run, the comebacks (of a whole series and inside a single set), the sweeps and upsets, the points, which it got from its matches,
                 in how many tournaments it has played, and the team, which it beat the most often, and the one, which beat it the most often. All of those numbers are colored: a share is red, if it&apos;s 25% or less, gray at 50% and green from 60% on, wins are green and losses are red:
             </p>
             <ProfileShot n={2} alt="Profile of Team Indigo with its head and the Match statistics" />
             <p className={css.info_text}>
                 "Points after each match" draws the Leaderboard points of the team after every one of its matches, and every match has its own dot on the line: green for a win, red for a loss and a gray ring for a tie. The dot follows the cursor along the line, the dot of the match below the cursor grows, and the hint tells, which match it was. The switch on the right shows only the matches of the last year, month or week, and if the team hasn&apos;t played any match in that time, the option is locked.
-                Below it, "Team stats" shows all 14 stats of the team at once:
+                Below it, "Team stats" shows all 21 stats of the team at once:
             </p>
             <ProfileShot n={3} alt="The points chart of Team Indigo with the dot on its loss against Team Cyan, and the team stats" />
             <p className={css.info_text}>
@@ -1023,8 +1158,10 @@ const shotsOf = (glob, prefix) => {
 
 const WorldShot = shotsOf(import.meta.glob("../../../assets/images/world-*.png", { eager: true, import: "default" }), "world");
 const RoomShot = shotsOf(import.meta.glob("../../../assets/images/room-*.png", { eager: true, import: "default" }), "room");
+const HostShot = shotsOf(import.meta.glob("../../../assets/images/hosts-*.png", { eager: true, import: "default" }), "hosts");
 const HallShot = shotsOf(import.meta.glob("../../../assets/images/hall-*.png", { eager: true, import: "default" }), "hall");
 const SettingsShot = shotsOf(import.meta.glob("../../../assets/images/settings-*.png", { eager: true, import: "default" }), "settings");
+const SeasonShot = shotsOf(import.meta.glob("../../../assets/images/seasons-*.png", { eager: true, import: "default" }), "seasons");
 
 const WorldMapExplained = ({ scrollToAnchor }) => (
     <>
@@ -1052,7 +1189,7 @@ const WorldMapExplained = ({ scrollToAnchor }) => (
         <p className={css.info_text}>
             And since the teams have their countries now, every series opening shows them under the team names as well:
         </p>
-        <WorldShot n={11} alt="Series opening of Team Plum from Romania against Team Lavender from France" />
+        <WorldShot n={11} alt="Series opening of Team Pink from Brazil against Team White from the United Kingdom in PEM Cologne Official #2" />
         <p className={css.info_text}>
             The map is also the stage of the{" "}
             <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("host-cities")} href='#host-cities'>Host cities</a>.
@@ -1060,29 +1197,96 @@ const WorldMapExplained = ({ scrollToAnchor }) => (
     </>
 );
 
-const HostCitiesExplained = () => (
+const HostCitiesExplained = ({ scrollToAnchor }) => (
     <>
         <p className={css.info_text}>
-            Every big tournament is played in its own <b>host city</b>. The Official and the Official Skylines are always in Budapest, the PEM Small Tournament in Rio de Janeiro, Berlin, Kraków or Stockholm, the PEM Big Tournament in Cologne or Katowice,
-            the Global Pro League in Stockholm or Katowice, the Premier Bounty Series and the Stormdraft World Championship on Malta, the Elite Star Series in Madrid or Budapest and the Esports World Cup in one of the biggest cities, which could host such a tournament (Riyadh, Jeddah, Paris, Berlin, London, Abu Dhabi, Tokyo or Seoul).
-            The PGX tournaments keep their city in the name. If a tournament has more than one possible city, it is drawn when the tournament starts, and every already played tournament got a city of its own as well.
+            Every big tournament is played in its own <b>host city</b>. Official #1 and its Official Skylines were played in Budapest, every Official after it is played in one of the cities of its own host (more on it in{" "}
+            <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("official-hosts")} href='#official-hosts'>Official hosts</a>) and the Official Skylines always follows the city of its Official. The PEM Small Tournament in one of 12 cities (Rio de Janeiro, Berlin, Kraków, Stockholm, Sydney, Montreal, Oslo, Singapore, Bangkok, Porto, Hong Kong or Warsaw), the PEM Big Tournament in one of 8 (Cologne, Katowice, Dallas, Melbourne, Chengdu, Los Angeles, Hamburg or Seoul), and none of these three goes to the same city twice in a row,
+            the Global Pro League in one of 8 (Stockholm, Katowice, Aarhus, Odense, Antwerp, Rotterdam, Utrecht or Milan), the Premier Bounty Series and the Stormdraft World Championship on Malta, the Elite Star Series in Madrid or Budapest and the Esports World Cup in one of the biggest cities, which could host such a tournament (Riyadh, Jeddah, Paris, Berlin, London, Abu Dhabi, Tokyo or Seoul).
+            The Premier Season Groups are played in Copenhagen, the Premier Season Final in Copenhagen, London or Lisbon and the Premier World Final in Abu Dhabi or Singapore, while the Premier Season Showdown is played online, without a host city.
+            The newer Tier 1 tournaments have their own cities as well, and you can find them in the tabs of those tournaments.
+            The PGX tournaments keep their city in the name, and so do the PEM tournaments, the Masters and the Elo Clash: <b>PEM Berlin Small #1</b>, <b>PEM Cologne Big #2</b>, <b>Fivefold Masters Seoul #1</b>, <b>Nightfall Masters Jönköping #1</b> and <b>Faceoff Dublin Elo Clash #1</b>, with Rio de Janeiro shortened to just Rio in the name (<b>PEM Rio Small #2</b>), while the Global Pro League counts its editions as Seasons, like <b>Global Pro League Season IV</b>. If a tournament has more than one possible city, it is drawn when the tournament starts, and every already played tournament got a city of its own as well.
         </p>
         <p className={css.info_text}>
             When a tournament starts, the screen turns into the world map, the camera flies to the host country, which lights up golden and gets its flag, and then the host city shows up. A click skips it, and it only plays once for every tournament:
         </p>
-        <WorldShot n={7} alt="The world map flying to Hungary, which lights up golden, for Official #2" />
-        <WorldShot n={8} alt="Hungary in its flag colors with Budapest as the host city of Official #2" />
+        <WorldShot n={7} alt="The world map flying to Germany, which lights up golden, for PEM Cologne Official #2" />
+        <WorldShot n={8} alt="Germany in its flag colors with Cologne as the host city of PEM Cologne Official #2" />
         <p className={css.info_text}>
             During the tournament, the host city stays as a small pill in the top-left corner, both in the tournament view and on the series screen.
             A Qualifier already knows the city of its main event, so its pill says "Main event" first. The Elite Star Series Challenger and the PGX International Masters are played in the city of their main event, and the Global Challenger Cup and its Open Qualifier don&apos;t have any host city:
         </p>
-        <WorldShot n={9} alt="The Budapest pill in the top-left corner of Official #2" />
-        <WorldShot n={13} alt="The Budapest pill on the series screen of Official #2" />
+        <WorldShot n={9} alt="The Cologne pill in the top-left corner of PEM Cologne Official #2" />
+        <WorldShot n={13} alt="The Cologne pill on the series screen of PEM Cologne Official #2" />
         <WorldShot n={12} alt="The Main event pill with Riyadh in the Esports World Cup Open Qualifier" />
         <p className={css.info_text}>
             A click on the pill slides a window from above, where the map flies to the host city once more. The same pill (and the same window) is on every Hall of Fame card, in every Hall of Fame summary and in the Trophy room:
         </p>
-        <WorldShot n={10} alt="The host city window of Official #2 with Budapest" />
+        <WorldShot n={10} alt="The host city window of PEM Cologne Official #2 with Cologne" />
+    </>
+);
+
+const OfficialHostsExplained = ({ scrollToAnchor }) => (
+    <>
+        <p className={css.info_text}>
+            The Official #1 was hosted by <b>Fivefold Games</b>, the company which made this simulator, in Budapest, and it stays theirs forever: it is called <b>Fivefold Official #1</b>, its trophy is <b>The Original</b> and its HUD is the one explained in this tab.
+            Every Official after it gets a host of its own, which brings its own name, city, trophy and HUD. There are seven of them: <b>PEM</b>, <b>PGX</b>, <b>Premier</b>, <b>Elite</b>, <b>Stormdraft</b>, <b>Lotus</b> and <b>Faceoff</b>.
+            The host is in the name of its Official everywhere: in the tournament itself, on the HUD, in the Hall of Fame, in the hints of the Leaderboard trophies, on the Season screen and in the Trophy room, for example <b>Elite Official #3</b>. An Official hosted by PEM also carries its city, for example <b>PEM Cologne Official #2</b>. Where there is enough room, like on the Season screen, it is written out as <b>Pro Extreme Masters Cologne Official</b>.
+        </p>
+        <p className={css.info_text}>
+            The host of an Official is drawn from all the hosts, which aren&apos;t banned: a host, which has just hosted an Official, can&apos;t host one again for the next <b>4 Seasons</b>. Then the host picks one of its cities, but never the city of the Official before:
+            <br />• <b>PEM</b>: any city of the PEM Small Tournament, the PEM Big Tournament or the Global Pro League (26 cities)
+            <br />• <b>PGX</b>: Antwerp, Bucharest, Kraków, Vienna or Singapore
+            <br />• <b>Premier</b>: Copenhagen, Paris, Lisbon, Austin or Abu Dhabi
+            <br />• <b>Elite</b>: Budapest, Madrid, Kyiv, Warsaw or Prague
+            <br />• <b>Stormdraft</b>: Malta, Athens, Istanbul, Dubai or Belgrade
+            <br />• <b>Lotus</b>: Shanghai, Shenzhen, Hangzhou, Tokyo or Seoul
+            <br />• <b>Faceoff</b>: London, Birmingham, Dublin, Amsterdam or Los Angeles
+            <br />The Season screen already shows the host and the city of the upcoming Official, and once an Official has started, both stay with it forever. The Officials, which were already played (or started) before the hosts came, stay with Fivefold: they are <b>Fivefold Officials</b> in Budapest with The Original as their trophy and the HUD of Fivefold, just like Official #1, and the hosts take over from the next Official on. In the pictures of this guide, Official #2 was played with the hosts and went to PEM and Cologne.
+            The Official Skylines doesn&apos;t get a host: Fivefold runs every one of them, but they are played in the host city of their Official.
+        </p>
+        <p className={css.info_text}>
+            In the <b>Tournaments and Seasons</b> modal, right next to the Seasons card, all the hosts stand with their trophies: Fivefold with The Original of Official #1, and every other host with &quot;Available&quot; or &quot;Banned&quot; and the Seasons, which are left of its ban.
+            Here, PEM has just hosted Official #2:
+        </p>
+        <HostShot n={1} alt="The Official hosts in the Tournaments and Seasons modal: Fivefold with Official #1, PEM banned for 4 more Seasons and the other six hosts available" />
+        <p className={css.info_text}>
+            Every host has its own trophy: <b>The Paragon</b> of PEM, <b>The Dominion</b> of PGX, <b>The Apex</b> of Premier, <b>The Bastion</b> of Elite, <b>The Tempest</b> of Stormdraft, <b>The Bloom</b> of Lotus and <b>The Sovereign</b> of Faceoff.
+            The winner of an Official gets the trophy of its host, and that exact trophy shows up everywhere: on the Winners&apos; Screen, in the Leaderboard, in the Detailed Match Results, in the Hall of Fame, on the Season screen and in the Trophy room.
+            The Original stays the most precious one: a team, which owns it, always has it on the pedestal of its Trophy room, above any other trophy (see{" "}
+            <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("trophy-room")} href='#trophy-room'>The Trophy room</a>).
+        </p>
+        <HostShot n={7} alt="The Winners' Screen of PEM Cologne Official #2 with The Paragon held behind Team Blue" width="26vw" />
+        <p className={css.info_text}>
+            And every host brings its own HUD to its Official, a special version of the HUD of its own tournaments. The breakdowns and the Detailed Match Results of an Official use the same HUD, while the matches of Official #1 keep the HUD of Fivefold. The pictures here are only examples of what the Official #3 would look like with different hosts (even with PEM, which would still be banned after Official #2). In my story, PGX is the host of Official #3:
+            <br />• <b>PEM</b> plays its Official in its blue HUD with a background of big blue crystal shards and a simplified Paragon:
+        </p>
+        <HostShot n={2} alt="The HUD of PEM Official #3 with its crystal shard background" />
+        <p className={css.info_text}>
+            • <b>PGX</b> turns its HUD into a slab of black glass with a chrome frame and a red glow, and puts a red crest with The Dominion between the host city and the stage on top:
+        </p>
+        <HostShot n={3} alt="The HUD of PGX Official #3 with the crest, Vienna and the black glass scorebug" />
+        <p className={css.info_text}>
+            • <b>Premier</b> and <b>Elite</b> play their Officials in their usual HUDs, only with the name and the trophy of the Official.
+            <br />• <b>Stormdraft</b> keeps its layout, but the panels turn into a dark storm sky with golden edges, where the clouds move and lightning flashes now and then, the name plate turns golden and The Tempest gets a glow of its own:
+        </p>
+        <HostShot n={4} alt="The HUD of Stormdraft Official #3 with the storm sky and the golden name plate" />
+        <p className={css.info_text}>
+            • <b>Lotus</b> brings a HUD of its own: a long paper scroll between two red rollers. The scores are red seals, and every won round stamps a new one. In the middle, a brush circle around the round number is painted further with every round. The small squares next to the team names are the sets (a won one gets a seal) and the ink dots below the names are the mini-rounds. A smaller scroll below tells the half. When an Overtime, the Extended Rounds or the Penalties come, it rolls up and opens again with its new text. The multipliers hang on two wooden plaques below, and the higher one gets a red brush stroke:
+        </p>
+        <HostShot n={8} alt="The scroll HUD of Lotus Official #3 in the middle of a set, with both multipliers on their plaques" />
+        <p className={css.info_text}>
+            When a series ends there, the circle in the middle fills with the color of the winner and shows the &quot;GG&quot; with the set score, petals bloom out of it, the half of the winner takes on its color, its name gets a small crown, and the small scroll says in the colors of the winner, who has won the series:
+        </p>
+        <HostShot n={9} alt="The end of a series in the Lotus HUD, Team Apricot wins the series" />
+        <p className={css.info_text}>
+            • <b>Faceoff</b> has a HUD of its own, the <b>Sovereign</b>: slanted carbon wings with a blade in the team color, the scores at the end of each wing, a big hexagon in the middle with the round and its progress, and diamonds for the mini-rounds, the sets and the penalties:
+        </p>
+        <HostShot n={5} alt="The Sovereign HUD of Faceoff Official #3 in the middle of a set" />
+        <p className={css.info_text}>
+            When a series ends there, the hexagon fills with the color of the winner, a light runs over its wing, a flash and two shockwaves burst out of the hexagon together with glowing shards, and the tag below turns into the colors of the winner:
+        </p>
+        <HostShot n={6} alt="The end of a series in the Sovereign HUD of Faceoff Official #3, Team Apricot wins the series" />
     </>
 );
 
@@ -1094,7 +1298,7 @@ const TrophyRoomExplained = ({ scrollToAnchor }) => (
         </p>
         <RoomShot n={1} alt="The profile of Team Blue with the Trophy room button" />
         <p className={css.info_text}>
-            The most valuable trophy stands on a pedestal under a spotlight with its nameplate, all the other trophies stand on the shelves, and the medals hang on the hooks of the medal wall:
+            The most valuable trophy stands on a pedestal under a spotlight with its nameplate (The Original of Official #1 always takes it, if the team owns it), all the other trophies stand on the shelves, and the medals hang on the hooks of the medal wall:
         </p>
         <RoomShot n={2} alt="The Trophy room of Team Blue with the Esports World Cup trophy on the pedestal" />
         <p className={css.info_text}>
@@ -1109,9 +1313,21 @@ const TrophyRoomExplained = ({ scrollToAnchor }) => (
         <RoomShot n={5} alt="The Grand Final of Esports World Cup #1 lit up in its summary" />
         <RoomShot n={6} alt="The Trophy room opened from the Leaderboard with the Global Pro League trophy glowing" />
         <p className={css.info_text}>
-            The trophies and medals themselves got a new look too: the Official trophy is a dark cup with a golden star and an "OFFICIAL" plate, and all the medals ({" "}
+            The trophies and medals themselves got a new look too: the trophy of Official #1, <b>The Original</b>, is a dark cup with golden handles, a golden star, five golden leaves and an "OFFICIAL" plate (every Official after it has the trophy of its host, see{" "}
+            <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("official-hosts")} href='#official-hosts'>Official hosts</a>), and all the medals ({" "}
             <PlaceMedal place={1} size="1.2em" /> <PlaceMedal place={2} size="1.2em" /> <PlaceMedal place={3} size="1.2em" /> ) are drawn medals with a ribbon instead of the small pictures from before. See also{" "}
             <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("leaderboard-explained")} href='#leaderboard-explained'>Leaderboard format and points system</a>.
+        </p>
+        <p className={css.info_text}>
+            Later, every tournament with a trophy of its own (every Official, every Tier 1 tournament and the Esports World Cup) got its own medals as well, just like the medals at real esports events: a cast medal in a shape taken from its trophy (a shield, a triangle, a diamond, a lotus petal, a compass star and so on), with an enamel band and a ribbon in the colors of that tournament and its trophy stamped right into the middle. The winner gets the gold one on the podium, 2nd and 3rd place get the silver and the bronze one. Here are the ones of Fivefold Masters, Compass Crown, the Esports World Cup and The Original:
+            <br />
+            {["fivefold", "compass", "ewc", "original"].map((variant) => (
+                <span key={variant} style={{ display: "inline-block", margin: "6px 0.6em", whiteSpace: "nowrap" }}>
+                    <PlaceMedal place={1} variant={variant} size="2.6em" /> <PlaceMedal place={2} variant={variant} size="2.6em" /> <PlaceMedal place={3} variant={variant} size="2.6em" />
+                </span>
+            ))}
+            <br />
+            The silver and bronze ones hang on the podium, in the cards and summaries of the Hall of Fame, in the match modal and on the medal wall of the Trophy room. Tier 1.5 and Tier 2 tournaments keep the round medals, and the Leaderboard still counts all of them together under <PlaceMedal place={2} size="1.2em" /> and <PlaceMedal place={3} size="1.2em" />.
         </p>
     </>
 );
@@ -1130,16 +1346,20 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 Throughout the tournament, they will have opportunities to play against other teams and gain placement points to become higher in the <b>Leaderboard</b>.
             </p>
             <p className={css.info_text}>
+                All the tournaments are played in <b>Seasons</b>: a Season is a row of events, where no tournament is played twice and the Official always comes last (more on it in the <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("seasons-overview", "seasons")} href='?page=seasons#seasons-overview'>Seasons</a> tab).
+                My examples in this guide come from my very first tournaments, which I played before the Seasons came to the Special Mode. That&apos;s why my story starts right away with the Official #1, which now always closes a Season, and why it makes my whole Season 1 on its own.
+            </p>
+            <p className={css.info_text}>
                 When firstly clicking on the "Special" button and going onto this page, you will see the Intro Page (depicted below this text). <br />
                 Above, you see already a familiar <b>header</b> with two buttons: "Restart the game?" and "Terminate the game?".
                 First restarts the tournament and redirects you to this page again & second redirects you to Home Page but doesn't restart the tournament.
                 Near those two, you will see an orange button, named as "Leaderboard" and right next to it, the button, called as "Hall of Fame". We will come to those in a minute, ok? <br />
-                And in the top-right corner of the header, there is a small round button with a gear on it, which opens the <b>Settings</b>, and right before it, a round button with "LVL 1" in it, which is my <b>level</b>. Both of them stay there on every screen of the Special Mode, but more on them a little bit later too (the level has its own section,{" "}
+                And in the top-right corner of the header, there is a small round button with a gear on it, which opens the <b>Settings</b>, and right before it, a round button with "LVL 1" in it, which is my <b>level</b>. Even further left, there is the <b>Season</b> pill with the number of the current Season and the event of it, which is next ("1/10" here, since Season 1 has 10 events). All three of them stay there on every screen of the Special Mode, but more on them a little bit later too (the level has its own section,{" "}
                 <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("levels-explained")} href='#levels-explained'>Levels, XP, Tasks and Achievements</a>
                 ). <br />
                 Below the header, you see the encouraging text to the tournament simulator and the button leading to this Info Page nearby. <br />
                 In the center there is an endless loop of different team circles, which tries to show, what colors are featured in the tournament. <br />
-                At the bottom, you see two buttons, which speak for themselves.<br />
+                At the bottom, you see two buttons, which speak for themselves, and right above them, a small card with the tournament, which is <b>next up</b>: the Season, the number of the event in it, the tournament with its number and its host city. Clicking on it opens the whole Season.<br />
                 But here, the "Start Game" button might catch your eye, as there is an addition to it with an arrow.
                 This addition is clickable separately from the "Start Game" button itself, but what does it open? I will tell you this in a minute as well.
             </p>
@@ -1219,8 +1439,8 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 <img src={hoveredTeamRedsStatsTabTwo} alt="Team Red's Stats, which are now default as all the other teams, tab 2" className={css.image} style={{ width: '35vw', height: '35vh' }} />
             </div>
             <p className={css.info_text}>
-                There are in total 14 stats, 7 stats for each tab.
-                All 14 stats influence how a team performs in matches but they all do it differently.
+                There are in total 21 stats, 7 stats for each of the three tabs (the pictures are from before the third tab came).
+                All 21 stats influence how a team performs in matches but they all do it differently.
                 We will see these more often later throughout this tab but if you are curious, then{" "}
                 <a
                     style={{ color: 'Highlight', fontStyle: 'italic' }}
@@ -1235,12 +1455,12 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 Then, if we close the Leaderboard and go onto the "Hall of Fame", you'll see this:
             </p>
             <div className={css.image_container}>
-                <img src={emptyHallOfFame} alt="Empty Hall of Fame" className={css.image} style={{ width: '35vw', height: '35vh' }} />
+                <img src={emptyHallOfFame} alt="The Hall of Fame before the first tournament: the Season 1 pillar and the cards of its upcoming events" className={css.image} style={{ width: '35vw', height: '35vh' }} />
             </div>
             <p className={css.info_text}>
-                Hall of Fame will store all the played tournaments and their results but since we haven't played any tournament yet, it is empty.
-                Right below the title, there is a row of stats: the "Pick'em score", the "Challenges won" and "Challenges lost", the "Win rate" and the "Win streak" (the current one and the best one). Once tournaments are played, the best challenge and the team with the most titles join them.
-                These stats are gathered from all of the registered and played tournaments. "Pick'em points" will meet us again soon...
+                Hall of Fame will store all the played tournaments and their results. Since we haven&apos;t played any tournament yet, there are no results in it, but it already shows the Season ahead: the dark pillar of Season 1 and, right after it, a card for every one of its events with the host city and the predicted top seeds (more on these cards in <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("seasons-hall", "seasons")} href='?page=seasons#seasons-hall'>Seasons in the Hall of Fame</a>).
+                All the numbers about these tournaments, like the "Pick'em score", the won and lost challenges or the win rate, are on my own page: the "Stats" tab next to my level (more on it in <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("levels-explained")} href='#levels-explained'>Levels, XP, Tasks and Achievements</a>).
+                They are gathered from all of the registered and played tournaments. "Pick'em points" will meet us again soon...
             </p>
             <p className={css.info_text}>
                 Before we start anything, let&apos;s also click on that gear in the top-right corner. It smoothly opens the <b>Settings</b> on top of the screen you are on, so you can change them at any moment, even in the middle of a series:
@@ -1259,6 +1479,8 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 <br />• <b>Instant simulate</b>: "Don&apos;t allow" plays the simulated rounds one by one, "Per set" and "Whole series" skip the playback and decide the set or the whole series at once
                 <br />• <b>Keep it open in the match window</b> and <b>Show it on the series screen</b>: whether the Simulate tab is already opened in every match window and whether it is there on the series screen at all
                 <br />• <b>What it simulates</b> and <b>Speed</b>: one set at a time or the whole series, at 1x, 2x, 4x or 8x
+                <br />• <b>Show the Quick simulate button</b>: the button in the bottom-left corner of every tournament, which plays the current stage, the current event or the whole tournament by itself (more on it in{" "}
+                <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("during-match")} href='#during-match'>What do I do during the match?</a>)
                 <br />• <b>Simulate Key</b>: a key, which presses "Simulate" (or "Stop"), while the Simulate tab is shown and opened
                 <br />• <b>Slow down on important moments</b>: plays the rounds slower, when a team is one round away from taking the set
                 <br />• <b>Faster Extended Rounds</b>: halves the pauses between the comparisons in the Extended Rounds
@@ -1272,6 +1494,8 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 <br />• <b>World Map</b>: the keys, which move and zoom the World Map (more on it in <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("world-map")} href='#world-map'>Team countries and the World Map</a>)
                 <br />• <b>All XP sources at once</b>: after a series, every XP source on the XP card flies into the level bar at the same time, instead of one after another (more on the XP card in{" "}
                 <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("levels-explained")} href='#levels-explained'>Levels, XP, Tasks and Achievements</a>)
+                <br />• <b>Daily streak badge</b>: where the daily streak badge of the level button sits: on the level ring, hanging below the button on a little string (so the ring and its progress stay fully visible), or hidden
+                <br />• <b>Seasonal and holiday look</b> and <b>Holiday events</b>: the colors and decorations of the current season or holiday, and the twists and quests of the holiday events (more on them in <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("holidays-explained")} href='#holidays-explained'>Holidays and seasons</a>)
                 <br />• <b>Skip the podium reveal</b>: the Winners&apos; Screen shows the whole Top 4 at once instead of revealing them one by one
                 <br />• <b>Winners&apos; Screen effects</b>: the rays, sparkles and confetti around the podium
             </p>
@@ -1283,25 +1507,25 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 That&apos;s why it can&apos;t be clicked by accident: first you have to type a random password, then solve a small sum and at the end hold a button for 3 seconds. And it can&apos;t be undone!
             </p>
             <p className={css.info_text}>
-                Now, let's go back to the Intro Page and click on that addition on the "Start Game" button with an arrow:
+                Now, let's go back to the Intro Page and click on that addition on the "Start Game" button with an arrow. It opens the <b>Tournaments and Seasons</b> modal:
             </p>
             <div className={css.image_container}>
-                <img src={openedTournamentSelectionModal} alt="The Choose How You Want To Play modal with Random on top and every tournament listed below" className={css.image} style={{ width: '35vw', height: '35vh' }} />
+                <img src={openedTournamentSelectionModal} alt="The Tournaments and Seasons modal with the Seasons card and the Official hosts on top and the tournament chains below" className={css.image} style={{ width: '35vw', height: '35vh' }} />
             </div>
             <p className={css.info_text}>
-                Here, you can set the tournament's roll on "Random", which could then any tournament from the list below or you can choose a specific tournament(s) you want to play.
-                If you choose more than one tournament in the list, random tournament out the picked ones will be activated. <br />
-                But "Random" never draws a tournament, which has just been played: once a tournament ends, it is excluded from the next two rolls (Official even from the next three). Every time another tournament ends, these exclusions go down by one. The "Random" option always shows, which tournaments are excluded at the moment and for how many more tournaments. Since nothing has been played yet, there are no exclusions here. <br />
+                On top, there is a row of chips, which jump right to each part of the modal. The Seasons card tells in short, how the Seasons work and in which order the nine events of a Season come, and its "Open the Season" button opens the Season screen. Right next to it, the <b>Official hosts</b> show who hosted Official #1 and which hosts can host the next Official (more on them in{" "}
+                <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("official-hosts")} href='#official-hosts'>Official hosts</a>). Below them, every tournament of the Special Mode is listed in its <b>chain</b>, sorted by the slot of the Season it is played in: the finale, the events of every Season, the big and the small PEM slot, the open Tier 1 slot, the smaller Tier 1 slots and the events of every even and every odd Season. A chain is a tournament with everything that belongs to it, like the PGX Candidate Masters, the PGX International Masters and the PGX Grandmasters, or the Lotus Challenger and the Lotus Asia Championship. Every chain shows its trophy, its host cities and all of its tournaments in the order they are played: which places of the Leaderboard play there, how it is built and where its best teams go next. The Official and the Official Skylines are played at the same time, so they stand side by side. The <b>Premier Circuit</b> is marked with a dashed frame, because it isn&apos;t a tournament of its own, just the name for the Premier stops of the odd Seasons. <br />
                 You can also see this icon in top-right corner, which can be hovered onto and it will show you the explanations for all the icons, which stand near the names of the tournaments in the modal:
             </p>
             <div className={css.image_container}>
-                <img src={openedTournamentSelectionModalHoveredOn} alt="Opened tournament selection modal, hovered on the info icon" className={css.image} style={{ width: '35vw', height: '35vh' }} />
+                <img src={openedTournamentSelectionModalHoveredOn} alt="The Tournaments and Seasons modal, hovered on the info icon with the explanation of every tournament icon" className={css.image} style={{ width: '35vw', height: '35vh' }} />
             </div>
             <p className={css.info_text}>
-                But, in this tab, I am explaining <b>Official</b> tournament and not the other ones in that list, so I will choose the Official explicitly and click "Start Game" button.
+                "Start Game" itself always starts the event, which is next up in the Season. But as I said, my first tournaments were played before the Seasons existed, and the very first one of them was the <b>Official</b>, so this tab explains the Official with it.
             </p>
             <p className={css.info_text}>
-                But first, the screen flies over the world map to Budapest, the host city of every Official (more on it in <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("host-cities")} href='#host-cities'>Host cities</a>), and then I will be redirected to the "Tournament Intro Screen", where we can see the overview of the qualifiers with their points for each stage one more time, in case you haven't seen the Leaderboard:
+                But first, the screen flies over the world map to Budapest, the host city of Official #1 (every Official after it has a host and a city of its own, see{" "}
+                <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("official-hosts")} href='#official-hosts'>Official hosts</a>; more on the map in <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("host-cities")} href='#host-cities'>Host cities</a>), and then I will be redirected to the "Tournament Intro Screen", where we can see the overview of the qualifiers with their points for each stage one more time, in case you haven't seen the Leaderboard:
             </p>
             <div className={css.image_container}>
                 <img src={tournamentIntroScreenImg} alt="Tournament Intro Screen of Official #1 with the teams of every Stage" className={css.image} style={{ width: '35vw', height: '35vh' }} />
@@ -1313,7 +1537,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 <img src={tournamentIntroScreenHoverImg} alt="Hovering onto a team circle to see the team's name in Tournament Intro Screen" className={css.image} style={{ width: '35vw', height: '35vh' }} />
             </div>
             <p className={css.info_text} style={{ marginBottom: '12px' }}>
-                Each new tournament has its order number and since I start the very first Official, I have "Official #1".
+                Each new tournament has its order number and since I start the very first Official, I have "Official #1". Today, it is called <b>Fivefold Official #1</b> after its host, but I took many pictures of it before that, so some of them say "Official #1" and the newer ones say "Fivefold Official #1". It&apos;s the same tournament.
             </p>
             <p className={css.info_text}>
                 When you click "Continue", the <b>Official #1</b> starts. You'll start from this: <br />
@@ -1459,9 +1683,9 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                     stats
                 </a> and already one little stat difference may put one team into total outsiders (in most cases, this may indeed be true). But still, huge upsets can happen, even if the prediction may say that upset is purely impossible. <br />
                 On top of that, the match statistics of both teams from their Recent form (see below) nudge the percentages a little: the win rate, the round difference per match and how the average multiplier of a team compares to the one of its opponents. A team in good form gets a small push up, a team in bad form a small push down, and the push is only at its full size after 10 played matches, so it can tip a close match, but it never turns a big favourite into an outsider. <br />
-                And of course, on both sides of the modal, there are full two tabs with all the stats of each team and their average value.
+                And of course, on both sides of the modal, there are three full tabs with all the stats of each team and their average value.
                 You can close them, open them and their closed/opened state will be persisted for each modal, so e.g. one modal has both opened and another modal could have only one opened: you can do with that information, whatever you want. <br />
-                <i>P.s.: Some stats have the <span style={{ color: "#8a8d99", fontStyle: "normal", fontWeight: 600, lineHeight: "9px", whiteSpace: "nowrap" }}>Not activated</span> badge near them: this means, they don't influence the performance of a team in this match and they will not increment or decrement after this match, no matter the performance of the team. </i> <br />
+                <i>P.s.: Some stats have the <span style={{ color: "#8a8d99", fontStyle: "italic", fontWeight: 600, lineHeight: "9px", whiteSpace: "nowrap" }}>Not activated</span> badge near them: this means, they don't influence the performance of a team in this match and they will not increment or decrement after this match, no matter the performance of the team. </i> <br />
                 At the bottom, there is a blue button with "Start this 0:0 Match" text on it. <br />
                 <b style={{ display: "block", marginTop: '8px', marginBottom: '-16px' }}>(In this case, it's 0:0 Match. Different matches will have another text depicted on this button)</b> <br />
                 You will be able to click it, once you choose one of the teams. And right below the modal, there is a small "SIMULATE" tab, which I will explain in the next section: <br />
@@ -1493,7 +1717,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 Lower from it, there is the same "BEST OF" badge of the match as in the match modal. In non-Bo1 matches, there is also a "SET" badge below it, which shows the set that is being played right now (the last possible set of a series is the "DECIDER" and it gets its own red badge), and below them, there is the set history. It shows every possible set of the series right from the start (S1, S2, ... and the orange "DEC" for the Decider). The set, which is being played right now, is dark with a pulsing red dot and a glowing ring. Once a set ends, its chip smoothly extends with the color of the set winner on its left edge and the set score, where the winner&apos;s rounds are green and the loser&apos;s are red ("ER" or "P" next to it show the result of Extended Rounds or Penalties). Sets, which are not 100% to happen yet, are faded. <br />
                 In the center, there is the scoreboard. In the middle, there is a leading indicator, which is a grey diamond while the score is tied. As soon as a team leads, it turns into chevrons in the color of that team, pointing at it: one chevron for a lead of 1-2 rounds, two for 3-5 and three pulsing ones for 6 rounds or more. Right under it, the "ROUND" badge counts the rounds of the set (it doesn&apos;t move on when a set has just ended or before the next Overtime has really started). On the left and on the right, there are these big numbers, which tell who how much rounds has a team already taken (every new round slides in from below), and below them, there are set lines, which stand for sets and they light themselves, when a set is taken. Near those big round counts, there are team names and squares standing for won and yet not won mini-rounds. On the left side, there's always your picked team. <br />
                 Below the scoreboard, there is the Overtime badge, like "OVERTIME | First to 16". It smoothly shows up, once it's Overtime: the left part tells which Overtime it is and the "Double" or "Triple" in it mean that Overtime was pushed to multiple ones, like "Triple Overtime" means word-to-word: "Third Overtime" (every Overtime has its own color: orange for the first one, then a darker orange, red and pink for the Quadruple Overtime), and the right part tells how many rounds a team needs to win the set. <br />
-                Below it, after every roll, both multipliers show up: the higher one is green, the lower one is red, and under each of them it says whether that team gets the mini-round or not (if both teams rolled the same, both are grey and no one gets it). <br />
+                Below it, after every roll, both multipliers show up: the higher one is green, the lower one is red, and under each of them it says whether that team gets the mini-round or not (if both teams rolled the same, both are grey and no one gets it). The Official and the Official Skylines look like that, while every other tournament with a HUD of its own shows both multipliers and their message in the style of that HUD. <br />
                 At the bottom, there&apos;s gamble button and the "SIMULATE" tab below it. <br />
                 In general, all the rules are from Extended Mode. In order to win a set here, 13 rounds are required to be won. Maximum of a normal regulation is 24 rounds, so if it is a tie 12-12 after 24 rounds, it's Overtime, where 6 rounds are played and the one who takes 4 first, wins. Once again, if in Overtime, it's 15-15, so each team won 3 OT rounds, we go onto Double Overtime and it can go up to 4 Overtimes. If after 4 Overtimes, there's still a tie, then there will be taken another tiebreaker system. This "another" tiebreaker system is explained <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("tiebreaker-system")} href='#tiebreaker-system'>here</a>. 1 round is won when 5 mini-rounds are won. <i>But there are <b>exceptions</b>: 1st Round, 13th Round and each first round of every Overtime require 10 mini-wins to win a round, that's why, they are called <strong>Extended Rounds</strong> or <strong>Extended OT rounds</strong>.</i> <br /> In order for a team to win a mini-round, they need a specific number. Why do they specifically need this number, it is because: <br />
             </p>
@@ -1527,6 +1751,10 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 </span>
             </div>
             <p className={css.info_text}>
+                In the big matches (Semifinals, Third Place Deciders, Upper and Lower Finals and above all the Grand Finals), a very close set brings the <b>tension</b>: the screen narrows between two dark bands, and the colors of both teams push in from the sides and meet in the middle, pressing against each other. The team ahead in the set pushes the line toward the other one, so I can see who is closer to winning it, and the closer the set gets, the harder both sides push. A late 11-11 or 12-12 is only a light push, an Overtime makes it stronger, deeper Overtimes and the Extended Rounds push it further, and the Penalties bring the most, with every shot moving the line. The Decider of a series and a Grand Final make it even stronger.
+                Once such a set is decided, the tension breaks in a <b>relief</b>: the side of the loser fades away, and the color of the winner sweeps across the screen. The closer the set was and the bigger the match, the stronger the relief, and the one after the last set of a series is the biggest of all.
+            </p>
+            <p className={css.info_text}>
                 After one of the both teams wins, this team goes then into 1:0 net as explained above and the loser team goes to 0:1 net.
                 They go into such placeholder rectangles, which show who has already won 0:0 match or lost it.
                 Once all matches of 0:0 finish, only then rectangles go and matches in two next nets are built by the distribution system as explained <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("distribution-explained")} href='#distribution-explained'>here</a>.
@@ -1555,7 +1783,15 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 The simulation always stops by itself before Extended Rounds and Penalties, so the most dramatic moments are still yours to gamble. The results, the Leaderboard points, the stats and the Pick&apos;em points of a simulated match are counted exactly the same way as the ones of a gambled match.
             </p>
             <p className={css.info_text}>
-                One more thing about the series screen: everything above is the HUD of Official, and it stays the same in all of its Stages and in its Playoffs. The other tournaments don&apos;t use it, though: every one of them has its own <b>broadcast HUD</b>, made after the scoreboard of a real tournament broadcast,
+                And if you want to get through a lot of matches at once, there is the <b>Quick simulate</b> button in the bottom-left corner of every tournament. It asks, how much it should play:
+                <br />• <b>Current stage</b>: every match until the stage on the screen is over (like Stage I or a Group Stage)
+                <br />• <b>Current event</b>: the rest of the event, up to its Winners&apos; Screen
+                <br />• <b>Whole tournament</b>: this event and every event after it (for example the Qualifier, the Champions Series Tour and the PEM Small Tournament), up to the Winners&apos; Screen of the main event
+                <br />Every match gets a <b>random pick</b> and is played instantly, Extended Rounds and Penalties included, so the Pick&apos;em challenge is up to luck. The results, the Leaderboard points and the stats count the same way as in a played match, and the button turns into "Simulating", which stops it at any moment.
+            </p>
+            <p className={css.info_text}>
+                One more thing about the series screen: everything above is the HUD of Fivefold, the host of Official #1, and it stays the same in all of its Stages and in its Playoffs. Every Official after it uses the HUD of its own host (see{" "}
+                <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("official-hosts")} href='#official-hosts'>Official hosts</a>), and the other tournaments don&apos;t use it either: every one of them has its own <b>broadcast HUD</b>, made after the scoreboard of a real tournament broadcast,
                 with its own colors and its own animations for the round ends, Overtimes, set ends and the match end. You&apos;ll find each of them explained in the tab of its tournament.
                 And if the "Series opening" setting is on (see{" "}
                 <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("starting-off")} href='#starting-off'>Settings</a>
@@ -1619,8 +1855,8 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 <div className={css.divider} />
             </div>
             <p className={css.info_text}>
-                The panels with the team stats on both sides of the match modal have a third page as well: <b>Recent form</b> (and a fourth one, <b>Head-to-head</b>, if both teams have already met before). The arrow in the top corner of a panel switches between its pages, and the panel stays on the page, which I chose last, in the next match modals as well.
-                Here, in the Grand Final of Official #1 (a lot later than the first match above), Team Indigo and Team Blue already have many matches behind them (but never against each other, so there are only three pages here):
+                The panels with the team stats on both sides of the match modal have a fourth page as well: <b>Recent form</b> (and a fifth one, <b>Head-to-head</b>, if both teams have already met before). The arrow in the top corner of a panel switches between its pages, and the panel stays on the page, which I chose last, in the next match modals as well.
+                Here, in the Grand Final of Official #1 (a lot later than the first match above), Team Indigo and Team Blue already have many matches behind them (but never against each other, so there is no Head-to-head page here):
             </p>
             <HistoryShot n={1} alt="Recent form of Team Indigo and Team Blue next to the match modal of the Grand Final" />
             <p className={css.info_text}>
@@ -1635,7 +1871,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             </p>
             <HistoryShot n={2} alt="The Semifinal of Team Indigo and Team Navy opened from the Recent form, with the average multipliers of both teams" />
             <p className={css.info_text}>
-                And when both teams of a match have already played against each other, the fourth page, <b>Head-to-head</b>, shows only those earlier meetings: the record of the matches against this opponent, the share of the won sets and the round difference, and below them, the cards of those matches (up to 5, the newest one first), which open the same way as above. If both teams have never met, this page isn&apos;t there at all.
+                And when both teams of a match have already played against each other, the fifth page, <b>Head-to-head</b>, shows only those earlier meetings: the record of the matches against this opponent, the share of the won sets and the round difference, and below them, the cards of those matches (up to 5, the newest one first), which open the same way as above. If both teams have never met, this page isn&apos;t there at all.
                 In the Third Place Decider of Official #1, Team Navy and Team Lime had already met once, in Stage III, where Team Lime won 2:0:
             </p>
             <HistoryShot n={3} alt="Head-to-head pages of Team Navy and Team Lime next to the match modal of the Third Place Decider" />
@@ -1670,7 +1906,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 the upper number is the multiplier of the left team, the lower one is the multiplier of the right team (the small colored marks at the start of the strip tell which row belongs to which team).
                 The multiplier of the team, which got that mini-round, is filled with the team color, so you can follow the whole round mini-round by mini-round, and the tiny numbers at the bottom show the score of the round after each of them. <br />
                 The mini-round, which decided the round, glows in the color of its winner. If both teams rolled the same multiplier, nobody got that mini-round, so both numbers only get a grey outline.
-                Hovering onto a column also tells you, which mini-round it was and who got it. Extended Rounds simply have longer strips, since they need 10 mini-wins.
+                Hovering onto a column also tells you, which mini-round it was and who got it. Extended Rounds simply have longer strips, since they need 10 mini-wins. These strips are in the style of the HUD as well, so they look different from tournament to tournament.
             </p>
             <div className={css.image_container}>
                 <img src={miniRoundStrips} alt="Close-up of Round 1 (an Extended Round) and Round 2 with their mini-round strips" className={css.image} style={{ width: '34vw', height: 'auto', margin: "0 auto" }} />
@@ -1842,7 +2078,14 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>Host cities</h3>
                 <div className={css.divider} />
             </div>
-            <HostCitiesExplained />
+            <HostCitiesExplained scrollToAnchor={scrollToAnchor} />
+        </section>
+        <section>
+            <div id="official-hosts" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>Official hosts</h3>
+                <div className={css.divider} />
+            </div>
+            <OfficialHostsExplained scrollToAnchor={scrollToAnchor} />
         </section>
         <section>
             <div id="trophy-room" style={{ marginTop: '24px' }} className={css.divider_container}>
@@ -1858,23 +2101,24 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             </div>
             <p className={css.info_text}>
                 The Pick&apos;em points and the Leaderboard are about one tournament and about the teams. But there is also something, which is only about me, the player, and which stays with me through every tournament: my <b>level</b>.
-                Remember the small round button with "LVL 1" right next to the gear in the top-right corner? That&apos;s it. Everything I do in the Special Mode gives me <b>XP</b> (experience points), and with enough XP, my level goes up, all the way to Level 1000 and even further.
-                Every level needs a bit more XP than the one before: Level 1 → 2 needs 120 XP, Level 10 → 11 already 1,700 XP and Level 100 → 101 9,140 XP. <br />
+                Remember the small round button with "LVL 1" right next to the gear in the top-right corner? That&apos;s it. Everything I do in the Special Mode gives me <b>XP</b> (experience points), and with enough XP, my level goes up, all the way up to Level 10000.
+                Up to Level 20, every level needs more XP than the one before: Level 1 → 2 needs 520 XP and Level 10 → 11 already 7,350 XP. From Level 20 on, every level needs the same 16,300 XP, all the way up. That still makes Level 10000 more than 160 million XP away: with the XP sources of the series and the tournaments alone (and the Experience skill), Level 100 takes about 4 Seasons and Level 10000 about 200 Seasons. <br />
                 <i>(The pictures of this section are from a later save, where I had already played a lot more, so don&apos;t be surprised to see Level 19 during the Official #1. And if you already had tournaments in your Hall of Fame before the levels came, the Special Mode counts all of them once and gives you their XP and achievements right away.)</i>
             </p>
             <p className={css.info_text}>
-                The level isn&apos;t only a number, though. Every few levels unlock a <b>level benefit</b>, and all of them are about the Pick&apos;em (and the XP itself), so the matches themselves are never touched.
-                The most important one is the <b>Pick&apos;em Insurance</b>, which comes at Level 5. In every match window of a Best of 3 or longer, there is a button "Pick&apos;em Insurance off · 1 left" below the "Start" button, and a click switches it on.
-                If my insured pick loses, the insurance wins back a share of the Pick&apos;em points, which I&apos;ve missed (50% at first, rounded down, and more with higher levels). If that share is 0, because my team already took enough sets, the insurance comes back to me. And if my insured pick wins, the insurance wasn&apos;t needed, but it&apos;s used up anyway.
-                Below it, there are the <b>level bonuses</b>, which this match can give (for example +1 for a comeback, a sweep, an Overtime or a knockout match). Just like the insurance, they are toggles: for every pick, I can choose one of them (or none).
-                Only the bonuses, which can really happen in this match, are there: the Knockout bonus only in a match, whose loser is out, the Upset bonus only when my chosen team has 35% or less predicted, the Sweep, Comeback and Decider bonuses only from a Best of 3 on, and so on.
-                If my pick wins and the chosen bonus gets activated in the match (a comeback, for example, needs my team to be 2 sets behind, or 1 set behind in a Best of 3, and still win), it gives me its extra Pick&apos;em points. If it doesn&apos;t get activated, or my pick loses, the bonus gives no points this time, but it isn&apos;t used up, so I can choose it again in the next match. The Comeback bonus is the only one, whose points depend on the match itself: +1 for a comeback, +2 for a big one (3 sets behind, or 2 sets behind with the opponent one set away from the win) and +3 for a huge one (from 0-3 in a Best of 7 or from 0-4 in a Best of 9), as far as my level allows it: up to +1 from Level 12, up to +2 from Level 55 and up to +3 from Level 100 on. The bigger the comeback, the more XP it gives as well.
-                All the bonus points of a tournament together can&apos;t be more than a share of the needed Pick&apos;em points (5% from Level 6 on, up to 25% at Level 1000), and the line above the toggles tells how many of them are still left. The Official and the Official Skylines count as two tournaments here: each of them has its own bonus points and its own Pick&apos;em Insurances. It doesn&apos;t matter which bonuses they come from, so I could even spend all of them on the same kind of bonus.
+                The level isn&apos;t only a number, though. Every level up gives me a <b>skill point</b>, and with those points, I equip <b>skills</b> in my <b>skill tree</b> (more on it below). Almost all skills are about the Pick&apos;em (and the XP itself), so the matches themselves are never touched. The only exception is the <b>Stats&apos; Overload</b> (see below).
+                The most important skill is the <b>Pick&apos;em Insurance</b>, which opens at Level 5. Once it&apos;s equipped, in every match window of a Best of 3 or longer, there is a button "Pick&apos;em Insurance off · 1 left" below the "Start" button, and a click switches it on.
+                If my insured pick loses, the insurance wins back a share of the Pick&apos;em points, which I&apos;ve missed (50% at first, rounded down, and more with the ranks of the <b>Safety Margin</b> skill). If that share is 0, because my team already took enough sets, the insurance comes back to me. And if my insured pick wins, the insurance wasn&apos;t needed, but it&apos;s used up anyway.
+                Below it, there are the <b>bonus skills</b>, which I&apos;ve equipped and which this match can give (for example +1 for a comeback, a sweep, an Overtime, a knockout match, a set won 13-11 for the Close set bonus, a set won 13-0 for the Bagel bonus or every set won by 5 or more rounds for the Domination bonus). Just like the insurance, they are toggles: for every pick, I can choose one of them (or none), and the <b>Bonus Slots</b> skill raises that to 2 of them (its first rank opens at Level 50), then 3 (Level 100), 4 (Level 250), 5 (Level 500), 6 (Level 1500) and 7 (Level 6000).
+                When I can choose more than one, bonuses, which contradict each other, can&apos;t be chosen together: the Sweep is blocked next to the Decider or the Comeback bonus and the other way around (the Comeback and the Decider can still go together), and the Domination can&apos;t go together with the Decider, the Comeback, the Overtime or the Close set. A blocked bonus opens up again, as soon as the one it contradicts is unchosen. And when I have already chosen as many bonuses as I can, a click on another one replaces the one I chose last.
+                Only the bonuses, which can really happen in this match, are there: the Knockout bonus only in a match, whose loser is out, either the Upset bonus (when my chosen team has more than 15% and up to 35% predicted) or the Long shot bonus (15% or less), but never both, the Sweep, Comeback and Decider bonuses only from a Best of 3 on, and so on.
+                If my pick wins and the chosen bonus gets activated in the match (a comeback, for example, needs my team to be 2 sets behind, or 1 set behind in a Best of 3, and still win), it gives me its extra Pick&apos;em points. If it doesn&apos;t get activated, or my pick loses, the bonus gives no points this time, but it isn&apos;t used up, so I can choose it again in the next match. The Comeback bonus is the only one, whose points depend on the match itself: +1 for a comeback, +2 for a big one (3 sets behind, or 2 sets behind with the opponent one set away from the win) and +3 for a huge one (from 0-3 in a Best of 7 or from 0-4 in a Best of 9), as far as my Comeback Bonus skill allows it: up to +1 with its first rank (Level 12), up to +2 with the second (Level 55) and up to +3 with the third (Level 100). The bigger the comeback, the more XP it gives as well.
+                All the bonus points of a tournament together can&apos;t be more than a share of the needed Pick&apos;em points (the <b>Bonus Budget</b> skill: 5% with its first rank at Level 6, up to 35% with its last one at Level 10000), and the line above the toggles tells how many of them are still left. The Official and the Official Skylines count as two tournaments here: each of them has its own bonus points and its own Pick&apos;em Insurances. It doesn&apos;t matter which bonuses they come from, so I could even spend all of them on the same kind of bonus.
                 That way, the bonuses are a small choice of their own, but the Pick&apos;em challenge stays a challenge. Right below the "Start" button, the flame shows my <b>pick streak</b>, so how many of my picks in a row were correct (over all tournaments), and it tells, when the next correct pick would make it a 5th, 10th and so on. Here, in the Grand Final, I insured my pick on Team Indigo and chose the Comeback bonus:
             </p>
             <LevelShot n={1} alt="Match modal of the Grand Final with the Pick'em Insurance switched on and the Comeback bonus chosen" width="35vw" />
             <p className={css.info_text}>
-                Every HUD shows the insurance and the chosen bonus as their own chips (even in a Best of 1, if a bonus is chosen). In the Official and the Official Skylines, they are round tokens in their own row right below the "BEST OF" badge, here "INSURED 50%" and "COMEBACK +1". The other tournaments with their own HUDs show them in their own style next to their "BEST OF" tile, and the Esports World Cup in its own row right below its strip of sets:
+                Every HUD shows the insurance and the chosen bonus as their own chips (even in a Best of 1, if a bonus is chosen). In the Official and the Official Skylines, they are round tokens in their own row right below the "BEST OF" badge, here "INSURED 50%" and "COMEBACK +1". The other tournaments with their own HUDs show them in their own style next to their "BEST OF" tile, while the Esports World Cup and the Premier tournaments have them in their own row right below their strip of sets:
             </p>
             <LevelShot n={2} alt="Series screen of the Grand Final with the INSURED 50% and COMEBACK +1 tokens below the BEST OF badge" />
             <p className={css.info_text}>
@@ -1893,15 +2137,15 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 ).
             </p>
             <p className={css.info_text}>
-                Right after every series, a small card slides in below the level button: the level circle, the XP bar and every source of the XP as its own chip, one after another (or all of them at once with the "All XP sources at once" setting), like "Series played", "Pick&apos;em points", "Grand Final", "Overtime" or the "Daily warm-up" for the first series of the day.
+                Right after every series, a small card slides in below the level button: the level circle, the XP bar and every source of the XP as its own chip, one after another (or all of them at once with the "All XP sources at once" setting), like "Series played", "Pick&apos;em points", "Grand Final", "Overtime" or the "Daily warm-up" for the first series of the day (more on it and on the daily streak below).
                 And when the bar is full, the circle pops with a golden wave and a rising "LEVEL UP!":
             </p>
             <LevelShot n={3} alt="The XP card after the Grand Final with its XP chips and the LEVEL UP! effect on the level circle" />
             <p className={css.info_text}>
-                Right after that, the big <b>Level Up</b> screen stops everything else and stays until I click or press any key. It shows the new level and every new benefit, which this level has unlocked.
-                Some levels are <b>anniversaries</b>: up to Level 100, every 5th level gets its own colors, glows and sparkles (later on, they come rarer), and Levels 10, 25, 50, 100, 250, 500 and 1000 are big anniversaries with an even bigger celebration. All the other levels above 100 shine a bit as well. Level 20 was one of the anniversaries:
+                Right after that, the big <b>Level Up</b> screen stops everything else and stays until I click or press any key. It shows the new level, the new skill points and every skill rank, which this level has opened in the skill tree (if there are more than four, the last line tells how many more are waiting there).
+                Some levels are <b>anniversaries</b>: up to Level 100, every 5th level gets its own colors, glows and sparkles (later on, they come rarer), and Levels 10, 25, 50, 100, 250, 500, 1000, 2500, 5000 and 10000 are big anniversaries with an even bigger celebration (from Level 2500 on, with new colors of their own). All the other levels above 100 shine a bit as well. Level 20 was one of the anniversaries:
             </p>
-            <LevelShot n={4} alt="Level Up screen of Level 20 with its three new benefits" />
+            <LevelShot n={4} alt="Level Up screen of Level 20 with its new skill points and the skill ranks it has opened" />
             <p className={css.info_text}>
                 After the Pick&apos;em summary, the first button I click, which leaves the tournament (any of them, except "To the bracket", which only shows the bracket and keeps the XP summary waiting), opens the <b>XP summary</b> of the whole tournament first. Every series, every completed task, the results of the tournament and every new achievement get their own row, one after another, while the bar fills up,
                 and at the end, there is the total. If I reached a new level during the tournament, its Level Up screen shows up once more at the right moment of the summary. "Continue" takes me to where I wanted to go, and the summary of the last tournament can be opened again later in the Level tab:
@@ -1909,13 +2153,71 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             <LevelShot n={5} alt="XP summary of Official #1: the Grand Final, the tournament results and the first new achievements" />
             <LevelShot n={6} alt="The end of the XP summary of Official #1 with the total XP earned" />
             <p className={css.info_text}>
-                A click on the level button opens the <b>Level</b>, <b>Achievements</b> and <b>Tasks</b> screen. The Level tab shows my level, the XP bar with the total XP, my current pick streak with my best one so far and all my benefits at the current level. Below them, the tables of "How to earn XP" tell every way to get XP and how much it gives:
+                A click on the level button opens the <b>Level</b>, <b>Achievements</b>, <b>Tasks</b> and <b>Stats</b> screen. The Level tab shows my level, the XP bar with the total XP, my current pick streak with my best one so far, my daily streak with its calendar and my skill tree (more on both below). Below them, there are my overloaded teams and stats (more on the Stats&apos; Overload below), and the tables of "How to earn XP" tell every way to get XP and how much it gives.
             </p>
-            <LevelShot n={7} alt="Level tab with Level 20, the XP bar, the benefits at Level 20 and the beginning of How to earn XP" />
             <p className={css.info_text}>
-                At the bottom, there are all the benefits up to Level 1000, the unlocked ones, the next one and how much XP the others are still away. While scrolling, the tabs and the level stay at the top, and the level with its bar gets smoothly smaller:
+                Right next to the level, there is my <b>daily streak</b>: the days in a row, on which I played at least one series. A small badge hangs below the level button with a little sun and the number of days (with the "Daily streak badge" setting, it can also hang a bit lower, so it doesn&apos;t cover the level ring, or be hidden).
+                The 7 rays of the sun light up day by day through every week of the streak, and its colors change with the streak: Dawn at first, Sunrise from 7 days, Zenith from 30, Eclipse from 100 and Eternal from 365.
+                As long as I haven&apos;t played a series today, the badge is only outlined, so I can see that today is still open.
+                The first series of every day gives the <b>Daily warm-up</b>: 50 XP on the first day of a streak and +5 XP for every further day (55 XP on day 2, 295 XP on day 50), and from day 51 on, it still grows by 1 XP per day.
+                A day without a series ends the streak, unless my <b>Rest Days</b> skill (it opens at Level 7) covers it: a few missed days per month don&apos;t break the streak, they just don&apos;t count as days in a row.
+                In the Level tab, the daily streak has its own card with the big sun, the best streak, the days played and the Rest days left this month, and below them, a <b>calendar</b>: every day with a series is colored by how many series I played, the days of a streak are linked to each other, a striped day with an umbrella is a Rest day, and a click on a day tells everything about it (the day of the streak, the series, the correct picks, the Pick&apos;em points, the XP, the warm-up and the finished tournaments).
+                The days before the calendar came are taken from the Hall of Fame, so there, all the series of a tournament count on the day it was finished.
             </p>
-            <LevelShot n={8} alt="Level benefits up to Level 1000 with the smaller level at the top" />
+            <LevelShot n={18} alt="Level tab with the daily streak, its calendar and the details of today" />
+            <p className={css.info_text}>
+                Many XP sources give more, the better they happen. An <b>Upset pick</b> gives the more XP, the smaller the chance of my pick was (110 XP at 35%, 262 XP at 16%), and a <b>Long shot</b> (15% or less) replaces it with 280 XP at 15% and +28 XP for every % less, up to 700 XP.
+                A <b>Sweep</b> and a series, which goes <b>Down to the wire</b>, give more in longer series, and a sweep always more than going to the last set (55, 125, 220 and 345 XP for a sweep in a Best of 3, 5, 7 and 9, against 40, 85, 150 and 250 XP), and the <b>Grand Final</b> grows with its Best of as well.
+                A <b>Bagel</b> (a set, which ends 13-0) gives 700 XP, as it&apos;s even rarer than the Penalties, and the <b>Pick streak</b> gives 16 XP for every pick of the streak at every 5th one (80 XP at 5 in a row, up to 800 XP from 50 in a row on).
+                There are new sources as well: <b>Bounce back</b> (a correct pick after 3 or more wrong ones in a row, 28 XP for each of them, at most 280 XP), <b>Busy day</b> (my 10th, 25th, 50th and 100th series of the same day) and <b>Sharp eye</b> (at least 70% correct picks in a tournament with 6 or more series, 140 XP at 70% and +28 XP for every % more).
+                A <b>Champion guessed</b> gives more, the smaller the chance of the champion in its last match was, a <b>Perfect round</b> gives 40 XP for every match of the round, and a <b>Flawless Pick&apos;em</b> grows with the number of series. All the numbers are in the tables of "How to earn XP".
+            </p>
+            <p className={css.info_text}>
+                All my skills are in the <b>skill tree</b>, right below the daily streak. Every level up gives me 1 <b>skill point</b>, and up to Level 200, every 2nd level up gives me 1 more (so at Level 20, I have 29 of them), and the dark box on the left tells how many of them are still free and how many I&apos;ve already spent.
+                The tree has five <b>branches</b>, each with a tab of its own: <br />
+                • <b>Strategist</b> (Pick&apos;em): the Pick&apos;em Insurance and Safety Margin, <b>Trimmed Target</b> (fewer needed Pick&apos;em points in every tournament, from Level 10), the Bonus Budget, the Bonus Slots and all thirteen bonus skills, from the Overtime bonus at Level 6 to the Upset bonus at Level 45. <br />
+                • <b>Endurance</b> (streaks): the <b>Streak Shield</b> (a wrong pick, which doesn&apos;t break my pick streak), the Rest Days, <b>Momentum</b> (more XP from the Pick streak, Bounce back, Daily warm-up and Pick&apos;em win streak), <b>Warm Hands</b> (more XP from the Daily warm-up), <b>Fresh Legs</b> (more XP for the first series of every day) and <b>Long Morning</b> (Fresh Legs for more than one series), and the two XP sources Bounce back and Busy day, which only count once their skills are equipped. <br />
+                • <b>Scholar</b> (XP): <b>Experience</b> (more XP from every series and tournament), <b>Giant Slayer</b> (upset and long shot picks), <b>Marathon</b> (sweeps, deciders, Grand Finals, Overtimes, Extended Rounds and Penalties), <b>Collector&apos;s Eye</b> (achievements), <b>Podium</b> (the results of every tournament), the XP source Sharp eye and the task skills: <b>Diligence</b> (more XP from tasks), <b>Second Draw</b> (extra re-rolls) and <b>Extra Shift</b> (a 4th daily task every day). <br />
+                • <b>Engineer</b> (Stats&apos; Overload): Wider Overload, Deeper Overload and Higher Limit (more on them below). <br />
+                • <b>Showman</b> (cosmetics): 203 cosmetics in 20 rows, more on them below as well. <br />
+                Most skills have <b>ranks</b>: every rank opens at its own level (the Pick&apos;em Insurance, for example, has 14 ranks from Level 5 up to Level 10000), and the later ranks cost more points: 1 point up to Level 60, 2 points at Level 120, 10 at Level 500, 24 at Level 1000 and up to 115 at Level 10000 (Experience costs only a quarter of that).
+                Some skills need another one first, and the lines between the nodes show which: Safety Margin hangs below the Pick&apos;em Insurance, and every bonus skill hangs below the Bonus Budget, one after another. A small yellow plus on a node means that I can equip its next rank right now:
+            </p>
+            <LevelShot n={7} alt="The skill tree at Level 20 with the skill points, the free reset, the five branches and the Strategist tree" />
+            <p className={css.info_text}>
+                A click on a node opens its card: what the next rank does and the button "Equip", which tells how many points it costs ("Show all ranks" lists every rank with its level). If I can&apos;t equip it yet, the card tells why: the level of the rank, the missing points or the skill, which has to be equipped first.
+                An equipped skill can be unequipped as well. "Unequip" takes its last rank away and gives me its points back, but it costs <b>400 XP per point</b> (at most 12,000 XP for one rank), and that XP is taken only from the XP inside my current level, so unequipping never costs me a level. If I don&apos;t have that much XP in my current level yet, it has to wait. A skill, which another equipped skill needs, can only be unequipped after that one:
+            </p>
+            <LevelShot n={8} alt="The card of the Pick'em Insurance with its first two ranks, the Equip button and the Unequip button, which waits for Safety Margin" />
+            <p className={css.info_text}>
+                Equipping and unequipping have their own animations. When I equip a skill, the line to it charges up in the color of its branch, and the node pops with a burst of light and sparks.
+                When I unequip one, the node cracks, its line drains, a red "−400 XP" floats up, and the shards of the node fly up into the XP bar, which flashes red while the XP drains out of it:
+            </p>
+            <LevelShot n={19} alt="Unequipping Trimmed Target: the cracked node, its shards and the red −400 XP" />
+            <p className={css.info_text}>
+                Every branch except the Showman also has two <b>keystones</b>: big skills, which open at Level 150 (the ones of the Engineer at Level 200) and cost 40 points each. Only one of the two keystones of a branch can be equipped, so I have to choose: <br />
+                • <b>Strategist</b>: <b>All-in</b> (once per tournament, one pick gives double Pick&apos;em points, if it wins, but costs as many points, if it loses) or <b>Safe Hands</b> (the Pick&apos;em Insurance works in a Best of 1 as well, and its share is rounded up). <br />
+                • <b>Endurance</b>: <b>Iron Streak</b> (my Rest days come back every week instead of every month) or <b>Hot Hand</b> (from 10 correct picks in a row on, every further correct pick gives +1 Pick&apos;em point, 3 times per tournament and within my bonus budget). <br />
+                • <b>Scholar</b>: <b>Focus</b> (I choose one kind of tasks, and its tasks give double XP) or <b>Collector</b> (every Platinum tier and every Legendary achievement gives me +1 skill point). <br />
+                • <b>Engineer</b>: <b>Specialist</b> (+50% more limit for the overloaded stats, but at most 5 overloaded teams) or <b>Wide Net</b> (+15% more limit for every overloaded team). <br />
+                Every keystone also gives me a title of its own, like "The Gambler" for All-in or "On Fire" for Hot Hand.
+            </p>
+            <p className={css.info_text}>
+                The <b>Showman</b> branch doesn&apos;t change anything in the Pick&apos;em or the XP: it&apos;s all about the looks. It has 203 <b>cosmetics</b> in 20 rows: the frame around the level button, the style of the level number, an emblem around the big level ring, the sun of the daily badge, the fill of every XP bar, the XP card after every series, the XP chips after every series, the trail of the XP flying into the bar, the Level Up screen, the card of a new achievement, the seal on a completed task, the card of a completed task, the flame of my pick streak, the calendar of the daily streak, the confetti of a won Pick&apos;em challenge, the summary after a tournament, the backdrop of the progress screen, its tabs, the counters of new things and a title below my level.
+                Every cosmetic opens at its own level (from the Rookie title at Level 2 up to Ten Thousand at Level 10000) and costs just 1 point. Once it&apos;s equipped, "Wear" puts it on (one per row), and "Take off" brings back the usual look. Every node shows a small preview of its cosmetic, and the cosmetics never change anything in the tournament HUDs:
+            </p>
+            <LevelShot n={17} alt="The Showman branch with the rows of the level frames, level numbers, daily badges, XP bars, XP chips, XP trails and Level Up screens" />
+            <p className={css.info_text}>
+                When the skill tree came, my old level benefits were turned into skills for me right away, so nothing was lost. And to build the tree my own way, I can reset the whole tree <b>once for free</b> with the "Free reset" button: every skill point comes back and no XP is taken. After that, unequipping always costs XP.
+            </p>
+            <p className={css.info_text}>
+                The one branch, which really reaches into the matches, is the <b>Engineer</b> with the <b>Stats&apos; Overload</b>. With its skills, I can choose a few teams and a few stats, and the limit of those stats of those teams goes up: <b>Wider Overload</b> opens at Level 5 with 3 teams, <b>Deeper Overload</b> with 1 stat and <b>Higher Limit</b> with +10%, so the stat can grow up to 110 instead of 100.
+                The teams grow up to all 64 at Level 100, the stats up to 15 at Level 100 and all 21 at Level 500, and the raised limit goes up in steps of +10% to 150 at Level 100 and up to 200 at Level 750 (and even more with one of the Engineer keystones).
+                Nothing jumps up right away, though: an overloaded stat still has to be earned in the matches, it simply doesn&apos;t stop at 100 anymore (and the higher it already is, the slower it grows), and it still only works in the situations it&apos;s made for. Below 100, it works exactly as before. If a team or a stat leaves the overload (or I unequip one of these skills), everything above 100 counts as 100 again and is cut to 100 in its next match.
+                Every time I equip a rank, which gives me more teams or more stats, a screen of its own opens right away: the teams, sorted by their place in the Leaderboard, and the stats, sorted by their tabs. My earlier choice is already filled in, so I only have to add the new ones (or swap some of the old ones), and "Save" takes it, while "Not now" keeps the old choice.
+                The same screen opens any time from the &quot;Choose the overload&quot; button in the Level tab, which also shows the overloaded teams and stats right now.
+                In the stats panels, an overloaded stat shows its raised limit (for example 87/150) with a small grey lightning bolt. Once it reaches 100, the bolt and the value turn blue, the bar is full and glows, and a blue charge fills it once more, from its right end to the left: the further it gets, the more the stat is over 100, and at 200 the whole bar is blue. A thin blue line on the bar shows the team&apos;s limit (for example at 150). A finished match keeps the overload, which it was played with, even if I change it later.
+            </p>
             <p className={css.info_text}>
                 The third tab is <b>Tasks</b>. Tasks are goals, which change over time and give XP once they are done. There are four kinds of them, one below the other on a timeline: <br />
                 • <b>Daily tasks</b>: 3 new ones every day, 60–150 XP each, and one of them can be re-rolled every day. <br />
@@ -1923,7 +2225,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 • <b>Monthly tasks</b>: 6 to 12 new ones every month, 800–1,800 XP each, with 3 re-rolls every week. <br />
                 • <b>Crazy tasks</b>: 1 to 3 new ones every month, 3,000–6,500 XP each, without any re-rolls, and with a neon look of their own. <br />
                 A re-roll replaces a task by a random new one, and every weekly and monthly task can be re-rolled only once. Every kind has more than 100 different tasks, and the difficulty of a task (Easy, Medium or Hard, and Wild, Insane or Unhinged for the crazy ones) decides how much XP it gives.
-                The timers tell, when the tasks of a kind are replaced by new ones and when the re-rolls come back. Every series and every finished tournament counts for all the tasks at once, and from Level 8 on, the <b>Task boost</b> adds +5% to the XP of every task (up to +80% at Level 1000):
+                The timers tell, when the tasks of a kind are replaced by new ones and when the re-rolls come back. Every series and every finished tournament counts for all the tasks at once, and the task skills of the Scholar make them even better: <b>Diligence</b> adds +5% to the XP of every task (from Level 8, up to +150% at Level 10000), <b>Second Draw</b> gives me extra re-rolls for the daily, weekly and monthly tasks (+1 from Level 19, up to +6 at Level 8800), <b>Extra Shift</b> adds a 4th daily task every day (from Level 40) and the <b>Focus</b> keystone gives double XP for the one kind of tasks, which I choose for it:
             </p>
             <LevelShot n={13} alt="Tasks tab with the Daily and Weekly tasks, one of them done in each" />
             <p className={css.info_text}>
@@ -1940,7 +2242,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             </p>
             <LevelShot n={16} alt="The Crazy tasks with one of them done" />
             <p className={css.info_text}>
-                The Achievements tab has <b>109 achievements</b> in 7 categories (Tournaments, Pick&apos;em, Matches, Stories, Circuits, Milestones and Level Benefits). Every achievement has a difficulty, which tells how much XP it gives: Easy 50, Medium 120, Hard 250, Extreme 500 and Legendary 1,000 XP.
+                The Achievements tab has <b>147 achievements</b> in 8 categories (Tournaments, Pick&apos;em, Matches, Stories, Circuits, Milestones, Seasons and Skill Tree). Every achievement has a difficulty, which tells how much XP it gives: Easy 50, Medium 120, Hard 250, Extreme 500 and Legendary 1,000 XP.
                 Most of them also have tiers, from Bronze over Silver, Gold and Diamond to Platinum, and every higher tier gives more XP (only "Completionist" has one more tier after Platinum, the Master, for getting every step of every other achievement).
                 New achievements get a red "NEW" mark, which only goes away once I have seen the card in this tab, and until then, the level button and the tab count them in a red dot:
             </p>
@@ -1950,6 +2252,36 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 "Show difficulties" picks one or more difficulties, and then all achievements of those are in one list, with their category on every card:
             </p>
             <LevelShot n={10} alt="Achievements tab with only the Legendary difficulty shown" />
+            <p className={css.info_text}>
+                Once every tier of every achievement is maxed (Completionist doesn&apos;t count), I earn <b>The Pantheon</b>, the biggest award of all. It opens with its own ceremony: the 8 categories lock into a ring and The Pantheon trophy rises in the middle.
+                It gives 163,000 XP (10 levels), the title "The Immortal", the <b>Pantheon set</b> in the Showman branch (a level frame, an emblem, a Prism XP bar and an achievement card, which no skill points can buy) and a small crown on my level button.
+                The trophy stands on its own pedestal in the Level tab with the date, when I earned it, and before that, the pedestal shows a dark trophy and how many steps are still missing.            </p>
+            <p className={css.info_text}>
+                The last tab, <b>Stats</b>, is everything I have played, in numbers. On top, there are my Pick&apos;em score, the won and lost challenges, the win rate, the win streak, the share of my right picks and the number of tournaments and Seasons.
+                Below, the <b>Pick&apos;em challenges</b> show my best and worst one, the closest win and the closest miss, all the Pick&apos;em points I earned compared to the needed ones, my longest dry spell and the last 24 challenges as a row of green Ws and red Ls.
+                Then the same challenges are split <b>by tier</b> (with the share of my right picks in each tier), <b>by tournament</b> (when I last played each one) and <b>by Season</b>.
+                <b>Your picks</b> counts every single pick: how many were right and wrong, my best pick streak and worst cold run, the underdogs, which won for me, the sweeps, comebacks, deciders and Overtime sets of my picks, and how good I am in every format from Best of 1 to Best of 9.
+                <b>Teams you picked</b> shows my most reliable team, the one, which let me down most, my nemesis (the team, which beat my picks most often) and my favourite victim, with a list of the teams I picked most.
+                <b>Champions &amp; medals</b> counts the different champions, the ones I called right, the titles and medals of every team (and how many of them were Official and Tier 1 titles) and all the host cities.
+                At the end, <b>Match moments</b>, <b>Calls, bonuses &amp; perks</b> and <b>Your journey</b> collect the series, sets, Overtimes and other moments, my bonus points, streak shields and insurances, the XP from boosts, my days played, Seasons and my first and latest tournament.
+            </p>
+        </section>
+        <section>
+            <div id="holidays-explained" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>Holidays and seasons</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                The website follows the real calendar. Every season (winter, spring, summer and autumn) gives the whole website its own colors, a strip under the header, small decorations in the corners and something falling or floating over the page, like snow, petals, sun sparkles or leaves.
+                The Season screen gets a bigger scene of its own, with drifting colors, faint pictures of the season and hills at the bottom. <br />
+                During a <b>holiday</b>, its look takes over: Christmas, New Year, Valentine&apos;s Day, Lunar New Year, St. Patrick&apos;s Day, April Fools&apos; Day, Easter, Midsummer and Halloween. Each one runs for a few days or weeks around its date, and Easter and Lunar New Year move with the calendar of the year.
+            </p>
+            <p className={css.info_text}>
+                Every holiday is also a small <b>event</b>. A chip with its name and the days left shows up next to the Season button, and a click on it opens the event: its twist, its quests and my Holiday album.
+                The <b>twist</b> sometimes changes a roll during a series, like a gift for one team at Christmas, swapped numbers at New Year or a re-rolled egg at Easter. A small tag tells, when it happened. The twists help both sides the same over time, and the results count as always.
+                Each event has 3 <b>quests</b> (like playing series, correct picks or upsets during the holiday), which give 350, 500 and 650 XP, and finishing all of them gives 1,200 XP more and the stamp of that holiday in the album. <br />
+                The daily streak calendar marks the seasons and the holidays too, also for the months ahead. Both the look and the events can be turned off in the Settings.
+            </p>
         </section>
         <section>
             <div id="official-skylines" style={{ marginTop: '24px' }} className={css.divider_container}>
@@ -1962,7 +2294,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 The teams move into the building by their placements: places 33-36 into the Penthouse, 37-40 into Floor 2 and so on, until places 61-64 on the Ground Floor.
             </p>
             <p className={css.info_text}>
-                Same as the Official, the Official Skylines is played in Budapest, the only Tier 2 tournament with a host city.
+                The Official Skylines is always run by Fivefold, with the look of Official #1, but it is played in the host city of its Official (Budapest for Official #1), the only Tier 2 tournament with a host city.
             </p>
             <p className={css.info_text}>
                 The Official Skylines isn&apos;t played all at once, but in three blocks in between the Official: <b>Rounds 1 and 2</b> right after Stage I, <b>Rounds 3 and 4</b> right after Stage II and the <b>Rooftop Final</b> right after Stage III, before the Playoffs of the Official begin.
@@ -2045,7 +2377,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             <SkyShot n={9} alt="Winners' screen of Official Skylines #1" width="28vw" />
             <p className={css.info_text}>
                 The Official Skylines has its own Pick&apos;em challenge as well. While it is played, the needed Pick&apos;em points in the top-right corner are the ones of the Official Skylines, and its Pick&apos;em summary counts every Round on its own and then the Rooftop Final.
-                The level benefits work here as well, but on their own: the fewer needed Pick&apos;em points are cut from the needed points of the Official Skylines, and it has its own Pick&apos;em Insurances and its own bonus points, so whatever I use in the Official Skylines doesn&apos;t take anything away from the Official, and the other way around.
+                The skills work here as well, but on their own: the fewer needed Pick&apos;em points are cut from the needed points of the Official Skylines, and it has its own Pick&apos;em Insurances and its own bonus points, so whatever I use in the Official Skylines doesn&apos;t take anything away from the Official, and the other way around.
                 This one, I won: 133 out of 119 needed Pick&apos;em points.
             </p>
             <SkyShot n={10} alt="Pick'em summary of Official Skylines #1" width="30vw" />
@@ -2096,9 +2428,13 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 Every team stands on its own metal column (gold, silver, bronze and steel blue) with its medal hanging right below its circle, and its quote is written on a small plaque under its place. The winner holds its trophy right behind itself.
             </p>
-            <p className={css.info_text}>After clicking "Proceed", we are redirected to Pick&apos;em summary, where you can see how many matches overall you've guessed correctly throughout the tournament and your final Pick&apos;em points score and also whether you won the Pick'em challenge or not:</p>
+            <p className={css.info_text}>
+                After clicking "Proceed", we are redirected to the Pick&apos;em summary. On top, it shows how many matches I guessed in the whole tournament, and below that, every Stage and round gets its own card with the guessed matches and a bar (green, if I guessed all of them, red, if I guessed only a quarter or less). A single match, like the Grand Final, gets a card only if I guessed it.
+                <br />Below the cards, it shows where my Pick&apos;em points came from: correct picks, won sets in lost picks and, if I have any, Pick&apos;em Insurance and bonus skills (every used skill gets its own small tag right below).
+                <br />At the end, the needed and the achieved Pick&apos;em points stand next to each other. The achieved ones count up, and the bar below them fills up at the same time, up to the mark of the needed points. It turns green or red, and it says how far I was over or short of them, before the final "You Won!" or "You Lost!":
+            </p>
             <div className={css.image_container}>
-                <img src={pickemSummaryImg} alt="Pick'em summary of Official #1: 207 out of 247 needed Pick'em points, You Lost!" className={css.image} style={{ width: '41vw', height: '39vh' }} />
+                <img src={pickemSummaryImg} alt="Pick'em summary of Official #1: 207 out of 247 needed Pick'em points, You Lost!" className={css.image} style={{ width: '30vw', height: 'auto' }} />
             </div>
         </section>
         <section>
@@ -2113,7 +2449,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 <img src={playoffsResultsAndTournamentFinished} alt="Playoffs Results and Finished Tournament Results" className={css.image} style={{ width: '39vw', height: '40vh' }} />
             </div>
             <p className={css.info_text}>
-                Five buttons are replacing now the Needed Pick&apos;em points and they explain by themselves, what they do. Also, in the Header, we can open the updated Leaderboard:
+                The Needed Pick&apos;em points are gone now, and right below the title, there are five buttons instead, which explain by themselves, what they do. Also, in the Header, we can open the updated Leaderboard:
             </p>
             <div className={css.image_container}>
                 <img src={updatedLeaderboard} alt="Updated Leaderboard with the changes of Official #1" className={css.image} style={{ width: '34vw', height: '35vh' }} />
@@ -2131,27 +2467,28 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 If you sort the Leaderboard by something else than points, the change of places moves next to the "Original ranking", because it always belongs to the ranking by points.
             </p>
             <p className={css.info_text}>
-                Then, I clicked "Back to the start of Special Mode" and got redirected to Intro Page again:
+                Then, I clicked "Back to the start of Special Mode" and got redirected to Intro Page again. Official #1 has closed my Season 1, so the "Next up" card already shows the first event of Season 2, the PEM Small Tournament #1 in Berlin:
             </p>
             <div className={css.image_container}>
-                <img src={introImgTwo} alt="The start page after Official #1 with the Leaderboard and Hall of Fame buttons" className={css.image} style={{ width: '34vw', height: '35vh' }} />
+                <img src={introImgTwo} alt="The start page after Official #1 with the Next up card of Season 2" className={css.image} style={{ width: '34vw', height: '35vh' }} />
             </div>
             <p className={css.info_text}>
                 Here, I can finally go to Hall of Fame and see something:
             </p>
             <div className={css.image_container}>
-                <img src={hallOfFameWithOfficialOne} alt="Hall of Fame with the Official #1 and the Official Skylines #1 cards" className={css.image} style={{ width: '34vw', height: '35vh' }} />
+                <img src={hallOfFameWithOfficialOne} alt="Hall of Fame after Official #1: the upcoming events of Season 2, the Season 1 pillar, Official #1 and Official Skylines #1" className={css.image} style={{ width: '34vw', height: '35vh' }} />
             </div>
             <p className={css.info_text}>
-                Hall of Fame has stored the very first played Tournaments: the Official #1 card on the left (the newest card is always on the left) and the Official Skylines #1 card next to it, since that one was finished before the Playoffs of the Official.
+                Hall of Fame has stored the very first played Tournaments: the Official #1 card and the Official Skylines #1 card right next to it (a newer card always stands further left, and the Official Skylines was finished before the Playoffs of the Official).
+                Right before them, there is the pillar of Season 1, which is over now, with its Season Champion and the "Season summary" button, and further left, the cards of every event of Season 2, which is still ahead: the PEM Small Tournament #1 with its invited teams and all the other ones with their predicted teams (more on it in <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("seasons-hall", "seasons")} href='?page=seasons#seasons-hall'>Seasons in the Hall of Fame</a>).
                 Every card has the tier of the tournament, the day, when it ended, its name with the trophy (or the medal) and its host city, then the result of its Pick&apos;em challenge and the champion with the rest of the top 4.
                 The border glows green for a won Pick&apos;em challenge and red for a lost one, but the Official always glows golden, has a dark card and the "OFFICIAL" ribbon in its corner. The stats below the title changed too: 1 Pick&apos;em challenge won, 1 lost, and the Pick&apos;em score of -26 (-40 from the Official and +14 from the Official Skylines). This way, any played tournament will be stored here.
             </p>
             <p className={css.info_text}>
                 Here is how it looks after many more tournaments. The cards can be scrolled with the mouse wheel or dragged sideways:
             </p>
-            <HallShot n={1} alt="The Hall of Fame with many cards and its stats" />
-            <HallShot n={2} alt="The oldest cards at the end of the Hall of Fame, with the golden Official #1 card" />
+            <HallShot n={1} alt="The Hall of Fame with the Season 2 pillar, the upcoming Official #2 and many played cards" />
+            <HallShot n={2} alt="The oldest cards at the end of the Hall of Fame, with the Season 1 pillar and the golden Official #1 card" />
             <p className={css.info_text}>
                 When I click a card, everything around it fades away, and the card turns into the head of the summary: its name, trophy, host city and Pick&apos;em result fly right into their new places:
             </p>
@@ -2165,7 +2502,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             <HallShot n={7} alt="The second header with the Group tabs right below it" />
             <p className={css.info_text}>
                 "Back to Hall of Fame" plays it all backwards: the head turns back into its card, and the other cards show up around it again.
-                (If you prefer the old look, the "Classic Hall of Fame cards" and "Classic Hall of Fame summaries" settings bring it back. The pictures of the Hall of Fame in the other tabs still show the old look.)
+                (If you prefer the old look, the "Classic Hall of Fame cards" and "Classic Hall of Fame summaries" settings bring it back.)
             </p>
             <HallShot n={8} alt="The head of the summary turning back into its card" />
             <p className={css.info_text}>
@@ -2229,18 +2566,18 @@ const PemSmallSubPage = ({ scrollToAnchor }) => (
                 <div className={css.divider} />
             </div>
             <p className={css.info_text}>
-                <b>Pro Extreme Masters Small Tournament</b> (PEM Small Tournament) can be picked in the "Choose how you want to play" modal or come up by "Random".
+                <b>Pro Extreme Masters Small Tournament</b> (PEM Small Tournament) is played in every second Season: it takes turns with its twin, the{" "}
+                <InfoLink onClick={scrollToAnchor("masters-nightfall", "masters")} href="?page=masters#masters-nightfall">Nightfall Masters</InfoLink>.
                 Unlike Official, it is not one tournament but three, played one after another: <br />
                 • <b>PEM Small Tournament Qualifier</b> (Qualifier) <br />
                 • <b>Champions Series Tour</b> (Tier 2) <br />
                 • <b>PEM Small Tournament</b> itself, the main event (Tier 1)
             </p>
             <p className={css.info_text}>
-                Every PEM Small Tournament is played in Rio de Janeiro, Berlin, Kraków or Stockholm, and its Qualifier already shows the city of its main event (see "Host cities" in the Official tab).
+                Every PEM Small Tournament is played in one of its 12 cities (from Rio de Janeiro and Berlin to Sydney, Bangkok and Hong Kong), and its Qualifier already shows the city of its main event (see "Host cities" in the Official tab).
             </p>
-            <PemShot n={1} alt="Choose how you want to play modal with the PEM Small Tournament picked, Official excluded from the next 3 rolls" caption={'(Official #1 has just ended, so the "Random" option shows, that Official is excluded from the next 3 tournaments)'} />
             <p style={{ marginTop: '12px' }} className={css.info_text}>
-                All the teams are seeded by the Leaderboard at the moment the PEM Small Tournament is chosen: <br />
+                All the teams are seeded by the Leaderboard at the moment its invites are locked, so when the event before it in the Season starts (see <InfoLink onClick={scrollToAnchor("seasons-invites", "seasons")} href="?page=seasons#seasons-invites">Invited one tournament ahead</InfoLink>): <br />
                 • Top 1-12 → Autoqualify to the <b>main event</b> <br />
                 • Top 13-44 → Play in the <b>Qualifier</b> for the 4 remaining places of the main event <br />
                 • Top 45-64 → Play in the <b>Champions Series Tour</b>
@@ -2252,7 +2589,7 @@ const PemSmallSubPage = ({ scrollToAnchor }) => (
                 Everything about how a match itself is played (the match modal, the series screen, Overtimes, the tiebreaker, Pick&apos;em points and so on) works exactly like in Official, so I won&apos;t repeat it here.
                 If you haven&apos;t read it yet, start with{" "}
                 <InfoLink onClick={scrollToAnchor("start-match", "official")} href="?page=official#start-match">How to start a match?</InfoLink>{" "}
-                in the Official tab. Here, I will rather tell you about my very first <b>PEM Small Tournament #1</b>, which I played right after{" "}
+                in the Official tab. Here, I will rather tell you about my very first <b>PEM Small Tournament #1</b>, the first event of my Season 2, which I played right after{" "}
                 <InfoLink onClick={scrollToAnchor("finale", "official")} href="?page=official#finale">Official #1</InfoLink>.
             </p>
         </section>
@@ -2326,7 +2663,7 @@ const PemSmallSubPage = ({ scrollToAnchor }) => (
                 And Team Seafoam, which was too low in the Leaderboard to even play in Official #1, didn&apos;t make it through the Qualifier either: 0:2 against Team Ruby and 0:2 against Team Black.
                 Once the last match is played, instead of a podium, there&apos;s a screen with the 4 qualifiers and the round they qualified through:
             </p>
-            <PemShot n={7} alt="The 4 qualifiers of PEM Small Tournament #1" />
+            <PemShot n={7} alt="The 4 qualifiers of PEM Berlin Small #1" />
             <p className={css.info_text}>
                 "Proceed" leads to the Pick&apos;em summary as always, but this one counts the guessed matches of every round of the Qualifier. This time, I lost it with 128 out of 181 needed Pick&apos;em points:
             </p>
@@ -2441,7 +2778,7 @@ const PemSmallSubPage = ({ scrollToAnchor }) => (
                 Team Silver beat Team Lime 3:0 in the Third Place Decider and took the bronze medal.
                 Instead of the black Official trophy, the champion gets the silver <b>PEM Small Tournament trophy</b>:
             </p>
-            <PemShot n={23} alt="Winners' screen of PEM Small Tournament #1 with the PEM trophy" width="28vw" />
+            <PemShot n={23} alt="Winners' screen of PEM Berlin Small #1 with the PEM trophy" width="28vw" />
             <PemShot n={24} alt="Pick'em summary of the main event" width="30vw" />
             <p className={css.info_text}>
                 After that, the whole PEM Small Tournament is over, and the buttons are the same as at the end of Official:
@@ -2459,12 +2796,12 @@ const PemSmallSubPage = ({ scrollToAnchor }) => (
                 <InfoLink onClick={scrollToAnchor("stats-explained", "official")} href="?page=official#stats-explained">Team stats and how do they work</InfoLink>
                 ):
             </p>
-            <PemShot n={26} alt="Leaderboard after PEM Small Tournament #1" />
+            <PemShot n={26} alt="Leaderboard after PEM Berlin Small #1" />
             <p className={css.info_text}>
                 The green and red numbers are the changes of the last finished tournament again (see{" "}
                 <InfoLink onClick={scrollToAnchor("finale", "official")} href="?page=official#finale">Finale? Or not?</InfoLink>
                 ). This time, it&apos;s the PEM Small Tournament itself, because the Qualifier and the Champions Series Tour are tournaments of their own, so their changes have already been replaced.
-                Team Blue gained 242 points and went 5 places up to the 1st one, and Team Silver went 8 places up to the 3rd one.
+                Team Blue gained 242 points and went 1 place up to the 1st one, and Team Silver went 8 places up to the 3rd one.
             </p>
             <p className={css.info_text}>
                 Second and third places of Tier 1 and Tier 2 tournaments don&apos;t get their own icons, they are counted together with the Official ones.
@@ -2476,8 +2813,8 @@ const PemSmallSubPage = ({ scrollToAnchor }) => (
             </p>
             <PemShot n={28} alt="Hovered gold medal of Team Jade: 1 from Tier 2 tournament" width="28vw" />
             <p className={css.info_text}>
-                And in the Hall of Fame, there are three new cards now, one for every tournament of PEM Small Tournament #1. The newest one is always on the left.
-                Each card shows the result of its Pick&apos;em challenge as well: I lost all three, so the Pick&apos;em points score and the counts in the top-right corner went down (the cards of Official #1 and Official Skylines #1 are still there, on the right):
+                And in the Hall of Fame, there are three new cards now, one for every tournament of PEM Small Tournament #1. The newest one is always on the left, right after the cards of the events, which are still ahead in the Season.
+                Each card shows the result of its Pick&apos;em challenge as well: I lost all three, so the Pick&apos;em score below the title went down and there are three more lost challenges (the cards of Official #1 and Official Skylines #1 are still there, on the right, behind the Season 1 pillar):
             </p>
             <PemShot n={29} alt="Hall of Fame with the cards of the main event, the Champions Series Tour, the Qualifier, Official #1 and Official Skylines #1" />
             <p className={css.info_text}>
@@ -2495,15 +2832,13 @@ const PemSmallSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 And the main event&apos;s summary marks the teams from the Qualifier with the same golden glow as its Tournament Intro Screen did. The link below them leads back to the Qualifier&apos;s bracket:
             </p>
-            <PemShot n={34} alt="Hall of Fame, PEM Small Tournament #1: all teams with the glowing qualifiers and the link to the Qualifier" />
-            <PemShot n={35} alt="Hall of Fame, PEM Small Tournament #1: the Playoffs" />
-            <PemShot n={36} alt="Hall of Fame, PEM Small Tournament #1: the podium and the 5th and 6th places" />
+            <PemShot n={34} alt="Hall of Fame, PEM Berlin Small #1: all teams with the glowing qualifiers and the link to the Qualifier" />
+            <PemShot n={35} alt="Hall of Fame, PEM Berlin Small #1: the Playoffs" />
+            <PemShot n={36} alt="Hall of Fame, PEM Berlin Small #1: the podium and the 5th and 6th places" />
             <p className={css.info_text}>
-                Afterwards, I can choose between <b>Official</b> and <b>PEM Small Tournament</b>, which #2 I'm going to have (or I'll go it via "Random", who knows). Although via "Random", neither of them could come up right now: Official is still excluded for the next 2 tournaments and the PEM Small Tournament, which has just ended, for the next 2 as well:
+                Afterwards, the PEM Small Tournament #1 is marked as played in the Season screen, with its winner and my Pick&apos;em result, and the "Next up" card shows the next event of my Season 2: the{" "}
+                <InfoLink onClick={scrollToAnchor("big-overview", "pem-big")} href="?page=pem-big#big-overview">PEM Big Tournament #1</InfoLink>, whose teams were already invited, when the PEM Small Tournament started.
             </p>
-            <div className={css.image_container}>
-                <img src={hardChoiceToMake} alt="The Choose How You Want To Play modal after the PEM Small Tournament: Random excludes Official and the PEM Small Tournament for the next rolls" className={css.image} style={{ width: '35vw', height: '35vh' }} />
-            </div>
         </section>
     </>
 );
@@ -2518,18 +2853,17 @@ const PemBigSubPage = ({ scrollToAnchor }) => (
                 <div className={css.divider} />
             </div>
             <p className={css.info_text}>
-                If there is a "Small" one, there has to be a "Big" one as well. <b>Pro Extreme Masters Big Tournament</b> (PEM Big Tournament) is the second Tier 1 tournament and it can be picked
-                in the "Choose how you want to play" modal or come up by "Random", same as the other two. And same as the PEM Small Tournament, it is three tournaments, played one after another: <br />
+                If there is a "Small" one, there has to be a "Big" one as well. <b>Pro Extreme Masters Big Tournament</b> (PEM Big Tournament) is the second Tier 1 tournament and it takes turns with its twin, the{" "}
+                <InfoLink onClick={scrollToAnchor("masters-fivefold", "masters")} href="?page=masters#masters-fivefold">Fivefold Masters</InfoLink>, from Season to Season. And same as the PEM Small Tournament, it is three tournaments, played one after another: <br />
                 • <b>PEM Big Tournament Qualifier</b> (Qualifier) <br />
                 • <b>Elite Competition League</b> (Tier 2) <br />
                 • <b>PEM Big Tournament</b> itself, the main event (Tier 1)
             </p>
             <p className={css.info_text}>
-                The PEM Big Tournament is played in Cologne or Katowice.
+                The PEM Big Tournament is played in one of 8 cities (Cologne, Katowice, Dallas, Melbourne, Chengdu, Los Angeles, Hamburg or Seoul).
             </p>
-            <BigShot n={1} alt="Choose how you want to play modal with the PEM Big Tournament picked" />
             <p style={{ marginTop: '12px' }} className={css.info_text}>
-                All the teams are seeded by the Leaderboard at the moment the PEM Big Tournament is chosen: <br />
+                All the teams are seeded by the Leaderboard at the moment its invites are locked, so when the event before it in the Season starts (see <InfoLink onClick={scrollToAnchor("seasons-invites", "seasons")} href="?page=seasons#seasons-invites">Invited one tournament ahead</InfoLink>): <br />
                 • Top 1-12 → Autoqualify to <b>Stage II</b> of the main event <br />
                 • Top 13-16 → Autoqualify to <b>Stage I</b> of the main event <br />
                 • Top 17-48 → Play in the <b>Qualifier</b> for the 4 remaining places of Stage I <br />
@@ -2562,7 +2896,7 @@ const PemBigSubPage = ({ scrollToAnchor }) => (
                 Team Charcoal then fought back through the Consolidation Final with a 3:1 against Team Crimson, which had won four Lower Bracket matches in a row before.
                 In Group B, Team Yellow beat Team Magenta 3:1 in the Upper Final and Team Black then beat that same Team Magenta 3:0 in the Consolidation Final:
             </p>
-            <BigShot n={4} alt="The 4 qualifiers of PEM Big Tournament #1" />
+            <BigShot n={4} alt="The 4 qualifiers of PEM Cologne Big #1" />
             <p className={css.info_text}>
                 The Pick&apos;em summary looks the same as in the PEM Small Tournament Qualifier. I guessed 11/16 Opening Rounds, but it still wasn&apos;t enough: 143 out of 155 needed Pick&apos;em points:
             </p>
@@ -2640,7 +2974,7 @@ const PemBigSubPage = ({ scrollToAnchor }) => (
             </p>
             <BigShot n={11} alt="Winners' screen of Elite Competition League #1" width="28vw" />
             <p className={css.info_text}>
-                The Pick&apos;em summary counts every round of the bracket. The single matches (Lower Final, Upper Final, Consolidation Final and Grand Final) are only mentioned, if I guessed them:
+                The Pick&apos;em summary counts every round of the bracket. The single matches (Lower Final, Upper Final, Consolidation Final and Grand Final) get a card only if I guessed them:
             </p>
             <BigShot n={12} alt="Pick'em summary of the Elite Competition League" />
         </section>
@@ -2653,7 +2987,7 @@ const PemBigSubPage = ({ scrollToAnchor }) => (
                 The main event has three Stages: <b>Stage I</b>, <b>Stage II</b> and the <b>Playoffs</b>. Its Tournament Intro Screen shows the 12 auto-qualifiers to Stage II,
                 then the 8 teams of Stage I (the places 13-16 and the 4 teams from the Qualifier, which glow golden again) and how those 8 are dealt into Group A and Group B:
             </p>
-            <BigShot n={15} alt="Tournament Intro Screen of PEM Big Tournament #1" />
+            <BigShot n={15} alt="Tournament Intro Screen of PEM Cologne Big #1" />
             <p className={css.info_text}>
                 Every Group of Stage I is the smallest Double Elimination bracket there is: two Opening Rounds, the Winners&apos; Match for the winners of the Opening Rounds, the Elimination Match for their losers
                 and the Decider Match for the winner of the Elimination Match and the loser of the Winners&apos; Match. All of them are <b>Best of 3</b>.
@@ -2686,23 +3020,23 @@ const PemBigSubPage = ({ scrollToAnchor }) => (
                 The Playoffs are the same 6-team bracket as in the PEM Small Tournament, but bigger: the Quarterfinals are <b>Best of 5</b>, the Semifinals and the Third Place Decider are <b>Best of 7</b>{" "}
                 and the Grand Final is <b>Best of 9</b>, exactly the same formats as in the Playoffs of Official.
             </p>
-            <BigShot n={23} alt="Playoffs of PEM Big Tournament #1 before the Quarterfinals" />
+            <BigShot n={23} alt="Playoffs of PEM Cologne Big #1 before the Quarterfinals" />
             <p className={css.info_text}>
                 Team Gray beat Team Silver 3:1 and Team Indigo beat Team Navy 3:2 in the Quarterfinals, with two sets in Double Overtime (19-17 for Team Navy and 19-16 for Team Indigo).
                 Then both Semifinals ended 4:0: Team Blue against Team Gray and Team Indigo against Team Red. And so, the Grand Final was the same as in PEM Small Tournament #1: Team Blue against Team Indigo, a Best of 9:
             </p>
-            <BigShot n={24} alt="Match modal of the Grand Final of PEM Big Tournament #1" width="35vw" />
-            <BigShot n={25} alt="Series screen of the Bo9 Grand Final with the golden PEM trophy" width="34vw" caption="(It's the same blue PEM HUD as in the PEM Small Tournament, but the trophy in its strip is the golden PEM trophy now)" />
+            <BigShot n={24} alt="Match modal of the Grand Final of PEM Cologne Big #1" width="35vw" />
+            <BigShot n={25} alt="Series screen of the Bo9 Grand Final with the PEM Big trophy in the HUD" width="34vw" caption="(It's the same blue PEM HUD as in the PEM Small Tournament, but its strip shows the white icon of the PEM Big trophy now)" />
             <p className={css.info_text}>
                 Team Blue won the first two sets, Team Indigo took the third one 13-1, but then Team Blue won three sets in a row, the first of them 16-13 in Overtime: 5:1. Team Gray beat Team Red 4:2 in the Third Place Decider.
                 Every Tier 1 tournament has its own trophy: the PEM Small Tournament has the silver one, the PEM Big Tournament has the <b>golden PEM trophy</b>:
             </p>
-            <BigShot n={26} alt="Winners' screen of PEM Big Tournament #1 with the golden PEM trophy" width="28vw" />
+            <BigShot n={26} alt="Winners' screen of PEM Cologne Big #1 with the golden PEM trophy" width="28vw" />
             <p className={css.info_text}>
                 And the Pick&apos;em challenge was lost again: 120 out of 145 needed Pick&apos;em points.
             </p>
-            <BigShot n={27} alt="Pick'em summary of PEM Big Tournament #1" width="30vw" />
-            <BigShot n={28} alt="Finished Playoffs of PEM Big Tournament #1 with the end buttons" />
+            <BigShot n={27} alt="Pick'em summary of PEM Cologne Big #1" width="30vw" />
+            <BigShot n={28} alt="Finished Playoffs of PEM Cologne Big #1 with the end buttons" />
         </section>
         <section>
             <div id="big-rewards" style={{ marginTop: '24px' }} className={css.divider_container}>
@@ -2716,15 +3050,15 @@ const PemBigSubPage = ({ scrollToAnchor }) => (
                 <InfoLink onClick={scrollToAnchor("pem-rewards", "pem-small")} href="?page=pem-small#pem-rewards">Trophies, medals and Hall of Fame</InfoLink>
                 ):
             </p>
-            <BigShot n={29} alt="Leaderboard after PEM Big Tournament #1" />
+            <BigShot n={29} alt="Leaderboard after PEM Cologne Big #1" />
             <p className={css.info_text}>
                 The changes in the Leaderboard are from the PEM Big Tournament itself again: Team Gray went 7 places up to the 3rd one, and Team Blue gained 149 more points.
             </p>
             <p className={css.info_text}>
-                In the Hall of Fame, there are three new cards again: the PEM Big Tournament card with the golden trophy on top, the Elite Competition League card and the Qualifier card.
+                In the Hall of Fame, there are three new cards again: the PEM Big Tournament card with the golden trophy, the Elite Competition League card and the Qualifier card.
                 I lost all three Pick&apos;em challenges again, so the Pick&apos;em points score went down even further:
             </p>
-            <BigShot n={30} alt="Hall of Fame with the cards of PEM Big Tournament #1, its Qualifier and Elite Competition League #1 in front" />
+            <BigShot n={30} alt="Hall of Fame with the cards of PEM Cologne Big #1, its Qualifier and Elite Competition League #1 in front" />
             <p className={css.info_text}>
                 The Qualifier&apos;s summary is the same as the one of the PEM Small Tournament Qualifier. The Elite Competition League&apos;s summary has all teams,
                 the whole bracket with all the results, the podium and the whole top from the 5th to the 16th place. The order of the places comes from the round, in which a team lost its second match:
@@ -2738,18 +3072,16 @@ const PemBigSubPage = ({ scrollToAnchor }) => (
                 The PEM Big Tournament&apos;s summary starts with the Tournament start: the auto-qualifiers to Stage II, the teams of Stage I with the glowing qualifiers, the link to the Qualifier and the Groups of Stage I.
                 Then comes the whole Stage I, all teams of Stage II, the whole Stage II, the Playoffs and the podium with the 5th and 6th places:
             </p>
-            <BigShot n={35} alt="Hall of Fame, PEM Big Tournament #1: Tournament start" />
-            <BigShot n={36} alt="Hall of Fame, PEM Big Tournament #1: Stage I" />
-            <BigShot n={37} alt="Hall of Fame, PEM Big Tournament #1: all teams to Stage II" />
-            <BigShot n={38} alt="Hall of Fame, PEM Big Tournament #1: Stage II" />
-            <BigShot n={39} alt="Hall of Fame, PEM Big Tournament #1: the Playoffs" />
-            <BigShot n={40} alt="Hall of Fame, PEM Big Tournament #1: the podium" />
+            <BigShot n={35} alt="Hall of Fame, PEM Cologne Big #1: Tournament start" />
+            <BigShot n={36} alt="Hall of Fame, PEM Cologne Big #1: Stage I" />
+            <BigShot n={37} alt="Hall of Fame, PEM Cologne Big #1: all teams to Stage II" />
+            <BigShot n={38} alt="Hall of Fame, PEM Cologne Big #1: Stage II" />
+            <BigShot n={39} alt="Hall of Fame, PEM Cologne Big #1: the Playoffs" />
+            <BigShot n={40} alt="Hall of Fame, PEM Cologne Big #1: the podium" />
             <p className={css.info_text}>
-                Afterwards, there are three tournaments to choose from: <b>Official</b>, <b>PEM Small Tournament</b> and <b>PEM Big Tournament</b>. Which #2 is coming next? (Or I&apos;ll go it via "Random" again, who knows. But "Random" would exclude all three of them right now: Official and the PEM Small Tournament for the next tournament, the PEM Big Tournament for the next 2):
+                Afterwards, my Season 2 went on with its third event, the{" "}
+                <InfoLink onClick={scrollToAnchor("gpl-overview", "gpl")} href="?page=gpl#gpl-overview">Global Pro League #1</InfoLink>.
             </p>
-            <div className={css.image_container}>
-                <img src={hardChoiceToMakeTwo} alt="The Choose How You Want To Play modal after the PEM Big Tournament: Random excludes Official, the PEM Small and the PEM Big Tournament for the next rolls" className={css.image} style={{ width: '35vw', height: '35vh' }} />
-            </div>
         </section>
     </>
 );
@@ -2767,18 +3099,17 @@ const GplSubPage = ({ scrollToAnchor }) => (
                 <div className={css.divider} />
             </div>
             <p className={css.info_text}>
-                After two PEM Tournaments, there is a fourth option in the "Choose how you want to play" modal: the <b>Global Pro League</b> (GPL), another Tier 1 tournament.
+                The third event of my Season 2 was the <b>Global Pro League</b> (GPL), another Tier 1 tournament, which is played once in every Season as well.
                 And same as the PEM Tournaments, it is three tournaments, played one after another: <br />
                 • <b>Global Challenger Cup Open Qualifier</b> (Qualifier) comes first <br />
                 • <b>Global Challenger Cup</b> (GCC), a Tier 2 tournament, comes second <br />
                 • <b>Global Pro League</b> itself (Tier 1) comes right after it
             </p>
             <p className={css.info_text}>
-                The Global Pro League is played in Stockholm or Katowice, while the Global Challenger Cup and its Open Qualifier don&apos;t have a host city.
+                The Global Pro League is played in one of 8 cities (Stockholm, Katowice, Aarhus, Odense, Antwerp, Rotterdam, Utrecht or Milan), while the Global Challenger Cup and its Open Qualifier don&apos;t have a host city.
             </p>
-            <GplShot n={1} alt="Choose how you want to play modal with the Global Pro League picked" />
             <p style={{ marginTop: '12px' }} className={css.info_text}>
-                As always, the teams are seeded by the Leaderboard at the moment the Global Pro League starts: <br />
+                As always, the teams are seeded by the Leaderboard at the moment its invites are locked, so when the event before it in the Season starts (see <InfoLink onClick={scrollToAnchor("seasons-invites", "seasons")} href="?page=seasons#seasons-invites">Invited one tournament ahead</InfoLink>): <br />
                 • Top 1-8 → Autoqualify to <b>Stage II</b> of the Global Pro League <br />
                 • Top 9-24 → Start in <b>Stage I</b> of the Global Pro League <br />
                 • Top 25-36 → Autoqualify to the <b>Global Challenger Cup</b> <br />
@@ -2799,7 +3130,7 @@ const GplSubPage = ({ scrollToAnchor }) => (
                 The Open Qualifier carries the number of the Global Challenger Cup it qualifies for, both of the other tournaments have their own numbers (Global Challenger Cup #1 and Global Pro League #1), and "Proceed" leads from one tournament into the next one, same as in the PEM Tournaments.
                 How a match is played itself, you can see in{" "}
                 <InfoLink onClick={scrollToAnchor("start-match", "official")} href="?page=official#start-match">How to start a match?</InfoLink>{" "}
-                of the Official tab. I chose the Global Pro League explicitly and clicked "Start Game", right after{" "}
+                of the Official tab. I played the Global Pro League #1 right after{" "}
                 <InfoLink onClick={scrollToAnchor("big-rewards", "pem-big")} href="?page=pem-big#big-rewards">PEM Big Tournament #1</InfoLink>.
             </p>
         </section>
@@ -2923,7 +3254,7 @@ const GplSubPage = ({ scrollToAnchor }) => (
             </p>
             <GplShot n={9} alt="Winners' screen of Global Challenger Cup #1" width="28vw" />
             <p className={css.info_text}>
-                The Pick&apos;em summary counts the League Phase matches together and then every round of the Knockout Stage. The Third Place Decider and the Grand Final are only mentioned, if I guessed them.
+                The Pick&apos;em summary counts the League Phase matches together and then every round of the Knockout Stage. The Third Place Decider and the Grand Final get a card only if I guessed them.
                 And this one, I lost: 88 out of 121 needed Pick&apos;em points.
             </p>
             <GplShot n={10} alt="Pick'em summary of Global Challenger Cup #1" width="30vw" />
@@ -2936,14 +3267,14 @@ const GplSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 After "Proceed", the <b>Global Pro League #1</b> starts with its Tournament Intro Screen: the 8 auto-qualifiers to Stage II and the 16 teams, which start in Stage I:
             </p>
-            <GplShot n={11} alt="Tournament Intro Screen of Global Pro League #1" />
+            <GplShot n={11} alt="Tournament Intro Screen of Global Pro League Season I" />
             <p className={css.info_text}>
                 If you have played Official already, then you know these Stages: they are <b>Swiss Stages</b> (see{" "}
                 <InfoLink onClick={scrollToAnchor("swiss-stage", "official")} href="?page=official#swiss-stage">What is this Swiss Stage even about!?</InfoLink>
                 ). They are exactly as big as the Stages of Official: 16 teams in each Stage, 3 wins to go through, 3 losses to fly out, and 8 teams go through.
                 <b>BUT</b>, there are only two of them, and there is no Best of 1 here at all: in Stage I, every single match is <b>Best of 3</b>:
             </p>
-            <GplShot n={12} alt="Stage I of Global Pro League #1 before the first match" />
+            <GplShot n={12} alt="Stage I of Global Pro League Season I before the first match" />
             <GplShot n={13} alt="Match modal of the first Stage I match" width="35vw" />
             <p className={css.info_text}>
                 The Global Pro League has a HUD of its own, built on the blue PEM HUD, but in dark grey with lime green and torn paper edges, made after the broadcasts of a big Pro League.
@@ -2970,42 +3301,42 @@ const GplSubPage = ({ scrollToAnchor }) => (
                 <InfoLink onClick={scrollToAnchor("big-qualifier", "pem-big")} href="?page=pem-big#big-qualifier">PEM Big Tournament Qualifier</InfoLink>{" "}
                 before, won Stage I with 3:0. The highest seeded team in Stage I, Team Red, went through with 3:1, and Team Olive and Team White flew out without a single win:
             </p>
-            <GplShot n={14} alt="Finished Stage I of Global Pro League #1" />
+            <GplShot n={14} alt="Finished Stage I of Global Pro League Season I" />
             <p className={css.info_text}>
                 Then <b>Stage II</b> starts right away with the 8 auto-qualifiers and the 8 teams from Stage I. Here, it&apos;s the same as in Stage III of Official:
                 the 0:0, 1:0, 0:1 and 1:1 matches are <b>Best of 3</b>, all Progression and Elimination matches (2:0, 2:1, 1:2, 0:2 and 2:2) are <b>Best of 5</b>.
                 In the top left corner, the navigation lets you look back at Stage I:
             </p>
-            <GplShot n={15} alt="Stage II of Global Pro League #1 before the first match, with the navigation" />
+            <GplShot n={15} alt="Stage II of Global Pro League Season I before the first match, with the navigation" />
             <p className={css.info_text}>
                 Team Blue and Team Indigo went through with 3:0, Team Blue with a 3:0 against Team Red in the 2:0 net. But this time, three auto-qualifiers didn&apos;t make it: Team Navy lost all three of its matches,
                 Team Gray finished 1:3 and Team Silver lost its Deciding Match 1:3 against Team Lime. Three teams from Stage I took their places: Team Mint (3:1), Team Salmon (3:2)
                 and Team Cyan, which lost its first two matches and then won three Best of 5s in a row (3:2 against Team Crimson, 3:1 against Team Gray and 3:2 against Team Khaki):
             </p>
-            <GplShot n={16} alt="Finished Stage II of Global Pro League #1" />
+            <GplShot n={16} alt="Finished Stage II of Global Pro League Season I" />
             <p className={css.info_text}>
                 The Playoffs are the standard 8-team ones: Quarterfinals, Semifinals, Third Place Decider and Grand Final. The teams are seeded by their records in Stage II,
                 so the 3:0 teams are on top and the best two of them could only meet in the Grand Final. The formats are exactly the same as in the Playoffs of Official:
                 the Quarterfinals are <b>Best of 5</b>, the Semifinals and the Third Place Decider are <b>Best of 7</b> and the Grand Final is <b>Best of 9</b>:
             </p>
-            <GplShot n={17} alt="Playoffs of Global Pro League #1 before the Quarterfinals" />
+            <GplShot n={17} alt="Playoffs of Global Pro League Season I before the Quarterfinals" />
             <p className={css.info_text}>
                 Team Blue didn&apos;t lose a single set: 3:0 against Team Cyan and 4:0 against Team Black, which had beaten Team Mint 3:2.
                 On the other side, Team Indigo beat Team Lime 3:1 and then Team Yellow 4:3, in the seventh set.
                 So, the Grand Final was Team Blue against Team Indigo, for the third tournament in a row. The prediction gave Team Indigo only <b>8%</b>:
             </p>
-            <GplShot n={18} alt="Match modal of the Grand Final of Global Pro League #1" width="35vw" />
+            <GplShot n={18} alt="Match modal of the Grand Final of Global Pro League Season I" width="35vw" />
             <GplShot n={19} alt="Series screen of the Bo9 Grand Final with the Global Pro League HUD" width="34vw" caption="(The Global Pro League trophy sits in the middle of the strip)" />
             <p className={css.info_text}>
                 Team Indigo won the second and the fourth set (both 13-11), but Team Blue won the Grand Final 5:2. Team Yellow won the Third Place 4:2 against Team Black.
-                The Global Pro League has its own trophy: a black one with a <b>golden globe</b> on top, which Team Blue holds on the Winners&apos; screen the same way as all the other trophies:
+                The Global Pro League has its own trophy: a black twisted one with golden veins and a <b>golden globe</b> on top, which Team Blue holds on the Winners&apos; screen the same way as all the other trophies:
             </p>
-            <GplShot n={20} alt="Winners' screen of Global Pro League #1 with the Global Pro League trophy" width="28vw" />
+            <GplShot n={20} alt="Winners' screen of Global Pro League Season I with the Global Pro League trophy" width="28vw" />
             <p className={css.info_text}>
                 The Pick&apos;em summary looks like the one of Official, with 33 matches per Stage, only with two Stages instead of three. And finally, I won a Pick&apos;em challenge again: 223 out of 182 needed Pick&apos;em points:
             </p>
-            <GplShot n={21} alt="Pick'em summary of Global Pro League #1" width="30vw" />
-            <GplShot n={22} alt="Finished Playoffs of Global Pro League #1 with the end buttons" />
+            <GplShot n={21} alt="Pick'em summary of Global Pro League Season I" width="30vw" />
+            <GplShot n={22} alt="Finished Playoffs of Global Pro League Season I with the end buttons" />
         </section>
         <section>
             <div id="gpl-rewards" style={{ marginTop: '24px' }} className={css.divider_container}>
@@ -3017,15 +3348,15 @@ const GplSubPage = ({ scrollToAnchor }) => (
                 both of them count as much. Team Blue has three different trophies now and its Unbeaten Streak went up to 16. Team Chartreuse got a <PlaceMedal place={1} size="1.15em" /> for the Global Challenger Cup, Team Indigo has its third <PlaceMedal place={2} size="1.15em" /> and,
                 same as with every other Tier 1 or Tier 2 tournament, the 2nd and 3rd places count into the <PlaceMedal place={2} size="1.15em" /> and <PlaceMedal place={3} size="1.15em" /> totals:
             </p>
-            <GplShot n={23} alt="Leaderboard after Global Pro League #1" />
+            <GplShot n={23} alt="Leaderboard after Global Pro League Season I" />
             <p className={css.info_text}>
                 The changes in the Leaderboard are only from the Global Pro League, not from the Global Challenger Cup, since both of them are tournaments of their own.
                 Team Yellow gained the most points among the top teams (137) and went 3 places up to the 3rd place, and Team Mint, which started in Stage I, went 8 places up to the 9th one with 100 more points.
             </p>
             <p className={css.info_text}>
-                In the Hall of Fame, there are three new cards: the Global Pro League card with its trophy above the name and the top four, the Global Challenger Cup card, the same as the other Tier 2 cards, and the card of the Open Qualifier with the Qualifier badge:
+                In the Hall of Fame, there are three new cards: the Global Pro League card with its trophy next to the name and the top four, the Global Challenger Cup card, the same as the other Tier 2 cards, and the card of the Open Qualifier with the Qualifier badge:
             </p>
-            <GplShot n={24} alt="Hall of Fame with the cards of Global Pro League #1, Global Challenger Cup #1 and its Open Qualifier" />
+            <GplShot n={24} alt="Hall of Fame with the cards of Global Pro League Season I, Global Challenger Cup #1 and its Open Qualifier" />
             <p className={css.info_text}>
                 The Global Challenger Cup&apos;s summary starts with all teams and the 4 Pots, where the 4 teams from the Open Qualifier glow golden (hovering onto them says "via the Open Qualifier") and a link leads to the Open Qualifier&apos;s bracket. Then come the whole League Phase with its final table, the whole Knockout Stage and the podium.
                 At the end, there are the places 5-12: the losers of the Quarterfinals are 5th to 8th and the losers of the Knockout Play-offs are 9th to 12th, each of them in the order of the matches,
@@ -3040,14 +3371,15 @@ const GplSubPage = ({ scrollToAnchor }) => (
                 The Global Pro League&apos;s summary starts with all teams and how they were dealt into the Stages. Then comes the whole Stage I with every match, all teams to Stage II, the whole Stage II,
                 all teams to the Playoffs and the Playoffs themselves, the podium with the trophy and the 5th-8th places:
             </p>
-            <GplShot n={30} alt="Hall of Fame, Global Pro League #1: all teams and their Stages" />
-            <GplShot n={31} alt="Hall of Fame, Global Pro League #1: Stage I" />
-            <GplShot n={32} alt="Hall of Fame, Global Pro League #1: all teams to Stage II" />
-            <GplShot n={34} alt="Hall of Fame, Global Pro League #1: all teams to the Playoffs and the Playoffs" />
-            <GplShot n={35} alt="Hall of Fame, Global Pro League #1: the podium with the Global Pro League trophy" />
-            <GplShot n={36} alt="Hall of Fame, Global Pro League #1: the places 5-8" />
+            <GplShot n={30} alt="Hall of Fame, Global Pro League Season I: all teams and their Stages" />
+            <GplShot n={31} alt="Hall of Fame, Global Pro League Season I: Stage I" />
+            <GplShot n={32} alt="Hall of Fame, Global Pro League Season I: all teams to Stage II" />
+            <GplShot n={34} alt="Hall of Fame, Global Pro League Season I: all teams to the Playoffs and the Playoffs" />
+            <GplShot n={35} alt="Hall of Fame, Global Pro League Season I: the podium with the Global Pro League trophy" />
+            <GplShot n={36} alt="Hall of Fame, Global Pro League Season I: the places 5-8" />
             <p className={css.info_text}>
-                And now, there are four tournaments to choose from: <b>Official</b>, <b>PEM Small Tournament</b>, <b>PEM Big Tournament</b> and <b>Global Pro League</b>. Every single one of them has had its #1 already, so which #2 comes first? Via "Random", the PEM Big Tournament (for the next tournament) and the Global Pro League (for the next 2) are excluded now, while Official and the PEM Small Tournament can come up again.
+                Every Season has only one Global Pro League, so the next one comes in Season 3. But Season 2 went on with the{" "}
+                <InfoLink onClick={scrollToAnchor("pbs-overview", "pbs")} href="?page=pbs#pbs-overview">Premier Bounty Series</InfoLink>.
             </p>
         </section>
     </>
@@ -3066,14 +3398,14 @@ const PbsSubPage = ({ scrollToAnchor }) => (
                 <div className={css.divider} />
             </div>
             <p className={css.info_text}>
-                The fifth option in the "Choose how you want to play" modal is the <b>Premier Bounty Series</b> (PBS), a Tier 1 tournament like no other one.
+                The fourth event of my Season 2 was the <b>Premier Bounty Series</b> (PBS), a Tier 1 tournament like no other one.
                 It is only two tournaments: the <b>Premier Bounty Series Open Qualifier</b> and the Premier Bounty Series itself, with no Tier 2 tournament in between. And it doesn&apos;t even count with a "#": every edition is a <b>Season</b>,
-                so the very first one is the <b>Premier Bounty Series Season 1</b>.
+                so the very first one is the <b>Premier Bounty Series Season 1</b> (not to be mixed up with the Seasons of the Special Mode: my Premier Bounty Series Season 1 was played in my Season 2). It shares the{" "}
+                <InfoLink onClick={scrollToAnchor("lows-overview", "lows")} href="?page=lows#lows-overview">three smaller slots</InfoLink> of every Season with six other tournaments, so it isn&apos;t played in every Season.
             </p>
             <p className={css.info_text}>
                 Every season of the Premier Bounty Series is played on Malta.
             </p>
-            <PbsShot n={1} alt="Choose how you want to play modal with the Premier Bounty Series picked" />
             <p style={{ marginTop: '12px' }} className={css.info_text}>
                 The <b>top 28</b> of the Leaderboard and the 4 teams from the Open Qualifier play, and they are split into two Pots right at the start: <br />
                 • Top 1-16 → <b>High-Seed Pot</b>. Every team of it carries a <b>bounty</b> of Bounty Gems: Seed #1 carries 60 of them, every next seed 3 less, down to 15 for Seed #16 <br />
@@ -3098,7 +3430,7 @@ const PbsSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 How a match itself is played, you can see in{" "}
                 <InfoLink onClick={scrollToAnchor("start-match", "official")} href="?page=official#start-match">How to start a match?</InfoLink>{" "}
-                of the Official tab. I chose the Premier Bounty Series explicitly and clicked "Start Game", right after{" "}
+                of the Official tab. I played it right after{" "}
                 <InfoLink onClick={scrollToAnchor("gpl-rewards", "gpl")} href="?page=gpl#gpl-rewards">Global Pro League #1</InfoLink>.
                 The Open Qualifier comes first (see the next section), and once it is over, the Tournament Intro Screen of the Premier Bounty Series shows all 32 teams first and then both Pots, every team with its seed and its bounty below the circle:
             </p>
@@ -3182,28 +3514,38 @@ const PbsSubPage = ({ scrollToAnchor }) => (
             </p>
             <PbsShot n={11} alt="Match modal of Round of 32 #1 with the seeds and bounties of Team Orange and Team Gray" width="35vw" />
             <p className={css.info_text}>
-                The series screen has a HUD of its own here as well: a black, tiled one with emerald green, made after the broadcasts of a big tournament series with bounties.
-                Its series opening puts both teams into long tiles next to a green "VS", on a dark grid:
+                The series screen has a HUD of its own here as well, made after the broadcasts of a big tournament series with bounties: a slim, dark slate scoreboard with thin lines between its cells.
+                Its series opening is a flowing liquid of navy and royal blue with cyan blocks and big floating Bounty coins, the name of the match in huge letters and both teams in big tiles next to the "VS".
+                When it is over, the screen splits into rows, which flash cyan and slide away:
             </p>
             <PbsShot n={49} alt="Series opening of Round of 32 #1: Team Gray against Team Orange" />
-            <PbsShot n={12} alt="Series screen of a Round of 32 match with the Premier Bounty Series HUD" width="34vw" caption="(The Premier Bounty Series trophy sits in the middle of the strip)" />
+            <PbsShot n={12} alt="Series screen of a Round of 32 match with the Premier Bounty Series HUD" width="34vw" caption="(The name of the tournament and its trophy always stay in the right corner)" />
             <p className={css.info_text}>
-                Everything is made of tiles with small gaps between them. Above the bar, the set history looks like a departure board: "BEST OF 3", then a tile for every set with "LIVE", its score or a dash.
-                In the bar, the team name runs vertically along the outer edge, next to it there are the circle, the round score with two small set squares above it and, in the middle, the half, the round and "of 24". The mini-round segments are below the bar. The Momentum Streak is one more flip tile, which flips down below the score with "STREAK" and the count, and every new round flips the count over. Its gem tells how hot it is: emerald from 5 rounds in a row on, gold from 7 on and ruby from 10 on, and then a ruby glow also starts to run along the name of the team:
+                In the bar, there are the circles of both teams, their round scores with small set squares above them and, in the middle, the round with the mini-round score of the current round below it. The mini-round segments are below the bar.
+                In the left corner, the strip of sets shows "BEST OF 3" and a tile for every set with "LIVE", the circle of its winner with its score or a dash, and every now and then, it rolls over to the name of the match.
+                The team names slide out from behind the bar only at the start of a set, of an Overtime and of the Penalties. After every round, "ROUND WIN" slides out on the side of its winner, and as soon as the next mini-round is played, it quickly slides back in:
             </p>
-            <PbsShot n={50} alt="The Premier Bounty Series HUD at 5-0 with the Momentum Streak of Team Gray" />
+            <PbsShot n={56} alt="ROUND WIN of Team Gray at 5-0 with its Momentum Streak below the score" width="46vw" />
             <p className={css.info_text}>
-                One round before the end, the middle turns red with "MATCH POINT" or "SET POINT" and a red frame pulses around the bar. The set ends and the Overtimes don&apos;t cover the bar with one band, but flip its three big tiles: the score of the set, what comes next and the set winner,
-                or "TIED 12-12", "NEXT UP OVERTIME" and "FIRST TO 16":
+                The Momentum Streak is a small tile, which drops down below the score with "STREAK" and the count. Its top line tells how hot it is: teal from 5 rounds in a row on, orange from 7 on and red from 10 on:
             </p>
-            <PbsShot n={51} alt="The set end: Set 1 13-7, next up Set 2, set winner Team Gray" />
-            <PbsShot n={52} alt="MATCH POINT for Team Gray at 12-11 in the Decider" />
-            <PbsShot n={53} alt="The Overtime tiles: tied 12-12, next up Overtime, first to 16" />
-            <PbsShot n={54} alt="The Premier Bounty Series HUD in the Overtime of the Decider" />
+            <PbsShot n={50} alt="The Premier Bounty Series HUD at 5-0 with the Momentum Streak of Team Gray" width="46vw" />
             <p className={css.info_text}>
-                And at the end, the middle turns into the "GG" in the color of the winner, with the series score above it and "WINS THE SERIES" below it, the winner&apos;s side shines and gets a crown, and the loser&apos;s side goes dark:
+                When a set ends, "SET 1 WIN" slides out on the side of its winner, a block in its color sweeps over the tile of that set and leaves its circle and score there, and a "Next up" card with the score of the series and a countdown shows up in the right corner.
+                Below the bar, the winner panel slides in as three cyan rows, settles into the same liquid as the series opening and flips the circle of the winner like a coin. The Bounty coins are there only in the Premier Bounty Series and its Open Qualifier:
             </p>
-            <PbsShot n={55} alt="GG: Team Gray wins the Decider 16-14 and the series 2-1" />
+            <PbsShot n={51} alt="The set end: SET 1 WIN, the winner panel of Team Gray and the Next up card for Set 2" width="46vw" />
+            <p className={css.info_text}>
+                One round before the end, "SET POINT" with a checkered flag or "MATCH POINT" with a trophy slides out on the side of that team (in the Penalties, the same panel says "SHOOTS" with a crosshair). Before an Overtime, the "Next up" card shows the tied score, and during it, a small tab below the bar tells which Overtime it is and how many rounds are needed:
+            </p>
+            <PbsShot n={52} alt="MATCH POINT for Team Gray at 12-11 in the Decider" width="46vw" />
+            <PbsShot n={53} alt="Next up Overtime at 12-12, after the ROUND WIN of Team Orange" width="46vw" />
+            <PbsShot n={54} alt="The Premier Bounty Series HUD at the start of the Overtime of the Decider, with the team names rolled out" width="46vw" />
+            <p className={css.info_text}>
+                If a set goes all the way to the Extended Rounds, their comparison screen has the same liquid background too.
+                And at the end, the middle turns into the "GG" in the color of the winner with the series score above it, the winner&apos;s side fills up with its color, the loser&apos;s side goes dark and the bigger "Series winner" panel slides in below the bar:
+            </p>
+            <PbsShot n={55} alt="GG: Team Gray wins the Decider 16-14 and the series 2-1" width="46vw" />
             <p className={css.info_text}>
                 The stakes in the match modal have a second line now. The winner "qualifies to Round of 16" and, if it was the High-Seed Pot team, "keeps its bounty". If it was the Low-Seed Pot team, it "takes the bounty away".
                 The loser "flies out of the tournament". Once the match is finished, the modal shows what changed: Team Gray won the Decider 16-14 in Overtime, so it kept its Seed #8 and all of its 39 Bounty Gems,
@@ -3267,7 +3609,7 @@ const PbsSubPage = ({ scrollToAnchor }) => (
             <PbsShot n={26} alt="Series screen of the Bo9 Grand Final with the Premier Bounty Series HUD" width="34vw" />
             <p className={css.info_text}>
                 And it went all the way to the ninth set. Team Salmon won the third set 22-20 in Triple Overtime and led 4:3 after seven sets, but Team Green won the last two (13-10 and 13-9). 5:4, Team Green is the champion,
-                and the Premier Bounty Series has its own trophy, a white one with an emerald Bounty Gem on top:
+                and the Premier Bounty Series has its own trophy, a purple triangle with a big emerald Bounty Gem and curved blades:
             </p>
             <PbsShot n={27} alt="Winners' screen of Premier Bounty Series Season 1 with the Premier Bounty Series trophy" width="28vw" />
             <p className={css.info_text}>
@@ -3299,7 +3641,7 @@ const PbsSubPage = ({ scrollToAnchor }) => (
                 Team Green gained 332 points in this tournament (the 45 points of the Bounty bonus are included in them) and went 11 places up to the 2nd place, and Team Salmon went 5 places up to the 5th one.
             </p>
             <p className={css.info_text}>
-                In the Hall of Fame, there are two new cards: the card of the Premier Bounty Series with the trophy on top, then "Premier Bounty Series Season 1" and the top four, and the card of its Open Qualifier:
+                In the Hall of Fame, there are two new cards: the card of the Premier Bounty Series Season 1 with its trophy and the top four, and the card of its Open Qualifier:
             </p>
             <PbsShot n={32} alt="Hall of Fame with the card of Premier Bounty Series Season 1" />
             <p className={css.info_text}>
@@ -3319,9 +3661,8 @@ const PbsSubPage = ({ scrollToAnchor }) => (
             <PbsShot n={47} alt="Hall of Fame, Premier Bounty Series Open Qualifier Season 1: all teams and the Play-in" />
             <PbsShot n={48} alt="Hall of Fame, Premier Bounty Series Open Qualifier Season 1: the qualified teams and the link to the Premier Bounty Series" />
             <p className={css.info_text}>
-                And now, there are five tournaments to choose from: <b>Official</b>, <b>PEM Small Tournament</b>, <b>PEM Big Tournament</b>, <b>Global Pro League</b> and <b>Premier Bounty Series</b>.
-                Four of them are waiting for their #2, one for its Season 2 (via "Random", the Global Pro League is excluded for the next tournament and the Premier Bounty Series for the next 2). Who is going to hunt the bounties next time? (And there is one more tournament, which is played in a different city every time, see the{" "}
-                <InfoLink onClick={scrollToAnchor("pgx-overview", "pgx")} href="?page=pgx#pgx-overview">PGX</InfoLink> tab.)
+                Who is going to hunt the bounties next time? That&apos;s up to Season 3. The next event of my Season 2 was played in a city of its own, see the{" "}
+                <InfoLink onClick={scrollToAnchor("pgx-overview", "pgx")} href="?page=pgx#pgx-overview">PGX</InfoLink> tab.
             </p>
         </section>
     </>
@@ -3340,7 +3681,7 @@ const PgxSubPage = ({ scrollToAnchor }) => (
                 <div className={css.divider} />
             </div>
             <p className={css.info_text}>
-                The sixth option in the "Choose how you want to play" modal is the <b>PGX Grandmasters</b>, a Tier 1 tournament, which, for the first time, includes nearly every team of the Leaderboard.
+                The fifth event of my Season 2 was the <b>PGX Grandmasters</b>, a Tier 1 tournament, which, for the first time, includes nearly every team of the Leaderboard.
                 Same as the PEM Tournaments, it is three tournaments, played one after another, but here, every one of them is a step on the same ladder: <br />
                 • <b>PGX Candidate Masters</b> (Qualifier): its 4 best teams go up to the International Masters <br />
                 • <b>PGX International Masters</b> (Tier 1.5): only its winner goes up to the Grandmasters <br />
@@ -3349,14 +3690,13 @@ const PgxSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 The city of the PGX tournaments shows up as a host city pill as well, and the PGX International Masters is played in the city of its Grandmasters.
             </p>
-            <PgxShot n={1} alt="Choose how you want to play modal with the PGX Grandmasters picked" />
             <p className={css.info_text}>
-                And every edition is played in its own <b>host city</b>. When the PGX Grandmasters is started, a city is drawn from the cities, which have already hosted big tournaments in North America, Europe, Asia and Australia
+                And every edition is played in its own <b>host city</b>. When a Season is drawn, a city is drawn for its PGX Grandmasters from the cities, which have already hosted big tournaments in North America, Europe, Asia and Australia
                 (never the same city twice in a row), and all three tournaments carry its name. My very first one took place in <b>Jönköping</b>, so it was the <b>PGX Grandmasters Jönköping #1</b>.
                 The city stays with the tournament everywhere: in the titles, in the series screen, in the Hall of Fame and even in the title of the Leaderboard after it.
             </p>
             <p style={{ marginTop: '12px' }} className={css.info_text}>
-                The teams are seeded by the Leaderboard at the moment the PGX Grandmasters is started: <br />
+                The teams are seeded by the Leaderboard at the moment its invites are locked, so when the event before it in the Season starts (see <InfoLink onClick={scrollToAnchor("seasons-invites", "seasons")} href="?page=seasons#seasons-invites">Invited one tournament ahead</InfoLink>): <br />
                 • Top 1-15 → Invited straight to the <b>PGX Grandmasters</b> <br />
                 • Top 16-26 → Start in the <b>Main Bracket</b> of the International Masters <br />
                 • Top 27-32 → Start in the <b>Entry Round</b> of the International Masters <br />
@@ -3373,7 +3713,7 @@ const PgxSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 How a match itself is played, you can see in{" "}
                 <InfoLink onClick={scrollToAnchor("start-match", "official")} href="?page=official#start-match">How to start a match?</InfoLink>{" "}
-                of the Official tab. I chose the PGX Grandmasters explicitly and clicked "Start Game", right after{" "}
+                of the Official tab. I played it right after{" "}
                 <InfoLink onClick={scrollToAnchor("pbs-rewards", "pbs")} href="?page=pbs#pbs-rewards">Premier Bounty Series Season 1</InfoLink>.
             </p>
         </section>
@@ -3497,7 +3837,7 @@ const PgxSubPage = ({ scrollToAnchor }) => (
             <PgxShot n={22} alt="The Swiss Stage of PGX Grandmasters Jönköping #1 before the first match" />
             <PgxShot n={23} alt="Match modal of the first Swiss Stage match" width="35vw" />
             <p className={css.info_text}>
-                The PGX Grandmasters has its own trophy, a silver one with golden details, and the HUD shows it in the tab above the bar:
+                The PGX Grandmasters has its own trophy, a blue crystal in a cage of silver blades with golden details, and the HUD shows it in the tab above the bar:
             </p>
             <PgxShot n={24} alt="Series screen of a Swiss Stage match with the PGX trophy in the HUD" width="34vw" />
             <p className={css.info_text}>
@@ -3515,7 +3855,7 @@ const PgxSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 And the last Pick&apos;em challenge of Jönköping was won as well: 130 out of 109 needed Pick&apos;em points.
             </p>
-            <PgxShot n={28} alt="Pick'em summary of PGX Grandmasters Jönköping #1 while it's being written: 23/33 Swiss Stage matches, 3/4 Quarterfinals and 2/2 Semifinals" width="30vw" />
+            <PgxShot n={28} alt="Pick'em summary of PGX Grandmasters Jönköping #1 while its cards are still appearing: 23/33 Swiss Stage matches, 3/4 Quarterfinals and 2/2 Semifinals" width="30vw" />
         </section>
         <section>
             <div id="pgx-rewards" style={{ marginTop: '24px' }} className={css.divider_container}>
@@ -3528,7 +3868,7 @@ const PgxSubPage = ({ scrollToAnchor }) => (
             </p>
             <PgxShot n={29} alt="Leaderboard after PGX Grandmasters Jönköping #1" />
             <p className={css.info_text}>
-                In the Hall of Fame, there are three new cards, all with the city in their names: the PGX Grandmasters card with the trophy on top, the International Masters card with the "Qualified to PGX Grandmasters" badge below its winner, and the Candidate Masters card with the Qualifier badge and its 4 qualifiers:
+                In the Hall of Fame, there are three new cards, all with the city in their names: the PGX Grandmasters card with its trophy, the International Masters card with the "Qualified to PGX Grandmasters" badge below its winner, and the Candidate Masters card with the Qualifier badge and its 4 qualifiers:
             </p>
             <PgxShot n={30} alt="Hall of Fame with the cards of PGX Grandmasters Jönköping #1" />
             <p className={css.info_text}>
@@ -3550,9 +3890,8 @@ const PgxSubPage = ({ scrollToAnchor }) => (
             <PgxShot n={36} alt="Hall of Fame, PGX Grandmasters Jönköping #1: all teams, the link to the International Masters and the Swiss Stage" />
             <PgxShot n={37} alt="Hall of Fame, PGX Grandmasters Jönköping #1: the podium with the PGX trophy" />
             <p className={css.info_text}>
-                And now, there are six tournaments to choose from: <b>Official</b>, <b>PEM Small Tournament</b>, <b>PEM Big Tournament</b>, <b>Global Pro League</b>, <b>Premier Bounty Series</b> and <b>PGX Grandmasters</b>.
-                Which city is going to be next? Not right now via "Random", at least: the PGX Grandmasters is excluded for the next 2 tournaments and the Premier Bounty Series for the next one. (And there is one more tournament, which starts at the very bottom of a ladder, see the{" "}
-                <InfoLink onClick={scrollToAnchor("ess-overview", "ess")} href="?page=ess#ess-overview">Elite Star Series</InfoLink> tab.)
+                Which city is going to be next? The one, which Season 3 draws for it. My Season 2 went on with a tournament, which starts at the very bottom of a ladder, see the{" "}
+                <InfoLink onClick={scrollToAnchor("ess-overview", "ess")} href="?page=ess#ess-overview">Elite Star Series</InfoLink> tab.
             </p>
         </section>
     </>
@@ -3571,7 +3910,7 @@ const EssSubPage = ({ scrollToAnchor }) => (
                 <div className={css.divider} />
             </div>
             <p className={css.info_text}>
-                The seventh option in the "Choose how you want to play" modal is the <b>Elite Star Series</b>, a Tier 1 tournament, which, same as the PGX Grandmasters, includes every single team of the Leaderboard.
+                The sixth event of my Season 2 was the <b>Elite Star Series</b>, a Tier 1 tournament, which, same as the PGX Grandmasters, includes every single team of the Leaderboard.
                 It is three tournaments, played one after another, and the third one is the main event: <br />
                 • <b>Elite Star Series Ladder Qualifier</b> (Qualifier): its 4 Ladder winners go up to the Challenger <br />
                 • <b>Elite Star Series Challenger</b> (Tier 1.5): its 2 Semifinal winners go up to the main event <br />
@@ -3580,13 +3919,12 @@ const EssSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 The Elite Star Series is played in Madrid or Budapest, and its Challenger in the same city as the main event.
             </p>
-            <EssShot n={1} alt="Choose how you want to play modal with the Elite Star Series picked" />
             <p className={css.info_text}>
                 <b>Tier 1.5</b> is the same tier as the one of the PGX International Masters: its badge is orange, and it is worth less than a Tier 1 tournament and more than a Tier 2 one. All three tournaments share the same number, so my first one was the <b>Elite Star Series #1</b>,
                 with the <b>Elite Star Series Ladder Qualifier #1</b> and the <b>Elite Star Series Challenger #1</b> before it.
             </p>
             <p style={{ marginTop: '12px' }} className={css.info_text}>
-                The teams are seeded by the Leaderboard at the moment the Elite Star Series is started: <br />
+                The teams are seeded by the Leaderboard at the moment its invites are locked, so when the event before it in the Season starts (see <InfoLink onClick={scrollToAnchor("seasons-invites", "seasons")} href="?page=seasons#seasons-invites">Invited one tournament ahead</InfoLink>): <br />
                 • Top 1-6 → Invited straight to the <b>Elite Star Series</b> <br />
                 • Top 7-18 → Start in the <b>Challenger</b> <br />
                 • Top 19-64 → Start in the <b>Ladder Qualifier</b>
@@ -3599,7 +3937,7 @@ const EssSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 How a match itself is played, you can see in{" "}
                 <InfoLink onClick={scrollToAnchor("start-match", "official")} href="?page=official#start-match">How to start a match?</InfoLink>{" "}
-                of the Official tab. I chose the Elite Star Series explicitly and clicked "Start Game", right after{" "}
+                of the Official tab. I played it right after{" "}
                 <InfoLink onClick={scrollToAnchor("pgx-rewards", "pgx")} href="?page=pgx#pgx-rewards">PGX Grandmasters Jönköping #1</InfoLink>.
             </p>
         </section>
@@ -3716,7 +4054,7 @@ const EssSubPage = ({ scrollToAnchor }) => (
             <EssShot n={27} alt="The bracket of Elite Star Series #1 before the first match" />
             <EssShot n={28} alt="Match modal of Opening Round #1: Team Blue against Team Jade" width="35vw" />
             <p className={css.info_text}>
-                The Elite Star Series has its own trophy, a silver cup with a red star, and the HUD shows it in the tab above the bar:
+                The Elite Star Series has its own trophy, a silver cup with a crown of silver spikes and rubies, a star with a ruby on its front and ladders as its handles, and the HUD shows it in the tab above the bar:
             </p>
             <EssShot n={29} alt="Series screen of Opening Round #1 with the Elite Star Series trophy in the HUD" width="34vw" />
             <p className={css.info_text}>
@@ -3729,7 +4067,7 @@ const EssSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 And the last Pick&apos;em challenge was won: 45 out of 38 needed Pick&apos;em points.
             </p>
-            <EssShot n={32} alt="Pick'em summary of Elite Star Series #1 while the achieved Pick'em points are still counting up" width="30vw" />
+            <EssShot n={32} alt="Pick'em summary of Elite Star Series #1 while the achieved Pick'em points are still counting up and the bar is filling up" width="30vw" />
         </section>
         <section>
             <div id="ess-rewards" style={{ marginTop: '24px' }} className={css.divider_container}>
@@ -3743,7 +4081,7 @@ const EssSubPage = ({ scrollToAnchor }) => (
             </p>
             <EssShot n={33} alt="Leaderboard after Elite Star Series #1" />
             <p className={css.info_text}>
-                In the Hall of Fame, there are three new cards: the Elite Star Series card with the trophy on top and the top four, the Challenger card with the Tier 1.5 medal on top, its two qualifiers and its two bronze medalists, and the Ladder Qualifier card with the Qualifier badge and its 4 qualifiers:
+                In the Hall of Fame, there are three new cards: the Elite Star Series card with its trophy and the top four, the Challenger card with the Tier 1.5 medal, its two qualifiers and its two bronze medalists, and the Ladder Qualifier card with the Qualifier badge and its 4 qualifiers:
             </p>
             <EssShot n={34} alt="Hall of Fame with the cards of Elite Star Series #1" />
             <p className={css.info_text}>
@@ -3769,9 +4107,8 @@ const EssSubPage = ({ scrollToAnchor }) => (
             <EssShot n={44} alt="Hall of Fame, Elite Star Series #1: the podium with the Elite Star Series trophy" />
             <EssShot n={45} alt="Hall of Fame, Elite Star Series #1: the places 5-8" />
             <p className={css.info_text}>
-                And now, there are seven tournaments to choose from: <b>Official</b>, <b>PEM Small Tournament</b>, <b>PEM Big Tournament</b>, <b>Global Pro League</b>, <b>Premier Bounty Series</b>, <b>PGX Grandmasters</b> and <b>Elite Star Series</b>.
-                Who is going to climb all the way up next time? Not right now via "Random", at least: the Elite Star Series is excluded for the next 2 tournaments and the PGX Grandmasters for the next one. (And there is one more tournament, where the best teams take a break, see the{" "}
-                <InfoLink onClick={scrollToAnchor("swc-overview", "swc")} href="?page=swc#swc-overview">Stormdraft World Championship</InfoLink> tab.)
+                Who is going to climb all the way up next time? We&apos;ll see in Season 3. The seventh event of my Season 2 was a tournament, where the best teams take a break, see the{" "}
+                <InfoLink onClick={scrollToAnchor("swc-overview", "swc")} href="?page=swc#swc-overview">Stormdraft World Championship</InfoLink> tab.
             </p>
         </section>
     </>
@@ -3790,7 +4127,7 @@ const SwcSubPage = ({ scrollToAnchor }) => (
                 <div className={css.divider} />
             </div>
             <p className={css.info_text}>
-                The eighth option in the "Choose how you want to play" modal is the <b>Stormdraft World Championship</b>, a Tier 1 tournament.
+                The seventh event of my Season 2 was the <b>Stormdraft World Championship</b>, a Tier 1 tournament.
                 It is two tournaments, played one after another, and the second one is the main event: <br />
                 • <b>Stormdraft World Championship Storm Chase</b> (Qualifier): its 2 Bracket winners go up to the main event <br />
                 • <b>Stormdraft World Championship</b> itself (Tier 1)
@@ -3798,10 +4135,9 @@ const SwcSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 The Stormdraft World Championship is played on Malta.
             </p>
-            <SwcShot n={1} alt="Choose how you want to play modal with the Stormdraft World Championship picked" />
             <p className={css.info_text}>
                 Both tournaments share the same number, so my first one was the <b>Stormdraft World Championship #1</b> with the <b>Stormdraft World Championship Storm Chase #1</b> before it.
-                The teams are seeded by the Leaderboard at the moment the Stormdraft World Championship is started, and this time, the very best teams don&apos;t play at all: <br />
+                The teams are seeded by the Leaderboard at the moment its invites are locked, so when the event before it in the Season starts (see <InfoLink onClick={scrollToAnchor("seasons-invites", "seasons")} href="?page=seasons#seasons-invites">Invited one tournament ahead</InfoLink>), and this time, the very best teams don&apos;t play at all: <br />
                 • Top 1-4 → <b>Take a break</b> <br />
                 • Top 5-10 → Invited straight to the <b>Stormdraft World Championship</b> <br />
                 • Top 11-42 → Start in the <b>Storm Chase</b> <br />
@@ -3816,7 +4152,7 @@ const SwcSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 How a match itself is played, you can see in{" "}
                 <InfoLink onClick={scrollToAnchor("start-match", "official")} href="?page=official#start-match">How to start a match?</InfoLink>{" "}
-                of the Official tab. I chose the Stormdraft World Championship explicitly and clicked "Start Game", right after{" "}
+                of the Official tab. I played it right after{" "}
                 <InfoLink onClick={scrollToAnchor("ess-rewards", "ess")} href="?page=ess#ess-rewards">Elite Star Series #1</InfoLink>,
                 so Team Blue, Team Green, Team Indigo and Team Yellow took a break.
             </p>
@@ -3853,7 +4189,7 @@ const SwcSubPage = ({ scrollToAnchor }) => (
             </p>
             <SwcShot n={21} alt="The 2 qualifiers of Stormdraft World Championship Storm Chase #1" />
             <p className={css.info_text}>
-                And the Pick&apos;em challenge was won: 70 out of 43 needed Pick&apos;em points (46 without my Level benefit). The Pick&apos;em summary counts the matches of both Brackets together, split by the rounds:
+                And the Pick&apos;em challenge was won: 70 out of 43 needed Pick&apos;em points (46 without my Trimmed Target skill). The Pick&apos;em summary counts the matches of both Brackets together, split by the rounds:
             </p>
             <SwcShot n={22} alt="Pick'em summary of the Storm Chase" width="30vw" />
         </section>
@@ -3947,13 +4283,13 @@ const SwcSubPage = ({ scrollToAnchor }) => (
                 <div className={css.divider} />
             </div>
             <p className={css.info_text}>
-                The Stormdraft World Championship trophy, a silver tornado with a lightning bolt inside it, gets its own icon in the Leaderboard. It is valued right after the Elite Star Series trophy, and its 2nd and 3rd places count into the <PlaceMedal place={2} size="1.15em" /> and <PlaceMedal place={3} size="1.15em" /> totals, same as with every other Tier 1 tournament.
-                Team Blue is still the 1st one, as it took a break, and Team Honey jumped from the 10th to the 5th place with 158 more points. Team Royal, the winner of Bracket B, climbed from the 36th to the 24th place:
+                The Stormdraft World Championship trophy, a golden and blue tornado with a lightning bolt inside it, gets its own icon in the Leaderboard. It is valued right after the Elite Star Series trophy, and its 2nd and 3rd places count into the <PlaceMedal place={2} size="1.15em" /> and <PlaceMedal place={3} size="1.15em" /> totals, same as with every other Tier 1 tournament.
+                Team Blue is still the 1st one, as it took a break, and Team Honey jumped 6 places up to the 5th one with 158 more points. Team Royal, the winner of Bracket B, climbed from the 36th to the 24th place:
             </p>
             <SwcShot n={33} alt="Leaderboard after Stormdraft World Championship #1" />
             <SwcShot n={34} alt="Leaderboard after Stormdraft World Championship #1: Team Honey on the 5th place with the Stormdraft trophy" />
             <p className={css.info_text}>
-                In the Hall of Fame, there are two new cards: the Stormdraft World Championship card with the trophy on top and the top four, and the Storm Chase card with the Qualifier badge, its two qualifiers and the two other finalists:
+                In the Hall of Fame, there are two new cards: the Stormdraft World Championship card with its trophy and the top four, and the Storm Chase card with the Qualifier badge, its two qualifiers and the two other finalists:
             </p>
             <SwcShot n={35} alt="Hall of Fame with the cards of Stormdraft World Championship #1" />
             <p className={css.info_text}>
@@ -3972,9 +4308,8 @@ const SwcSubPage = ({ scrollToAnchor }) => (
             <SwcShot n={42} alt="Hall of Fame, Stormdraft World Championship #1: the podium with the Stormdraft trophy" />
             <SwcShot n={43} alt="Hall of Fame, Stormdraft World Championship #1: the places 5-8" />
             <p className={css.info_text}>
-                And now, there are eight tournaments to choose from: <b>Official</b>, <b>PEM Small Tournament</b>, <b>PEM Big Tournament</b>, <b>Global Pro League</b>, <b>Premier Bounty Series</b>, <b>PGX Grandmasters</b>, <b>Elite Star Series</b> and <b>Stormdraft World Championship</b>.
-                Who rides the next storm? Not right now via "Random", at least: the Stormdraft World Championship is excluded for the next 3 tournaments and the Elite Star Series for the next one. (And there is one more tournament, where all 64 teams fight for a Key, see the{" "}
-                <InfoLink onClick={scrollToAnchor("ewc-overview", "ewc")} href="?page=ewc#ewc-overview">Esports World Cup</InfoLink> tab.)
+                Who rides the next storm? That&apos;s for Season 3 to tell. Before my Season 2 was over, there was one more tournament, where all 64 teams fight for a Key, see the{" "}
+                <InfoLink onClick={scrollToAnchor("ewc-overview", "ewc")} href="?page=ewc#ewc-overview">Esports World Cup</InfoLink> tab.
             </p>
         </section>
     </>
@@ -3993,7 +4328,7 @@ const EwcSubPage = ({ scrollToAnchor }) => (
                 <div className={css.divider} />
             </div>
             <p className={css.info_text}>
-                The ninth option in the "Choose how you want to play" modal is the <b>Esports World Cup</b>, a Tier 1 tournament, valued just below the Official.
+                The eighth event of my Season 2 was the <b>Esports World Cup</b>, a Tier 1 tournament, valued just below the Official. It is played only in every second Season (Season 2, Season 4 and so on), always as the last event before the Official.
                 It is two tournaments, played one after another, and the second one is the main event: <br />
                 • <b>Esports World Cup Open Qualifier</b> (Qualifier): its 4 Quarterfinal winners go up to the main event <br />
                 • <b>Esports World Cup</b> itself (Tier 1)
@@ -4001,10 +4336,9 @@ const EwcSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 Every Esports World Cup is played in one of the biggest cities, which could host it: Riyadh, Jeddah, Paris, Berlin, London, Abu Dhabi, Tokyo or Seoul.
             </p>
-            <EwcShot n={1} alt="Choose how you want to play modal with the Esports World Cup picked" />
             <p className={css.info_text}>
                 Both tournaments share the same number, so my first one was the <b>Esports World Cup #1</b> with the <b>Esports World Cup Open Qualifier #1</b> before it.
-                The teams are seeded by the Leaderboard at the moment the Esports World Cup is started, and this time, all 64 teams play: <br />
+                The teams are seeded by the Leaderboard at the moment its invites are locked, so when the event before it in the Season starts (see <InfoLink onClick={scrollToAnchor("seasons-invites", "seasons")} href="?page=seasons#seasons-invites">Invited one tournament ahead</InfoLink>), and this time, all 64 teams play: <br />
                 • Top 1-28 → Invited straight to the <b>Esports World Cup</b> <br />
                 • Top 29-56 → Start in the Group Stage of the <b>Open Qualifier</b> <br />
                 • Top 57-64 → Start in the <b>Play-in</b> of the Open Qualifier
@@ -4022,7 +4356,7 @@ const EwcSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 How a match itself is played, you can see in{" "}
                 <InfoLink onClick={scrollToAnchor("start-match", "official")} href="?page=official#start-match">How to start a match?</InfoLink>{" "}
-                of the Official tab. I chose the Esports World Cup explicitly and clicked "Start Game", right after{" "}
+                of the Official tab. I played it right after{" "}
                 <InfoLink onClick={scrollToAnchor("swc-rewards", "swc")} href="?page=swc#swc-rewards">Stormdraft World Championship #1</InfoLink>.
             </p>
         </section>
@@ -4215,7 +4549,7 @@ const EwcSubPage = ({ scrollToAnchor }) => (
             <EwcShot n={46} alt="Leaderboard after Esports World Cup #1 with the Esports World Cup trophy of Team Blue" />
             <EwcShot n={47} alt="Leaderboard after Esports World Cup #1: the qualifiers" />
             <p className={css.info_text}>
-                In the Hall of Fame, there are two new cards: the Esports World Cup card with its own trophy on top and the top four, and the Open Qualifier card with the Qualifier badge and its four qualifiers:
+                In the Hall of Fame, there are two new cards: the Esports World Cup card with its own trophy and the top four, and the Open Qualifier card with the Qualifier badge and its four qualifiers:
             </p>
             <EwcShot n={48} alt="Hall of Fame with the cards of Esports World Cup #1" />
             <p className={css.info_text}>
@@ -4239,8 +4573,776 @@ const EwcSubPage = ({ scrollToAnchor }) => (
             <EwcShot n={58} alt="Hall of Fame, Esports World Cup #1: The Totem" />
             <EwcShot n={59} alt="Hall of Fame, Esports World Cup #1: the places 5-8" />
             <p className={css.info_text}>
-                And now, there are nine tournaments to choose from: <b>Official</b>, <b>PEM Small Tournament</b>, <b>PEM Big Tournament</b>, <b>Global Pro League</b>, <b>Premier Bounty Series</b>, <b>PGX Grandmasters</b>, <b>Elite Star Series</b>, <b>Stormdraft World Championship</b> and <b>Esports World Cup</b>.
-                Whose Key is going to be sealed into the next trophy? Not right now via "Random", at least: the Esports World Cup is excluded for the next 4 tournaments and the Stormdraft World Championship for the next 2.
+                Whose Key is going to be sealed into the next trophy? That has to wait until Season 4, since Season 3 has no Esports World Cup. My Season 2 had only one event left after it: the Official #2, which closes it, and whose teams were already invited, when the Esports World Cup started (see{" "}
+                <InfoLink onClick={scrollToAnchor("seasons-invites", "seasons")} href="?page=seasons#seasons-invites">Invited one tournament ahead</InfoLink>).
+            </p>
+        </section>
+    </>
+);
+
+const SeasonsSubPage = ({ scrollToAnchor }) => (
+    <>
+        <section>
+            <div id="seasons-overview" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>What is a Season?</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                The tournaments of the Special Mode aren&apos;t played in a random order, but in <b>Seasons</b>. A Season is a row of events, in which no tournament is played twice, and it always ends with the <b>Official</b>, its finale.
+                Some Tier 1 tournaments share their slots and take turns from Season to Season (see{" "}
+                <InfoLink onClick={scrollToAnchor("masters-overview", "masters")} href="?page=masters#masters-overview">the twins of the PEM tournaments</InfoLink>,{" "}
+                <InfoLink onClick={scrollToAnchor("highs-overview", "highs")} href="?page=highs#highs-overview">the third big slot</InfoLink> and{" "}
+                <InfoLink onClick={scrollToAnchor("lows-overview", "lows")} href="?page=lows#lows-overview">the three smaller slots</InfoLink>).
+                The <b>Esports World Cup</b> is played only in every second Season (Season 2, Season 4 and so on), always as the last event before the Official, so such a Season has 9 events.
+                Every other Season (Season 1, Season 3 and so on) has the <b>Premier circuit</b> instead: the Premier Season Groups and the Premier Season Showdown between its events, the Premier Season Final as an event of its own and the Premier World Final right before the Official, so such a Season has 10 events (see the{" "}
+                <InfoLink onClick={scrollToAnchor("premier-overview", "premier")} href="?page=premier#premier-overview">Premier circuit</InfoLink> tab).
+            </p>
+            <p className={css.info_text}>
+                The order of the events is drawn, when a Season begins: it opens with the Premier Bounty Series, the Elite Star Series or the Stormdraft World Championship, and then the other tournaments follow, until the Official closes it.
+                Some tournaments have a twin and take turns with it: the PEM Big Tournament with the Fivefold Masters and the PEM Small Tournament with the Nightfall Masters (see the{" "}
+                <InfoLink onClick={scrollToAnchor("masters-overview", "masters")} href="?page=masters#masters-overview">Fivefold Masters / Nightfall Masters</InfoLink> tab).
+                The host cities of its events are drawn right away as well, so the city of a PGX Grandmasters is known long before it is played. The Qualifiers, Tier 1.5 and Tier 2 tournaments don&apos;t count as events of their own: they are played inside the event, which they belong to.
+            </p>
+            <p className={css.info_text}>
+                "Start Game" always starts the next event of the Season, and the <b>Next up</b> card right above it tells which one it is: the Season, the number of the event, the tournament with its number and its host city.
+                The <b>Season</b> pill in the header shows the number of the current Season and the event, which is next (while an event is being played, a pulsing red dot joins it). Both of them open the Season screen.
+            </p>
+            <p className={css.info_text}>
+                (The tournaments in the other tabs were played before the Seasons existed. That&apos;s why my Season 1 is only the Official #1, and why my Season 2 keeps the order, in which I had played its tournaments back then: the order of the tabs.)
+            </p>
+        </section>
+        <section>
+            <div id="seasons-screen" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>The Season screen</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                The Season screen starts with the number of the Season, how many of its events have been played and the path of all of them, every played event in the color of its tournament and the finale with the crown.
+                Below the path, there is the team, which leads the race for the Season Champion right now (more on it in{" "}
+                <InfoLink onClick={scrollToAnchor("seasons-summary")} href="#seasons-summary">Season summary and the Season Champion</InfoLink>). Here is my Season 2 after the Elite Star Series #1:
+            </p>
+            <SeasonShot n={1} alt="The Season screen of Season 2 after six played events, with the path and the leader of the Season Champion race" />
+            <p className={css.info_text}>
+                Then, every event has its own card: a played one with its host city, its winner and my Pick&apos;em result, the next one with "Next · Invited" and the later ones with "Predicted". The Official stands at the very end, as the finale, over the whole width:
+            </p>
+            <SeasonShot n={2} alt="The rest of the Season screen: the invited Stormdraft World Championship, the predicted Esports World Cup and the Official as the finale" />
+            <p className={css.info_text}>
+                The card of a played event leads right into the Hall of Fame: it scrolls to the card of that tournament and lights it up for a moment. Here, I clicked the PEM Small Tournament #1:
+            </p>
+            <SeasonShot n={6} alt="The Hall of Fame with the lit up card of PEM Berlin Small #1, opened from the Season screen" />
+        </section>
+        <section>
+            <div id="seasons-invites" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>Invited one tournament ahead</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                The teams of an event are <b>invited one tournament ahead</b>: when a tournament starts, the field of the next event gets locked from the Leaderboard of that moment, and the random draws of its start (like Groups or Pots) are done right away too.
+                Whatever happens in the tournament, which is being played, doesn&apos;t change the invited teams anymore. When the Official starts, the first event of the next Season gets its invites.
+                All the later events are only <b>predicted</b> from the current Leaderboard, so their teams may still change.
+            </p>
+            <p className={css.info_text}>
+                Clicking on an event, which isn&apos;t played yet, opens its preview with every part of its field and the place of every team in the Leaderboard. Here is my Stormdraft World Championship #1, whose teams were locked, when the Elite Star Series #1 started:
+            </p>
+            <SeasonShot n={3} alt="The preview of Stormdraft World Championship #1 with its invited teams: taking a break, the main event and the Storm Chase" />
+            <p className={css.info_text}>
+                "Full preview in the Hall of Fame" opens the whole summary of the event before it is played, built the same way as the one of a played tournament: all the teams, every part of the field and the brackets, Groups or Stages, which are already known.
+                The draws for the later stages happen, when the tournament gets there, so those stay empty:
+            </p>
+            <SeasonShot n={4} alt="The Hall of Fame preview of Stormdraft World Championship #1 with all invited teams" />
+            <SeasonShot n={5} alt="The Hall of Fame preview of Stormdraft World Championship #1: Bracket A of the Storm Chase with its first matches" />
+        </section>
+        <section>
+            <div id="seasons-hall" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>Seasons in the Hall of Fame</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                The Hall of Fame starts with the pillar of the current Season and the events, which are still ahead, with dashed borders: the finale on the very left and the next event right before the played cards.
+                Every one of them shows "Teams invited" or "Teams predicted", its host city and its top seeds with their places in the Leaderboard and the part of the field, where they start. Clicking on one opens its full preview.
+            </p>
+            <p className={css.info_text}>
+                The event, which is being played right now, has a red <b>Live right now</b> card with a pulsing dot instead, and clicking on it just closes the Hall of Fame, right back into the tournament:
+            </p>
+            <SeasonShot n={7} alt="The Hall of Fame during Stormdraft World Championship #1: the live card next to the invited Esports World Cup #1" />
+            <p className={css.info_text}>
+                Every finished Season gets its own pillar, right before its played cards, with its Season Champion and the "Season summary" button, which opens the summary of that Season again (you can see the pillar of my Season 1 in{" "}
+                <InfoLink onClick={scrollToAnchor("finale", "official")} href="?page=official#finale">Finale? Or not?</InfoLink>).
+                With "Classic Hall of Fame cards" on in the Settings, the cards of the upcoming events and the pillars get the old look as well.
+            </p>
+            <p className={css.info_text}>
+                The Seasons have their own category in the Achievements tab as well (from completing Seasons and the Season Champion stories to winning every Pick&apos;em challenge of a whole Season), and the tasks can ask for Season events, Season openers and finales too (see{" "}
+                <InfoLink onClick={scrollToAnchor("levels-explained", "official")} href="?page=official#levels-explained">Levels, XP, Tasks and Achievements</InfoLink>).
+            </p>
+        </section>
+        <section>
+            <div id="seasons-summary" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>Season summary and the Season Champion</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                When the Official closes a Season, the <b>Season summary</b> shows up right after the XP summary of the Official. On top, there are two teams: the winner of the Official and the <b>Season Champion</b>.
+                The winner of the Official doesn&apos;t become the Season Champion by itself: the Season Champion is the team, whose placings throughout the whole Season are worth the most.
+                Every trophy and every medal of the Season counts with the same value, as it has in the Leaderboard (a Tier 1 trophy is worth more than a Tier 2 one, a 1st place more than a 2nd one). If two teams have the same value, the winner of the Official goes first, and then the team, which is higher in the Leaderboard at the end of the Season.
+            </p>
+            <p className={css.info_text}>
+                My Season 1 was only the Official #1, so Team Indigo, its winner, is the Season Champion as well:
+            </p>
+            <SeasonShot n={8} alt="The Season summary of Season 1: Team Indigo as the Official winner and the Season Champion, the stats and the events" />
+            <p className={css.info_text}>
+                Every finished tournament in the summary can be clicked: the summary closes, the Hall of Fame opens (if it wasn&apos;t open already), scrolls to the card of that tournament and lights it up.
+                Below the stats and the events, there is the whole race for the Season Champion with the placings of every team and how many points every one of them brought (like "Official +100"), and at the very end, the whole Leaderboard, as it was at the end of the Season, with the same colors of the places 1-10 as in the Leaderboard itself:
+            </p>
+            <SeasonShot n={9} alt="The Season Champion race of Season 1 with the points of every placing and the Leaderboard at the end of the Season" />
+        </section>
+        <section>
+            <div id="seasons-balance" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>Nobody rules forever</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                A team, which wins a lot, gets better stats, but it can&apos;t stay on top forever. The best team should still be the favourite of most tournaments, but it should win roughly every third one, not all of them.
+                Four things take care of it:
+            </p>
+            <p className={css.info_text}>
+                <b>Favourites can be beaten.</b> The bigger the difference between two teams, the bigger the edge of the better one, but that edge grows slower and slower, so even the best team of the Leaderboard loses a Bo3 to a team from the middle of it now and then.
+                The stats also grow slower, the higher they are: a stat, which is close to its maximum, gets only a part of every boost.
+            </p>
+            <p className={css.info_text}>
+                <b>The off-season.</b> When the first event of a new Season starts, every stat of every team moves a quarter of the way back to the middle, the Leaderboard points of every team move a fifth of the way to the average, and some teams change their rosters:
+                <br />• A few teams from the middle of the Leaderboard get a <b>new signing</b>, which boosts three of their stats.
+                <br />• A team from the top 8 can <b>lose a star player</b>, but only if it hasn&apos;t won a single title in the whole last Season. Even then, it happens only now and then, and never to more than one team per off-season.
+                <br />• A team from the lower half of the Leaderboard can <b>rebuild its whole roster</b>, but only if it hasn&apos;t made it into the top 8 of any tournament in the last two Seasons. This is rare too, and only one team per off-season can do it.
+                <br />All of these moves are listed on the Season screen, right below the events, with every stat, which changed, and how long the team has been waiting.
+                This is how the off-season before Season 4 looks with my story: Team Cyan, 5th, hadn&apos;t won a title in Seasons 2 and 3 and lost a star player, Team Spring rebuilt its roster after two Seasons without a top 8, and four teams got a new signing:
+            </p>
+            <SeasonShot n={15} alt="The off-season before Season 4 on the Season screen: Team Cyan lost a star player, Team Copper, Team Mint, Team Apricot and Team Denim got new signings and Team Spring rebuilt its roster" width="34vw" />
+            <p className={css.info_text}>
+                <b>Fatigue.</b> Every tournament tires its teams out, and the deeper a team goes, the more tired it gets (a smaller tournament tires less than a big one). A tired team plays a little worse.
+                The fatigue goes down a bit with every next tournament and a lot, when a Season ends. The stats panel of a team shows "Tired" or "Exhausted" with its fatigue, as soon as it matters.
+                Right before the Official #3, Team Blue had gone deep in most of the big events of Season 3, so it went into the finale exhausted:
+            </p>
+            <SeasonShot n={16} alt="The Leaderboard after Premier World Final #1 with the stats of Team Blue: Exhausted, fatigue 92" width="26vw" />
+            <p className={css.info_text}>
+                <b>Taking a break.</b> Teams from the top 8 of the Leaderboard, which are exhausted, skip the Faceoff Elo Clash, the Compass Crown, the Fortune Cup and Clutch Island (at most three of them per tournament), just like the top 4 always take a break from the Stormdraft World Championship.
+                The next teams of the Leaderboard take their spots. It is decided with the invites, so the preview of the event already shows them in "Taking a break", and a message tells you about it, when the tournament starts.
+            </p>
+        </section>
+        <section>
+            <div id="seasons-parallel" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>Two tournaments at the same time</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                When a Season is drawn, there is a <b>35%</b> chance, that one of its slots gets a second tournament, which is played <b>at the same time</b> in its own city. It never happens more than once per Season, and only with two tournaments of the same kind:
+                <br />• two of the smaller Tier 1 tournaments: the Faceoff Elo Clash, the Compass Crown, the Fortune Cup and Clutch Island
+                <br />• or two of the big ones from the third big slot: the Stormdraft Clash, the Northlight Masters and the Lotus Asia Championship
+                <br />If both are possible, each kind has the same chance. Its card on the Season screen shows the second tournament under "At the same time".
+                These pictures show how it would look, if Season 4 had opened with the Faceoff Elo Clash in Amsterdam and Clutch Island in Riga at the same time:
+            </p>
+            <SeasonShot n={10} alt="The card of Event 1 on the Season screen: Faceoff Elo Clash #1 in Amsterdam and, at the same time, Clutch Island #1 in Riga" width="16vw" />
+            <p className={css.info_text}>
+                The teams can&apos;t fly to both, so the top of the Leaderboard splits up: the 1st place goes to the first tournament, the 2nd and 3rd to the second one, the 4th and 5th to the first one again, and so on, until both are full.
+                That way, the best teams don&apos;t meet each other there, and the slot has two winners. The preview of the slot lists the teams of both tournaments, and the Hall of Fame has a card for each of them:
+            </p>
+            <SeasonShot n={11} alt="The preview of Event 1: 16 teams in the Elo Stage of the Faceoff Elo Clash and 12 teams on Clutch Island, split from the Leaderboard" />
+            <SeasonShot n={12} alt="The Hall of Fame cards of Clutch Island #1 with Team Honey and Team Green and Faceoff Elo Clash #1 with Team Blue and Team Indigo" width="22vw" />
+            <p className={css.info_text}>
+                Like the Official and Official Skylines, both are on the same page with a switch on top: one is played, while the other one waits, and the switch lets you look at the other one at any time.
+                The first tournament plays its first stage, then the second one plays its first stage, then the Playoffs of the first one follow and then those of the second one.
+                The Stormdraft Clash has no separate Playoffs, so its first part is everything up to the Upper Semifinals, and the Lotus Asia Championship plays both the Lotus Challenger and its Group Stage, before it hands over.
+                Each one has its own Pick&apos;em challenge, its own Winners&apos; screen and its own card in the Hall of Fame, and the slot is done, when both are finished.
+                The city in the corner always belongs to the tournament, which is open right now:
+            </p>
+            <SeasonShot n={13} alt="Faceoff Elo Clash #1 in Amsterdam before Round 1 of the Elo Stage, with the switch to Clutch Island #1 on top" />
+            <p className={css.info_text}>
+                After the Elo Stage, Clutch Island takes over, and the Playoffs of the Faceoff Elo Clash wait, until Clutch Island has finished its first stage:
+            </p>
+            <SeasonShot n={14} alt="The paused Playoffs of Faceoff Elo Clash #1, while Clutch Island #1 plays its first stage" />
+        </section>
+    </>
+);
+
+const PREMIER_IMAGES = import.meta.glob("../../../assets/images/premier-*.png", { eager: true, import: "default" });
+const premierImg = (n) => PREMIER_IMAGES[`../../../assets/images/premier-${String(n).padStart(2, "0")}.png`];
+
+const PremierShot = ({ n, ...props }) => <PemShot src={premierImg(n)} {...props} />;
+
+const MASTERS_IMAGES = import.meta.glob("../../../assets/images/masters-*.png", { eager: true, import: "default" });
+const mastersImg = (n) => MASTERS_IMAGES[`../../../assets/images/masters-${String(n).padStart(2, "0")}.png`];
+
+const MastersShot = ({ n, ...props }) => <PemShot src={mastersImg(n)} {...props} />;
+
+const MastersSubPage = ({ scrollToAnchor }) => (
+    <>
+        <section>
+            <div id="masters-overview" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>The twins of the PEM tournaments</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                The PEM Big Tournament and the PEM Small Tournament aren&apos;t played in every Season anymore: each of them has a <b>twin</b>, and the two of them take turns from Season to Season.
+                <br />• <b>Fivefold Masters</b> is the twin of the{" "}
+                <InfoLink onClick={scrollToAnchor("big-overview", "pem-big")} href="?page=pem-big#big-overview">PEM Big Tournament</InfoLink>, run by Fivefold Games, the company which made this simulator. It is played in Budapest, Seoul, Berlin, Toronto or Madrid.
+                <br />• <b>Nightfall Masters</b> is the twin of the{" "}
+                <InfoLink onClick={scrollToAnchor("pem-overview", "pem-small")} href="?page=pem-small#pem-overview">PEM Small Tournament</InfoLink>, run by Nightfall, the organizer of big LAN nights. It is played in Jönköping, Malmö, Valencia, Marseille or Dallas.
+            </p>
+            <p className={css.info_text}>
+                A twin takes the place of its PEM tournament in a Season and is worth exactly as much: the same Leaderboard points for its trophy, the same 🥈 and 🥉 for 2nd and 3rd place, and its winner gets the same spot in the{" "}
+                <InfoLink onClick={scrollToAnchor("premier-world", "premier")} href="?page=premier#premier-world">Premier World Final</InfoLink>, which the PEM tournament&apos;s winner would get.
+                A twin has the same teams as its PEM tournament (the same Qualifier and the same Tier 2 tournament before the main event), only its brackets look different. The Season screen and the Next up card show, which of the two is played in the current Season:
+            </p>
+            <MastersShot n={1} alt="The Next up card with the Fivefold Masters #1 in Seoul as Event 1 of Season 4" width="26.3vw" />
+        </section>
+        <section>
+            <div id="masters-fivefold" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>Fivefold Masters</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                The Fivefold Masters starts just like the PEM Big Tournament: the <b>Fivefold Masters Qualifier</b>, the <b>Elite Competition League</b> and <b>Stage I</b> with two groups of 4 teams.
+                But after Stage I, the 4 qualifiers and places 1-12 of the Leaderboard don&apos;t play another Group Stage with Playoffs: all 16 teams meet in one big <b>Main Bracket</b>, a Double Elimination bracket, where the Upper Final winner and the Consolidation Final winner play the Grand Final:
+            </p>
+            <MastersShot n={2} alt="The Main Bracket of Fivefold Masters #1 in Seoul in the middle of the Opening Round" />
+            <p className={css.info_text}>
+                The longer the bracket goes, the longer the matches get: <br />
+                • <b>Bo3</b>: the Opening Round, the Upper Quarterfinals and Lower Rounds 1-3 <br />
+                • <b>Bo5</b>: the Upper Semifinals and the Lower Semifinals <br />
+                • <b>Bo7</b>: the Upper Final, the Lower Final and the Consolidation Final <br />
+                • <b>Bo9</b>: the Grand Final <br />
+                The loser of the Consolidation Final gets 3rd place, the loser of the Lower Final 4th place.
+            </p>
+            <p className={css.info_text}>
+                Since Fivefold made the Official #1, the Fivefold Masters is played in Fivefold&apos;s own HUD: the HUD of the Official #1, with the Fivefold Masters trophy in the middle:
+            </p>
+            <MastersShot n={3} alt="A match of the Main Bracket of Fivefold Masters #1 in the HUD of the Official #1" />
+            <MastersShot n={4} alt="The Winners' Screen of Fivefold Masters #1 with Team Blue as the winner" />
+            <MastersShot n={5} alt="The finished Main Bracket of Fivefold Masters #1" />
+        </section>
+        <section>
+            <div id="masters-nightfall" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>Nightfall Masters</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                The Nightfall Masters starts like the PEM Small Tournament with the <b>Nightfall Masters Qualifier</b> and the <b>Champions Series Tour</b>.
+                Then places 1-12 of the Leaderboard and the 4 qualifiers are drawn into <b>Groups A-D</b> of 4 teams, one team of every Pot of 4 in every Group:
+            </p>
+            <MastersShot n={6} alt="Group A of the Group Stage of Nightfall Masters #1 in Jönköping" />
+            <p className={css.info_text}>
+                Every Group is a small Double Elimination bracket, all its matches are Bo3: <br />
+                • <b>Opening Matches</b>: the winners go to the Winners&apos; Match, the losers to the Elimination Match <br />
+                • <b>Winners&apos; Match</b>: its winner wins the Group, its loser goes to the Decider Match <br />
+                • <b>Elimination Match</b>: its loser is out, its winner goes to the Decider Match <br />
+                • <b>Decider Match</b>: its winner finishes 2nd in the Group, its loser is out
+            </p>
+            <p className={css.info_text}>
+                Nightfall brings a HUD of its own: a wide night sky above a horizon. An arc of small dots goes over the sky from one score to the other, and the moon travels along it round by round, while it waxes, until it is full. When a team wins a round, a shooting star flies to its score and lights it up. The sets are small constellations, where every won set lights up one more star, and in the Overtime, the night slowly turns into dawn:
+            </p>
+            <MastersShot n={7} alt="The intro of a Nightfall Masters match under a starry sky with the moon" />
+            <MastersShot n={8} alt="The Nightfall HUD in the middle of a set with the moon on its arc between both scores" />
+            <p className={css.info_text}>
+                When a series ends, the moon fills with the color of the winner, a flash and a ring burst out of it together with a shower of stars, and the tag below turns into the colors of the winner:
+            </p>
+            <MastersShot n={9} alt="The end of a series in the Nightfall HUD, Team Yellow wins the series" />
+            <p className={css.info_text}>
+                The 8 group qualifiers play classic <b>Playoffs</b>: every Group winner meets the 2nd of another Group in the Quarterfinals (Bo3), followed by the Semifinals and the Third Place Decider (Bo5) and the Grand Final (Bo7):
+            </p>
+            <MastersShot n={10} alt="The finished Playoffs of Nightfall Masters #1" />
+            <MastersShot n={11} alt="The Winners' Screen of Nightfall Masters #1" />
+        </section>
+        <section>
+            <div id="masters-rewards" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>The trophies and Hall of Fame</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                Every twin has its own trophy: the <b>Fivefold Masters</b> trophy, an armoured golden cup with five blades and Fivefold&apos;s star, and the <b>Nightfall Masters</b> trophy, a crystal of the night sky inside of a silver moon ring:
+            </p>
+            <MastersShot n={12} alt="The trophies of the Fivefold Masters and the Nightfall Masters" />
+            <p className={css.info_text}>
+                They show up wherever the other trophies do: in the Leaderboard, in the Trophy room, on the Winners&apos; Screen, in the Detailed Match Results and in the Hall of Fame, where the twins get cards and summaries of their own, with their Stage I or Group Stage, the Main Bracket or the Playoffs and the podium.
+            </p>
+        </section>
+    </>
+);
+
+const HIGHS_IMAGES = import.meta.glob("../../../assets/images/highs-*.png", { eager: true, import: "default" });
+const highsImg = (n) => HIGHS_IMAGES[`../../../assets/images/highs-${String(n).padStart(2, "0")}.png`];
+
+const HighsShot = ({ n, ...props }) => <PemShot src={highsImg(n)} {...props} />;
+
+const HighsSubPage = ({ scrollToAnchor }) => (
+    <>
+        <section>
+            <div id="highs-overview" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>The third big slot</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                Every Season has three big Tier 1 slots. Two of them belong to the PEM tournaments and their{" "}
+                <InfoLink onClick={scrollToAnchor("masters-overview", "masters")} href="?page=masters#masters-overview">twins</InfoLink>, and the third one is shared by four tournaments, which take turns:
+                the <InfoLink onClick={scrollToAnchor("pgx-overview", "pgx")} href="?page=pgx#pgx-overview">PGX Grandmasters</InfoLink>, the <b>Stormdraft Clash</b>, the <b>Northlight Masters</b> and the <b>Lotus Asia Championship</b>.
+                When a Season is drawn, one of them gets the slot, and a tournament, which has just been played, sits out at least the next Season.
+                In some Seasons, the Stormdraft Clash, the Northlight Masters or the Lotus Asia Championship gets one of the other two at the same time (see{" "}
+                <InfoLink onClick={scrollToAnchor("seasons-parallel", "seasons")} href="?page=seasons#seasons-parallel">Two tournaments at the same time</InfoLink>).
+            </p>
+            <p className={css.info_text}>
+                All three new ones are run by hosts you may already know, and each of them has its own idea:
+                <br />• <b>Stormdraft Clash</b>, run by Stormdraft: a Double Elimination bracket, where the Upper Bracket winner starts the Grand Final one set up
+                <br />• <b>Northlight Masters</b>, run by Northlight: every team has three lives, and the last four teams alive play the Semifinals
+                <br />• <b>Lotus Asia Championship</b>, run by Lotus: the Lotus Challenger first, then two round-robin Groups and the Playoffs
+                <br />Each of them is worth as much as the PEM Small Tournament: <b>50</b> for the trophy, and the same 🥈 and 🥉 as every Tier 1 tournament for 2nd and 3rd place.
+            </p>
+        </section>
+        <section>
+            <div id="highs-clash" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>Stormdraft Clash</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                The Stormdraft Clash is played by places 1-12 of the Leaderboard in one <b>Double Elimination</b> bracket. Places 1-4 skip the Opening Round and wait in the Upper Quarterfinals,
+                places 5-12 play the Opening Round, and its losers drop to Lower Round 1. It is played in Denver, Vancouver, Zürich, Innsbruck or Salt Lake City:
+            </p>
+            <HighsShot n={1} alt="The bracket of Stormdraft Clash #1 in Denver before the Opening Round" />
+            <p className={css.info_text}>
+                • <b>Bo3</b>: the Opening Round, the Upper Quarterfinals, Lower Rounds 1-2 and the Upper and Lower Semifinals <br />
+                • <b>Bo5</b>: the Upper Final, the Lower Final and the Consolidation Final <br />
+                • <b>Bo7</b>: the Grand Final <br />
+                The team, which wins the Upper Final, never lost a match, and that is rewarded: it starts the Grand Final <b>one set up</b>. In the Stormdraft HUD, its first set shows <b>Advantage</b> instead of a score:
+            </p>
+            <HighsShot n={2} alt="The Grand Final of Stormdraft Clash #1 in the Stormdraft HUD, Set 1 shows Advantage" />
+            <p className={css.info_text}>
+                The loser of the Consolidation Final gets 3rd place, the loser of the Lower Final 4th place:
+            </p>
+            <HighsShot n={3} alt="The Winners' Screen of Stormdraft Clash #1 with Team Blue as the winner" />
+            <p className={css.info_text}>
+                The "Stage dividers" select of the Leaderboard has a "Stormdraft Clash" option: it shows the top 4, which skip the Opening Round, the places 5-12, which start in it, and everyone below, who isn&apos;t playing.
+            </p>
+        </section>
+        <section>
+            <div id="highs-northlight" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>Northlight Masters</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                The Northlight Masters is played by places 1-16 of the Leaderboard, and every team starts it with <b>three lives</b>. The board at the top shows, how many lives every team has left.
+                It is played in Helsinki, Oslo, Stockholm, Tampere or Tromsø:
+            </p>
+            <HighsShot n={4} alt="The Lives Stage of Northlight Masters #1 before Round 1" />
+            <p className={css.info_text}>
+                Round by round, the teams with the same number of lives play each other, and the loser of every match loses a life. The matches are Bo1, but a team on its <b>last life</b> gets a Bo3, and when it loses that one, it is out.
+                A team only ever plays a team with as many lives as itself, the best one against the worst one. When a group of teams with the same lives is odd, its best team rests for a round, and a team, which is the only one left with the most lives, can never be caught anymore: it is <b>safe</b> and rests until the Semifinals. A round never knocks out so many teams, that fewer than four would be left. Once only <b>four teams are alive</b>, they play the Semifinals (Bo5), the Third Place Decider (Bo5) and the Grand Final (Bo7):
+            </p>
+            <HighsShot n={7} alt="The finished Lives Stage of Northlight Masters #1 with all of its rounds" />
+            <HighsShot n={8} alt="The finished Playoffs of Northlight Masters #1" />
+            <p className={css.info_text}>
+                Northlight brings its own HUD: an iceberg in the water. Both teams and their scores stand above the waterline, where light flows along, and in the middle, a compass turns round by round, with the rest of the iceberg going down into the deep below it. Under the water, every team has its sets and its mini-rounds, and in the Lives Stage, its lives as well. The multipliers stand on two slabs of ice with a compass needle between them, which points at the higher one. The series opening looks like the start list of a ski race, and the Extended Rounds are compared in a results table.
+                When a series of the Lives Stage ends, one of the loser&apos;s life crystals shatters:
+            </p>
+            <HighsShot n={5} alt="The start list in the series opening of a Northlight Masters match" />
+            <HighsShot n={6} alt="The iceberg HUD of Northlight in the middle of a set, with the lives of both teams under the water" />
+            <p className={css.info_text}>
+                The "Stage dividers" select of the Leaderboard has a "Northlight Masters" option, with a divider under the 16 teams, which play it.
+            </p>
+        </section>
+        <section>
+            <div id="highs-lotus" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>Lotus Asia Championship</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                The Lotus Asia Championship starts with the <b>Lotus Challenger</b> (Tier 1.5) for places 15-30 of the Leaderboard: a Single Elimination bracket with Bo3 matches and Bo5 Semifinals. Both Semifinal winners qualify,
+                and as in every Tier 1.5 tournament, they get the Tier 1.5 medal, while the Semifinal losers count as 3rd places. It is played in Shanghai, Shenzhen, Hangzhou, Tokyo or Seoul:
+            </p>
+            <HighsShot n={9} alt="The bracket of Lotus Challenger #1 in Shanghai" />
+            <HighsShot n={10} alt="The 2 qualifiers of Lotus Challenger #1" />
+            <p className={css.info_text}>
+                Then places 1-14 and the 2 qualifiers are drawn into <b>Groups A and B</b> of 8 teams. Every team plays every other team of its Group once (Bo1), and the top 4 of each Group go to the Playoffs.
+                Ties are broken by the head-to-head wins, then by the rounds difference:
+            </p>
+            <HighsShot n={11} alt="The finished Group Stage of Lotus Asia Championship #1" />
+            <p className={css.info_text}>
+                In the Quarterfinals (Bo3), every Group winner meets the 4th of the other Group and every 2nd the 3rd of the other Group. The Semifinals and the Third Place Decider are Bo5, the Grand Final Bo7.
+                All matches are played in the scroll HUD of Lotus, the same one as in Lotus&apos;s Official, only with the trophy of the Lotus Asia Championship (the Lotus Challenger shows the same trophy, as it leads to it):
+            </p>
+            <HighsShot n={12} alt="A Group Stage match of Lotus Asia Championship #1 in the Lotus HUD" />
+            <HighsShot n={13} alt="The finished Playoffs of Lotus Asia Championship #1" />
+            <p className={css.info_text}>
+                The "Stage dividers" select of the Leaderboard has a "Lotus Asia Championship" option: one divider between the teams, which go straight to the Lotus Asia Championship, and the 16 teams of the Lotus Challenger, and one under them.
+            </p>
+        </section>
+        <section>
+            <div id="highs-rewards" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>The trophies and Hall of Fame</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                Each of them has its own trophy: the <b>Stormdraft Clash</b> trophy with snowy peaks, above which a blue and a golden lightning bolt clash, the <b>Northlight Masters</b> trophy, a silver cup with a crown of ice between the northern lights, and the <b>Lotus Asia Championship</b> trophy, a jade lotus in bloom with two golden koi:
+            </p>
+            <HighsShot n={14} alt="The trophies of the Stormdraft Clash, the Northlight Masters and the Lotus Asia Championship" />
+            <p className={css.info_text}>
+                They show up wherever the other trophies do: in the Leaderboard, in the Trophy room, on the Winners&apos; Screen, in the Detailed Match Results and in the Hall of Fame, where every one of them gets its own card and summary
+                (the Lotus Challenger gets one of its own as well, and the glowing teams in the Lotus Asia Championship&apos;s summary lead to it).
+            </p>
+        </section>
+    </>
+);
+
+const LOWS_IMAGES = import.meta.glob("../../../assets/images/lows-*.png", { eager: true, import: "default" });
+const lowsImg = (n) => LOWS_IMAGES[`../../../assets/images/lows-${String(n).padStart(2, "0")}.png`];
+
+const LowsShot = ({ n, ...props }) => <PemShot src={lowsImg(n)} {...props} />;
+
+const LowsSubPage = ({ scrollToAnchor }) => (
+    <>
+        <section>
+            <div id="lows-overview" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>The three smaller slots</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                Every Season also has three smaller Tier 1 slots, and seven tournaments share them:
+                the <InfoLink onClick={scrollToAnchor("pbs-overview", "pbs")} href="?page=pbs#pbs-overview">Premier Bounty Series</InfoLink>, the{" "}
+                <InfoLink onClick={scrollToAnchor("ess-overview", "ess")} href="?page=ess#ess-overview">Elite Star Series</InfoLink>, the{" "}
+                <InfoLink onClick={scrollToAnchor("swc-overview", "swc")} href="?page=swc#swc-overview">Stormdraft World Championship</InfoLink> and the four tournaments of this tab.
+                When a Season is drawn, three of them get a slot, and the three, which were played in the Season before, sit out.
+                In some Seasons, one of the four new ones gets a second one of them at the same time (see{" "}
+                <InfoLink onClick={scrollToAnchor("seasons-parallel", "seasons")} href="?page=seasons#seasons-parallel">Two tournaments at the same time</InfoLink>).
+            </p>
+            <p className={css.info_text}>
+                None of the four new ones has a qualifier: the best teams of the Leaderboard are simply invited, and each tournament has its own idea:
+                <br />• <b>Faceoff Elo Clash</b>, run by Faceoff: every team has its own Elo, and the top 8 go to the Playoffs
+                <br />• <b>Compass Crown</b>, run by Compass: one team is the King, and everyone else challenges it
+                <br />• <b>Fortune Cup</b>, run by Fortuna: a new random draw in every round, and one loser comes back each time
+                <br />• <b>Clutch Island</b>, run by PlayHouse: every day, the last team of each pod leaves the island
+                <br />In all four of them, the Semifinals and the Third Place Decider are <b>Bo5</b> and the Grand Final is <b>Bo7</b>.
+                The trophies of the Faceoff Elo Clash and the Compass Crown are worth <b>45</b>, those of the Fortune Cup and Clutch Island <b>40</b>, and 2nd and 3rd place get the same 🥈 and 🥉 as in every Tier 1 tournament.
+            </p>
+        </section>
+        <section>
+            <div id="lows-elo" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>Faceoff Elo Clash</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                The Faceoff Elo Clash is played by places 1-16 of the Leaderboard in London, Amsterdam, Dublin, Birmingham or Los Angeles. It has its own <b>Elo</b>, which only counts in this tournament:
+                every team starts with 1000 Elo and gets 1 more for every 10 Leaderboard points it has over the lowest team of the tournament, but never more than 100:
+            </p>
+            <LowsShot n={1} alt="The Elo Stage of Faceoff Elo Clash #1 in Dublin before Round 1" />
+            <p className={css.info_text}>
+                In each of the 3 rounds, every team plays a Bo3 against the closest team by Elo, which it hasn&apos;t met yet. The winner takes Elo from the loser:
+                the stronger the beaten team is, the more it takes, and a 2:0 is worth more than a 2:1. After Round 3, the <b>top 8 by Elo</b> go to the Playoffs, and the other 8 are out:
+            </p>
+            <LowsShot n={2} alt="The finished Elo Stage of Faceoff Elo Clash #1 with the top 8 in green" />
+            <p className={css.info_text}>
+                The 1st plays the 8th, the 4th the 5th, the 2nd the 7th and the 3rd the 6th. The Quarterfinals are still Bo3:
+            </p>
+            <LowsShot n={3} alt="The finished Playoffs of Faceoff Elo Clash #1" />
+            <p className={css.info_text}>
+                All matches are played in the own HUD of Faceoff, which looks like a match room. It isn&apos;t the same as the one in Faceoff&apos;s Official:
+            </p>
+            <LowsShot n={4} alt="A match of Faceoff Elo Clash #1 in the Faceoff HUD" />
+            <p className={css.info_text}>
+                The "Stage dividers" select of the Leaderboard has a "Faceoff Elo Clash" option, with a divider under the 16 teams, which play it.
+            </p>
+        </section>
+        <section>
+            <div id="lows-compass" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>Compass Crown</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                The Compass Crown is played by places 1-12 of the Leaderboard in Doha, Riyadh, Muscat, Bahrain or Kuwait City. The 1st of them starts as the <b>King</b>, and the others wait in a queue by their places.
+                One by one, they challenge the King in a Bo3. The winner is the King after it, and the loser goes to the back of the queue. After its <b>second loss</b>, a team is out.
+            </p>
+            <p className={css.info_text}>
+                A King, which wins <b>3 defences in a row</b>, is <b>crowned</b>: it goes straight to the Semifinals and leaves the throne to the next team of the queue. Taking the throne doesn&apos;t count as a defence.
+                The Throne Stage ends, once the crowned teams and the teams, which are still in, are 4 together, or once 4 teams are crowned, so it doesn&apos;t always have the same number of matches. Every King has its own column, and the crowned ones are golden. The pills on top show where every team is, how many matches it has won and how many it has lost:
+            </p>
+            <LowsShot n={5} alt="The finished Throne Stage of Compass Crown #1 with a column for every King" />
+            <p className={css.info_text}>
+                The four teams are seeded by their wins as King, and the 1st plays the 4th in the Semifinals.
+                Compass brings its own HUD: a compass, whose needle always points at the team, which is ahead, with the rounds going around its ring. The King wears its crown and has its defences below, and a team, which has already lost once, is on its <b>last life</b>. All of that updates right when the match ends.
+                Between the sets, a sea chart unfolds, and the Extended Rounds are the stops of a route:
+            </p>
+            <LowsShot n={6} alt="The series opening of a Throne Match with the King and its challenger" />
+            <LowsShot n={7} alt="The compass HUD in the middle of a Throne Match" />
+            <p className={css.info_text}>
+                The "Stage dividers" select of the Leaderboard has a "Compass Crown" option: the 1st place starts as the King, the places 2-12 wait in the queue and everyone below isn&apos;t playing.
+            </p>
+        </section>
+        <section>
+            <div id="lows-fortune" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>Fortune Cup</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                The Fortune Cup is played by places 1-18 of the Leaderboard in Monaco, Las Vegas, Macau, Malta or Lisbon. It has no seeds at all: the matches of every round are <b>drawn completely at random</b>, so the two best teams can meet in the very first one.
+                The Round of 18, the Round of 10 and the Round of 6 are Bo3.
+            </p>
+            <p className={css.info_text}>
+                After each of those rounds, one of the teams, which have just lost, is drawn as the <b>Lucky Loser</b> 🍀 and comes back. That&apos;s how 18 teams become 10, then 6 and then 4.
+                A team can be the Lucky Loser only <b>once</b>, and it never meets the team, which has just beaten it, right in the next round:
+            </p>
+            <LowsShot n={8} alt="The finished Draw Stage of Fortune Cup #1 with the Lucky Loser of every round" />
+            <p className={css.info_text}>
+                Fortuna&apos;s HUD is made of two raffle tickets with a prize wheel between them, which turns in every round, while the bulbs on its rim show how far the set is. The scores are on the stubs, and the mini-rounds are punched into the tickets.
+                When a series ends, the loser&apos;s stub is torn off. The multipliers are drawn as lottery balls, and the higher one is golden:
+            </p>
+            <LowsShot n={9} alt="The series opening of a Fortune Cup match with the prize wheel" />
+            <LowsShot n={10} alt="The ticket HUD of Fortuna in the middle of a set" />
+            <p className={css.info_text}>
+                The "Stage dividers" select of the Leaderboard has a "Fortune Cup" option, with a divider under the 18 teams, which play it.
+            </p>
+        </section>
+        <section>
+            <div id="lows-island" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>Clutch Island</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                Clutch Island is played by places 1-12 of the Leaderboard in Kyiv, Riga, Tallinn, Vilnius or Warsaw. It lasts three <b>days</b> before the Semifinals.
+                Every day, the teams are split into pods, and everyone in a pod plays everyone else once (Bo1). At the end of the day, the <b>last team of every pod</b> leaves the island:
+                <br />• <b>Day 1</b>: 12 teams in 3 pods of 4
+                <br />• <b>Day 2</b>: 9 teams in 3 pods of 3
+                <br />• <b>Day 3</b>: 6 teams in 2 pods of 3, and 4 teams are left
+                <br />Ties are broken by the head-to-head wins, then by the rounds difference of the day, then by the record of all days. The pods of Days 2 and 3 are built by that record as well.
+                <br />The pills on top show the record of every team over all days so far, its round difference and the day, on which it left the island. In the Hall of Fame, every day shows them the way they were at the end of that day:
+            </p>
+            <LowsShot n={11} alt="Day 1 of Clutch Island #1 with its three pods" />
+            <p className={css.info_text}>
+                The last four teams are seeded by their record, and it helps them one more time. In the Semifinals, the team with the better record starts the <b>first round of every set one mini-round up</b>. Its board has a <b>+1</b> on it:
+            </p>
+            <LowsShot n={12} alt="A Semifinal of Clutch Island #1, where the team with the better record starts one mini-round up" />
+            <p className={css.info_text}>
+                In PlayHouse&apos;s HUD, both teams ride surfboards on the waves, the sun between them rises through the set, and the mini-rounds are bubbles in the water. In an Overtime, the sky turns into a sunset.
+                From a streak of <b>5 rounds</b>, a wave rises behind the team&apos;s board, and every further round in a row adds another one, up to five.
+                When a set ends, a big wave washes over the whole HUD, and at the end of a series, the loser&apos;s board sinks. The Extended Rounds are hidden in shells:
+            </p>
+            <LowsShot n={13} alt="The series opening of a Clutch Island match with two surfboards on the beach" />
+            <p className={css.info_text}>
+                The "Stage dividers" select of the Leaderboard has a "Clutch Island" option, with a divider under the 12 teams, which play it.
+            </p>
+        </section>
+        <section>
+            <div id="lows-rewards" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>The trophies and Hall of Fame</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                Each of them has its own trophy: the <b>Faceoff Elo Clash</b> trophy is a winged cup, which is split between two rivals, one half made of bright steel and the other one of black metal, with an orange crystal in the middle. The <b>Compass Crown</b> trophy is a globe inside of a compass, whose crown points to the north. The <b>Fortune Cup</b> trophy is a golden cup with a prize wheel on it and a four-leaf clover on its lid, and the <b>Clutch Island</b> trophy is a golden surfboard between the waves, with a palm island in front of the sunset:
+            </p>
+            <LowsShot n={14} alt="The trophies of the Faceoff Elo Clash, the Compass Crown, the Fortune Cup and Clutch Island" />
+            <p className={css.info_text}>
+                They show up wherever the other trophies do: in the Leaderboard, in the Trophy room, on the Winners&apos; Screen, in the Detailed Match Results and in the Hall of Fame, where every one of them gets its own card and summary.
+            </p>
+        </section>
+    </>
+);
+
+const PremierSubPage = ({ scrollToAnchor }) => (
+    <>
+        <section>
+            <div id="premier-overview" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>A circuit through the Season</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                Every odd Season (Season 1, Season 3 and so on, only my own Season 1 is older than the circuit) has no Esports World Cup, but the <b>Premier circuit</b>: four tournaments, spread over the whole Season, and every one of them leads to the next one: <br />
+                • <b>Premier Season Groups</b> (Qualifier): between the 3rd and the 4th event <br />
+                • <b>Premier Season Showdown</b> (Tier 1.5): between the 4th and the 5th event <br />
+                • <b>Premier Season Final</b> (Tier 1): an event of its own, after the 5th or the 6th event <br />
+                • <b>Premier World Final</b> (Tier 1): the last event before the Official
+            </p>
+            <p className={css.info_text}>
+                The Groups and the Showdown are played between two events, so they are "stages" and don&apos;t count as events of their own, while the Season Final and the World Final do. That&apos;s why such a Season has 10 events.
+                The Season screen shows the stages with a range instead of a number, like <b>3–4</b>. My Season 3, which began after the PEM Official #2 had closed my Season 2, was a Season like that. Its first three events were the Elite Star Series #2, the PEM Small Tournament #2 and the Stormdraft World Championship #2:
+            </p>
+            <PremierShot n={1} alt="The Season screen of Season 3 with the Premier Season Groups between Events 3 and 4 and the Premier Season Showdown between Events 4 and 5" />
+            <PremierShot n={2} alt="The rest of the Season screen of Season 3: the Premier Season Final as Event 7 and the Premier World Final as Event 9 before the Official" />
+            <p className={css.info_text}>
+                (Seasons, which had already been built before the Premier circuit existed, got its tournaments added to their events, which weren&apos;t played yet.)
+            </p>
+            <p className={css.info_text}>
+                The Groups are played in Copenhagen, the Season Final in Copenhagen, London or Lisbon and the World Final in Abu Dhabi or Singapore. The Showdown is played online, so it has no host city.
+                All four tournaments share the same number, so my first ones were the <b>Premier Season Groups #1</b>, the <b>Premier Season Showdown #1</b>, the <b>Premier Season Final #1</b> and the <b>Premier World Final #1</b>.
+            </p>
+            <p className={css.info_text}>
+                How a match itself is played, you can see in{" "}
+                <InfoLink onClick={scrollToAnchor("start-match", "official")} href="?page=official#start-match">How to start a match?</InfoLink>{" "}
+                of the Official tab. Every Premier tournament has the same HUD as the{" "}
+                <InfoLink onClick={scrollToAnchor("pbs-overview", "pbs")} href="?page=pbs#pbs-overview">Premier Bounty Series</InfoLink>, with the name and the number of the tournament, only without the Bounty coins, since there are no bounties here.
+            </p>
+        </section>
+        <section>
+            <div id="premier-groups" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>Premier Season Groups</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                After the Stormdraft World Championship #2, the "Next up" card showed the <b>Premier Season Groups #1</b>, "Between Events 3 and 4":
+            </p>
+            <PremierShot n={3} alt="The start page with the Premier Season Groups #1 between Events 3 and 4 as the next event" />
+            <p className={css.info_text}>
+                The top 16 teams of the Leaderboard are drawn into <b>Groups A-D</b> of 4 teams, one team of every Pot of 4 in every Group. After the host reveal of Copenhagen, the Groups start:
+            </p>
+            <PremierShot n={4} alt="The host reveal of the Premier Season Groups #1 in Copenhagen" />
+            <p className={css.info_text}>
+                Every Group is a Double Elimination bracket of its own: <br />
+                • <b>Opening Round</b>: 2 matches, the winners go to the Upper Final and the losers to the Lower Final <br />
+                • <b>Upper Final</b>: its winner goes straight to the Group Final, its loser to the Consolidation Final <br />
+                • <b>Lower Final</b>: its loser is out, its winner goes to the Consolidation Final <br />
+                • <b>Consolidation Final</b>: its winner goes to the Group Final, its loser is out <br />
+                • <b>Group Final</b>: its winner qualifies to the Premier Season Final, its loser goes to the Qualification Matches <br />
+                Every match, which sends a team to the Season Final, is a Bo5 (the Group Finals and the Qualification Matches), all the others are Bo3.
+            </p>
+            <PremierShot n={6} alt="The match modal of the first Opening Round of Group A" />
+            <PremierShot n={7} alt="The intro of a Premier Season Groups match" />
+            <PremierShot n={8} alt="The HUD of a Premier Season Groups match, without a trophy" />
+            <p className={css.info_text}>
+                The Groups and the Showdown don&apos;t have a trophy, so their HUD doesn&apos;t show one either. Here is the finished Group A, where Team Green won the Group Final 3-1 against Team Silver:
+            </p>
+            <PremierShot n={9} alt="The finished Group A of the Premier Season Groups #1" />
+            <p className={css.info_text}>
+                Once all four Groups are over, the four runners-up play the two <b>Qualification Matches</b>: the runners-up of Groups A and B and the runners-up of Groups C and D. Their winners take the last two spots in the Season Final:
+            </p>
+            <PremierShot n={10} alt="The Qualification Matches of the Premier Season Groups #1" />
+            <PremierShot n={11} alt="The 6 qualifiers of the Premier Season Groups #1" />
+            <p className={css.info_text}>
+                Team Green, Team Yellow, Team Blue and Team Indigo won their Group Finals, Team Silver and Team Black their Qualification Matches. I won this Pick&apos;em challenge with 74 out of 53 needed Pick&apos;em points.
+                The other 10 teams didn&apos;t go home, though: they drop to the Premier Season Showdown.
+            </p>
+            <p className={css.info_text}>
+                The "Stage dividers" select of the Leaderboard has a "Premier Season Groups & Showdown" option: one divider between the 16 teams of the Groups and the 6 teams, which start in the Showdown, and one under them.
+            </p>
+        </section>
+        <section>
+            <div id="premier-showdown" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>Premier Season Showdown</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                After the Global Pro League #2, the <b>Premier Season Showdown #1</b> came "Between Events 4 and 5". It is the second chance of the circuit: the 10 teams, which dropped out of the Groups, and the places 17-22 of the Leaderboard:
+            </p>
+            <PremierShot n={13} alt="The Tournament Intro Screen of the Premier Season Showdown #1 with the teams from the Groups and the invited teams" />
+            <p className={css.info_text}>
+                All 16 teams play one Single Elimination bracket, seeded by the Leaderboard (the best team against the 16th, and so on): the Round of 16, the Quarterfinals and the Semifinals are all Bo3. There is no final: both Semifinal winners qualify to the Season Final.
+            </p>
+            <PremierShot n={14} alt="The bracket of the Premier Season Showdown #1 before the first match" />
+            <PremierShot n={15} alt="The HUD of a Premier Season Showdown match" />
+            <p className={css.info_text}>
+                Team Honey and Team Blush made it. Since the Showdown is a Tier 1.5 tournament, both of them get a Tier 1.5 medal, and both Semifinal losers get a bronze one:
+            </p>
+            <PremierShot n={16} alt="The 2 qualifiers of the Premier Season Showdown #1 with their Tier 1.5 medals" />
+            <PremierShot n={17} alt="The finished bracket of the Premier Season Showdown #1" />
+            <p className={css.info_text}>
+                This Pick&apos;em challenge was won as well, 36 out of 20 needed Pick&apos;em points.
+            </p>
+        </section>
+        <section>
+            <div id="premier-final" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>Premier Season Final</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                Two events later, after the PEM Big Tournament #2 and the Premier Bounty Series Season 2, the 8 qualified teams met in Copenhagen in the <b>Premier Season Final #1</b>, the 7th event of my Season 3.
+                It is a Tier 1 tournament, valued like the PEM Small Tournament:
+            </p>
+            <PremierShot n={18} alt="The host reveal of the Premier Season Final #1 in Copenhagen" />
+            <PremierShot n={19} alt="The Tournament Intro Screen of the Premier Season Final #1 with the teams from the Groups and from the Showdown" />
+            <p className={css.info_text}>
+                The 8 teams are drawn into Group A and Group B of 4 teams. A Group is short: <br />
+                • <b>Opening Round</b>: 2 matches, the winners go to the Upper Final and the losers to the Lower Final <br />
+                • <b>Upper Final</b>: its winner goes straight to the Semifinals, its loser to the Quarterfinals <br />
+                • <b>Lower Final</b>: its winner goes to the Quarterfinals as well, its loser is out <br />
+                All Group matches are Bo3.
+            </p>
+            <PremierShot n={20} alt="Group A of the Premier Season Final #1 before the first match" />
+            <PremierShot n={21} alt="The HUD of a Premier Season Final match with the Premier Season trophy" />
+            <p className={css.info_text}>
+                In the Playoffs, the runner-up of one Group plays the 3rd one of the other Group in the <b>Quarterfinals</b>, and their winners meet the Group winners in the <b>Semifinals</b>. The Quarterfinals, the Semifinals and the Third Place Decider are Bo5, the Grand Final is Bo7:
+            </p>
+            <PremierShot n={22} alt="The Playoffs of the Premier Season Final #1 before the Quarterfinals" />
+            <p className={css.info_text}>
+                Team Blue swept Team Green 4-0 in the Grand Final, and Team Honey, which came all the way from the Showdown, took the Third Place. The champion gets the silver <b>Premier Season trophy</b>:
+            </p>
+            <PremierShot n={23} alt="The Winners' screen of the Premier Season Final #1 with the Premier Season trophy" />
+            <PremierShot n={24} alt="The finished Playoffs of the Premier Season Final #1" />
+            <p className={css.info_text}>
+                I won this Pick&apos;em challenge too, 38 out of 33 needed Pick&apos;em points.
+            </p>
+        </section>
+        <section>
+            <div id="premier-world" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>Premier World Final</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                After the PGX Grandmasters #2, the 9th event of my Season 3 was the <b>Premier World Final #1</b> in Abu Dhabi, the biggest Premier tournament. It is a Tier 1 tournament, valued a little below the Esports World Cup.
+                It invites the Season&apos;s winners of the <b>Premier Season Final</b>, the <b>PEM Big Tournament</b> and the <b>PEM Small Tournament</b>, and the highest places of the Leaderboard fill the rest of its 8 spots.
+                A team, which won more than one of them, takes only one spot, and the free spots go to the Leaderboard as well.
+            </p>
+            <PremierShot n={25} alt="The host reveal of the Premier World Final #1 in Abu Dhabi" />
+            <p className={css.info_text}>
+                Team Blue had won all three of them in my Season 3, so it was the only Season winner, and 7 teams came from the Leaderboard:
+            </p>
+            <PremierShot n={26} alt="The Tournament Intro Screen of the Premier World Final #1 with Team Blue as the only Season winner" />
+            <p className={css.info_text}>
+                The format is the one of the Season Final, only the Playoffs are longer: the Groups are Bo3, the Quarterfinals Bo5, the Semifinals and the Third Place Decider Bo7 and the Grand Final Bo9. Its HUD shows the golden World Final trophy:
+            </p>
+            <PremierShot n={27} alt="Group A of the Premier World Final #1 before the first match" />
+            <PremierShot n={28} alt="The HUD of a Premier World Final match with the Premier World trophy" />
+            <PremierShot n={29} alt="The Playoffs of the Premier World Final #1 before the Quarterfinals" />
+            <p className={css.info_text}>
+                And it was Team Blue again: 5-1 against Team Green in the Bo9 Grand Final, while Team Honey took the Third Place once more. The champion gets the golden <b>Premier World trophy</b>:
+            </p>
+            <PremierShot n={30} alt="The Winners' screen of the Premier World Final #1 with the Premier World trophy" />
+            <PremierShot n={31} alt="The finished Playoffs of the Premier World Final #1" />
+            <p className={css.info_text}>
+                This time, I lost the Pick&apos;em challenge, 34 out of 37 needed Pick&apos;em points. After it, only the PGX Official #3 was left to close my Season 3.
+            </p>
+        </section>
+        <section>
+            <div id="premier-rewards" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>The triangle trophies and Hall of Fame</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                Both trophies get their own icon in the Leaderboard: the golden Premier World trophy is valued right after the Esports World Cup, the silver Premier Season trophy like the silver PEM trophy. Their 2nd and 3rd places count into the <PlaceMedal place={2} size="1.15em" /> and <PlaceMedal place={3} size="1.15em" /> totals, same as with every other Tier 1 tournament:
+            </p>
+            <PremierShot n={32} alt="Leaderboard after the Premier World Final #1 with both Premier trophies of Team Blue" />
+            <p className={css.info_text}>
+                In the Trophy room, they stand on the shelves together with the Premier Bounty Series trophy (see "The Trophy room" in the Official tab):
+            </p>
+            <PremierShot n={33} alt="The Trophy room of Team Blue with the Premier Bounty Series, the Premier Season and the Premier World trophies" />
+            <p className={css.info_text}>
+                Every Premier tournament gets its own card in the Hall of Fame: the World Final and the Season Final with their trophies and their top four, the Showdown with its Tier 1.5 medal, its two qualifiers and its bronze medalists, and the Groups with the Qualifier badge and their six qualifiers:
+            </p>
+            <PremierShot n={34} alt="Hall of Fame with the cards of the Premier World Final #1 and the Premier Season Final #1" />
+            <p className={css.info_text}>
+                The summary of the Groups has all teams, every Group (one at a time, with the Group navigation), the Qualification Matches, the six qualifiers and the 10 teams, which dropped to the Showdown, with a link to it:
+            </p>
+            <PremierShot n={35} alt="Hall of Fame, Premier Season Groups #1: all teams and the Groups" />
+            <PremierShot n={36} alt="Hall of Fame, Premier Season Groups #1: the Qualification Matches and the qualified teams" />
+            <p className={css.info_text}>
+                The summary of the Showdown splits its teams into the ones from the Groups and the invited ones, with a link back to the Groups, and then shows the bracket and its two qualifiers:
+            </p>
+            <PremierShot n={37} alt="Hall of Fame, Premier Season Showdown #1: all teams and the link to the Groups" />
+            <PremierShot n={38} alt="Hall of Fame, Premier Season Showdown #1: the bracket" />
+            <p className={css.info_text}>
+                The summaries of the Season Final and the World Final have all teams with where they came from (with links to the Groups and the Showdown), the Group Stage, all teams to the Playoffs, the Playoffs, the podium with the trophy and the 5th-8th places:
+            </p>
+            <PremierShot n={39} alt="Hall of Fame, Premier Season Final #1: all teams and the links to the Groups and the Showdown" />
+            <PremierShot n={40} alt="Hall of Fame, Premier Season Final #1: the Group Stage and all teams to the Playoffs" />
+            <PremierShot n={41} alt="Hall of Fame, Premier Season Final #1: the Playoffs and the podium" />
+            <PremierShot n={42} alt="Hall of Fame, Premier World Final #1: all teams and the Season winners" />
+            <PremierShot n={43} alt="Hall of Fame, Premier World Final #1: the Group Stage" />
+            <PremierShot n={44} alt="Hall of Fame, Premier World Final #1: the Playoffs and the podium" />
+            <p className={css.info_text}>
+                The circuit brings 8 achievements of its own (see{" "}
+                <InfoLink onClick={scrollToAnchor("levels-explained", "official")} href="?page=official#levels-explained">Levels, XP, Tasks and Achievements</InfoLink>):
+                one for every Premier tournament in Circuits, "Premier Season" in Seasons for every whole Season with the circuit, and three stories: a team from the Showdown winning the Season Final, the Season Final winner winning the World Final as well (Team Blue did that one for me), and an invited team winning the World Final.
             </p>
         </section>
     </>
@@ -4254,6 +5356,12 @@ const INFO_SUB_PAGES = [
         Content: OfficialSubPage,
     },
     {
+        id: "seasons",
+        label: <>Seasons</>,
+        sections: SEASONS_SECTIONS,
+        Content: SeasonsSubPage,
+    },
+    {
         id: "pem-small",
         label: <>PEM Small Tournament Qualifier /<br />Champions Series Tour /<br />PEM Small Tournament</>,
         sections: PEM_SMALL_SECTIONS,
@@ -4264,6 +5372,24 @@ const INFO_SUB_PAGES = [
         label: <>PEM Big Tournament Qualifier /<br />Elite Competition League /<br />PEM Big Tournament</>,
         sections: PEM_BIG_SECTIONS,
         Content: PemBigSubPage,
+    },
+    {
+        id: "masters",
+        label: <>Fivefold Masters /<br />Nightfall Masters</>,
+        sections: MASTERS_SECTIONS,
+        Content: MastersSubPage,
+    },
+    {
+        id: "highs",
+        label: <>Stormdraft Clash /<br />Northlight Masters /<br />Lotus Asia Championship</>,
+        sections: HIGHS_SECTIONS,
+        Content: HighsSubPage,
+    },
+    {
+        id: "lows",
+        label: <>Faceoff Elo Clash /<br />Compass Crown /<br />Fortune Cup /<br />Clutch Island</>,
+        sections: LOWS_SECTIONS,
+        Content: LowsSubPage,
     },
     {
         id: "gpl",
@@ -4300,6 +5426,12 @@ const INFO_SUB_PAGES = [
         label: <>Esports World Cup Open Qualifier /<br />Esports World Cup</>,
         sections: EWC_SECTIONS,
         Content: EwcSubPage,
+    },
+    {
+        id: "premier",
+        label: <>Premier Season Groups /<br />Premier Season Showdown /<br />Premier Season Final /<br />Premier World Final</>,
+        sections: PREMIER_SECTIONS,
+        Content: PremierSubPage,
     },
 ];
 
@@ -4892,6 +6024,7 @@ const SpecialModeInfoPage = () => {
                 <SubPageContent key={activeSubPage.id} scrollToAnchor={scrollToAnchor} />
                 <div style={{ marginTop: '24px' }} className={css.divider} />
                 <p style={{ fontWeight: '700' }} className={css.info_text}>Hope, it helps those who don't understand how to play without any explanations. 😜</p>
+                <RainbowClue />
             </div>
         </>
     );

@@ -3,32 +3,53 @@ import { createPortal } from "react-dom";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
 import { FaXmark, FaMagnifyingGlassPlus, FaMagnifyingGlassMinus, FaArrowsRotate, FaArrowRight, FaKey } from "react-icons/fa6";
-import { PemGoldTrophy, PemSilverTrophy, GplTrophy, PbsTrophy, PgxTrophy, EssTrophy, SwcTrophy, EwcTrophy, Tier15Medal, OfficialTrophy, PlaceMedal } from "./Trophies.jsx";
+import { PemGoldTrophy, PemSilverTrophy, FivefoldTrophy, NightfallTrophy, ClashTrophy, NorthlightTrophy, LotusAcTrophy, GplTrophy, PbsTrophy, PgxTrophy, EssTrophy, SwcTrophy, EwcTrophy, Tier15Medal, OfficialTrophy, OfficialHostTrophy, PlaceMedal, PremierSeasonTrophy, PremierWorldTrophy } from "./Trophies.jsx";
+import { LOW_EVENT_TROPHIES } from "../logic/placings.jsx";
 import { recordTitle } from "../logic/trophyCase.js";
+import { officialHostOf } from "../logic/officialHosts.js";
+import { medalVariantOf } from "../logic/placeMedals.js";
 import { hostOfRecord } from "../logic/hostCities.js";
 import { TROPHY_WEIGHTS } from "../logic/teamData.js";
 import { getAnniversaryTheme } from "../logic/winnersAndPickem.js";
 import { HostBadge } from "../worldMap/HostCity.jsx";
 import { TournamentNumberText } from "./TournamentNumberText.jsx";
 import css from "./TrophyRoom.module.css";
+import { PhantomCarving, PhantomRoomTrophy } from "../phantom/PhantomRoom.jsx";
+import { getProgress, progressHoldQueue } from "../progress/progressStore.js";
 
-const RoomOfficialTrophy = ({ size }) => <OfficialTrophy size={size} color="#2e2f42" style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 10px rgba(255, 236, 200, 0.35))" }} />;
+const ROOM_HOST_GLOW = { filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 10px rgba(255, 236, 200, 0.3))" };
+
+const RoomOfficialTrophy = ({ size, number }) => {
+    const edition = number == null ? null : officialHostOf(number);
+    if (edition && !edition.creator) return <OfficialHostTrophy host={edition.host.id} size={size} style={ROOM_HOST_GLOW} />;
+    return <OriginalTrophy size={size} />;
+};
+
+const OriginalTrophy = ({ size }) => <OfficialTrophy size={size} color="#2e2f42" style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 10px rgba(255, 236, 200, 0.35))" }} />;
 
 const medalOf = (place) => {
-    const Medal = ({ size }) => <PlaceMedal place={place} size={size} />;
+    const Medal = ({ size, record }) => <PlaceMedal place={place} size={size} variant={medalVariantOf(record)} />;
     return Medal;
 };
 
 const TROPHY_KEYS = [
     { key: "wins", label: "Official", Icon: RoomOfficialTrophy },
     { key: "ewcWins", label: "Esports World Cup", Icon: EwcTrophy },
+    { key: "pmWorldWins", label: "Premier World Final", Icon: PremierWorldTrophy },
     { key: "pemBigWins", label: "PEM Big Tournament", Icon: PemGoldTrophy },
+    { key: "fivefoldWins", label: "Fivefold Masters", Icon: FivefoldTrophy },
     { key: "gplWins", label: "Global Pro League", Icon: GplTrophy },
     { key: "pbsWins", label: "Premier Bounty Series", Icon: PbsTrophy },
     { key: "tier1Wins", label: "PEM Small Tournament", Icon: PemSilverTrophy },
+    { key: "nightfallWins", label: "Nightfall Masters", Icon: NightfallTrophy },
+    { key: "clashWins", label: "Stormdraft Clash", Icon: ClashTrophy },
+    { key: "northlightWins", label: "Northlight Masters", Icon: NorthlightTrophy },
+    { key: "lotusWins", label: "Lotus Asia Championship", Icon: LotusAcTrophy },
+    { key: "pmsFinalWins", label: "Premier Season Final", Icon: PremierSeasonTrophy },
     { key: "pgxWins", label: "PGX Grandmasters", Icon: PgxTrophy },
     { key: "essWins", label: "Elite Star Series", Icon: EssTrophy },
     { key: "swcWins", label: "Stormdraft World Championship", Icon: SwcTrophy },
+    ...LOW_EVENT_TROPHIES,
 ];
 
 const MEDAL_KEYS = [
@@ -102,7 +123,7 @@ const matchesFocus = (item, focus) => {
 const ItemIcon = ({ item, size, highlightShard = null }) => {
     const { Icon } = item.def;
     if (item.ewc) return <EwcTrophy size={size} keyColor={item.ewc.keyColor} shardColors={item.ewc.shardColors} motto={size >= 150 ? item.ewc.motto : undefined} highlightShard={highlightShard} />;
-    return <Icon size={size} />;
+    return <Icon size={size} number={item.record?.number} record={item.record} />;
 };
 
 const PanZoom = ({ children }) => {
@@ -342,6 +363,8 @@ export function TrophyRoom({ team, placings, cases, ewcTrophies, focus = null, o
     const medals = useMemo(() => buildItems(MEDAL_KEYS, placings, cases, ewcTrophies, "medal").sort((a, b) => a.place - b.place || a.time - b.time), [placings, cases, ewcTrophies]);
     const featured = useMemo(() => {
         if (!trophies.length) return null;
+        const original = trophies.find((item) => item.key === "wins" && officialHostOf(item.record?.number).creator && item.record);
+        if (original) return original;
         const top = Math.max(...trophies.map((item) => item.weight));
         const best = trophies.filter((item) => item.weight === top);
         const anniversaries = best.filter((item) => getAnniversaryTheme(Number(item.record?.number) || 0));
@@ -353,7 +376,7 @@ export function TrophyRoom({ team, placings, cases, ewcTrophies, focus = null, o
 
     useEffect(() => {
         const onKey = (e) => {
-            if (e.key !== "Escape") return;
+            if (e.key !== "Escape" || getProgress().ui.arena) return;
             e.preventDefault();
             e.stopImmediatePropagation();
             if (inspect) setInspect(null);
@@ -362,6 +385,11 @@ export function TrophyRoom({ team, placings, cases, ewcTrophies, focus = null, o
         window.addEventListener("keydown", onKey, true);
         return () => window.removeEventListener("keydown", onKey, true);
     }, [inspect, onClose]);
+
+    useEffect(() => {
+        progressHoldQueue(1);
+        return () => progressHoldQueue(-1);
+    }, []);
 
     useLayoutEffect(() => {
         if (!focus) return;
@@ -398,7 +426,9 @@ export function TrophyRoom({ team, placings, cases, ewcTrophies, focus = null, o
                         </button>
                         <span className={css.pedestal}>
                             <span className={css.pedestal_plate}><TournamentNumberText text={titleOf(featured)} /></span>
+                            <PhantomCarving team={team} />
                         </span>
+                        <PhantomRoomTrophy team={team} />
                     </div>
                 ) : null}
 

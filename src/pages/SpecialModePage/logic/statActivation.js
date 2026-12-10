@@ -1,7 +1,11 @@
+import { fatigueOf } from "./fatigue.js";
+import { isPremierEventType, premierOpsOf } from "./premier.jsx";
+import { PMS_GROUPS_BATTLE_STAKES, PMS_GROUPS_UPPER_STAGES, PMS_GROUPS_ELIMINATION_STAGES, PMS_GROUPS_BIG_STAGE_GAINS, PMS_SHOWDOWN_STAGES, PMS_SHOWDOWN_BATTLE_STAKES, PMS_SHOWDOWN_BIG_STAGE_GAINS, PMS_FINALS_UPPER_STAGES, PMS_FINALS_ELIMINATION_STAGES, PMS_FINALS_BIG_STAGE_GAINS, PMS_FINALS_BATTLE_STAKES } from "./premier.jsx";
 import { ECL_UNBEATEN_STAGES, ECL_ELIMINATION_STAGES, ECL_BIG_STAGE_GAINS, ECL_BATTLE_STAKES } from "./ecl.jsx";
 import { MULTIPLIER_MIN, MULTIPLIER_MAX } from "./gameConstants.js";
 import { PEM_GROUP_UPPER_STAGES, PEM_GROUP_ELIMINATION_STAGES, PEM_GROUP_QUALIFYING_STAGES, PEM_GROUP_BATTLE_STAKES } from "./pemSeries.jsx";
 import { PEM_STAGE1_UPPER_STAGES, PEM_STAGE1_ELIMINATION_STAGES, PEM_STAGE1_QUALIFYING_STAGES, PEM_STAGE1_BATTLE_STAKES } from "./pemStage1.jsx";
+import { FM_UPPER_STAGES, FM_ELIMINATION_STAGES, FM_BIG_STAGE_GAINS, FM_BATTLE_STAKES, FM_GROUP } from "./masters.jsx";
 import { predictLeftSeriesWin } from "./predictions.js";
 import { QUALIFIER_UPPER_STAGES, QUALIFIER_ELIMINATION_STAGES, QUALIFIER_QUALIFYING_STAGES, QUALIFIER_BATTLE_STAKES, OPEN_QUALIFIER_BATTLE_STAKES } from "./qualifier.jsx";
 import { expectedScore } from "./ratings.js";
@@ -60,6 +64,7 @@ import {
 import { isProgressionOrEliminationNet, calcSetsToWin } from "./swiss.js";
 import { buildLeaderboard } from "./teamData.js";
 import { DEFAULT_TEAM_STAT_VALUES, UNBEATEN_STREAK_DEFINITION } from "./teamStats.js";
+import { capStatsToLimits, overloadCapsOf } from "../progress/overload.js";
 
 const ELIMINATION_NETS = ["0:2", "1:2", "2:2"];
 const PLAYOFF_ROUND_INDEX = { ro16: 0, qf: 1, sf: 2, gf: 3 };
@@ -75,9 +80,23 @@ const CONDITIONAL_STAT_KEYS = [
     "finisher",
     "elimNerve",
     "unbeatenNerve",
+    "battleTested",
     "topSeed",
     "unbeatenStreakBreaker",
+    "bo1Nerve",
+    "marathon",
+    "finalPedigree",
+    "favNerve",
+    "giantHunter",
+    "earlyForm",
+    "endurance",
 ];
+
+const FINAL_STAGES = ["gf", "final"];
+const FINAL_EXCLUDED_KINDS = ["qualifier", "ewcOq", "essLq"];
+const GIANT_RANK_LIMIT = 10;
+const ENDURANCE_FATIGUE_AT = 40;
+const MARATHON_SETS_TO_WIN = 3;
 
 export const STAT_ACTIVATION_VERSION = 2;
 
@@ -103,12 +122,12 @@ const statKindOfContext = (context) =>
         : context?.type === "qualifier"
             ? "qualifier"
             : context?.type === "pemGroup"
-                ? "pemGroup"
+                ? (context.group === FM_GROUP ? "fivefoldMain" : "pemGroup")
                 : context?.type === "ecl"
                     ? "ecl"
                     : context?.type === "skyline"
                     ? "skyline"
-                    : context?.type === "essLq" || context?.type === "essCh" || context?.type === "essFin" || context?.type === "swcSc" || context?.type === "swcMain" || context?.type === "ewcOq" || context?.type === "ewcMain"
+                    : context?.type === "essLq" || context?.type === "essCh" || context?.type === "essFin" || context?.type === "swcSc" || context?.type === "swcMain" || context?.type === "ewcOq" || context?.type === "ewcMain" || context?.type === "pmsGroups" || context?.type === "pmsShowdown" || context?.type === "pmsFinal" || context?.type === "pmWorld" || isPremierEventType(context?.type)
                     ? context.type
                     : context?.type === "pgxCm"
                     ? "pgxCm"
@@ -118,17 +137,19 @@ const statKindOfContext = (context) =>
                         ? "pemStage1"
                         : "playoffs";
 
-const BRACKET_STAT_KINDS = ["qualifier", "pemGroup", "ecl", "pemStage1", "skyline", "pgxCm", "pgxIm", "essLq", "essCh", "essFin", "swcSc", "swcMain", "ewcOq", "ewcMain"];
+const BRACKET_STAT_KINDS = ["qualifier", "pemGroup", "fivefoldMain", "ecl", "pemStage1", "skyline", "pgxCm", "pgxIm", "essLq", "essCh", "essFin", "swcSc", "swcMain", "ewcOq", "ewcMain", "pmsGroups", "pmsShowdown", "pmsFinal", "pmWorld"];
 
 const ESS_LADDER_STAGES = essLadderOrder(12);
 
-const isBracketStatKind = (kind) => BRACKET_STAT_KINDS.includes(kind);
+const isBracketStatKind = (kind) => BRACKET_STAT_KINDS.includes(kind) || isPremierEventType(kind);
 
 const bracketGroupStagesOf = (kind) =>
     kind === "pemGroup"
         ? { upper: PEM_GROUP_UPPER_STAGES, elimination: PEM_GROUP_ELIMINATION_STAGES, qualifying: PEM_GROUP_QUALIFYING_STAGES }
         : kind === "ecl"
             ? { upper: ECL_UNBEATEN_STAGES, elimination: ECL_ELIMINATION_STAGES, qualifying: Object.keys(ECL_BIG_STAGE_GAINS) }
+            : kind === "fivefoldMain"
+            ? { upper: FM_UPPER_STAGES, elimination: FM_ELIMINATION_STAGES, qualifying: Object.keys(FM_BIG_STAGE_GAINS) }
             : kind === "skyline"
             ? { upper: ["o", "w", "sf", "gf"], elimination: ["l", "sf", "gf"], qualifying: ["w", "sf", "gf"] }
             : kind === "essLq"
@@ -139,6 +160,12 @@ const bracketGroupStagesOf = (kind) =>
             ? { upper: SWC_SC_UPPER_STAGES, elimination: SWC_SC_ELIMINATION_STAGES, qualifying: Object.keys(SWC_SC_BIG_STAGE_GAINS) }
             : kind === "swcMain"
             ? { upper: SWC_MAIN_UPPER_STAGES, elimination: SWC_MAIN_ELIMINATION_STAGES, qualifying: Object.keys(SWC_MAIN_BIG_STAGE_GAINS) }
+            : kind === "pmsGroups"
+            ? { upper: PMS_GROUPS_UPPER_STAGES, elimination: PMS_GROUPS_ELIMINATION_STAGES, qualifying: Object.keys(PMS_GROUPS_BIG_STAGE_GAINS) }
+            : kind === "pmsShowdown"
+            ? { upper: [], elimination: PMS_SHOWDOWN_STAGES, qualifying: Object.keys(PMS_SHOWDOWN_BIG_STAGE_GAINS) }
+            : kind === "pmsFinal" || kind === "pmWorld"
+            ? { upper: PMS_FINALS_UPPER_STAGES, elimination: PMS_FINALS_ELIMINATION_STAGES, qualifying: Object.keys(PMS_FINALS_BIG_STAGE_GAINS) }
             : kind === "ewcOq"
             ? { upper: EWC_OQ_UPPER_STAGES, elimination: EWC_OQ_ELIMINATION_STAGES, qualifying: Object.keys(EWC_OQ_BIG_STAGE_GAINS) }
             : kind === "ewcMain"
@@ -151,6 +178,8 @@ const bracketGroupStagesOf = (kind) =>
             ? { upper: ["er", ...ECL_UNBEATEN_STAGES], elimination: ["er", ...ECL_ELIMINATION_STAGES], qualifying: ["er", ...Object.keys(ECL_BIG_STAGE_GAINS)] }
             : kind === "pemStage1"
                 ? { upper: PEM_STAGE1_UPPER_STAGES, elimination: PEM_STAGE1_ELIMINATION_STAGES, qualifying: PEM_STAGE1_QUALIFYING_STAGES }
+                : isPremierEventType(kind)
+                ? { upper: premierOpsOf(kind).upperStages, elimination: premierOpsOf(kind).eliminationStages, qualifying: Object.keys(premierOpsOf(kind).bigStageGains || {}) }
                 : { upper: QUALIFIER_UPPER_STAGES, elimination: QUALIFIER_ELIMINATION_STAGES, qualifying: QUALIFIER_QUALIFYING_STAGES };
 
 const battleStakesOf = ({ kind, swissStageKey, net, playoffsStage }) => {
@@ -158,6 +187,7 @@ const battleStakesOf = ({ kind, swissStageKey, net, playoffsStage }) => {
     if (kind === "qualifier") return QUALIFIER_BATTLE_STAKES[playoffsStage] ?? OPEN_QUALIFIER_BATTLE_STAKES[playoffsStage] ?? QUALIFIER_BATTLE_STAKES.uo;
     if (kind === "pemGroup") return PEM_GROUP_BATTLE_STAKES[playoffsStage] ?? PEM_GROUP_BATTLE_STAKES.uo;
     if (kind === "ecl") return ECL_BATTLE_STAKES[playoffsStage] ?? ECL_BATTLE_STAKES.uo;
+    if (kind === "fivefoldMain") return FM_BATTLE_STAKES[playoffsStage] ?? FM_BATTLE_STAKES.uo;
     if (kind === "skyline") return SKYLINES_BATTLE_STAKES[playoffsStage] ?? SKYLINES_BATTLE_STAKES.o;
     if (kind === "essLq") return essLadderBattleStakes(playoffsStage);
     if (kind === "essCh") return ESS_CH_BATTLE_STAKES[playoffsStage] ?? ESS_CH_BATTLE_STAKES.uo;
@@ -165,6 +195,10 @@ const battleStakesOf = ({ kind, swissStageKey, net, playoffsStage }) => {
     if (kind === "swcSc") return SWC_SC_BATTLE_STAKES[playoffsStage] ?? SWC_SC_BATTLE_STAKES.r16;
     if (kind === "swcMain") return SWC_MAIN_BATTLE_STAKES[playoffsStage] ?? SWC_MAIN_BATTLE_STAKES.uo;
     if (kind === "ewcOq") return EWC_OQ_BATTLE_STAKES[playoffsStage] ?? EWC_OQ_BATTLE_STAKES.uo;
+    if (kind === "pmsGroups") return PMS_GROUPS_BATTLE_STAKES[playoffsStage] ?? PMS_GROUPS_BATTLE_STAKES.uo;
+    if (kind === "pmsShowdown") return PMS_SHOWDOWN_BATTLE_STAKES[playoffsStage] ?? PMS_SHOWDOWN_BATTLE_STAKES.r16;
+    if (kind === "pmsFinal" || kind === "pmWorld") return PMS_FINALS_BATTLE_STAKES[playoffsStage] ?? PMS_FINALS_BATTLE_STAKES.uo;
+    if (isPremierEventType(kind)) return premierOpsOf(kind).battleStakes?.[playoffsStage] ?? 0.4;
     if (kind === "ewcMain") return EWC_MAIN_BATTLE_STAKES[playoffsStage] ?? EWC_MAIN_BATTLE_STAKES.uo;
     if (kind === "pgxCm") return PGX_CM_BATTLE_STAKES[playoffsStage] ?? PGX_CM_BATTLE_STAKES.pr1;
     if (kind === "pgxIm") return PGX_IM_BATTLE_STAKES[playoffsStage] ?? PGX_IM_BATTLE_STAKES.er;
@@ -192,7 +226,7 @@ const battleTestedDelta = ({ won, difficulty, experience }) => {
 };
 
 const STAT_SEASON_PULL = 0.15;
-const STAT_SEASON_PULL_KEYS = ["bigStage", "battleTested", "elimNerve", "finisher", "unbeatenNerve"];
+const STAT_SEASON_PULL_KEYS = ["bigStage", "battleTested", "elimNerve", "finisher", "unbeatenNerve", "finalPedigree"];
 
 export const pullStatsTowardStart = (teamStats, teamIds = null) => {
     const pulledIds = teamIds ? new Set(teamIds.map(String)) : null;
@@ -222,7 +256,7 @@ export const resetBattleExperience = (teamStats) => {
     return out;
 };
 
-const deriveStatActivation = ({ kind, net, playoffsStage, bestOf, streak, upset, rank, values }) => {
+const deriveStatActivation = ({ kind, net, playoffsStage, bestOf, streak, upset, rank, values, fatigue = null }) => {
     const isSwiss = kind === "swiss";
     const isQualifier = isBracketStatKind(kind);
     const groupStages = bracketGroupStagesOf(kind);
@@ -235,6 +269,9 @@ const deriveStatActivation = ({ kind, net, playoffsStage, bestOf, streak, upset,
         : !isThirdPlace && (!isSwiss || lossesInStage === 0);
 
     const multiSet = Number.isFinite(bestOf) ? calcSetsToWin(bestOf) > 1 : null;
+    const bo1 = Number.isFinite(bestOf) ? bestOf === 1 : null;
+    const marathon = Number.isFinite(bestOf) ? calcSetsToWin(bestOf) >= MARATHON_SETS_TO_WIN : null;
+    const finalPedigree = !isSwiss && FINAL_STAGES.includes(playoffsStage) && !FINAL_EXCLUDED_KINDS.includes(kind);
     const elimNerve = isSwiss
         ? ELIMINATION_NETS.includes(net)
         : isQualifier
@@ -261,6 +298,8 @@ const deriveStatActivation = ({ kind, net, playoffsStage, bestOf, streak, upset,
         const ownStreak = streak?.[side] ?? null;
         const foeStreak = streak?.[otherSide(side)] ?? null;
         const ownRank = rank?.[side] ?? null;
+        const foeRank = rank?.[otherSide(side)] ?? null;
+        const ownFatigue = fatigue?.[side] ?? null;
 
         const bigStage =
             bigStageCanRise || (bigStageCanFall && !isFloored(side, "bigStage"));
@@ -276,9 +315,21 @@ const deriveStatActivation = ({ kind, net, playoffsStage, bestOf, streak, upset,
             finisher: multiSet,
             elimNerve,
             unbeatenNerve: ownStreak === null ? null : unbeatenEligible && ownStreak >= 1,
-            battleTested: true,
+            battleTested: readBattleXp(values?.[side]) === null ? null : readBattleXp(values[side]) > 0,
             topSeed: ownRank === null ? null : ownRank >= 1 && ownRank <= TOP_SEED_RANK_LIMIT,
             unbeatenStreakBreaker: foeStreak === null ? null : foeStreak >= 1,
+            bo1Nerve: bo1,
+            marathon,
+            finalPedigree,
+            favNerve: !upsetKnown
+                ? null
+                : !!upset.active && !!upset.underdogSide && upset.underdogSide !== side,
+            giantHunter:
+                ownRank === null || foeRank === null
+                    ? null
+                    : foeRank >= 1 && foeRank <= GIANT_RANK_LIMIT && foeRank < ownRank,
+            earlyForm: !elimNerve && !bigStage,
+            endurance: ownFatigue === null ? null : ownFatigue >= ENDURANCE_FATIGUE_AT,
         };
     };
 
@@ -425,6 +476,7 @@ export const buildMatchStatContext = ({
             values: { left: seededStats?.left, right: seededStats?.right },
             upset,
             rank: { left: rankOf(leftTeam), right: rankOf(rightTeam) },
+            fatigue: { left: fatigueOf(leftTeam?.id), right: fatigueOf(rightTeam?.id) },
         });
 
     const baseActive = activationFor({ active: false, underdogSide: null });
@@ -468,12 +520,17 @@ export const buildMatchStatContext = ({
             left: ratingRollEdge(ratingOf(leftTeam), ratingOf(rightTeam)),
             right: ratingRollEdge(ratingOf(rightTeam), ratingOf(leftTeam)),
         },
+        fatigue: { left: fatigueOf(leftTeam?.id), right: fatigueOf(rightTeam?.id) },
         upsetUnderdogSide: null,
         upsetValue: {
             left: Number(seededStats?.left?.upsetPedigree) || 0,
             right: Number(seededStats?.right?.upsetPedigree) || 0,
         },
         upset: null,
+        overload: {
+            left: overloadCapsOf(leftTeam?.id),
+            right: overloadCapsOf(rightTeam?.id),
+        },
         active: baseActive,
     };
 
@@ -504,6 +561,7 @@ export const buildMatchStatContext = ({
 
     return {
         ...baseCtx,
+        setsToWin,
         upsetUnderdogSide: upset?.underdogSide ?? null,
         upset,
         active: activationFor(upset),
@@ -589,6 +647,16 @@ export const resolveSeriesEndStats = ({ liveStats, winnerSide, ctx, winnerSets, 
                 won ? unbeatenBreakerWinGain(streak) : -unbeatenBreakerLossAmount(streak)
             );
         }
+
+        const on = ctx.active?.[side] ?? {};
+        const marathonStep = (ctx.setsToWin ?? 0) >= 4 ? 3 : 2;
+        if (on.bo1Nerve) stats = bumpStat(stats, side, "bo1Nerve", won ? 1 : -1);
+        if (on.marathon) stats = bumpStat(stats, side, "marathon", won ? marathonStep : -marathonStep);
+        if (on.finalPedigree) stats = bumpStat(stats, side, "finalPedigree", won ? 6 : -2);
+        if (on.favNerve) stats = bumpStat(stats, side, "favNerve", won ? 1 : -3);
+        if (on.giantHunter) stats = bumpStat(stats, side, "giantHunter", won ? 2 : -1);
+        if (on.earlyForm) stats = bumpStat(stats, side, "earlyForm", won ? 0.5 : -0.5);
+        if (on.endurance) stats = bumpStat(stats, side, "endurance", won ? 1 : -1.5);
     }
 
     if (!ctx.unbeatenExempt) {
@@ -701,8 +769,8 @@ export const getMatchWinPrediction = ({
     rightForm = null,
 }) => {
     const seeded = {
-        left: { ...DEFAULT_TEAM_STAT_VALUES, ...(leftStats ?? {}), momentum: 0 },
-        right: { ...DEFAULT_TEAM_STAT_VALUES, ...(rightStats ?? {}), momentum: 0 },
+        left: capStatsToLimits({ ...DEFAULT_TEAM_STAT_VALUES, ...(leftStats ?? {}), momentum: 0 }, overloadCapsOf(leftTeam?.id)),
+        right: capStatsToLimits({ ...DEFAULT_TEAM_STAT_VALUES, ...(rightStats ?? {}), momentum: 0 }, overloadCapsOf(rightTeam?.id)),
     };
 
     const isSwiss = matchContext?.type === "swiss";

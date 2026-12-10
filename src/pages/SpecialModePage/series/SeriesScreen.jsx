@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import CountUp from "react-countup";
 import css from "../SpecialModePage.module.css";
+import { FestiveTwistTag } from "../../../festive/FestiveTwistTag.jsx";
 import { setSeriesToastMode, setSeriesHud } from "../logic/renderSafeToast.js";
 import Header from "../../../components/Header/Header.jsx";
 // eslint-disable-next-line no-unused-vars
@@ -10,15 +11,18 @@ import { PenaltyCircles } from "../components/PenaltyCircles.jsx";
 import { ExtendedRoundsOverlay } from "../components/ExtendedRounds.jsx";
 import { QualifierBadge } from "../components/QualifierBadge.jsx";
 import { MomentumStreakBadge } from "../components/StreakBadges.jsx";
-import { PemSeriesTrophy, GplTrophy, PbsTrophy, PgxTrophy, SwcTrophy, EwcTrophy, OfficialTrophy, PlaceMedal } from "../components/Trophies.jsx";
+import { PemSeriesTrophy, GplTrophy, PbsTrophy, PgxTrophy, SwcTrophy, EwcTrophy, OfficialTrophy, OfficialHostTrophy, PlaceMedal } from "../components/Trophies.jsx";
 import { pgxStageLabel } from "../logic/pgx.jsx";
 import { isSingleEclStage, eclStageLabel } from "../logic/ecl.jsx";
+import { FM_GROUP, NIGHTFALL_MASTERS_TYPE_ID } from "../logic/masters.jsx";
+import { isOpsEvent, opsEventOf, opsPartsOf, opsPointLabelOf } from "../logic/eventKinds.js";
 import { SKYLINES_ROOF, SKYLINES_FLOOR_COUNT, skylinesStageLabel, getSkylinesFloorName } from "../logic/skylines.jsx";
 import { PENALTY_DISPLAY_CIRCLES } from "../logic/gameConstants.js";
 import { isSinglePemGroupStage, pemGroupStageLabel, PEM_GROUP_QUALIFYING_STAGES } from "../logic/pemSeries.jsx";
 import { isSinglePemStage1Stage, pemStage1StageLabel, PEM_STAGE1_QUALIFYING_STAGES } from "../logic/pemStage1.jsx";
 import { PBS_STAGE_TITLES, PBS_VIEW_OF_ROUND } from "../logic/pbsConfig.js";
 import { stageLabelPlayoffs } from "../logic/playoffs.js";
+import { usesPlayoffsHud } from "../logic/playoffsHud.js";
 import { isSingleQualifierStage, qualifierStageLabel, QUALIFIER_QUALIFYING_STAGES, PLAY_IN_GROUP } from "../logic/qualifier.jsx";
 import { swissNetTitle, GPL_SWISS_FORMAT, PGX_SWISS_FORMAT } from "../logic/swiss.js";
 import { getDisplayedRoundNumber } from "../logic/series.js";
@@ -36,21 +40,34 @@ import { SecretPanel } from "../components/SecretPanel.jsx";
 import { isCheatTargeting } from "../logic/secretCheats.js";
 import { PemScorebug, PemIntro } from "./hud/PemHud.jsx";
 import { PemExtendedRoundsOverlay } from "./hud/PemExtendedRounds.jsx";
-import { PbsScorebug, PbsIntro } from "./hud/PbsHud.jsx";
+import { PbsScorebug, PbsIntro, PbsExtendedRoundsOverlay } from "./hud/PbsHud.jsx";
 import { SwcScorebug, SwcIntro, SwcExtendedRoundsOverlay } from "./hud/SwcHud.jsx";
 import { EwcScorebug, EwcIntro, EwcExtendedRoundsOverlay } from "./hud/EwcHud.jsx";
 import { PgxScorebug, PgxIntro } from "./hud/PgxHud.jsx";
 import { CstScorebug, CstIntro } from "./hud/CstHud.jsx";
+import { FaceoffScorebug, FaceoffIntro } from "./hud/FaceoffHud.jsx";
+import { kitHudOf } from "./hud/kitHuds.js";
+import { LotusScorebug, LotusIntro, LotusExtendedRoundsOverlay, LotusDuel } from "./hud/LotusHud.jsx";
+import { NightfallScorebug, NightfallIntro, NightfallExtendedRoundsOverlay, NightfallDuel } from "./hud/NightfallHud.jsx";
+import { NorthlightScorebug, NorthlightIntro, NorthlightExtendedRoundsOverlay, NorthlightDuel } from "./hud/NorthlightHud.jsx";
 import { EssScorebug, EssIntro, EssExtendedRoundsOverlay } from "./hud/EssHud.jsx";
 import { HudTrophy } from "./hud/HudTrophies.jsx";
+import { RollDuel } from "./hud/RollDuel.jsx";
 import { essRungLabel, essFinalStageLabel, isSingleEssFinalStage, ESS_CH_STAGE_LABELS, ESS_TOP_RUNG } from "../logic/ess.jsx";
 import { swcStageLabel, isSingleSwcStage } from "../logic/swc.jsx";
 import { ewcStageLabel, isSingleEwcStage } from "../logic/ewc.jsx";
+import { premierStageLabel } from "../logic/premier.jsx";
 import { isFreshPemSeries, PEM_ENTRANCE_MS } from "./hud/pemHud.js";
 import { OfficialIntro } from "./hud/OfficialIntro.jsx";
 import { HostBadge } from "../worldMap/HostCity.jsx";
 import { SkylinePlate, SkylineFloorFrame, SkylineStreak } from "./hud/SkylinesHud.jsx";
 import skyCss from "./hud/Skylines.module.css";
+import { TensionLayer } from "./TensionLayer.jsx";
+import EpicTrophyIcon from "../../../components/EpicTrophyIcon/EpicTrophyIcon.jsx";
+import { PhantomIntro } from "../phantom/PhantomIntro.jsx";
+import { PhantomBackdrop } from "../phantom/PhantomBackdrop.jsx";
+import { PHANTOM_TROPHY_NAME, formatEggDate } from "../phantom/phantomQuest.js";
+import { importanceOf } from "./tension.js";
 
 export function SeriesScreen({ header, series, labels, actions }) {
     const {
@@ -61,7 +78,6 @@ export function SeriesScreen({ header, series, labels, actions }) {
         isScoreBoardResetButtonLocked,
         handleAddPlacingsClick,
         handleRemovePlacingsClick,
-        arePlacingButtonsArmed,
         hasAnyPlacings,
         handleSecretButtonContextMenu,
         secret,
@@ -72,7 +88,6 @@ export function SeriesScreen({ header, series, labels, actions }) {
         setIsRestartModalOpen,
         setIsTerminateModalOpen,
         setIsLeaderboardOpen,
-        setIsTournamentNumberButtonArmed,
         setIsScoreBoardResetModalOpen,
         navigate,
     } = header;
@@ -108,6 +123,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
         swcLabel,
         ewcOqLabel,
         ewcLabel,
+        premierLabel,
         isPgxMainPhase,
         isCstPhase,
         isPemMainPhase,
@@ -121,22 +137,35 @@ export function SeriesScreen({ header, series, labels, actions }) {
         getOvertimeLabel,
         getPenaltyMessage,
         seriesHud = "official",
+        officialHost = null,
         hudEventName,
         hudEventNumber,
         host = null,
         hostTitle = null,
     } = labels;
-    const isBroadcastHud = seriesHud === "pem" || seriesHud === "gpl" || seriesHud === "pbs" || seriesHud === "pgx" || seriesHud === "cst" || seriesHud === "ess" || seriesHud === "gcc" || seriesHud === "swc" || seriesHud === "ewc";
-    const hudTrophyType = seriesHud === "pgx"
+    const isBroadcastHud = seriesHud === "pem" || seriesHud === "gpl" || seriesHud === "pbs" || seriesHud === "pgx" || seriesHud === "cst" || seriesHud === "ess" || seriesHud === "gcc" || seriesHud === "swc" || seriesHud === "ewc" || seriesHud === "faceoff" || seriesHud === "lotus" || seriesHud === "nightfall" || seriesHud === "northlight" || !!kitHudOf(seriesHud);
+    const kitHud = kitHudOf(seriesHud);
+    const hudTrophyType = officialHost
+        ? `official-${officialHost.id}`
+        : seriesState.phase === "pmsGroups" || seriesState.phase === "pmsShowdown"
+        ? "none"
+        : seriesState.phase === "pmsFinal" || seriesState.phase === "pmWorld"
+        ? seriesState.phase
+        : isOpsEvent(seriesState.phase)
+        ? opsEventOf(seriesState.phase).typeId
+        : seriesHud === "pgx"
         ? seriesState.phase === "pgxCm" ? "pgxCm" : seriesState.phase === "pgxIm" ? "pgxIm" : "pgx"
         : seriesHud === "ess" ? "ecl" : seriesHud === "gpl" || seriesHud === "pbs" || seriesHud === "cst" || seriesHud === "gcc" || seriesHud === "swc" || seriesHud === "ewc" ? seriesHud : pemType;
+    const officialStyle = officialHost?.id ?? null;
+    const pemTheme = officialStyle === "pem" ? "pem_official" : seriesHud;
     const isEssEventSeries = seriesState.phase === "essLq" || seriesState.phase === "essCh" || seriesState.phase === "essFin";
     const essHudProps = {
-        mark: isEssEventSeries ? "ESS" : "ECL",
-        trophy: seriesState.phase === "essFin" ? <HudTrophy type="ess" size={16} /> : seriesState.phase === "essCh" ? <HudTrophy type="essCh" size={16} /> : null,
+        mark: officialHost ? "ELITE" : isEssEventSeries ? "ESS" : "ECL",
+        trophy: officialHost ? <HudTrophy type={hudTrophyType} size={16} /> : seriesState.phase === "essFin" ? <HudTrophy type="ess" size={16} /> : seriesState.phase === "essCh" ? <HudTrophy type="essCh" size={16} /> : null,
         lite: seriesState.phase === "essLq",
     };
-    const { handlePenaltyShot, handleSeriesGamble, setIntroPlaying, simulation } = actions;
+    const { handlePenaltyShot, handleSeriesGamble, setIntroPlaying, simulation, quick = false } = actions;
+    const phantom = seriesState.phase === "phantom" ? seriesState.phantom ?? {} : null;
 
     const labelParts = useMemo(() => {
         if (!seriesState.active || !seriesState.leftTeam || !seriesState.rightTeam) return null;
@@ -145,17 +174,22 @@ export function SeriesScreen({ header, series, labels, actions }) {
         let stage = null;
         let big = "";
 
-        if (seriesState.phase === "qualifier") {
+        if (seriesState.phase === "phantom") {
+            const ph = seriesState.phantom ?? {};
+            event = "Season 0";
+            stage = ph.replay ? `Rewatch · ${formatEggDate(ph.at)}` : null;
+            big = "Exhibition";
+        } else if (seriesState.phase === "qualifier") {
             event = qualifierLabel ?? pemLabel;
             stage = seriesState.qualifierGroup === PLAY_IN_GROUP ? "Open Qualifier" : `Group ${seriesState.qualifierGroup}`;
             big = qualifierStageLabel(seriesState.qualifierStage);
         } else if (seriesState.phase === "pemGroup") {
             event = pemLabel;
-            stage = `${isPemBigSeries ? "Stage II · " : ""}Group ${seriesState.pemGroup}`;
-            big = pemGroupStageLabel(seriesState.pemGroupStage);
+            stage = seriesState.pemGroup === FM_GROUP ? "Main Bracket" : `${isPemBigSeries ? "Stage II · " : ""}Group ${seriesState.pemGroup}`;
+            big = pemGroupStageLabel(seriesState.pemGroupStage, seriesState.pemGroup);
         } else if (seriesState.phase === "pemStage1") {
             event = pemLabel;
-            stage = `Stage I · Group ${seriesState.pemStage1Group}`;
+            stage = `${pemType === NIGHTFALL_MASTERS_TYPE_ID ? "Group Stage" : "Stage I"} · Group ${seriesState.pemStage1Group}`;
             big = pemStage1StageLabel(seriesState.pemStage1Stage);
         } else if (seriesState.phase === "ecl") {
             event = eclLabel;
@@ -193,6 +227,31 @@ export function SeriesScreen({ header, series, labels, actions }) {
         } else if (seriesState.phase === "essFin") {
             event = essLabel;
             big = essFinalStageLabel(seriesState.essStage);
+        } else if (seriesState.phase === "pmsGroups") {
+            event = premierLabel;
+            stage = seriesState.essSection === "qualification" ? "Qualification Matches" : `Groups · Group ${seriesState.essGroup}`;
+            big = premierStageLabel("pmsGroups", seriesState.essStage);
+        } else if (seriesState.phase === "pmsShowdown") {
+            event = premierLabel;
+            stage = "Bracket";
+            big = premierStageLabel("pmsShowdown", seriesState.essStage);
+        } else if (seriesState.phase === "pmsFinal" || seriesState.phase === "pmWorld") {
+            event = premierLabel;
+            stage = seriesState.essSection === "playoffs" ? "Playoffs" : `Group Stage · Group ${seriesState.essGroup}`;
+            big = premierStageLabel(seriesState.phase, seriesState.essStage);
+        } else if (isOpsEvent(seriesState.phase)) {
+            event = premierLabel;
+            const opsParts = opsPartsOf(seriesState.phase, seriesState.essSection, seriesState.essGroup, seriesState.essStage);
+            stage = opsParts
+                ? opsParts.join(" · ")
+                : seriesState.phase === "sdClash"
+                ? "Bracket"
+                : seriesState.phase === "nlMain"
+                ? (seriesState.essSection === "playoffs" ? "Playoffs" : `Lives Stage · Round ${String(seriesState.essGroup ?? "").replace("R", "")}`)
+                : seriesState.phase === "lotusCh"
+                ? "Lotus Challenger"
+                : seriesState.essSection === "playoffs" ? "Playoffs" : `Group Stage · Group ${seriesState.essGroup}`;
+            big = premierStageLabel(seriesState.phase, seriesState.essStage);
         } else if (seriesState.phase === "ewcOq") {
             event = ewcOqLabel;
             stage = seriesState.essSection === "playin" ? "Play-in" : seriesState.essSection === "knockout" ? "Knockout Stage" : `Group Stage · Group ${seriesState.essGroup}`;
@@ -230,8 +289,8 @@ export function SeriesScreen({ header, series, labels, actions }) {
         const isPgxSeries = seriesState.phase === "pgxCm" || seriesState.phase === "pgxIm";
         const isSwcSeries = seriesState.phase === "swcSc" || seriesState.phase === "swcMain";
         const isEwcSeries = seriesState.phase === "ewcOq" || seriesState.phase === "ewcMain";
-        const isEssSeries = seriesState.phase === "essLq" || seriesState.phase === "essCh" || seriesState.phase === "essFin" || isSwcSeries || isEwcSeries;
-        const isQualifierSeries = seriesState.phase === "qualifier" || seriesState.phase === "pgxCm" || seriesState.phase === "essLq" || seriesState.phase === "swcSc" || seriesState.phase === "ewcOq";
+        const isEssSeries = seriesState.phase === "essLq" || seriesState.phase === "essCh" || seriesState.phase === "essFin" || isSwcSeries || isEwcSeries || seriesState.phase === "pmsGroups" || seriesState.phase === "pmsShowdown" || seriesState.phase === "pmsFinal" || seriesState.phase === "pmWorld";
+        const isQualifierSeries = seriesState.phase === "qualifier" || seriesState.phase === "pgxCm" || seriesState.phase === "essLq" || seriesState.phase === "swcSc" || seriesState.phase === "ewcOq" || seriesState.phase === "pmsGroups";
         const isPemGroupSeries = seriesState.phase === "pemGroup";
         const isPemStage1Series = seriesState.phase === "pemStage1";
         const isEclSeries = seriesState.phase === "ecl" || seriesState.phase === "skyline" || seriesState.phase === "pgxIm";
@@ -261,8 +320,10 @@ export function SeriesScreen({ header, series, labels, actions }) {
                                         ? seriesState.gccMatchNumber ?? 1
                                         : seriesState.swissMatchNumber ?? 1;
 
-        const showSeriesMatchNumber = seriesState.phase === "essLq"
+        const showSeriesMatchNumber = seriesState.phase === "essLq" || seriesState.phase === "phantom"
             ? false
+            : isOpsEvent(seriesState.phase)
+            ? seriesState.essMatchNumber != null
             : isSwcSeries
             ? !isSingleSwcStage(seriesState.phase, seriesState.essStage)
             : isEwcSeries
@@ -278,7 +339,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
             : isQualifierSeries
             ? !isSingleQualifierStage(seriesState.qualifierStage)
             : isPemGroupSeries
-                ? !isSinglePemGroupStage(seriesState.pemGroupStage)
+                ? !isSinglePemGroupStage(seriesState.pemGroupStage, seriesState.pemGroup)
                 : isPemStage1Series
                     ? !isSinglePemStage1Stage(seriesState.pemStage1Stage)
                     : isEclSeries
@@ -286,7 +347,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                         : seriesState.playoffsStage !== "gf" && seriesState.playoffsStage !== "thirdPlace";
 
         return { event, stage, big, isQualifierSeries, isCstSeries, isPemSeries, seriesMatchNumber, showSeriesMatchNumber };
-    }, [seriesState, tournamentLabel, pemLabel, qualifierLabel, cstLabel, eclLabel, skylinesLabel, pgxCmLabel, pgxImLabel, essLqLabel, essChLabel, essLabel, swcScLabel, swcLabel, ewcOqLabel, ewcLabel, gccLabel, pbsLabel, isCstPhase, isGccPhase, isPbsPhase, isPemMainPhase, isPemBigSeries]);
+    }, [seriesState, tournamentLabel, pemLabel, qualifierLabel, cstLabel, eclLabel, skylinesLabel, pgxCmLabel, pgxImLabel, essLqLabel, essChLabel, essLabel, swcScLabel, swcLabel, ewcOqLabel, ewcLabel, premierLabel, gccLabel, pbsLabel, isCstPhase, isGccPhase, isPbsPhase, isPemMainPhase, isPemBigSeries, pemType]);
 
     const seriesLabelNode = useMemo(() => {
         if (!labelParts) return null;
@@ -317,7 +378,9 @@ export function SeriesScreen({ header, series, labels, actions }) {
                             transition={{ duration: 0.6 }}
                             className={seriesState.phase === "skyline" ? skyCss.label_plate : `${css.series_label_medallion} ${isQualifierSeries ? css.series_label_medallion_wide : ""}`}
                         >
-                            {seriesState.phase === "skyline" ? (
+                            {seriesState.phase === "phantom" ? (
+                                <EpicTrophyIcon variant="phantom" size={32} title={PHANTOM_TROPHY_NAME} />
+                            ) : seriesState.phase === "skyline" ? (
                                 <SkylinePlate seriesState={seriesState} />
                             ) : isQualifierSeries ? (
                                 <QualifierBadge height={20} />
@@ -329,6 +392,8 @@ export function SeriesScreen({ header, series, labels, actions }) {
                                 <span className={css.series_label_vs}><PlaceMedal place={1} /></span>
                             ) : isPemSeries || isGplMainPhase || isPbsPhase || isPgxMainPhase ? (
                                 isPbsPhase ? <PbsTrophy /> : isGplMainPhase ? <GplTrophy /> : isPgxMainPhase ? <PgxTrophy /> : <PemSeriesTrophy type={pemType} />
+                            ) : officialHost ? (
+                                <OfficialHostTrophy host={officialHost.id} />
                             ) : (
                                 <OfficialTrophy />
                             )}
@@ -361,7 +426,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                         <BestOfBadge bestOf={setsToWin * 2 - 1} size={20} />
                     </motion.span>
                     <span className={css.hud_tokens_row}>
-                        <HudInsurance variant="official" seriesState={seriesState} />
+                        {seriesState.phase === "phantom" ? null : <HudInsurance variant="official" seriesState={seriesState} />}
                     </span>
                     {setsToWin !== 1 ? (
                         <motion.span
@@ -399,7 +464,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                 </span>
             </>
         );
-    }, [labelParts, seriesState, isGplMainPhase, isPbsPhase, isPgxMainPhase, pemType]);
+    }, [labelParts, seriesState, isGplMainPhase, isPbsPhase, isPgxMainPhase, pemType, officialHost]);
 
     const getPointLabel = () => {
         if (seriesState.phase === "cstGroup" || seriesState.phase === "gccLeague") return "MATCH POINT!!!";
@@ -419,6 +484,38 @@ export function SeriesScreen({ header, series, labels, actions }) {
             return PEM_STAGE1_QUALIFYING_STAGES.includes(seriesState.pemStage1Stage)
                 ? "STAGE II POINT!!!"
                 : "MATCH POINT!!!";
+        }
+
+        if (seriesState.phase === "pmsShowdown") {
+            return seriesState.essStage === "sf" ? "SEASON FINAL POINT!!!" : "MATCH POINT!!!";
+        }
+
+        if (seriesState.phase === "lotusCh") {
+            return seriesState.essStage === "sf" ? "QUALIFICATION POINT!!!" : "MATCH POINT!!!";
+        }
+
+        const opsPoint = opsPointLabelOf(seriesState.phase, seriesState.essStage);
+        if (opsPoint) return opsPoint;
+
+        if (seriesState.phase === "nlMain" || seriesState.phase === "lotusMain") {
+            if (seriesState.essStage === "gf") return "CHAMPIONSHIP POINT!!!";
+            return seriesState.essStage === "sf" ? "GRAND FINAL POINT!!!" : "MATCH POINT!!!";
+        }
+
+        if (seriesState.phase === "sdClash") {
+            if (seriesState.essStage === "gf") return "CHAMPIONSHIP POINT!!!";
+            return seriesState.essStage === "uf" || seriesState.essStage === "cf" ? "GRAND FINAL POINT!!!" : "MATCH POINT!!!";
+        }
+
+        if (seriesState.phase === "pmsFinal" || seriesState.phase === "pmWorld") {
+            if (seriesState.essStage === "gf") return "CHAMPIONSHIP POINT!!!";
+            if (seriesState.essStage === "sf") return "GRAND FINAL POINT!!!";
+            return seriesState.essStage === "uf" || seriesState.essStage === "qf" ? "SEMIFINAL POINT!!!" : "MATCH POINT!!!";
+        }
+
+        if (seriesState.phase === "pmsGroups") {
+            if (seriesState.essStage === "gf" || seriesState.essStage === "qm") return "SEASON FINAL POINT!!!";
+            return seriesState.essStage === "uf" || seriesState.essStage === "cf" ? "GROUP FINAL POINT!!!" : "MATCH POINT!!!";
         }
 
         if (seriesState.phase === "ewcOq") {
@@ -520,7 +617,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
 
     const inSuddenDeath = currentAttempt > 5 && !seriesState.penaltyResolved;
 
-    const isPlayoffsStyleSeries = activePhase === "playoffs";
+    const isPlayoffsStyleSeries = activePhase === "playoffs" || usesPlayoffsHud(seriesState.phase, seriesState);
 
     const {
         playerWonSets,
@@ -547,7 +644,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
         return () => setSeriesHud(null);
     }, [seriesHud]);
 
-    const [openingMode] = useState(() => (!isFreshPemSeries(seriesState) ? "none" : broadcastIntro ? "intro" : isBroadcastHud ? "entrance" : "none"));
+    const [openingMode] = useState(() => (quick || !isFreshPemSeries(seriesState) ? "none" : broadcastIntro ? "intro" : isBroadcastHud ? "entrance" : "none"));
     const [isIntroPlaying, setIsIntroPlaying] = useState(openingMode !== "none");
 
     useEffect(() => {
@@ -587,21 +684,41 @@ export function SeriesScreen({ header, series, labels, actions }) {
 
     return (
         <>
+            {phantom ? <PhantomBackdrop replay={!!phantom.replay} /> : null}
+            <TensionLayer seriesState={seriesState} importance={importanceOf(labelParts?.big, seriesState.phase === "skyline" ? labelParts?.stage : null)} setsToWin={setsToWin} disabled={quick} />
             {host ? <HostBadge host={host} title={hostTitle} className={css.host_corner} /> : null}
             <AnimatePresence>
                 {secret?.unlocked && secret.panelOpen ? (
                     <SecretPanel key="secret-panel" secret={secret} teams={{ left: seriesState.leftTeam, right: seriesState.rightTeam }} />
                 ) : null}
             </AnimatePresence>
-            {openingMode === "intro" && !isBroadcastHud ? (
+            {openingMode === "intro" && phantom ? (
+                <PhantomIntro
+                    seriesState={seriesState}
+                    kicker={[labelParts?.event, labelParts?.stage].filter(Boolean).join(" · ")}
+                    title={labelParts?.big}
+                    setsToWin={setsToWin}
+                    onDone={() => setIsIntroPlaying(false)}
+                />
+            ) : openingMode === "intro" && !isBroadcastHud ? (
                 <OfficialIntro
                     seriesState={seriesState}
                     labelParts={labelParts}
-                    medallion={labelParts?.isQualifierSeries ? <QualifierBadge height={30} /> : seriesState.phase === "ewcMain" ? <EwcTrophy /> : seriesState.phase === "swcMain" ? <SwcTrophy /> : <OfficialTrophy />}
+                    medallion={labelParts?.isQualifierSeries ? <QualifierBadge height={30} /> : seriesState.phase === "ewcMain" ? <EwcTrophy /> : seriesState.phase === "swcMain" ? <SwcTrophy /> : labelParts?.isPemSeries ? <PemSeriesTrophy type={pemType} /> : <OfficialTrophy />}
                     plate={seriesState.phase === "skyline" ? <SkylinePlate seriesState={seriesState} size={84} caption /> : null}
                     ride={seriesState.phase === "skyline" ? (seriesState.skylineRound === SKYLINES_ROOF ? SKYLINES_FLOOR_COUNT : SKYLINES_FLOOR_COUNT - (seriesState.skylineFloor ?? SKYLINES_FLOOR_COUNT)) : null}
                     rideTop={seriesState.phase === "skyline" && seriesState.skylineRound === SKYLINES_ROOF}
                     setsToWin={setsToWin}
+                    onDone={() => setIsIntroPlaying(false)}
+                />
+            ) : openingMode === "intro" && kitHud ? (
+                <kitHud.Intro
+                    seriesState={seriesState}
+                    eventName={hudEventName}
+                    eventNumber={hudEventNumber}
+                    stageText={hudStageText}
+                    setsToWin={setsToWin}
+                    pemType={hudTrophyType}
                     onDone={() => setIsIntroPlaying(false)}
                 />
             ) : openingMode === "intro" && seriesHud === "ess" ? (
@@ -612,6 +729,48 @@ export function SeriesScreen({ header, series, labels, actions }) {
                     eventNumber={hudEventNumber}
                     stageText={hudStageText}
                     setsToWin={setsToWin}
+                    onDone={() => setIsIntroPlaying(false)}
+                />
+            ) : openingMode === "intro" && seriesHud === "nightfall" ? (
+                <NightfallIntro
+                    seriesState={seriesState}
+                    eventName={hudEventName}
+                    eventNumber={hudEventNumber}
+                    stageText={hudStageText}
+                    setsToWin={setsToWin}
+                    pemType={hudTrophyType}
+                    onDone={() => setIsIntroPlaying(false)}
+                />
+            ) : openingMode === "intro" && seriesHud === "northlight" ? (
+                <NorthlightIntro
+                    seriesState={seriesState}
+                    eventName={hudEventName}
+                    eventNumber={hudEventNumber}
+                    stageText={hudStageText}
+                    setsToWin={setsToWin}
+                    pemType={hudTrophyType}
+                    onDone={() => setIsIntroPlaying(false)}
+                />
+            ) : openingMode === "intro" && seriesHud === "lotus" ? (
+                <LotusIntro
+                    official={!!officialHost}
+                    seriesState={seriesState}
+                    eventName={hudEventName}
+                    eventNumber={hudEventNumber}
+                    stageText={hudStageText}
+                    setsToWin={setsToWin}
+                    pemType={hudTrophyType}
+                    onDone={() => setIsIntroPlaying(false)}
+                />
+            ) : openingMode === "intro" && seriesHud === "faceoff" ? (
+                <FaceoffIntro
+                    official={officialStyle === "faceoff"}
+                    seriesState={seriesState}
+                    eventName={hudEventName}
+                    eventNumber={hudEventNumber}
+                    stageText={hudStageText}
+                    setsToWin={setsToWin}
+                    pemType={hudTrophyType}
                     onDone={() => setIsIntroPlaying(false)}
                 />
             ) : openingMode === "intro" && seriesHud === "cst" ? (
@@ -625,6 +784,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                 />
             ) : openingMode === "intro" && seriesHud === "pgx" ? (
                 <PgxIntro
+                    official={officialStyle === "pgx"}
                     seriesState={seriesState}
                     eventName={hudEventName}
                     eventNumber={hudEventNumber}
@@ -644,6 +804,8 @@ export function SeriesScreen({ header, series, labels, actions }) {
                 />
             ) : openingMode === "intro" && seriesHud === "swc" ? (
                 <SwcIntro
+                    official={officialStyle === "stormdraft"}
+                    pemType={hudTrophyType}
                     seriesState={seriesState}
                     eventName={hudEventName}
                     eventNumber={hudEventNumber}
@@ -668,7 +830,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                     eventNumber={hudEventNumber}
                     stageText={hudStageText}
                     setsToWin={setsToWin}
-                    pemType={hudTrophyType} theme={seriesHud}
+                    pemType={hudTrophyType} theme={pemTheme}
                     onDone={() => setIsIntroPlaying(false)}
                 />
             ) : null}
@@ -677,7 +839,6 @@ export function SeriesScreen({ header, series, labels, actions }) {
                 setIsTerminateModalOpen={() => setIsTerminateModalOpen(true)}
                 setIsScoreBoardOpen={() => {
                     setIsLeaderboardOpen(false);
-                    setIsTournamentNumberButtonArmed(false);
                 }}
                 setIsScoreBoard={() => setIsLeaderboardOpen(true)}
                 isIntroClosed={isLeaderboardButtonShown}
@@ -688,9 +849,10 @@ export function SeriesScreen({ header, series, labels, actions }) {
                 setIsScoreBoardResetModalOpen={() => setIsScoreBoardResetModalOpen(true)}
                 setIsAddTournamentPlacingsModalOpen={handleAddPlacingsClick}
                 setIsRemoveTournamentPlacingsModalOpen={handleRemovePlacingsClick}
-                arePlacingButtonsArmed={arePlacingButtonsArmed}
+                showSecretButtons={!!secret?.unlocked}
                 hasAnyPlacings={hasAnyPlacings}
                 onInfoPage={() => navigate("/special-mode-info")}
+                onLeaveExhibition={phantom ? () => (phantom.replay ? confirmTerminate() : setIsTerminateModalOpen(true)) : undefined}
             />
             <div style={{ marginTop: isBroadcastHud ? (setsToWin === 1 ? "-20px" : "-60px") : setsToWin === 1 ? "0px" : "-120px" }} className={css.series_container}>
                 <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", transition: "none" }}>
@@ -737,6 +899,102 @@ export function SeriesScreen({ header, series, labels, actions }) {
                             suddenDeath={inSuddenDeath}
                             penaltyAttempts={attemptsToDisplay}
                         />
+                        ) : kitHud ? (
+                        <kitHud.Scorebug
+                            pemType={hudTrophyType}
+                            entrance={openingMode === "entrance"}
+                            seriesState={seriesState}
+                            setsToWin={setsToWin}
+                            displayedRound={displayedRound}
+                            eventName={hudEventName}
+                            eventNumber={hudEventNumber}
+                            stageText={hudStageText}
+                            displayedMiniSquares={displayedMiniSquares}
+                            overtimeToWin={overtimeToWin}
+                            point={banner ? null : hudPoint}
+                            activeCheat={secret?.activeCheat}
+                            finalRoundMinis={finalRoundMinis}
+                            penaltyAttempt={currentAttempt}
+                            suddenDeath={inSuddenDeath}
+                            penaltyAttempts={attemptsToDisplay}
+                        />
+                        ) : seriesHud === "northlight" ? (
+                        <NorthlightScorebug
+                            pemType={hudTrophyType}
+                            entrance={openingMode === "entrance"}
+                            seriesState={seriesState}
+                            setsToWin={setsToWin}
+                            displayedRound={displayedRound}
+                            eventName={hudEventName}
+                            eventNumber={hudEventNumber}
+                            stageText={hudStageText}
+                            displayedMiniSquares={displayedMiniSquares}
+                            overtimeToWin={overtimeToWin}
+                            point={banner ? null : hudPoint}
+                            activeCheat={secret?.activeCheat}
+                            finalRoundMinis={finalRoundMinis}
+                            penaltyAttempt={currentAttempt}
+                            suddenDeath={inSuddenDeath}
+                            penaltyAttempts={attemptsToDisplay}
+                        />
+                        ) : seriesHud === "nightfall" ? (
+                        <NightfallScorebug
+                            pemType={hudTrophyType}
+                            entrance={openingMode === "entrance"}
+                            seriesState={seriesState}
+                            setsToWin={setsToWin}
+                            displayedRound={displayedRound}
+                            eventName={hudEventName}
+                            eventNumber={hudEventNumber}
+                            stageText={hudStageText}
+                            displayedMiniSquares={displayedMiniSquares}
+                            overtimeToWin={overtimeToWin}
+                            point={banner ? null : hudPoint}
+                            activeCheat={secret?.activeCheat}
+                            finalRoundMinis={finalRoundMinis}
+                            penaltyAttempt={currentAttempt}
+                            suddenDeath={inSuddenDeath}
+                            penaltyAttempts={attemptsToDisplay}
+                        />
+                        ) : seriesHud === "lotus" ? (
+                        <LotusScorebug
+                            pemType={hudTrophyType}
+                            entrance={openingMode === "entrance"}
+                            seriesState={seriesState}
+                            setsToWin={setsToWin}
+                            displayedRound={displayedRound}
+                            eventName={hudEventName}
+                            eventNumber={hudEventNumber}
+                            stageText={hudStageText}
+                            displayedMiniSquares={displayedMiniSquares}
+                            overtimeToWin={overtimeToWin}
+                            point={banner ? null : hudPoint}
+                            activeCheat={secret?.activeCheat}
+                            finalRoundMinis={finalRoundMinis}
+                            penaltyAttempt={currentAttempt}
+                            suddenDeath={inSuddenDeath}
+                            penaltyAttempts={attemptsToDisplay}
+                        />
+                        ) : seriesHud === "faceoff" ? (
+                        <FaceoffScorebug
+                            official={officialStyle === "faceoff"}
+                            pemType={hudTrophyType}
+                            entrance={openingMode === "entrance"}
+                            seriesState={seriesState}
+                            setsToWin={setsToWin}
+                            displayedRound={displayedRound}
+                            eventName={hudEventName}
+                            eventNumber={hudEventNumber}
+                            stageText={hudStageText}
+                            displayedMiniSquares={displayedMiniSquares}
+                            overtimeToWin={overtimeToWin}
+                            point={banner ? null : hudPoint}
+                            activeCheat={secret?.activeCheat}
+                            finalRoundMinis={finalRoundMinis}
+                            penaltyAttempt={currentAttempt}
+                            suddenDeath={inSuddenDeath}
+                            penaltyAttempts={attemptsToDisplay}
+                        />
                         ) : seriesHud === "cst" ? (
                         <CstScorebug
                             entrance={openingMode === "entrance"}
@@ -757,6 +1015,8 @@ export function SeriesScreen({ header, series, labels, actions }) {
                         />
                         ) : seriesHud === "pgx" ? (
                         <PgxScorebug
+                            official={officialStyle === "pgx"}
+                            officialCity={host?.city ?? null}
                             entrance={openingMode === "entrance"}
                             seriesState={seriesState}
                             setsToWin={setsToWin}
@@ -792,6 +1052,8 @@ export function SeriesScreen({ header, series, labels, actions }) {
                         />
                         ) : seriesHud === "swc" ? (
                         <SwcScorebug
+                            official={officialStyle === "stormdraft"}
+                            pemType={hudTrophyType}
                             entrance={openingMode === "entrance"}
                             seriesState={seriesState}
                             setsToWin={setsToWin}
@@ -835,7 +1097,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                             eventName={hudEventName}
                             eventNumber={hudEventNumber}
                             stageText={hudStageText}
-                            pemType={hudTrophyType} theme={seriesHud}
+                            pemType={hudTrophyType} theme={pemTheme}
                             displayedMiniSquares={displayedMiniSquares}
                             overtimeToWin={overtimeToWin}
                             point={banner ? null : hudPoint}
@@ -855,9 +1117,19 @@ export function SeriesScreen({ header, series, labels, actions }) {
                     ) : seriesHud === "ewc" ? (
                         <EwcExtendedRoundsOverlay seriesState={seriesState} details={extendedRoundDetails} setsToWin={setsToWin} eventName={hudEventName} eventNumber={hudEventNumber} />
                     ) : seriesHud === "swc" ? (
-                        <SwcExtendedRoundsOverlay seriesState={seriesState} details={extendedRoundDetails} setsToWin={setsToWin} eventName={hudEventName} eventNumber={hudEventNumber} />
+                        <SwcExtendedRoundsOverlay seriesState={seriesState} details={extendedRoundDetails} setsToWin={setsToWin} eventName={hudEventName} eventNumber={hudEventNumber} pemType={hudTrophyType} official={officialStyle === "stormdraft"} />
+                    ) : seriesHud === "pbs" ? (
+                        <PbsExtendedRoundsOverlay seriesState={seriesState} details={extendedRoundDetails} setsToWin={setsToWin} eventName={hudEventName} eventNumber={hudEventNumber} pemType={hudTrophyType} />
+                    ) : seriesHud === "nightfall" ? (
+                        <NightfallExtendedRoundsOverlay seriesState={seriesState} details={extendedRoundDetails} setsToWin={setsToWin} eventName={hudEventName} eventNumber={hudEventNumber} pemType={hudTrophyType} />
+                    ) : kitHud ? (
+                        <kitHud.ErOverlay seriesState={seriesState} details={extendedRoundDetails} setsToWin={setsToWin} eventName={hudEventName} eventNumber={hudEventNumber} pemType={hudTrophyType} />
+                    ) : seriesHud === "northlight" ? (
+                        <NorthlightExtendedRoundsOverlay seriesState={seriesState} details={extendedRoundDetails} setsToWin={setsToWin} eventName={hudEventName} eventNumber={hudEventNumber} pemType={hudTrophyType} />
+                    ) : seriesHud === "lotus" ? (
+                        <LotusExtendedRoundsOverlay seriesState={seriesState} details={extendedRoundDetails} setsToWin={setsToWin} eventName={hudEventName} eventNumber={hudEventNumber} pemType={hudTrophyType} />
                     ) : isBroadcastHud ? (
-                        <PemExtendedRoundsOverlay seriesState={seriesState} details={extendedRoundDetails} setsToWin={setsToWin} pemType={hudTrophyType} theme={seriesHud} />
+                        <PemExtendedRoundsOverlay seriesState={seriesState} details={extendedRoundDetails} setsToWin={setsToWin} pemType={hudTrophyType} theme={pemTheme} />
                     ) : (
                         <ExtendedRoundsOverlay seriesState={seriesState} details={extendedRoundDetails} setsToWin={setsToWin} />
                     )
@@ -893,7 +1165,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                         </AnimatePresence>
                 </div>
                 {!isBroadcastHud ? (<>
-                <div className={`${css.scoreboard} ${seriesState.phase === "skyline" ? skyCss.host : ""}`} style={{ backgroundColor: "#fff" }}>
+                <div className={`${css.scoreboard} ${seriesState.phase === "skyline" ? skyCss.host : ""}`} style={phantom ? { background: "radial-gradient(ellipse 60% 70% at 50% 50%, rgba(255, 255, 255, 0.96) 40%, rgba(255, 255, 255, 0) 100%)" } : { backgroundColor: "#fff" }}>
                     {seriesState.phase === "skyline" ? <SkylineFloorFrame seriesState={seriesState} /> : null}
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", position: "relative" }}>
                         <AnimatePresence initial={false}>
@@ -1264,7 +1536,6 @@ export function SeriesScreen({ header, series, labels, actions }) {
                                     <div
                                         className={css.verticalLine}
                                         style={{
-                                            height: "12px",
                                             width: seriesState.tiebreakerPhase === "penalties" ? "4.7px" : "5px",
                                             boxShadow:
                                                 playerWonSets >= 1
@@ -1874,6 +2145,9 @@ export function SeriesScreen({ header, series, labels, actions }) {
                 </>) : null}
 
                 <div className={css.seriesGambleMessage}>
+                    {!banner && seriesState.festiveTwist ? (
+                        <FestiveTwistTag key={seriesState.festiveTwist.key} twist={seriesState.festiveTwist} leftTeam={seriesState.leftTeam} rightTeam={seriesState.rightTeam} />
+                    ) : null}
                     {banner && !isBroadcastHud ? (
                         <div className={css.series_banner_slot}>
                             <SeriesBanner
@@ -1891,6 +2165,35 @@ export function SeriesScreen({ header, series, labels, actions }) {
                             const attackerSucceeded = seriesState.lastPenaltyAttacker === "left"
                                 ? seriesState.lastMultiplierLeft > seriesState.lastMultiplierRight
                                 : seriesState.lastMultiplierRight > seriesState.lastMultiplierLeft;
+                            if (seriesHud !== "official") {
+                                const duelSides = ["left", "right"].map((side) => {
+                                    const own = side === "left" ? seriesState.lastMultiplierLeft : seriesState.lastMultiplierRight;
+                                    const other = side === "left" ? seriesState.lastMultiplierRight : seriesState.lastMultiplierLeft;
+                                    const isAttacker = seriesState.lastPenaltyAttacker === side;
+                                    const good = tie ? null : isPens ? (isAttacker ? attackerSucceeded : !attackerSucceeded) : own > other;
+                                    const caption = tie
+                                        ? isPens ? "Retake the attempt" : "No one gets it"
+                                        : isPens
+                                            ? getPenaltyMessage(isAttacker, attackerSucceeded).replace(/!$/, "")
+                                            : own > other ? "Gets this mini-round" : "Doesn’t get it";
+                                    return { side, team: side === "left" ? seriesState.leftTeam : seriesState.rightTeam, value: own, good, caption };
+                                });
+                                const duelWinner = tie ? "tie" : seriesState.lastMultiplierLeft > seriesState.lastMultiplierRight ? "left" : "right";
+                                const duelKey = `${seriesState.lastMultiplierLeft}-${seriesState.lastMultiplierRight}-${seriesState.roundNumber}`;
+                                if (kitHud) return <kitHud.Duel key={duelKey} sides={duelSides} winner={duelWinner} />;
+                                if (seriesHud === "nightfall") return <NightfallDuel key={duelKey} sides={duelSides} winner={duelWinner} />;
+                                if (seriesHud === "northlight") return <NorthlightDuel key={duelKey} sides={duelSides} winner={duelWinner} />;
+                                if (seriesHud === "lotus") return <LotusDuel key={duelKey} sides={duelSides} winner={duelWinner} />;
+                                return (
+                                    <RollDuel
+                                        key={`${seriesState.lastMultiplierLeft}-${seriesState.lastMultiplierRight}-${seriesState.roundNumber}`}
+                                        hud={seriesHud}
+                                        official={officialStyle}
+                                        sides={duelSides}
+                                        winner={duelWinner}
+                                    />
+                                );
+                            }
                             return (
                                 <div className={css.roll_duel}>
                                     {["left", "right"].map((side) => {
@@ -1954,6 +2257,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                 )}
             </div>
             <GameControlModals
+                exhibition={phantom ? (phantom.replay ? "replay" : "live") : null}
                 controls={{ isRestartModalOpen, confirmRestart, isTerminateModalOpen, confirmTerminate, setIsRestartModalOpen, setIsTerminateModalOpen }}
             />
         </>

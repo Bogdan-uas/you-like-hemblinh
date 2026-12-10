@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 // eslint-disable-next-line no-unused-vars
-import { AnimatePresence, motion, useMotionValue } from "framer-motion";
+import { AnimatePresence, animate, motion, useMotionValue } from "framer-motion";
 import css from "./Progress.module.css";
 import page from "../SpecialModePage.module.css";
 import {
@@ -8,44 +8,114 @@ import {
     ACHIEVEMENT_CATEGORIES,
     BIG_ANNIVERSARY_LEVELS,
     DIFFICULTIES,
+    PUBLIC_DIFFICULTIES,
+    SECRET_ACHIEVEMENTS,
     INSURANCE_MIN_BEST_OF,
-    PERK_MILESTONES,
+    OVERLOAD_ALL_STATS,
     TIERS,
+    FLAT_CURVE_FROM,
     XP_SOURCE_GROUPS,
     achievementXp,
     isTiered,
     levelInfo,
-    perkLines,
-    perksForLevel,
-    totalXpForLevel,
     xpToNext,
 } from "./progressConfig.js";
 import { achievementValue } from "./progressEngine.js";
 import { openProgressScreen, progressMarkSeen, progressOpenLastSummary, unseenAchievementIds, unseenTaskIds, useProgress } from "./progressStore.js";
 import { AchievementMedal, DifficultyChip, LevelBar, LevelCircle, LevelNumber, XpNumbers } from "./ProgressParts.jsx";
 import { formatXp, useScreenLenis } from "./progressUi.js";
+import { bridge } from "./progressMotion.js";
+import { SkillTreeSection } from "./SkillTree.jsx";
+import { hasSkillToBuy, skillById, titleNameOf, wornOf } from "./skillTree.js";
+import { FlameLook, TitleRibbon } from "./Cosmetics.jsx";
+import { SceneDecor } from "./Showcase.jsx";
+import { backdropClassOf, badgeClassOf, tabsClassOf } from "./cosmeticLooks.js";
+import sk from "./SkillTree.module.css";
 import { QualifierGroupNav } from "../components/QualifierGroupNav.jsx";
 import { isSecretUnlocked, useSpecialModeSettings } from "../logic/settings.js";
-import { FaAnglesDown, FaRotateLeft } from "react-icons/fa6";
+import { FaAnglesDown, FaBolt, FaRotateLeft } from "react-icons/fa6";
+import { openOverloadScreen, useOverload } from "./overload.js";
+import { STAT_DEFINITIONS } from "../logic/teamStats.js";
+import { getAllTeams64 } from "../logic/teams.js";
+import { buildLeaderboard, loadTeamRatings } from "../logic/teamData.js";
 import { AchievementReset } from "./AchievementReset.jsx";
 import { TasksTab } from "./TasksTab.jsx";
+import { StatsTab } from "./StatsTab.jsx";
 import { UnbeatenStreakFire } from "../components/StreakBadges.jsx";
+import { DailyStreakSection } from "./DailyStreak.jsx";
+import { PantheonSeal, PantheonSection } from "./PantheonAward.jsx";
+import { PhantomShrine } from "../phantom/PhantomShrine.jsx";
 
 const SEEN_AFTER_MS = 1100;
 const DIFFICULTY_ORDER = Object.keys(DIFFICULTIES);
+const secretFound = (progress) => SECRET_ACHIEVEMENTS.some((a) => (progress.achievements[a.id]?.tier ?? 0) > 0);
+const difficultyKeysOf = (progress) => (secretFound(progress) ? DIFFICULTY_ORDER : PUBLIC_DIFFICULTIES);
 const CATEGORY_LABELS = Object.fromEntries(ACHIEVEMENT_CATEGORIES.map((category) => [category.key, category.label]));
 
 function LevelHead({ progress, displayXp }) {
     const xpMV = useMotionValue(displayXp);
+    const barRef = useRef(null);
+    const flashRef = useRef(null);
+    const draining = useRef(0);
+    const latest = useRef(displayXp);
     useEffect(() => {
-        xpMV.set(displayXp);
+        latest.current = displayXp;
+        if (!draining.current) xpMV.set(displayXp);
     }, [displayXp, xpMV]);
+    useEffect(() => {
+        bridge.levelBar = () => barRef.current;
+        bridge.drain = ({ from, to, delay = 0 }) =>
+            new Promise((resolve) => {
+                draining.current += 1;
+                xpMV.set(from);
+                setTimeout(() => {
+                    flashRef.current?.animate(
+                        [
+                            { opacity: 0, transform: "scaleY(0.9)" },
+                            { opacity: 1, transform: "scaleY(1.08)", offset: 0.18 },
+                            { opacity: 0.8, transform: "scaleY(1)", offset: 0.6 },
+                            { opacity: 0, transform: "scaleY(1)" },
+                        ],
+                        { duration: 1150, easing: "ease-out" },
+                    );
+                    flashRef.current?.parentElement?.animate(
+                        [
+                            { transform: "translateX(0px)" },
+                            { transform: "translateX(-4px)", offset: 0.1 },
+                            { transform: "translateX(4px)", offset: 0.22 },
+                            { transform: "translateX(-2px)", offset: 0.34 },
+                            { transform: "translateX(0px)", offset: 0.46 },
+                        ],
+                        { duration: 700, easing: "ease-out" },
+                    );
+                    animate(xpMV, to, {
+                        duration: 1,
+                        ease: [0.3, 0, 0.2, 1],
+                        onComplete: () => {
+                            draining.current = Math.max(0, draining.current - 1);
+                            if (!draining.current) xpMV.set(latest.current);
+                            resolve();
+                        },
+                    });
+                }, delay * 1000);
+            });
+        return () => {
+            bridge.drain = null;
+            bridge.levelBar = null;
+        };
+    }, [xpMV]);
 
     return (
         <div className={css.level_head}>
-            <LevelCircle xpMV={xpMV} size="lg" />
+            <span className={sk.circle_wrap}>
+                <LevelCircle xpMV={xpMV} size="lg" />
+                <TitleRibbon name={titleNameOf(progress)} />
+            </span>
             <div className={css.level_side}>
-                <LevelBar xpMV={xpMV} />
+                <span className={sk.drain_wrap}>
+                    <LevelBar xpMV={xpMV} barRef={barRef} />
+                    <span ref={flashRef} className={sk.drain_flash} aria-hidden="true" />
+                </span>
                 <XpNumbers xpMV={xpMV} />
                 <div className={css.level_extras}>
                     {progress.lastSummary ? (
@@ -57,7 +127,9 @@ function LevelHead({ progress, displayXp }) {
                         className={css.level_streak}
                         title="Your correct picks in a row, over all tournaments. A wrong pick or a tie ends the streak (unless a Streak Shield saves it)."
                     >
-                        <UnbeatenStreakFire value={progress.stats.streak ?? 0} size={22} showZero />
+                        <FlameLook kind={wornOf(progress).flame}>
+                            <UnbeatenStreakFire value={progress.stats.streak ?? 0} size={22} showZero />
+                        </FlameLook>
                         <span>
                             {(progress.stats.streak ?? 0) > 0
                                 ? `Pick streak: ${progress.stats.streak} in a row`
@@ -71,53 +143,102 @@ function LevelHead({ progress, displayXp }) {
     );
 }
 
-function LevelTab({ progress }) {
-    const level = levelInfo(progress.xp).level;
-    const now = perkLines(perksForLevel(level));
-    const nextMilestone = PERK_MILESTONES.find((m) => m.level > level);
+function OverloadSection() {
+    const { allowance, teams, stats } = useOverload();
+    const ranked = useMemo(() => {
+        const all = getAllTeams64();
+        return { byId: Object.fromEntries(all.map((t) => [t.id, t])), ...buildLeaderboard(all, loadTeamRatings(all)) };
+    }, []);
+    const labelOf = Object.fromEntries(STAT_DEFINITIONS.map((d) => [d.key, d.label]));
+    const shownTeams = [...teams].sort((a, b) => (ranked.rankById[a] ?? 99) - (ranked.rankById[b] ?? 99));
 
     return (
         <>
+            <h3 className={css.section_title}>
+                <span className={css.overload_title}>
+                    <FaBolt aria-hidden="true" className={css.overload_bolt} />
+                    Stats&apos; Overload
+                </span>
+            </h3>
+            {allowance.teams ? (
+                <>
+                    <p className={css.note} style={{ marginBottom: 12 }}>
+                        With your Engineer skills, {allowance.allStats ? `all ${OVERLOAD_ALL_STATS} stats` : `up to ${allowance.stats} ${allowance.stats === 1 ? "stat" : "stats"}`} of up to {allowance.teams} teams you choose can grow past 100, up to {100 + allowance.pct}.
+                        {teams.length && stats.length ? "" : " Nothing is overloaded yet: choose the teams and the stats."}
+                    </p>
+                    {teams.length ? (
+                        <div className={css.perk_now} style={{ marginBottom: 8 }}>
+                            {shownTeams.map((id) => (
+                                <span key={id} className={`${css.perk_chip} ${css.overload_chip}`}>
+                                    <span className={css.overload_dot} style={{ background: ranked.byId[id]?.color, width: 10, height: 10 }} />
+                                    Team {ranked.byId[id]?.name}
+                                </span>
+                            ))}
+                        </div>
+                    ) : null}
+                    {stats.length ? (
+                        <div className={css.perk_now}>
+                            {allowance.allStats ? (
+                                <span className={`${css.perk_chip} ${css.overload_chip}`}>All {OVERLOAD_ALL_STATS} stats</span>
+                            ) : (
+                                stats.map((key) => (
+                                    <span key={key} className={`${css.perk_chip} ${css.overload_chip}`}>{labelOf[key]}</span>
+                                ))
+                            )}
+                        </div>
+                    ) : null}
+                    <button type="button" className={`${page.gamble_button} ${css.overload_launch}`} onClick={() => openOverloadScreen("manual")}>
+                        <FaBolt aria-hidden="true" />
+                        Choose the overload
+                    </button>
+                </>
+            ) : (
+                <p className={css.note}>
+                    From Level {skillById.overloadTeams.ranks[0][0]}, the Engineer skills let you overload a few teams: their chosen stats can grow past the usual limit of 100. Wider Overload adds teams, Deeper Overload adds stats and Higher Limit raises the limit.
+                </p>
+            )}
+        </>
+    );
+}
+
+function LevelTab({ progress }) {
+    const level = levelInfo(progress.xp).level;
+    return (
+        <>
+            <PantheonSection progress={progress} />
+            <PhantomShrine progress={progress} />
+
+            <h3 className={css.section_title}>Daily streak</h3>
+            <DailyStreakSection progress={progress} />
 
             <h3 className={css.section_title}>
                 <span>
-                    Your benefits at Level <LevelNumber level={level} className={css.title_level} sparkles={false} />
+                    Skill tree at Level <LevelNumber level={level} className={css.title_level} sparkles={false} />
                 </span>
             </h3>
-            {now.length ? (
-                <div className={css.perk_now}>
-                    {now.map((line) => (
-                        <span key={line} className={css.perk_chip}>{line}</span>
-                    ))}
-                </div>
-            ) : (
-                <p className={css.note}>No benefits yet. The first one comes at Level {PERK_MILESTONES[0].level}.</p>
-            )}
-            {nextMilestone ? (
-                <p className={css.note} style={{ marginTop: 10 }}>
-                    Next at Level {nextMilestone.level}: {perkLines(nextMilestone.set).join(", ")}.
-                </p>
-            ) : null}
-            <p className={css.note} style={{ marginTop: 10 }}>
-                Every benefit only changes your Pick&apos;em and your XP: the matches themselves are never touched. The Pick&apos;em Insurance is switched on in the match modal, right before you start a
+            <SkillTreeSection progress={progress} />
+            <p className={css.note} style={{ marginTop: 14 }}>
+                Every skill only changes your Pick&apos;em and your XP: the matches themselves are never touched, except for the Stats&apos; Overload below. The Pick&apos;em Insurance is switched on in the match modal, right before you start a
                 Best of {INSURANCE_MIN_BEST_OF} or longer. If your insured pick loses, it wins back a share of the Pick&apos;em points it missed (rounded down). If that share is 0, for example after 1:2 in a
-                Best of 3 (the won set already gave 2 out of 3 points), the insurance comes back to you. If your insured pick wins, the insurance is used up. For every pick, you can also choose one of the level bonuses in the match modal:
-                if it isn&apos;t activated in that match (or your pick loses), it gives no points this time, but it isn&apos;t used up, so you can choose it again in the next match. All bonus Pick&apos;em points of a tournament together can&apos;t be more than your bonus cap (a share of the needed Pick&apos;em points, which grows with your level).
+                Best of 3 (the won set already gave 2 out of 3 points), the insurance comes back to you. If your insured pick wins, the insurance is used up. For every pick, you can also choose one of your bonus skills in the match modal:
+                if it isn&apos;t activated in that match (or your pick loses), it gives no points this time, but it isn&apos;t used up, so you can choose it again in the next match. All bonus Pick&apos;em points of a tournament together can&apos;t be more than your bonus cap (a share of the needed Pick&apos;em points, set by Bonus Budget).
             </p>
+
+            <OverloadSection />
 
             <h3 className={css.section_title}>How to earn XP</h3>
             <p className={css.note} style={{ marginBottom: 14 }}>
-                Every level needs more XP than the one before: Level 1 → 2 needs {formatXp(xpToNext(1))} XP, Level 10 → 11 {formatXp(xpToNext(10))} XP, Level 100 → 101 {formatXp(xpToNext(100))} XP.
+                Up to Level {FLAT_CURVE_FROM}, every level needs more XP than the one before: Level 1 → 2 needs {formatXp(xpToNext(1))} XP and Level 10 → 11 {formatXp(xpToNext(10))} XP. From Level {FLAT_CURVE_FROM} on, every level needs the same {formatXp(xpToNext(FLAT_CURVE_FROM))} XP.
                 The XP counts for your level the moment you earn it, and at the end of every tournament, you see all of it once more.
                 Levels {BIG_ANNIVERSARY_LEVELS.join(", ")} are big anniversaries with level-ups of their own.
             </p>
             {XP_SOURCE_GROUPS.map((group) => (
-                <table key={group.title} className={css.table}>
+                <table key={group.title} className={`${css.table} ${css.table_sources}`}>
                     <thead>
                         <tr>
-                            <th style={{ width: "24%" }}>{group.title}</th>
+                            <th style={{ width: "20%" }}>{group.title}</th>
                             <th>Criteria</th>
-                            <th style={{ width: "24%" }}>XP</th>
+                            <th style={{ width: "32%" }}>XP</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -132,32 +253,11 @@ function LevelTab({ progress }) {
                 </table>
             ))}
             <p className={css.note}>
-                Achievements give XP as well, depending on their difficulty ({Object.values(DIFFICULTIES).map((d) => `${d.label} ${formatXp(d.xp)}`).join(", ")} XP)
+                Achievements give XP as well, depending on their difficulty ({difficultyKeysOf(progress).map((key) => DIFFICULTIES[key]).map((d) => `${d.label} ${formatXp(d.xp)}`).join(", ")} XP)
                 and, for the ones with tiers, on the tier ({TIERS.map((t) => `${t.label} ×${t.mult}${t.key === "master" ? " (only Completionist)" : ""}`).join(", ")}). See the{" "}
                 <a style={{ color: "Highlight", fontStyle: "italic", cursor: "pointer" }} onClick={() => openProgressScreen("achievements")}>Achievements</a> tab.
             </p>
 
-            <h3 className={css.section_title}>Level benefits up to Level 1000</h3>
-            <div className={css.milestones}>
-                {PERK_MILESTONES.map((m) => {
-                    const reached = level >= m.level;
-                    const next = nextMilestone?.level === m.level;
-                    return (
-                        <div key={m.level} className={`${css.milestone} ${reached ? css.milestone_reached : ""} ${next ? css.milestone_next : ""}`}>
-                            <span className={css.milestone_level}>
-                                LEVEL
-                                <LevelNumber level={m.level} className={css.milestone_number} sparkles={false} />
-                            </span>
-                            <span className={css.milestone_text}>
-                                {perkLines(m.set).map((line) => (
-                                    <span key={line}>{line}</span>
-                                ))}
-                            </span>
-                            <span className={css.milestone_state}>{reached ? "✓ Unlocked" : next ? "Next" : `${formatXp(Math.max(0, totalXpForLevel(m.level) - progress.xp))} XP away`}</span>
-                        </div>
-                    );
-                })}
-            </div>
         </>
     );
 }
@@ -170,7 +270,8 @@ function AchievementCard({ a, record, progress, admin, showCategory = false, onR
     const maxed = tiered ? tier >= a.tiers.length : unlocked;
     const value = tiered ? achievementValue(progress, a.stat) : null;
     const nextThreshold = tiered && !maxed ? a.tiers[tier] : null;
-    const text = tiered ? null : a.text();
+    const hidden = a.secret && !unlocked;
+    const text = hidden ? "This one keeps its secret, until it is found." : tiered ? null : a.text();
     const ratio = tiered && !maxed ? Math.min(1, value / nextThreshold) : maxed ? 1 : 0;
 
     return (
@@ -189,7 +290,7 @@ function AchievementCard({ a, record, progress, admin, showCategory = false, onR
                     </motion.span>
                 ) : null}
             </AnimatePresence>
-            {admin && unlocked ? (
+            {admin && unlocked && !a.secret ? (
                 <span className={css.card_admin}>
                     {tiered && tier >= 2 ? (
                         <button type="button" className={css.card_reset} onClick={() => onLower(a, tier)} title={`Reset "${a.name}" to a lower tier (needs the identification code)`} aria-label={`Reset ${a.name} to a lower tier`}>
@@ -202,11 +303,11 @@ function AchievementCard({ a, record, progress, admin, showCategory = false, onR
                 </span>
             ) : null}
             <div className={css.card_head}>
-                <AchievementMedal id={a.id} tierIndex={tiered ? Math.max(0, tier - 1) : -1} locked={!unlocked} size={56} />
+                <AchievementMedal id={hidden ? "hiddenSecret" : a.id} tierIndex={tiered ? Math.max(0, tier - 1) : -1} locked={!unlocked} size={56} />
                 <div className={css.card_title}>
-                    <span className={css.card_name}>{a.name}</span>
+                    <span className={css.card_name}>{hidden ? "???" : a.name}</span>
                     <span className={css.card_tags}>
-                        <DifficultyChip difficulty={a.difficulty} />
+                        <DifficultyChip difficulty={a.difficulty} hidden={hidden} />
                         {showCategory ? <span className={css.card_category}>{CATEGORY_LABELS[a.category]}</span> : null}
                     </span>
                 </div>
@@ -252,9 +353,9 @@ function AchievementCard({ a, record, progress, admin, showCategory = false, onR
                             : `${formatXp(value)} / ${formatXp(nextThreshold)} to ${TIERS[tier].label}`
                         : unlocked
                             ? `Unlocked ${new Date(record.at).toLocaleDateString()}`
-                            : "Not unlocked yet"}
+                            : hidden ? "Not found yet" : "Not unlocked yet"}
                 </span>
-                <b>{maxed ? "" : `+${formatXp(achievementXp(a, tiered ? tier : 0))} XP`}</b>
+                <b>{maxed ? "" : hidden ? "+??? XP" : `+${formatXp(achievementXp(a, tiered ? tier : 0))} XP`}</b>
             </span>
         </div>
     );
@@ -341,6 +442,7 @@ function AchievementsTab({ progress, rootRef }) {
             <div className={css.ach_summary}>
                 <span>{reached} / {total} achievement steps</span>
                 <span>{formatXp(xpFrom)} XP from achievements</span>
+                <PantheonSeal progress={progress} />
             </div>
             <div className={css.filters}>
                 {filters.map(([key, label]) => (
@@ -370,7 +472,7 @@ function AchievementsTab({ progress, rootRef }) {
             </div>
             <div className={css.filters}>
                 <span className={css.sort_label}>Show difficulties:</span>
-                {DIFFICULTY_ORDER.map((key) => {
+                {difficultyKeysOf(progress).map((key) => {
                     const on = difficulties.includes(key);
                     return (
                         <button
@@ -394,7 +496,7 @@ function AchievementsTab({ progress, rootRef }) {
             <AchievementReset target={resetTarget} onClose={() => setResetTarget(null)} />
             {difficulties.length ? (
                 (() => {
-                    const list = ACHIEVEMENTS.filter((a) => difficulties.includes(a.difficulty) && visible(a)).sort(bySort);
+                    const list = [...ACHIEVEMENTS, ...(secretFound(progress) ? SECRET_ACHIEVEMENTS : [])].filter((a) => difficulties.includes(a.difficulty) && visible(a)).sort(bySort);
                     return (
                         <section>
                             <h3 className={css.section_title}>
@@ -405,16 +507,24 @@ function AchievementsTab({ progress, rootRef }) {
                     );
                 })()
             ) : (
-                ACHIEVEMENT_CATEGORIES.map((category) => {
-                    const list = ACHIEVEMENTS.filter((a) => a.category === category.key && visible(a)).sort(bySort);
-                    if (!list.length) return null;
-                    return (
-                        <section key={category.key}>
-                            <h3 className={css.section_title}>{category.label}</h3>
-                            <div className={css.cards}>{list.map((a) => renderCard(a))}</div>
+                <>
+                    {ACHIEVEMENT_CATEGORIES.map((category) => {
+                        const list = ACHIEVEMENTS.filter((a) => a.category === category.key && visible(a)).sort(bySort);
+                        if (!list.length) return null;
+                        return (
+                            <section key={category.key}>
+                                <h3 className={css.section_title}>{category.label}</h3>
+                                <div className={css.cards}>{list.map((a) => renderCard(a))}</div>
+                            </section>
+                        );
+                    })}
+                    {SECRET_ACHIEVEMENTS.filter(visible).length ? (
+                        <section>
+                            <h3 className={css.section_title}>{secretFound(progress) ? "Secrets" : "???"}</h3>
+                            <div className={`${css.cards} ${css.cards_full}`}>{SECRET_ACHIEVEMENTS.filter(visible).map((a) => renderCard(a))}</div>
                         </section>
-                    );
-                })
+                    ) : null}
+                </>
             )}
         </div>
     );
@@ -426,6 +536,8 @@ export function ProgressScreen({ tab }) {
     const { wrapperRef, contentRef, lenisRef } = useScreenLenis(smoothScroll);
     const unseen = unseenAchievementIds(progress).length;
     const unseenTasks = unseenTaskIds(progress).length;
+    const pointsReady = hasSkillToBuy(progress);
+    const worn = wornOf(progress);
 
     useEffect(() => {
         lenisRef.current?.scrollTo(0, { immediate: true });
@@ -433,23 +545,31 @@ export function ProgressScreen({ tab }) {
     }, [tab, lenisRef]);
 
     return (
-        <motion.div ref={wrapperRef} className={css.screen} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
+        <motion.div ref={wrapperRef} className={`${css.screen} ${backdropClassOf(worn.backdrop)}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
+            <SceneDecor category="backdrop" kind={worn.backdrop} fixed />
             <div ref={contentRef} className={css.screen_inner}>
                 <div className={css.screen_sticky}>
-                <div className={css.screen_sticky_nav}>
+                <div className={`${css.screen_sticky_nav} ${tabsClassOf(worn.tabs)}`}>
                 <span className={`${page.second_header} ${css.screen_sticky_nav_bg}`} aria-hidden="true" />
                 <QualifierGroupNav
                     value={tab}
                     onChange={openProgressScreen}
-                    groups={["level", "achievements", "tasks"]}
+                    groups={["level", "achievements", "tasks", "stats"]}
                     anchorId="progress-tabs"
                     labelOf={(key) => {
-                        if (key === "level") return "Level";
+                        if (key === "level")
+                            return (
+                                <span className={css.tab_label} title={pointsReady ? "Skill points to spend" : undefined}>
+                                    Level
+                                    {pointsReady ? <span className={css.tab_points} aria-hidden="true" /> : null}
+                                </span>
+                            );
+                        if (key === "stats") return "Stats";
                         const count = key === "tasks" ? unseenTasks : unseen;
                         return (
                             <span className={css.tab_label}>
                                 {key === "tasks" ? "Tasks" : "Achievements"}
-                                {count ? <span className={css.tab_new}>{count > 99 ? "99+" : count}</span> : null}
+                                {count ? <span className={`${css.tab_new} ${badgeClassOf(worn.badge)}`}>{count > 99 ? "99+" : count}</span> : null}
                             </span>
                         );
                     }}
@@ -468,6 +588,8 @@ export function ProgressScreen({ tab }) {
                     <LevelTab progress={progress} />
                 ) : tab === "tasks" ? (
                     <TasksTab key="tasks" progress={progress} rootRef={wrapperRef} />
+                ) : tab === "stats" ? (
+                    <StatsTab key="stats" progress={progress} />
                 ) : (
                     <AchievementsTab key="achievements" progress={progress} rootRef={wrapperRef} />
                 )}

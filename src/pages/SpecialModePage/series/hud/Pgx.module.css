@@ -1154,7 +1154,7 @@ button.set:disabled:focus {
     width: auto;
     margin: 0;
     overflow: hidden;
-    background: radial-gradient(80% 80% at 50% 45%, rgba(26, 38, 51, 0.97) 0%, rgba(8, 12, 17, 0.99) 100%);
+    background: radial-gradient(80% 80% at 50% 45%, #1a2633 0%, #080c11 100%);
     cursor: pointer;
 }
 
@@ -1719,4 +1719,232 @@ button.set:disabled:focus {
 
 .half_won .pill_lit {
     box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+}
+
+.off {
+    --g-navy: #0b0c10;
+    --g-navy-2: #14151a;
+    --g-navy-3: #1d1f25;
+    --g-line: rgba(255, 255, 255, 0.08);
+    --g-muted: #a2a6af;
+    --off-red: #e8142e;
+    --off-red-deep: #8c0717;
+    --off-chrome: linear-gradient(180deg, #f2f3f5 0%, #9a9ea7 45%, #4b4e55 55%, #c9ccd2 100%);
+}
+
+.off .bar {
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 46%, rgba(0, 0, 0, 0) 47%),
+        linear-gradient(180deg, #2a2c33 0%, #121318 46%, #07080b 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+        0 0 0 1px #000,
+        0 0 0 3px #6d7079,
+        0 0 0 4px #1b1c21,
+        0 16px 34px rgba(0, 0, 0, 0.5),
+        0 10px 26px -10px rgba(232, 20, 46, 0.6);
+}
+
+.off .half_bg::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background-image: linear-gradient(rgba(232, 20, 46, 0.11) 1px, transparent 1px), linear-gradient(90deg, rgba(232, 20, 46, 0.11) 1px, transparent 1px);
+    background-size: 12px 12px;
+    background-position: 0 3px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 62%);
+    mask-image: linear-gradient(90deg, #000 0%, transparent 62%);
+}
+
+.off .half_right .half_bg::before {
+    -webkit-mask-image: linear-gradient(270deg, #000 0%, transparent 62%);
+    mask-image: linear-gradient(270deg, #000 0%, transparent 62%);
+}
+
+.off .centre {
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 60%),
+        linear-gradient(180deg, transparent 0 calc(100% - 3px), var(--off-red) calc(100% - 3px));
+    box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.1), inset -1px 0 0 rgba(255, 255, 255, 0.1);
+}
+
+.off .centre_small {
+    color: #ff5a6c;
+}
+
+.off_frame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--g-h);
+    z-index: 3;
+    pointer-events: none;
+}
+
+.off_glint {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 260px;
+    height: 18px;
+    transform: translateX(-50%);
+    background: radial-gradient(60% 120% at 50% 100%, rgba(255, 255, 255, 0.16) 0%, transparent 70%);
+    clip-path: polygon(0 100%, 50% 0, 100% 100%);
+}
+
+.off_glow {
+    position: absolute;
+    left: 16%;
+    right: 16%;
+    bottom: -4px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent 0%, var(--off-red) 25%, #ff6a7a 50%, var(--off-red) 75%, transparent 100%);
+    box-shadow: 0 0 10px rgba(232, 20, 46, 0.9), 0 0 22px rgba(232, 20, 46, 0.5);
+}
+
+.crest_row {
+    position: relative;
+    z-index: 3;
+    align-items: flex-end;
+    margin-bottom: 4px;
+}
+
+.crest_plate {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    width: 268px;
+    height: 44px;
+    padding: 0 20px;
+    background: linear-gradient(180deg, #26282e 0%, #101115 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 8px 18px rgba(0, 0, 0, 0.35);
+    font-family: var(--g-cond);
+}
+
+.crest_plate_left {
+    align-items: flex-end;
+    border-radius: 10px 0 0 10px;
+    text-align: right;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.06), inset -3px 0 0 var(--off-red), 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+.crest_plate_right {
+    align-items: flex-start;
+    border-radius: 0 10px 10px 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.06), inset 3px 0 0 var(--off-red), 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+.crest_kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.26em;
+    line-height: 1;
+    color: #ff5a6c;
+}
+
+.crest_live {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--off-red);
+    box-shadow: 0 0 6px var(--off-red);
+}
+
+.crest_title {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: #f3f4f6;
+}
+
+.crest_number {
+    color: var(--off-red);
+}
+
+.crest {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 78px;
+    height: 70px;
+    margin: 0 -6px -10px;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5));
+}
+
+.crest_shield {
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(50% 100%, 6% 74%, 6% 10%, 50% 0, 94% 10%, 94% 74%);
+    background: var(--off-chrome);
+}
+
+.crest_shield::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    clip-path: polygon(50% 100%, 6% 74%, 6% 10%, 50% 0, 94% 10%, 94% 74%);
+    background: linear-gradient(180deg, var(--off-red) 0%, var(--off-red-deep) 100%);
+}
+
+.crest_shield::after {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    clip-path: polygon(50% 100%, 6% 74%, 6% 10%, 50% 0, 94% 10%, 94% 74%);
+    background:
+        linear-gradient(rgba(232, 20, 46, 0.14) 1px, transparent 1px) 0 0 / 8px 8px,
+        linear-gradient(90deg, rgba(232, 20, 46, 0.14) 1px, transparent 1px) 0 0 / 8px 8px,
+        linear-gradient(180deg, #2a2c33 0%, #0b0c10 100%);
+}
+
+.crest_trophy {
+    position: relative;
+    z-index: 1;
+    margin-top: -6px;
+}
+
+.off .sets {
+    background: linear-gradient(180deg, #1f2026 0%, #0b0c10 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 1px #000, 0 0 0 2px #5b5e66, 0 6px 14px rgba(0, 0, 0, 0.3);
+}
+
+.off.intro {
+    background: radial-gradient(80% 80% at 50% 45%, #220c10 0%, #060608 100%);
+}
+
+.off .intro_beam {
+    background: linear-gradient(90deg, transparent 0%, rgba(232, 20, 46, 0.2) 50%, transparent 100%);
+}
+
+.off .intro_beam_2 {
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.08) 50%, transparent 100%);
+}
+
+.off .intro_card,
+.off .intro_trophy {
+    background: linear-gradient(180deg, #25272d 0%, #0b0c10 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 1px #000, 0 0 0 3px #6d7079;
+}
+
+.off .intro_info_head {
+    background: linear-gradient(90deg, var(--off-red-deep) 0%, var(--off-red) 100%);
+}
+
+.off .intro_vs {
+    box-shadow: 0 0 0 3px var(--off-red), 0 0 28px rgba(232, 20, 46, 0.6);
 }

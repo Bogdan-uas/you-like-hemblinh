@@ -1,10 +1,12 @@
+import { Fragment } from "react";
+import { NeededSpot } from "../components/NeededSpot.jsx";
 import { NeededPerkTag } from "../progress/HudPerks.jsx";
 import CountUp from "react-countup";
 import css from "../SpecialModePage.module.css";
 // eslint-disable-next-line no-unused-vars
 import { motion } from "framer-motion";
 import { FaCircle, FaCheck, FaXmark } from "react-icons/fa6";
-import { PemPlayoffsLayout, QualifierBracketLayout, PlayInBracketLayout, PemGroupBracketLayout, PemStage1BracketLayout, EclBracketLayout, GccKnockoutLayout, PbsStageLayout, PgxPlayInLayout, PgxMatchesLayout, EssLaddersLayout, EssChallengerPlayoffsLayout, EssFinalsBracketLayout, SwcStormChaseLayout, EwcOqKnockoutLayout, EwcGroupLayout, EwcPlayoffsLayout, SwcPlayoffsLayout } from "../components/BracketLayouts.jsx";
+import { LotusPlayoffsLayout, NorthlightLivesLayout, NorthlightPlayoffsLayout, ClashBracketLayout, PremierGroupBracketLayout, PremierShowdownLayout, PremierFinalsPlayoffsLayout, PremierFinalsGroupLayout, PemPlayoffsLayout, QualifierBracketLayout, PlayInBracketLayout, PemGroupBracketLayout, PemStage1BracketLayout, EclBracketLayout, GccKnockoutLayout, PbsStageLayout, PgxPlayInLayout, PgxMatchesLayout, EssLaddersLayout, EssChallengerPlayoffsLayout, EssFinalsBracketLayout, SwcStormChaseLayout, EwcOqKnockoutLayout, EwcGroupLayout, EwcPlayoffsLayout, SwcPlayoffsLayout } from "../components/BracketLayouts.jsx";
 import {
     SWC_SC_BRACKETS,
     SWC_GROUPS,
@@ -35,6 +37,26 @@ import {
     getBestOfForEwcMain,
     isSingleEwcStage,
 } from "../logic/ewc.jsx";
+import {
+    PREMIER_GROUP_KEYS,
+    premierGroupsSlotSource,
+    canOpenPremierGroupsMatch,
+    getBestOfForPremierGroups,
+    isSinglePremierGroupsStage,
+    findCurrentPremierGroupsMatch,
+    findNextPremierGroupsMatch,
+    premierShowdownSlotSource,
+    PREMIER_FINAL_GROUP_KEYS,
+    premierFinalsSlotSource,
+    canOpenPremierFinalsMatch,
+    getBestOfForPremierFinals,
+    findCurrentPremierFinalsMatch,
+    findNextPremierFinalsMatch,
+    canOpenPremierShowdownMatch,
+    getBestOfForPremierShowdown,
+    findCurrentPremierShowdownMatch,
+    findNextPremierShowdownMatch,
+} from "../logic/premier.jsx";
 import {
     ESS_CH_GROUPS,
     essLadderSlotSource,
@@ -93,6 +115,15 @@ import { GccTableInfo } from "../components/GccTableInfo.jsx";
 import { getPbsSlotLanding } from "../logic/pbs.jsx";
 import { PBS_STAGE_TITLES } from "../logic/pbsConfig.js";
 import { isPemPlayoffsKind, pemGroupSlotSource, canOpenPemGroupMatch, getBestOfForPemGroup, isSinglePemGroupStage, findCurrentPemGroupMatch, findNextPemGroupMatch } from "../logic/pemSeries.jsx";
+import { FM_GROUP, NIGHTFALL_GROUPS, fivefoldSlotSource } from "../logic/masters.jsx";
+import { CLASH_CONNECTOR_SOURCE, canOpenClashMatch, findCurrentClashMatch, findNextClashMatch, getBestOfForClash, isSingleClashStage } from "../logic/clash.jsx";
+import { opsEventOf } from "../logic/eventKinds.js";
+import { eloEvent, getEloStandings, ELO_ADVANCE } from "../logic/eloClash.jsx";
+import { fortuneEvent, isFortuneLucky, FORTUNE_ROUND_LABELS } from "../logic/fortune.jsx";
+import { compassEvent, getCompassBoard, getCompassReigns, COMPASS_CROWN_DEFENCES, COMPASS_LOSSES_OUT } from "../logic/compass.jsx";
+import { islandEvent, getIslandPodStandings, getIslandRecords } from "../logic/clutchIsland.jsx";
+import { LOTUS_GROUPS, LOTUS_ADVANCE, getLotusStandings, findCurrentLotusGroupMatch, findNextLotusGroupMatch, canOpenLotusGroupMatch, lotusPlayoffSlotSource, canOpenLotusPlayoffMatch, findCurrentLotusPlayoffMatch, findNextLotusPlayoffMatch, getBestOfForLotus, lotusChallengerSlotSource, canOpenLotusChallengerMatch, findCurrentLotusChallengerMatch, findNextLotusChallengerMatch, getBestOfForLotusChallenger } from "../logic/lotus.jsx";
+import { NORTHLIGHT_LIVES, NORTHLIGHT_PLAYOFF_STAGES, northlightSlotSource, canOpenNorthlightMatch, findCurrentNorthlightMatch, findNextNorthlightMatch, getBestOfForNorthlight, isSingleNorthlightStage } from "../logic/northlight.jsx";
 import { pemStage1SlotSource, canOpenPemStage1Match, getBestOfForPemStage1, isSinglePemStage1Stage, findCurrentPemStage1Match, findNextPemStage1Match } from "../logic/pemStage1.jsx";
 import { canOpenPlayoffsMatch, getBestOfForPlayoffs } from "../logic/playoffs.js";
 import { qualifierSlotSource, canOpenQualifierMatch, getBestOfForQualifier, isSingleQualifierStage, findCurrentQualifierMatch, findNextQualifierMatch, PLAY_IN_GROUP, QUALIFIER_GROUPS, isByeOpeningBracket, makeByeOpeningSlotSource } from "../logic/qualifier.jsx";
@@ -100,9 +131,10 @@ import { getQualifiedBy, getEliminatedBy, getBo1Tiebreak } from "../logic/series
 import { matchDomKey } from "../logic/matchDomKey.js";
 import { isNetUnlocked, teamsInNet, getBestOfForSwissNet, getSwissLayoutFormat, GPL_SWISS_FORMAT } from "../logic/swiss.js";
 
-const NAV_STICKY_TOP = 64;
+const PHASE_NAV_SPOT = { position: "fixed", top: 98, right: "calc(50% + 559px)" };
 
 export function createTournamentRenderers({
+    exhibitionHasNext,
     pemLabel,
     qualifierLabel,
     navRef,
@@ -129,6 +161,8 @@ export function createTournamentRenderers({
     openArchivedPemStage1MatchModal,
     isPemPlayoffs,
     isPemBigSeries,
+    isFivefoldSeries,
+    isNightfallSeries,
     pemMain,
     tournamentResults,
     showPickemLine2,
@@ -140,7 +174,7 @@ export function createTournamentRenderers({
     pemGroupView,
     setPemGroupView,
     pemStage1,
-    setShowPickemSummary,
+    openPickemSummary,
     setHover,
     setShowWinnersScreen,
     eclLabel,
@@ -207,6 +241,11 @@ export function createTournamentRenderers({
     setEwcView,
     ewcOqLabel,
     ewcLabel,
+    premierEvent,
+    premierView,
+    setPremierView,
+    premierLabel,
+    parallelOps,
 }) {
     const renderQualifierTitle = ({ badgeHeight = 34, fontSize, label = qualifierLabel ?? pemLabel, gap = 6 } = {}) => (
         <span style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap, fontSize }}>
@@ -286,26 +325,10 @@ export function createTournamentRenderers({
 
         return (
             <div
-                style={{
-                    position: "absolute",
-                    top: "10%",
-                    right: "98%",
-                    bottom: 0,
-                    zIndex: 5,
-                    pointerEvents: "none",
-                    transition: "none",
-                    marginRight:
-                        !isGplMainPhase && !isPgxMainPhase && (viewPhase === "playoffs" ||
-                            viewPhase === "results_playoffs")
-                            ? 86
-                            : 0,
-                }}
-            >
-            <div
                 ref={navRef}
                 style={{
-                    position: "sticky",
-                    top: NAV_STICKY_TOP,
+                    ...PHASE_NAV_SPOT,
+                    zIndex: 19,
                     display: "flex",
                     flexDirection: "column",
                     alignItems: "flex-end",
@@ -361,7 +384,6 @@ export function createTournamentRenderers({
                         damping: 60,
                     }}
                 />
-            </div>
             </div>
         );
     };
@@ -1304,6 +1326,15 @@ export function createTournamentRenderers({
         openArchived: openArchivedPemGroupMatchModal,
     };
 
+    const fivefoldMatchFormat = {
+        slotSource: fivefoldSlotSource,
+        canOpen: canOpenPemGroupMatch,
+        bestOf: (stage) => getBestOfForPemGroup(stage, FM_GROUP),
+        isSingle: (stage) => isSinglePemGroupStage(stage, FM_GROUP),
+        open: openPemGroupMatchModal,
+        openArchived: openArchivedPemGroupMatchModal,
+    };
+
     const eclMatchFormat = {
         slotSource: eclSlotSource,
         canOpen: canOpenEclMatch,
@@ -1648,7 +1679,23 @@ export function createTournamentRenderers({
         );
     };
 
+    const renderFivefoldMainBracket = (bracket, { archived = false, record = null } = {}) => {
+        if (!bracket) return null;
+        const current = archived ? null : findCurrentPemGroupMatch(bracket);
+        const next = archived ? null : findNextPemGroupMatch(bracket, current);
+        return (
+            <EclBracketLayout
+                key={`${archived ? "hall" : "live"}-fm`}
+                bracket={bracket}
+                renderMatch={(m, stage, idx) =>
+                    renderQualifierMatch(bracket, m, stage, idx, { archived, record, current, next, format: fivefoldMatchFormat })
+                }
+            />
+        );
+    };
+
     const renderPemGroupBracket = (bracket, { archived = false, record = null } = {}) => {
+        if (bracket?.group === FM_GROUP) return renderFivefoldMainBracket(bracket, { archived, record });
         if (!bracket) {
             return (
                 <div style={{ opacity: 0.75, textAlign: "center", marginTop: 40 }}>
@@ -1767,7 +1814,8 @@ export function createTournamentRenderers({
 
         return (
             <SkylinesSwitch
-                value={viewPhase === "skylines" ? "skylines" : "official"}
+                only={!!skylines.only}
+                value={skylines.only || viewPhase === "skylines" ? "skylines" : "official"}
                 onChange={(next) => {
                     if (next === "skylines") {
                         setViewPhase("skylines");
@@ -1785,6 +1833,7 @@ export function createTournamentRenderers({
         const isLive = isSkylinesPhase && skylines?.block === block;
         const isDone = skylines?.finished || (skylines?.block ?? -1) > block || (skylines?.block === block && !isSkylinesPhase && activePhase !== "stage1");
 
+        if (skylines?.only) return isLive && roundView === SKYLINES_ROOF ? <>The 4 teams of the Penthouse play for the title.</> : isLive ? <>The Ground Floor starts, the Penthouse plays last.</> : isDone ? <>Played without the Official.</> : <>Starts once the Round before is finished.</>;
         if (isLive && roundView === SKYLINES_ROOF) return <>Played right after <b>{after}</b> of the Official. The 4 teams of the Penthouse play for the title.</>;
         if (isLive) return <>Played right after <b>{after}</b> of the Official. The Ground Floor starts, the Penthouse plays last.</>;
         if (isDone && !isLive) return <>Played after <b>{after}</b> of the Official.</>;
@@ -1810,36 +1859,16 @@ export function createTournamentRenderers({
             <div className={css.skylines_page}>
                 <StickyBelow
                     anchor='[data-sticky-anchor="skylines-switch"]'
-                    style={{ width: "calc(100% + 48px)", margin: "0 -24px 4px", padding: showEndButtons ? "18px 0 36px" : "6px 0 16px" }}
+                    style={{ width: "calc(100% + 48px)", margin: "0 -24px 4px", padding: "6px 0 16px" }}
                 >
                     <div className={css.stage_title} style={{ marginBottom: 0 }}>
                         {skylinesLabel} | {roundView === SKYLINES_ROOF ? "Rooftop Final" : `Round ${roundView + 1}`}
                     </div>
                     <div data-skylines-sticky className={css.skylines_header_caption}>{skylinesRoundCaption(roundView)}</div>
+                    {showEndButtons ? renderEndRow(champion, { chain: true }) : null}
 
-                    {showEndButtons ? (
-                        <div className={css.skylines_header_side}>
-                            <button
-                                className={`${css.gamble_button} ${css.back_button}`}
-                                onClick={() => setShowPickemSummary(true)}
-                            >
-                                Back to the Pick'em challenge summary
-                            </button>
-                            <button
-                                className={`${css.gamble_button} ${css.back_back_button}`}
-                                style={{ backgroundColor: hover ? champion.hoverOn : champion.color }}
-                                onMouseEnter={() => setHover(true)}
-                                onMouseLeave={() => setHover(false)}
-                                onClick={() => setShowWinnersScreen(true)}
-                            >
-                                Back to the Winners' screen
-                            </button>
-                            <button className={css.gamble_button} onClick={handlePemProceedToNextEvent} data-proceed-button>
-                                Proceed
-                            </button>
-                        </div>
-                    ) : (
-                        <div className={css.skylines_header_side} style={{ alignItems: "center", gap: 0 }}>
+                    {showEndButtons ? null : (
+                        <NeededSpot>
                             <span className={css.match_modal_prompt}>Needed Pick&apos;em points:</span>
                             <span className={css.points}>
                                 <CountUp
@@ -1850,7 +1879,7 @@ export function createTournamentRenderers({
                                 />
                             <NeededPerkTag value={skylines?.neededPickemPoints ?? 0} />
                             </span>
-                        </div>
+                        </NeededSpot>
                     )}
                 </StickyBelow>
 
@@ -1863,10 +1892,46 @@ export function createTournamentRenderers({
         );
     };
 
+    const renderEndRow = (team, { chain = false } = {}) => (
+        <div className={css.end_row}>
+            <button className={`${css.gamble_button} ${css.back_button}`} onClick={() => openPickemSummary(true)}>
+                Back to the Pick&apos;em challenge summary
+            </button>
+            <button
+                className={`${css.gamble_button} ${css.back_back_button}`}
+                style={team ? { backgroundColor: hover ? team.hoverOn : team.color } : undefined}
+                onMouseEnter={() => setHover(true)}
+                onMouseLeave={() => setHover(false)}
+                onClick={() => setShowWinnersScreen(true)}
+            >
+                Back to the Winners&apos; screen
+            </button>
+            {(exhibitionHasNext ?? chain) ? (
+                <button className={css.gamble_button} onClick={handlePemProceedToNextEvent} data-proceed-button>
+                    Proceed
+                </button>
+            ) : (
+                <>
+                    <button className={css.gamble_button} onClick={handleBackToHome}>
+                        To Home Page
+                    </button>
+                    <button className={css.gamble_button} onClick={handleBackToSpecialStart}>
+                        Back to the start of Special Mode
+                    </button>
+                    <button className={css.gamble_button} onClick={handleBackToGambling}>
+                        Back to normal Gambling
+                    </button>
+                </>
+            )}
+        </div>
+    );
+
     const renderPemMainPage = () => {
         const showingPlayoffs = viewPhase === "playoffs" && isPemPlayoffs;
-        const showingStage1 = isPemBigSeries && (viewPhase === "pemStage1" || !pemMain);
-        const groupStageTitle = isPemBigSeries ? (showingStage1 ? "Stage I" : "Stage II") : "Group Stage";
+        const showingStage1 = (isPemBigSeries && (viewPhase === "pemStage1" || !pemMain)) || isNightfallSeries;
+        const groupStageTitle = isNightfallSeries ? "Group Stage" : isPemBigSeries ? (showingStage1 ? "Stage I" : isFivefoldSeries ? "Main Bracket" : "Stage II") : "Group Stage";
+        const showingFivefoldMain = isFivefoldSeries && !showingStage1;
+        const stage1Groups = isNightfallSeries ? NIGHTFALL_GROUPS : undefined;
         const champion = tournamentResults?.kind === "pem" ? tournamentResults.winner : null;
         const showEndButtons = showPickemLine2 && !!champion;
 
@@ -1885,90 +1950,78 @@ export function createTournamentRenderers({
             </>
         );
 
-        const endButtons = showEndButtons ? (
-            <div className={css.pickem_buttons} style={{ top: "96px", left: "auto", right: "3%", zIndex: 19 }}>
-                <button
-                    className={`${css.gamble_button} ${css.back_button}`}
-                    onClick={() => setShowPickemSummary(true)}
-                >
-                    Back to the Pick'em challenge summary
-                </button>
-                <button
-                    className={`${css.gamble_button} ${css.back_back_button}`}
-                    style={{ backgroundColor: hover ? champion.hoverOn : champion.color }}
-                    onMouseEnter={() => setHover(true)}
-                    onMouseLeave={() => setHover(false)}
-                    onClick={() => setShowWinnersScreen(true)}
-                >
-                    Back to the Winners' screen
-                </button>
-                <button className={css.gamble_button} onClick={handleBackToHome}>
-                    To Home Page
-                </button>
-                <button className={css.gamble_button} onClick={handleBackToSpecialStart}>
-                    Back to the start of Special Mode
-                </button>
-                <button className={css.gamble_button} onClick={handleBackToGambling}>
-                    Back to normal Gambling
-                </button>
-            </div>
-        ) : null;
+        const endButtons = showEndButtons ? renderEndRow(champion) : null;
+
+        const headerContent = (
+            <>
+                <div className={css.stage_title} style={{ marginBottom: 0, marginTop: showingFivefoldMain ? 0 : "-28px" }}>
+                    {pemLabel} | {groupStageTitle}
+                </div>
+                {endButtons}
+
+                {!endButtons && (
+                    <NeededSpot>
+                        {neededPickemCounter}
+                    </NeededSpot>
+                )}
+            </>
+        );
 
         if (showingPlayoffs) {
             return (
-                <div className={css.cst_page}>
+                <div className={css.cst_page} style={{ paddingTop: 118 }}>
                     {renderPemNav()}
 
-                    {endButtons ?? (
-                        <div style={{ gap: 0, top: "96px", left: "auto", right: "5%" }} className={css.pickem_buttons}>
+                    {endButtons ? null : (
+                        <NeededSpot>
                             {neededPickemCounter}
-                        </div>
+                        </NeededSpot>
                     )}
 
                     <div className={css.stage_title} style={{ marginBottom: 0 }}>
                         {pemLabel} | Playoffs
                     </div>
+                    {endButtons}
 
-                    <div style={{ width: "100%", marginTop: "180px" }}>{renderPlayoffsBracket()}</div>
+                    {isNightfallSeries ? (
+                        <div style={{ width: "100%", marginTop: "-16px", height: "788px" }}>{renderPlayoffsBracket()}</div>
+                    ) : (
+                        <div style={{ width: "100%", marginTop: "180px" }}>{renderPlayoffsBracket()}</div>
+                    )}
+                </div>
+            );
+        }
+
+        if (showingFivefoldMain) {
+            return (
+                <div className={css.qualifier_page} style={{ position: "relative", minWidth: 1464, paddingTop: 84 }}>
+                    {renderPemNav("98px")}
+
+                    <div className={css.ecl_header} style={{ minHeight: 114, justifyContent: "center", padding: "8px 0 18px" }}>
+                        {headerContent}
+                    </div>
+
+                    <div style={{ marginTop: 12 }}>{renderFivefoldMainBracket(pemMain?.[FM_GROUP])}</div>
                 </div>
             );
         }
 
         return (
             <>
-                <QualifierGroupNav fixed value={pemGroupView} onChange={setPemGroupView} />
+                <QualifierGroupNav fixed value={pemGroupView === FM_GROUP ? "A" : pemGroupView} onChange={setPemGroupView} groups={stage1Groups} />
                 <div className={css.qualifier_page} style={{ position: "relative", minWidth: 1464 }}>
                     {renderPemNav()}
-                    {endButtons}
 
                     <StickyBelow
                         anchor='[data-sticky-anchor="qualifier-groups"]'
                         style={{ width: "calc(100% + 48px)", margin: "0 -24px 4px", padding: "6px 0 16px" }}
                     >
-                        <div className={css.stage_title} style={{ marginBottom: 0, marginTop: "-28px" }}>
-                            {pemLabel} | {groupStageTitle}
-                        </div>
-
-                        {!endButtons && (
-                            <div
-                                style={{
-                                    position: "absolute",
-                                    top: "50%",
-                                    right: "calc(50% - 670px)",
-                                    transform: "translateY(-50%)",
-                                    display: "flex",
-                                    flexDirection: "column",
-                                    alignItems: "center",
-                                }}
-                            >
-                                {neededPickemCounter}
-                            </div>
-                        )}
+                        {headerContent}
                     </StickyBelow>
 
                     {showingStage1 ? (
                         <div className={css.pem_stage1_area}>
-                            {renderPemStage1Bracket(pemStage1?.[pemGroupView])}
+                            {renderPemStage1Bracket(pemStage1?.[pemGroupView === FM_GROUP ? "A" : pemGroupView])}
                         </div>
                     ) : (
                         renderPemGroupBracket(pemMain?.[pemGroupView])
@@ -1984,54 +2037,14 @@ export function createTournamentRenderers({
 
         return (
             <div className={css.cst_page} style={{ paddingTop: 56 }}>
-                <div className={css.ecl_header} style={showEndButtons ? { minHeight: 176, padding: "18px 0 36px" } : { padding: "6px 0 16px" }}>
+                <div className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
                     <div className={css.stage_title} style={{ marginBottom: 0 }}>
                         {eclLabel}
                     </div>
+                    {showEndButtons ? renderEndRow(champion, { chain: true }) : null}
 
-                    {showEndButtons ? (
-                        <div
-                            style={{
-                                position: "absolute",
-                                top: 12,
-                                right: "calc(50% - 670px)",
-                                display: "flex",
-                                flexDirection: "column",
-                                alignItems: "flex-end",
-                                gap: 10,
-                            }}
-                        >
-                            <button
-                                className={`${css.gamble_button} ${css.back_button}`}
-                                onClick={() => setShowPickemSummary(true)}
-                            >
-                                Back to the Pick'em challenge summary
-                            </button>
-                            <button
-                                className={`${css.gamble_button} ${css.back_back_button}`}
-                                style={{ backgroundColor: hover ? champion.hoverOn : champion.color }}
-                                onMouseEnter={() => setHover(true)}
-                                onMouseLeave={() => setHover(false)}
-                                onClick={() => setShowWinnersScreen(true)}
-                            >
-                                Back to the Winners' screen
-                            </button>
-                            <button className={css.gamble_button} onClick={handlePemProceedToNextEvent} data-proceed-button>
-                                Proceed
-                            </button>
-                        </div>
-                    ) : (
-                        <div
-                            style={{
-                                position: "absolute",
-                                top: "50%",
-                                right: "calc(50% - 670px)",
-                                transform: "translateY(-50%)",
-                                display: "flex",
-                                flexDirection: "column",
-                                alignItems: "center",
-                            }}
-                        >
+                    {showEndButtons ? null : (
+                        <NeededSpot>
                             <span className={css.match_modal_prompt}>Needed Pick&apos;em points:</span>
                             <span className={css.points}>
                                 <CountUp
@@ -2042,7 +2055,7 @@ export function createTournamentRenderers({
                                 />
                             <NeededPerkTag value={neededPickemPoints} />
                             </span>
-                        </div>
+                        </NeededSpot>
                     )}
                 </div>
 
@@ -2183,53 +2196,15 @@ export function createTournamentRenderers({
             ? renderQualifierTitle({ badgeHeight: 34, label: <>{pgxCmLabel} | {sectionTitle}</> })
             : <>{pgxImLabel} | {sectionTitle}</>;
 
-        const side = showEndButtons ? (
-            <div
-                style={{
-                    position: "absolute",
-                    top: isGroupView ? "50%" : 66,
-                    right: "calc(50% - 670px)",
-                    transform: isGroupView ? "translateY(-50%)" : undefined,
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "flex-end",
-                    gap: 10,
-                }}
-            >
-                <button className={`${css.gamble_button} ${css.back_button}`} onClick={() => setShowPickemSummary(true)}>
-                    Back to the Pick'em challenge summary
-                </button>
-                <button
-                    className={`${css.gamble_button} ${css.back_back_button}`}
-                    style={highlightTeam ? { backgroundColor: hover ? highlightTeam.hoverOn : highlightTeam.color } : undefined}
-                    onMouseEnter={() => setHover(true)}
-                    onMouseLeave={() => setHover(false)}
-                    onClick={() => setShowWinnersScreen(true)}
-                >
-                    Back to the Winners' screen
-                </button>
-                <button className={css.gamble_button} onClick={handlePemProceedToNextEvent} data-proceed-button>
-                    Proceed
-                </button>
-            </div>
-        ) : (
-            <div
-                style={{
-                    position: "absolute",
-                    top: "50%",
-                    right: "calc(50% - 670px)",
-                    transform: "translateY(-50%)",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                }}
-            >
+        const endRow = showEndButtons ? renderEndRow(highlightTeam, { chain: true }) : null;
+        const side = showEndButtons ? null : (
+            <NeededSpot>
                 <span className={css.match_modal_prompt}>Needed Pick&apos;em points:</span>
                 <span className={css.points}>
                     <CountUp start={0} duration={1.2} end={neededPickemPoints} key={neededPickemPoints} />
                 <NeededPerkTag value={neededPickemPoints} />
                 </span>
-            </div>
+            </NeededSpot>
         );
 
         const content = isCm ? renderPgxCandidateSection(pgxCm, view) : renderPgxInternationalSection(pgxIm, view);
@@ -2243,11 +2218,12 @@ export function createTournamentRenderers({
                         {phaseNav}
                         <StickyBelow
                             anchor='[data-sticky-anchor="qualifier-groups"]'
-                            style={{ width: "calc(100% + 48px)", margin: "0 -24px 4px", padding: showEndButtons ? "18px 0 36px" : "6px 0 16px" }}
+                            style={{ width: "calc(100% + 48px)", margin: "0 -24px 4px", padding: "6px 0 16px" }}
                         >
                             <div className={css.stage_title} style={{ marginBottom: 0, marginTop: "-28px" }}>
                                 {title}
                             </div>
+                            {endRow}
                             {side}
                         </StickyBelow>
                         <div className={css.pem_stage1_area}>{content}</div>
@@ -2257,12 +2233,13 @@ export function createTournamentRenderers({
         }
 
         return (
-            <div className={css.cst_page} style={{ paddingTop: 56 }}>
+            <div className={css.cst_page} style={{ paddingTop: isCm ? 112 : 56 }}>
                 {phaseNav}
-                <div className={css.ecl_header} style={showEndButtons ? { minHeight: 236, padding: "18px 0 36px" } : { padding: "6px 0 16px" }}>
+                <div className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
                     <div className={css.stage_title} style={{ marginBottom: 0 }}>
                         {title}
                     </div>
+                    {endRow}
                     {side}
                 </div>
                 <div style={{ marginTop: 24 }}>{content}</div>
@@ -2404,77 +2381,15 @@ export function createTournamentRenderers({
                 : essLabel;
 
         const isEndOfSeries = !isLq && !isCh;
-        const side = showEndButtons && isEndOfSeries ? (
-            <div className={css.pickem_buttons} style={{ top: "96px", left: "auto", right: "3%", zIndex: 19 }}>
-                <button className={`${css.gamble_button} ${css.back_button}`} onClick={() => setShowPickemSummary(true)}>
-                    Back to the Pick'em challenge summary
-                </button>
-                <button
-                    className={`${css.gamble_button} ${css.back_back_button}`}
-                    style={highlightTeam ? { backgroundColor: hover ? highlightTeam.hoverOn : highlightTeam.color } : undefined}
-                    onMouseEnter={() => setHover(true)}
-                    onMouseLeave={() => setHover(false)}
-                    onClick={() => setShowWinnersScreen(true)}
-                >
-                    Back to the Winners' screen
-                </button>
-                <button className={css.gamble_button} onClick={handleBackToHome}>
-                    To Home Page
-                </button>
-                <button className={css.gamble_button} onClick={handleBackToSpecialStart}>
-                    Back to the start of Special Mode
-                </button>
-                <button className={css.gamble_button} onClick={handleBackToGambling}>
-                    Back to normal Gambling
-                </button>
-            </div>
-        ) : showEndButtons ? (
-            <div
-                style={{
-                    position: "absolute",
-                    top: isGroupView ? "50%" : 12,
-                    right: "calc(50% - 670px)",
-                    transform: isGroupView ? "translateY(-50%)" : undefined,
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "flex-end",
-                    gap: 10,
-                }}
-            >
-                <button className={`${css.gamble_button} ${css.back_button}`} onClick={() => setShowPickemSummary(true)}>
-                    Back to the Pick'em challenge summary
-                </button>
-                <button
-                    className={`${css.gamble_button} ${css.back_back_button}`}
-                    style={highlightTeam ? { backgroundColor: hover ? highlightTeam.hoverOn : highlightTeam.color } : undefined}
-                    onMouseEnter={() => setHover(true)}
-                    onMouseLeave={() => setHover(false)}
-                    onClick={() => setShowWinnersScreen(true)}
-                >
-                    Back to the Winners' screen
-                </button>
-                <button className={css.gamble_button} onClick={handlePemProceedToNextEvent} data-proceed-button>
-                    Proceed
-                </button>
-            </div>
-        ) : (
-            <div
-                style={{
-                    position: "absolute",
-                    top: "50%",
-                    right: "calc(50% - 670px)",
-                    transform: "translateY(-50%)",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                }}
-            >
+        const endRow = showEndButtons ? renderEndRow(highlightTeam, { chain: !isEndOfSeries }) : null;
+        const side = showEndButtons ? null : (
+            <NeededSpot>
                 <span className={css.match_modal_prompt}>Needed Pick&apos;em points:</span>
                 <span className={css.points}>
                     <CountUp start={0} duration={1.2} end={neededPickemPoints} key={neededPickemPoints} />
                 <NeededPerkTag value={neededPickemPoints} />
                 </span>
-            </div>
+            </NeededSpot>
         );
 
         const content = isLq ? renderEssLadders(essLq) : isCh ? renderEssChallengerSection(essCh, view) : renderEssFinalsBracket(essFin);
@@ -2484,15 +2399,16 @@ export function createTournamentRenderers({
             return (
                 <>
                     <QualifierGroupNav fixed value={view} onChange={setEssView} groups={ESS_CH_GROUPS} />
-                    <div className={css.qualifier_page} style={{ position: "relative", minWidth: 1464 }}>
+                    <div className={css.qualifier_page} style={{ position: "relative", minWidth: 1464, paddingTop: 112 }}>
                         {phaseNav}
                         <StickyBelow
                             anchor='[data-sticky-anchor="qualifier-groups"]'
-                            style={{ width: "calc(100% + 48px)", margin: "0 -24px 4px", padding: showEndButtons ? "18px 0 36px" : "6px 0 16px" }}
+                            style={{ width: "calc(100% + 48px)", margin: "0 -24px 4px", padding: "6px 0 16px" }}
                         >
                             <div className={css.stage_title} style={{ marginBottom: 0 }}>
                                 {title}
                             </div>
+                            {endRow}
                             {side}
                         </StickyBelow>
                         <div className={css.pem_stage1_area}>{content}</div>
@@ -2501,17 +2417,15 @@ export function createTournamentRenderers({
             );
         }
 
-        const floatingSide = showEndButtons && isEndOfSeries;
-
         return (
-            <div className={css.cst_page} style={{ paddingTop: 56 }}>
+            <div className={css.cst_page} style={{ paddingTop: isCh ? 112 : 56 }}>
                 {phaseNav}
-                {floatingSide ? side : null}
-                <div className={css.ecl_header} style={showEndButtons && !floatingSide ? { minHeight: 176, padding: "18px 0 36px" } : { padding: "6px 0 16px" }}>
+                <div className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
                     <div className={css.stage_title} style={{ marginBottom: 0 }}>
                         {title}
                     </div>
-                    {floatingSide ? null : side}
+                    {endRow}
+                    {side}
                 </div>
                 <div style={{ marginTop: 24 }}>{content}</div>
             </div>
@@ -2596,77 +2510,19 @@ export function createTournamentRenderers({
             ? renderQualifierTitle({ badgeHeight: 34, label: <>{swcScLabel} | {sectionTitle}</> })
             : <>{swcLabel} | {sectionTitle}</>;
 
-        const endButtons = (
-            <>
-                <button className={`${css.gamble_button} ${css.back_button}`} onClick={() => setShowPickemSummary(true)}>
-                    Back to the Pick&apos;em challenge summary
-                </button>
-                <button
-                    className={`${css.gamble_button} ${css.back_back_button}`}
-                    style={highlightTeam ? { backgroundColor: hover ? highlightTeam.hoverOn : highlightTeam.color } : undefined}
-                    onMouseEnter={() => setHover(true)}
-                    onMouseLeave={() => setHover(false)}
-                    onClick={() => setShowWinnersScreen(true)}
-                >
-                    Back to the Winners&apos; screen
-                </button>
-            </>
-        );
-
-        const side = showEndButtons && !isSc ? (
-            <div className={css.pickem_buttons} style={{ top: "96px", left: "auto", right: "3%", zIndex: 19 }}>
-                {endButtons}
-                <button className={css.gamble_button} onClick={handleBackToHome}>
-                    To Home Page
-                </button>
-                <button className={css.gamble_button} onClick={handleBackToSpecialStart}>
-                    Back to the start of Special Mode
-                </button>
-                <button className={css.gamble_button} onClick={handleBackToGambling}>
-                    Back to normal Gambling
-                </button>
-            </div>
-        ) : showEndButtons ? (
-            <div
-                style={{
-                    position: "absolute",
-                    top: "50%",
-                    right: "calc(50% - 670px)",
-                    transform: "translateY(-50%)",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "flex-end",
-                    gap: 10,
-                }}
-            >
-                {endButtons}
-                <button className={css.gamble_button} onClick={handlePemProceedToNextEvent} data-proceed-button>
-                    Proceed
-                </button>
-            </div>
-        ) : (
-            <div
-                style={{
-                    position: "absolute",
-                    top: "50%",
-                    right: "calc(50% - 670px)",
-                    transform: "translateY(-50%)",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                }}
-            >
+        const endRow = showEndButtons ? renderEndRow(highlightTeam, { chain: isSc }) : null;
+        const side = showEndButtons ? null : (
+            <NeededSpot>
                 <span className={css.match_modal_prompt}>Needed Pick&apos;em points:</span>
                 <span className={css.points}>
                     <CountUp start={0} duration={1.2} end={neededPickemPoints} key={neededPickemPoints} />
                 <NeededPerkTag value={neededPickemPoints} />
                 </span>
-            </div>
+            </NeededSpot>
         );
 
         const content = isSc ? renderSwcStormChase(swcSc, view) : renderSwcMainSection(swcMain, view);
         const phaseNav = phases.length > 1 ? renderPhaseNav(phases, "10%", { value: isGroupView ? "G" : "PO", onChange: handlePhaseChange }) : null;
-        const floatingSide = showEndButtons && !isSc;
 
         if (isGroupView) {
             return (
@@ -2678,17 +2534,17 @@ export function createTournamentRenderers({
                         groups={isSc ? SWC_SC_BRACKETS : SWC_GROUPS}
                         {...(isSc ? { labelOf: (group) => `Bracket ${group}` } : {})}
                     />
-                    <div className={css.qualifier_page} style={{ position: "relative", minWidth: 1464 }}>
+                    <div className={css.qualifier_page} style={{ position: "relative", minWidth: 1464, paddingTop: 112 }}>
                         {phaseNav}
-                        {floatingSide ? side : null}
                         <StickyBelow
                             anchor='[data-sticky-anchor="qualifier-groups"]'
-                            style={{ width: "calc(100% + 48px)", margin: "0 -24px 4px", padding: showEndButtons && !floatingSide ? "18px 0 36px" : "6px 0 16px" }}
+                            style={{ width: "calc(100% + 48px)", margin: "0 -24px 4px", padding: "6px 0 16px" }}
                         >
                             <div className={css.stage_title} style={{ marginBottom: 0 }}>
                                 {title}
                             </div>
-                            {floatingSide ? null : side}
+                            {endRow}
+                            {side}
                         </StickyBelow>
                         <div className={css.pem_stage1_area}>{content}</div>
                     </div>
@@ -2697,20 +2553,21 @@ export function createTournamentRenderers({
         }
 
         return (
-            <div className={css.cst_page}>
+            <div className={css.cst_page} style={{ paddingTop: 118 }}>
                 {phaseNav}
-                {floatingSide ? side : (
-                    <div style={{ gap: 0, top: "96px", left: "auto", right: "5%" }} className={css.pickem_buttons}>
+                {showEndButtons ? null : (
+                    <NeededSpot>
                         <span className={css.match_modal_prompt}>Needed Pick&apos;em points:</span>
                         <span className={css.points}>
                             <CountUp start={0} duration={1.2} end={neededPickemPoints} key={neededPickemPoints} />
                             <NeededPerkTag value={neededPickemPoints} />
                         </span>
-                    </div>
+                    </NeededSpot>
                 )}
                 <div className={css.stage_title} style={{ marginBottom: 0 }}>
                     {title}
                 </div>
+                {endRow}
                 <div style={{ width: "100%" }}>{content}</div>
             </div>
         );
@@ -2784,6 +2641,944 @@ export function createTournamentRenderers({
         return <EwcGroupLayout key={`${archived ? "hall" : "live"}-ewcg-${view}`} bracket={holder} renderMatch={renderMatch} />;
     };
 
+    const renderPremierGroupsSection = (pg, view, { archived = false, record = null } = {}) => {
+        if (!pg) return null;
+        const section = view === "Q" ? "qualification" : "groups";
+        const holder = section === "qualification" ? pg.qualification : pg.groups?.[view];
+
+        if (!holder) {
+            return (
+                <div style={{ opacity: 0.75, textAlign: "center", marginTop: 40 }}>
+                    The Qualification Matches start after the Groups.
+                </div>
+            );
+        }
+
+        const current = archived || (section === "qualification" ? pg.phase !== "qualification" : pg.phase !== "groups") ? null : findCurrentPremierGroupsMatch(pg, section === "groups" ? view : null);
+        const next = archived ? null : findNextPremierGroupsMatch(holder, section, current);
+        const format = {
+            slotSource: premierGroupsSlotSource(section),
+            canOpen: (bracketHolder, stage, idx) => !archived && canOpenPremierGroupsMatch(pg, section, bracketHolder, stage, idx),
+            bestOf: getBestOfForPremierGroups,
+            isSingle: isSinglePremierGroupsStage,
+            open: (_group, _stage, matchId) => openEssMatchModal("pmsGroups", matchId),
+            openArchived: (_record, _group, _stage, _idx, match) => openArchivedEssMatchModal("pmsGroups", record, match, section),
+        };
+        const renderMatch = (match, stage, idx) => renderQualifierMatch(holder, match, stage, idx, { archived, record, current, next, format });
+
+        if (section === "qualification") {
+            return (
+                <PlayInBracketLayout
+                    key={archived ? "hall-pmsgq" : "pmsgq"}
+                    bracket={holder}
+                    renderMatch={renderMatch}
+                    stage="qm"
+                    title="Qualification Matches"
+                    destText={(match) => (
+                        <>
+                            Runners-up of <b>Groups {match.pair?.[0]} and {match.pair?.[1]}</b>
+                        </>
+                    )}
+                />
+            );
+        }
+        return <PremierGroupBracketLayout key={`${archived ? "hall" : "live"}-pmsg-${view}`} bracket={holder} renderMatch={renderMatch} />;
+    };
+
+    const renderPremierGroupsPage = () => {
+        const fallbackView = premierEvent?.phase === "qualification" || premierEvent?.phase === "done" ? "Q" : "A";
+        const view = PREMIER_GROUP_KEYS.includes(premierView) || (premierView === "Q" && premierEvent?.qualification) ? premierView : fallbackView;
+        const isGroupView = PREMIER_GROUP_KEYS.includes(view);
+        const phases = [{ id: "G", label: "Groups" }, ...(premierEvent?.qualification ? [{ id: "Q", label: "Qualification" }] : [])];
+        const handlePhaseChange = (id) => {
+            if (id !== "G") {
+                setPremierView(id);
+                return;
+            }
+            setPremierView(PREMIER_GROUP_KEYS.find((group) => findCurrentPremierGroupsMatch(premierEvent, group)) ?? "A");
+        };
+        const finished = tournamentResults?.kind === "pmsGroups";
+        const showEndButtons = showPickemLine2 && finished;
+        const highlightTeam = tournamentResults?.qualifiers?.[0];
+        const title = renderQualifierTitle({ badgeHeight: 34, label: <>{premierLabel} | {isGroupView ? "Groups" : "Qualification Matches"}</> });
+
+        const endRow = showEndButtons ? renderEndRow(highlightTeam) : null;
+        const side = showEndButtons ? null : (
+            <NeededSpot>
+                <span className={css.match_modal_prompt}>Needed Pick&apos;em points:</span>
+                <span className={css.points}>
+                    <CountUp start={0} duration={1.2} end={neededPickemPoints} key={neededPickemPoints} />
+                    <NeededPerkTag value={neededPickemPoints} />
+                </span>
+            </NeededSpot>
+        );
+
+        const content = renderPremierGroupsSection(premierEvent, view);
+        const phaseNav = renderPhaseNav(phases, "10%", { value: isGroupView ? "G" : view, onChange: handlePhaseChange });
+
+        if (isGroupView) {
+            return (
+                <>
+                    <QualifierGroupNav fixed value={view} onChange={setPremierView} groups={PREMIER_GROUP_KEYS} />
+                    <div className={css.qualifier_page} style={{ position: "relative", minWidth: 1464, paddingTop: 112 }}>
+                        {phaseNav}
+                        {side}
+                        <StickyBelow anchor='[data-sticky-anchor="qualifier-groups"]' style={{ width: "calc(100% + 48px)", margin: "0 -24px 4px", padding: "6px 0 16px" }}>
+                            <div className={css.stage_title} style={{ marginBottom: 0 }}>
+                                {title}
+                            </div>
+                            {endRow}
+                        </StickyBelow>
+                        <div className={css.pem_stage1_area}>{content}</div>
+                    </div>
+                </>
+            );
+        }
+
+        return (
+            <div className={css.cst_page} style={{ paddingTop: 112 }}>
+                {phaseNav}
+                {side}
+                <div className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
+                    <div className={css.stage_title} style={{ marginBottom: 0 }}>
+                        {title}
+                    </div>
+                    {endRow}
+                </div>
+                <div style={{ marginTop: 24, display: "flex", justifyContent: "center" }}>{content}</div>
+            </div>
+        );
+    };
+
+    const renderPremierShowdownSection = (ps, { archived = false, record = null } = {}) => {
+        if (!ps?.bracket) return null;
+        const holder = ps.bracket;
+        const current = archived ? null : findCurrentPremierShowdownMatch(ps);
+        const next = archived ? null : findNextPremierShowdownMatch(holder, current);
+        const format = {
+            slotSource: premierShowdownSlotSource,
+            canOpen: (bracketHolder, stage, idx) => !archived && canOpenPremierShowdownMatch(ps, bracketHolder, stage, idx),
+            bestOf: getBestOfForPremierShowdown,
+            isSingle: () => false,
+            open: (_group, _stage, matchId) => openEssMatchModal("pmsShowdown", matchId),
+            openArchived: (_record, _group, _stage, _idx, match) => openArchivedEssMatchModal("pmsShowdown", record, match, "bracket"),
+        };
+        const renderMatch = (match, stage, idx) => renderQualifierMatch(holder, match, stage, idx, { archived, record, current, next, format });
+        return (
+            <PremierShowdownLayout
+                key={archived ? "hall-pmss" : "pmss"}
+                bracket={holder}
+                renderMatch={renderMatch}
+                renderQualified={(match) => renderEssQualified(getMatchWinnerTeam(match), "Season Final spot")}
+            />
+        );
+    };
+
+    const renderPremierFinalsSection = (ev, view, { archived = false, record = null } = {}) => {
+        if (!ev) return null;
+        const kind = ev.kind ?? record?.event ?? "pmsFinal";
+        const section = view === "PO" ? "playoffs" : "groups";
+        const holder = section === "playoffs" ? ev.playoffs : ev.groups?.[view];
+
+        if (!holder) {
+            return (
+                <div style={{ opacity: 0.75, textAlign: "center", marginTop: 40 }}>
+                    The Playoffs start after the Group Stage.
+                </div>
+            );
+        }
+
+        const current = archived || ev.phase !== section ? null : findCurrentPremierFinalsMatch(ev, section === "groups" ? view : null);
+        const next = archived ? null : findNextPremierFinalsMatch(holder, section, current);
+        const format = {
+            slotSource: premierFinalsSlotSource(section),
+            canOpen: (bracketHolder, stage, idx) => !archived && canOpenPremierFinalsMatch(ev, section, bracketHolder, stage, idx),
+            bestOf: (stage) => getBestOfForPremierFinals(kind, stage),
+            isSingle: (stage) => stage !== "uo" && stage !== "qf" && stage !== "sf",
+            open: (_group, _stage, matchId) => openEssMatchModal(kind, matchId),
+            openArchived: (_record, _group, _stage, _idx, match) => openArchivedEssMatchModal(kind, record, match, section),
+        };
+        const renderMatch = (match, stage, idx) => renderQualifierMatch(holder, match, stage, idx, { archived, record, current, next, format });
+
+        if (section === "playoffs") {
+            return <PremierFinalsPlayoffsLayout key={`${archived ? "hall" : "live"}-${kind}-po`} bracket={holder} renderMatch={renderMatch} />;
+        }
+        return <PremierFinalsGroupLayout key={`${archived ? "hall" : "live"}-${kind}-${view}`} bracket={holder} renderMatch={renderMatch} />;
+    };
+
+    const renderPremierFinalsPage = () => {
+        const ev = premierEvent;
+        const view = PREMIER_FINAL_GROUP_KEYS.includes(premierView) || (premierView === "PO" && ev?.playoffs) ? premierView : ev?.playoffs ? "PO" : "A";
+        const isGroupView = PREMIER_FINAL_GROUP_KEYS.includes(view);
+        const phases = [{ id: "G", label: "Group Stage" }, ...(ev?.playoffs ? [{ id: "PO", label: "Playoffs" }] : [])];
+        const sectionTitle = isGroupView ? "Group Stage" : "Playoffs";
+        const handlePhaseChange = (id) => {
+            if (id !== "G") {
+                setPremierView(id);
+                return;
+            }
+            setPremierView(PREMIER_FINAL_GROUP_KEYS.find((group) => findCurrentPremierFinalsMatch(ev, group)) ?? "A");
+        };
+        const finished = tournamentResults?.kind === ev?.kind;
+        const showEndButtons = showPickemLine2 && finished;
+        const highlightTeam = tournamentResults?.winner;
+        const title = <>{premierLabel} | {sectionTitle}</>;
+
+        const endRow = showEndButtons ? renderEndRow(highlightTeam) : null;
+        const side = showEndButtons ? null : (
+            <NeededSpot>
+                <span className={css.match_modal_prompt}>Needed Pick&apos;em points:</span>
+                <span className={css.points}>
+                    <CountUp start={0} duration={1.2} end={neededPickemPoints} key={neededPickemPoints} />
+                    <NeededPerkTag value={neededPickemPoints} />
+                </span>
+            </NeededSpot>
+        );
+
+        const content = renderPremierFinalsSection(ev, view);
+        const phaseNav = phases.length > 1 ? renderPhaseNav(phases, "10%", { value: isGroupView ? "G" : "PO", onChange: handlePhaseChange }) : null;
+
+        if (isGroupView) {
+            return (
+                <>
+                    <QualifierGroupNav fixed value={view} onChange={setPremierView} groups={PREMIER_FINAL_GROUP_KEYS} />
+                    <div className={css.qualifier_page} style={{ position: "relative", minWidth: 1464, paddingTop: 112 }}>
+                        {phaseNav}
+                        {side}
+                        <StickyBelow anchor='[data-sticky-anchor="qualifier-groups"]' style={{ width: "calc(100% + 48px)", margin: "0 -24px 4px", padding: "6px 0 16px" }}>
+                            <div className={css.stage_title} style={{ marginBottom: 0 }}>
+                                {title}
+                            </div>
+                            {endRow}
+                        </StickyBelow>
+                        <div className={css.pem_stage1_area}>{content}</div>
+                    </div>
+                </>
+            );
+        }
+
+        return (
+            <div className={css.cst_page} style={{ paddingTop: 112 }}>
+                {phaseNav}
+                {side}
+                <div className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
+                    <div className={css.stage_title} style={{ marginBottom: 0 }}>
+                        {title}
+                    </div>
+                    {endRow}
+                </div>
+                <div style={{ marginTop: 24, display: "flex", justifyContent: "center" }}>{content}</div>
+            </div>
+        );
+    };
+
+    const renderClashSection = (ev, { archived = false, record = null } = {}) => {
+        if (!ev?.bracket) return null;
+        const holder = ev.bracket;
+        const current = archived ? null : findCurrentClashMatch(ev);
+        const next = archived ? null : findNextClashMatch(holder, current);
+        const format = {
+            slotSource: CLASH_CONNECTOR_SOURCE,
+            canOpen: (bracketHolder, stage, idx) => !archived && canOpenClashMatch(ev, bracketHolder, stage, idx),
+            bestOf: getBestOfForClash,
+            isSingle: isSingleClashStage,
+            open: (_group, _stage, matchId) => openEssMatchModal("sdClash", matchId),
+            openArchived: (_record, _group, _stage, _idx, match) => openArchivedEssMatchModal("sdClash", record, match, "bracket"),
+        };
+        const renderMatch = (match, stage, idx) => renderQualifierMatch(holder, match, stage, idx, { archived, record, current, next, format });
+        return <ClashBracketLayout key={archived ? "hall-sdc" : "sdc"} bracket={holder} renderMatch={renderMatch} />;
+    };
+
+    const renderNorthlightLivesBoard = (ev) => (
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10, maxWidth: 940, margin: "0 auto 30px", transition: "none" }}>
+            {(ev?.teams || []).map((team) => {
+                const lives = ev.lives?.[String(team.id)] ?? 0;
+                return (
+                    <div key={team.id} title={`Team ${team.name}: ${lives} ${lives === 1 ? "life" : "lives"} left`} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 12px 6px 6px", borderRadius: 999, background: "#fff", boxShadow: "0 2px 8px rgba(0, 0, 0, 0.08)", opacity: lives > 0 ? 1 : 0.42, transition: "none" }}>
+                        <div className={css.team_circle} style={{ background: team.color, width: 26, height: 26, flex: "0 0 auto" }} />
+                        <span style={{ fontSize: 13, fontWeight: 700, color: "#2e2f42", textDecoration: lives > 0 ? "none" : "line-through" }}>{team.name}</span>
+                        <span style={{ display: "flex", gap: 3 }}>
+                            {Array.from({ length: NORTHLIGHT_LIVES }, (_, i) => (
+                                <span key={i} style={{ width: 8, height: 11, clipPath: "polygon(50% 0, 100% 28%, 100% 72%, 50% 100%, 0 72%, 0 28%)", background: i < lives ? "linear-gradient(160deg, #7dffcf, #21c7b5 55%, #138a83)" : "#d6d8e2", transition: "none" }} />
+                            ))}
+                        </span>
+                    </div>
+                );
+            })}
+        </div>
+    );
+
+    const renderNorthlightSection = (ev, { archived = false, record = null, view = null } = {}) => {
+        if (!ev?.rounds) return null;
+        const current = archived ? null : findCurrentNorthlightMatch(ev);
+        const next = archived ? null : findNextNorthlightMatch(ev, current);
+        if (view === "PO") {
+            if (!ev.playoffs) return null;
+            const holder = { ...ev.playoffs, group: "P" };
+            const spotOf = (match) => {
+                if (!match) return null;
+                const stage = NORTHLIGHT_PLAYOFF_STAGES.find((key) => (ev.playoffs[key] || []).includes(match));
+                return stage ? { stage, index: ev.playoffs[stage].indexOf(match) } : null;
+            };
+            const format = {
+                slotSource: northlightSlotSource,
+                canOpen: (_holder, stage, idx) => !archived && canOpenNorthlightMatch(ev, ev.playoffs[stage]?.[idx]),
+                bestOf: getBestOfForNorthlight,
+                isSingle: isSingleNorthlightStage,
+                open: (_group, _stage, matchId) => openEssMatchModal("nlMain", matchId),
+                openArchived: (_record, _group, _stage, _idx, match) => openArchivedEssMatchModal("nlMain", record, match, "playoffs"),
+            };
+            const renderMatch = (match, stage, idx) => renderQualifierMatch(holder, match, stage, idx, { archived, record, current: spotOf(current), next: spotOf(next), format });
+            return <NorthlightPlayoffsLayout key={archived ? "hall-nlp" : "nlp"} bracket={holder} renderMatch={renderMatch} />;
+        }
+        const keyOf = (round, match) => `${match.stage}-r${round.round}`;
+        const typeOf = (round, match) => round.matches.filter((item) => item.stage === match.stage);
+        const roundOf = (match) => (match ? ev.rounds.find((item) => item.matches.includes(match)) : null);
+        const spotOf = (match) => {
+            const round = roundOf(match);
+            return round ? { stage: keyOf(round, match), index: typeOf(round, match).indexOf(match) } : null;
+        };
+        const typeCounts = Object.fromEntries(ev.rounds.flatMap((round) => round.matches.map((match) => [keyOf(round, match), typeOf(round, match).length])));
+        const format = {
+            slotSource: () => null,
+            canOpen: (holder, stage, idx) => !archived && canOpenNorthlightMatch(ev, holder?.[stage]?.[idx]),
+            bestOf: (stageKey) => getBestOfForNorthlight(String(stageKey).split("-")[0]),
+            isSingle: (stageKey) => typeCounts[stageKey] === 1,
+            open: (_group, _stage, matchId) => openEssMatchModal("nlMain", matchId),
+            openArchived: (_record, _group, _stage, _idx, match) => openArchivedEssMatchModal("nlMain", record, match, "lives"),
+        };
+        const renderMatch = (round, match) => {
+            const stageKey = keyOf(round, match);
+            const list = typeOf(round, match);
+            return renderQualifierMatch({ group: `R${round.round}`, [stageKey]: list }, match, stageKey, list.indexOf(match), { archived, record, current: spotOf(current), next: spotOf(next), format });
+        };
+        const renderResting = (round, teams, kind) => teams.map((team) => {
+            const safe = kind === "qualified";
+            const lives = ev.lives?.[String(team.id)] ?? 0;
+            return (
+                <div
+                    key={`${kind}-${team.id}`}
+                    title={safe ? `Team ${team.name} is the only team left with ${lives} ${lives === 1 ? "life" : "lives"}, so nobody can catch it: it rests until the Semifinals` : `Team ${team.name} rests in Round ${round.round}`}
+                    style={{ display: "flex", alignItems: "center", gap: 10, width: 170, padding: "8px 10px", boxSizing: "border-box", borderRadius: 10, background: safe ? "#e6f6ec" : "#f1f2f6", boxShadow: safe ? "inset 0 0 0 1px rgba(46, 125, 50, 0.35)" : "inset 0 0 0 1px rgba(46, 47, 66, 0.12)", cursor: "default", transition: "none" }}
+                >
+                    <div className={css.team_circle} style={{ background: team.color, width: 30, height: 30, flex: "0 0 auto", transition: "none" }} />
+                    <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textAlign: "left", fontSize: 13, fontWeight: 700, color: "#2e2f42" }}>Team {team.name}</span>
+                    <span style={{ flex: "0 0 auto", fontSize: 10, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: safe ? "#2e7d32" : "#6b6e85" }}>{safe ? "Safe" : "Rest"}</span>
+                </div>
+            );
+        });
+        return (
+            <div key={archived ? "hall-nll" : "nll"} style={{ width: "100%", transition: "none" }}>
+                {renderNorthlightLivesBoard(ev)}
+                <NorthlightLivesLayout rounds={ev.rounds} renderMatch={renderMatch} renderResting={renderResting} />
+            </div>
+        );
+    };
+
+    const renderLotusChallengerSection = (ev, { archived = false, record = null } = {}) => {
+        if (!ev?.bracket) return null;
+        const holder = ev.bracket;
+        const current = archived ? null : findCurrentLotusChallengerMatch(ev);
+        const next = archived ? null : findNextLotusChallengerMatch(holder, current);
+        const format = {
+            slotSource: lotusChallengerSlotSource,
+            canOpen: (bracketHolder, stage, idx) => !archived && canOpenLotusChallengerMatch(ev, bracketHolder, stage, idx),
+            bestOf: getBestOfForLotusChallenger,
+            isSingle: () => false,
+            open: (_group, _stage, matchId) => openEssMatchModal("lotusCh", matchId),
+            openArchived: (_record, _group, _stage, _idx, match) => openArchivedEssMatchModal("lotusCh", record, match, "bracket"),
+        };
+        const renderMatch = (match, stage, idx) => renderQualifierMatch(holder, match, stage, idx, { archived, record, current, next, format });
+        return (
+            <PremierShowdownLayout
+                key={archived ? "hall-lch" : "lch"}
+                bracket={holder}
+                renderMatch={renderMatch}
+                renderQualified={(match) => renderEssQualified(getMatchWinnerTeam(match), "Main event spot")}
+            />
+        );
+    };
+
+    const renderLotusStandingsTable = (groupObj) => {
+        const finished = (groupObj?.matches || []).every((m) => m.played);
+        return (
+            <table className={css.cst_table}>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th style={{ textAlign: "left" }}>Team</th>
+                        <th title="Matches">M</th>
+                        <th title="Wins">W</th>
+                        <th title="Losses">L</th>
+                        <th title="Rounds Difference">RD</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {getLotusStandings(groupObj).map((row) => {
+                        const inRange = row.position <= LOTUS_ADVANCE;
+                        const rowClass = finished ? (inRange ? css.cst_row_qualified : css.cst_row_eliminated) : inRange ? css.cst_row_in : "";
+                        return (
+                            <tr key={row.team.id} className={rowClass}>
+                                <td>{row.position}</td>
+                                <td style={{ textAlign: "left" }}>
+                                    <div className={css.cst_team_cell}>
+                                        <span className={css.cst_team_dot} style={{ background: row.team.color }} />
+                                        <span className={css.cst_team_name}>Team {row.team.name}</span>
+                                        {finished ? (
+                                            inRange ? (
+                                                <FaCheck size={11} color="#2e7d32" title="Qualified to Playoffs" style={{ flexShrink: 0 }} />
+                                            ) : (
+                                                <FaXmark size={12} color="#be3939" title="Eliminated" style={{ flexShrink: 0 }} />
+                                            )
+                                        ) : null}
+                                    </div>
+                                </td>
+                                <td>{row.m}</td>
+                                <td>{row.w}</td>
+                                <td>{row.l}</td>
+                                <td style={{ color: row.rd > 0 ? "#2e7d32" : row.rd < 0 ? "red" : "" }}>{row.rd > 0 ? `+${row.rd}` : row.rd}</td>
+                            </tr>
+                        );
+                    })}
+                </tbody>
+            </table>
+        );
+    };
+
+    const renderLotusSection = (ev, { archived = false, record = null, view = null } = {}) => {
+        if (!ev?.groups) return null;
+        if (view === "PO") {
+            if (!ev.playoffs) return null;
+            const holder = ev.playoffs;
+            const current = archived ? null : findCurrentLotusPlayoffMatch(ev);
+            const next = archived ? null : findNextLotusPlayoffMatch(holder, current);
+            const format = {
+                slotSource: lotusPlayoffSlotSource,
+                canOpen: (bracketHolder, stage, idx) => !archived && canOpenLotusPlayoffMatch(ev, bracketHolder, stage, idx),
+                bestOf: getBestOfForLotus,
+                isSingle: (stage) => stage === "tp" || stage === "gf",
+                open: (_group, _stage, matchId) => openEssMatchModal("lotusMain", matchId),
+                openArchived: (_record, _group, _stage, _idx, match) => openArchivedEssMatchModal("lotusMain", record, match, "playoffs"),
+            };
+            const renderMatch = (match, stage, idx) => renderQualifierMatch(holder, match, stage, idx, { archived, record, current, next, format });
+            return <LotusPlayoffsLayout key={archived ? "hall-lacp" : "lacp"} bracket={holder} renderMatch={renderMatch} />;
+        }
+        const current = archived ? null : findCurrentLotusGroupMatch(ev);
+        const next = archived ? null : findNextLotusGroupMatch(ev, current);
+        return (
+            <div className={css.cst_groups} style={{ gap: 56, marginTop: 44 }}>
+                {LOTUS_GROUPS.map((group) => {
+                    const groupObj = ev.groups[group];
+                    const matches = groupObj?.matches || [];
+                    const rounds = [...new Set(matches.map((m) => m.round))];
+                    return (
+                        <div key={group} className={css.cst_group} style={{ width: 736 }}>
+                            <h3 className={css.cst_group_title}>Group {group}</h3>
+                            <div style={{ width: 380, transition: "none" }}>{renderLotusStandingsTable(groupObj)}</div>
+                            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 170px)", gap: "22px 18px", marginTop: 10, transition: "none" }}>
+                                {rounds.map((round) => (
+                                    <div key={round} className={css.ess_ladder_rung} style={{ gap: 8 }}>
+                                        <span className={css.ess_ladder_rung_label}>Round {round}</span>
+                                        {matches.filter((m) => m.round === round).map((m) => {
+                                            const idx = matches.indexOf(m);
+                                            const isClickable = archived ? m.played : !isMatchRectLocked && (m.played || canOpenLotusGroupMatch(ev, m));
+                                            return (
+                                                <MatchRect
+                                                    key={m.id}
+                                                    match={m}
+                                                    bestOf={1}
+                                                    shouldBestOfBeShown={false}
+                                                    isClickable={isClickable}
+                                                    isButtonLocked={!archived && isMatchRectLocked}
+                                                    onClick={() => {
+                                                        if (!isClickable) return;
+                                                        if (archived) openArchivedEssMatchModal("lotusMain", record, m, "groups");
+                                                        else openEssMatchModal("lotusMain", m.id);
+                                                    }}
+                                                    className={m === current ? css.match_current : m === next ? css.match_next : ""}
+                                                    dataIdx={idx + 1}
+                                                />
+                                            );
+                                        })}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+        );
+    };
+
+    const makeRoundsTools = (type, event, ev, { archived, record }) => {
+        const current = archived ? null : event.findCurrent(ev);
+        const next = archived ? null : event.findNext(ev, current);
+        const open = (_group, _stage, matchId) => openEssMatchModal(type, matchId);
+        const renderPlayoffs = () => {
+            const holder = { ...ev.playoffs, group: "P" };
+            const spotOf = (match) => {
+                const stage = match ? event.playoffStages.find((key) => (ev.playoffs[key] || []).includes(match)) : null;
+                return stage ? { stage, index: ev.playoffs[stage].indexOf(match) } : null;
+            };
+            const format = {
+                slotSource: event.slotSource,
+                canOpen: (_holder, stage, idx) => !archived && event.canOpen(ev, ev.playoffs[stage]?.[idx]),
+                bestOf: event.bestOf,
+                isSingle: event.isSingle,
+                open,
+                openArchived: (_record, _group, _stage, _idx, match) => openArchivedEssMatchModal(type, record, match, "playoffs"),
+            };
+            const renderMatch = (match, stage, idx) => renderQualifierMatch(holder, match, stage, idx, { archived, record, current: spotOf(current), next: spotOf(next), format });
+            const Layout = event.playoffStages.includes("qf") ? LotusPlayoffsLayout : NorthlightPlayoffsLayout;
+            return <Layout key={`${archived ? "hall" : "live"}-${type}-po`} bracket={holder} renderMatch={renderMatch} />;
+        };
+        const renderRoundMatch = (match, list, stageKey, group) => {
+            const spotOf = (item) => (item && list.includes(item) ? { stage: stageKey, index: list.indexOf(item) } : null);
+            const format = {
+                slotSource: () => null,
+                canOpen: (_holder, _stage, idx) => !archived && event.canOpen(ev, list[idx]),
+                bestOf: () => event.bestOf(match.stage),
+                isSingle: () => list.length === 1,
+                open,
+                openArchived: (_record, _group, _stage, _idx, item) => openArchivedEssMatchModal(type, record, item, "rounds"),
+            };
+            return renderQualifierMatch({ group, [stageKey]: list }, match, stageKey, list.indexOf(match), { archived, record, current: spotOf(current), next: spotOf(next), format });
+        };
+        return { renderPlayoffs, renderRoundMatch };
+    };
+
+    const renderTeamPill = (team, { out = false, faded = 0.42, title, children = null, accent = null } = {}) => (
+        <div
+            key={team.id}
+            title={title}
+            style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 12px 6px 6px", borderRadius: 999, background: "#fff", boxShadow: `0 2px 8px rgba(0, 0, 0, 0.08)${accent ? `, inset 0 0 0 2px ${accent}` : ""}`, opacity: out ? faded : 1, transition: "none" }}
+        >
+            <div className={css.team_circle} style={{ background: team.color, width: 26, height: 26, flex: "0 0 auto" }} />
+            <span style={{ fontSize: 13, fontWeight: 700, color: "#2e2f42", textDecoration: out ? "line-through" : "none" }}>{team.name}</span>
+            {children}
+        </div>
+    );
+
+    const renderPillBoard = (pills) => (
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10, maxWidth: 980, margin: "0 auto 30px", transition: "none" }}>{pills}</div>
+    );
+
+    const renderNoteCard = (team, label, { title, tone = "safe" } = {}) => (
+        <div
+            title={title}
+            style={{ display: "flex", alignItems: "center", gap: 10, width: 170, padding: "8px 10px", boxSizing: "border-box", borderRadius: 10, background: tone === "safe" ? "#e6f6ec" : "#f1f2f6", boxShadow: tone === "safe" ? "inset 0 0 0 1px rgba(46, 125, 50, 0.35)" : "inset 0 0 0 1px rgba(46, 47, 66, 0.12)", cursor: "default", transition: "none" }}
+        >
+            {team ? <div className={css.team_circle} style={{ background: team.color, width: 30, height: 30, flex: "0 0 auto", transition: "none" }} /> : null}
+            <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textAlign: team ? "left" : "center", fontSize: 13, fontWeight: 700, color: "#2e2f42" }}>{team ? team.name : label}</span>
+            {team && label ? <span style={{ flex: "0 0 auto", fontSize: 10, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "#2e7d32" }}>{label}</span> : null}
+        </div>
+    );
+
+    const renderEloSection = (ev, { archived = false, record = null, view = null } = {}) => {
+        if (!ev?.rounds) return null;
+        const { renderPlayoffs, renderRoundMatch } = makeRoundsTools("eloMain", eloEvent, ev, { archived, record });
+        if (view === "PO") return ev.playoffs ? renderPlayoffs() : null;
+        const finished = ev.phase !== "ladder";
+        return (
+            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "center", gap: 34, transition: "none" }}>
+                <div style={{ width: 360, transition: "none" }}>
+                    <table className={css.cst_table}>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th style={{ textAlign: "left" }}>Team</th>
+                                <th title="Wins">W</th>
+                                <th title="Losses">L</th>
+                                <th title="Elo gained or lost in the last match">Last</th>
+                                <th>Elo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {getEloStandings(ev).map((row) => {
+                                const inRange = row.position <= ELO_ADVANCE;
+                                return (
+                                    <tr key={row.team.id} className={finished ? (inRange ? css.cst_row_qualified : css.cst_row_eliminated) : inRange ? css.cst_row_in : ""}>
+                                        <td>{row.position}</td>
+                                        <td style={{ textAlign: "left" }}>
+                                            <div className={css.cst_team_cell}>
+                                                <span className={css.cst_team_dot} style={{ background: row.team.color }} />
+                                                <span className={css.cst_team_name}>Team {row.team.name}</span>
+                                            </div>
+                                        </td>
+                                        <td>{row.w}</td>
+                                        <td>{row.l}</td>
+                                        <td style={{ color: row.last > 0 ? "#2e7d32" : row.last < 0 ? "#be3939" : "#999" }}>{row.last == null ? "-" : row.last > 0 ? `+${row.last}` : row.last}</td>
+                                        <td title={`Started with ${row.start} Elo`}>{row.elo}</td>
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
+                    </table>
+                </div>
+                {ev.rounds.map((round) => (
+                    <div key={round.round} className={css.column_container} style={{ width: 170, transition: "none" }}>
+                        <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>Round {round.round}</h4>
+                        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, width: "100%", transition: "none" }}>
+                            {round.matches.map((match) => (
+                                <div key={match.id} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, width: 170, transition: "none" }}>
+                                    {renderRoundMatch(match, round.matches, `el-r${round.round}`, `R${round.round}`)}
+                                    <span style={{ fontSize: 11, fontWeight: 700, color: match.played ? "#2e7d32" : "#6b6e85" }}>
+                                        {match.played ? `+${match.eloDelta} Elo for ${String(match.winnerTeamId) === String(match.slotA.id) ? match.slotA.name : match.slotB.name}` : `${Math.abs(match.eloA - match.eloB)} Elo apart`}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                ))}
+            </div>
+        );
+    };
+
+    const renderFortuneSection = (ev, { archived = false, record = null, view = null } = {}) => {
+        if (!ev?.rounds) return null;
+        const { renderPlayoffs, renderRoundMatch } = makeRoundsTools("fortuneMain", fortuneEvent, ev, { archived, record });
+        if (view === "PO") return ev.playoffs ? renderPlayoffs() : null;
+        const last = ev.rounds[ev.rounds.length - 1];
+        const hasTeam = (matches, team) => matches.some((match) => [match.slotA?.id, match.slotB?.id].map(String).includes(String(team.id)));
+        const isIn = (team) => {
+            if (ev.playoffs) return hasTeam(ev.playoffs.sf, team);
+            const match = last.matches.find((item) => hasTeam([item], team));
+            return !!match && !(match.played && String(match.loserTeamId) === String(team.id));
+        };
+        return (
+            <div key={archived ? "hall-foc" : "foc"} style={{ width: "100%", transition: "none" }}>
+                {renderPillBoard(ev.teams.map((team) => {
+                    const lucky = isFortuneLucky(ev, team);
+                    const out = !isIn(team);
+                    return renderTeamPill(team, {
+                        out,
+                        title: `Team ${team.name}: ${out ? "out" : "still in"}${lucky ? ", was a Lucky Loser" : ""}`,
+                        children: lucky ? <span role="img" aria-label="Lucky Loser" style={{ fontSize: 14 }}>🍀</span> : null,
+                    });
+                }))}
+                <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "center", gap: 72, transition: "none" }}>
+                    {ev.rounds.map((round) => (
+                        <div key={round.round} className={css.column_container} style={{ width: 170, transition: "none" }}>
+                            <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>{FORTUNE_ROUND_LABELS[round.stage]}</h4>
+                            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, width: "100%", transition: "none" }}>
+                                <div className={css.ess_ladder_rung} style={{ gap: 8 }}>
+                                    <span className={css.ess_ladder_rung_label}>Lucky Loser</span>
+                                    {round.lucky
+                                        ? renderNoteCard(round.lucky.team, "🍀", { title: `Team ${round.lucky.team.name} lost to Team ${round.lucky.lostTo.name}, but was drawn as the Lucky Loser and stays in` })
+                                        : renderNoteCard(null, "Drawn after the round", { tone: "wait", title: "One team that loses in this round comes back. Each team can be the Lucky Loser only once." })}
+                                </div>
+                                {round.matches.map((match) => (
+                                    <Fragment key={match.id}>{renderRoundMatch(match, round.matches, round.stage, `R${round.round}`)}</Fragment>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+    };
+
+    const renderCompassSection = (ev, { archived = false, record = null, view = null } = {}) => {
+        if (!ev?.rounds) return null;
+        const { renderPlayoffs, renderRoundMatch } = makeRoundsTools("compassMain", compassEvent, ev, { archived, record });
+        if (view === "PO") return ev.playoffs ? renderPlayoffs() : null;
+        const board = getCompassBoard(ev);
+        const matches = ev.rounds[0].matches;
+        const king = board.find((row) => row.place === "king") ?? null;
+        const order = { king: 0, challenger: 1, queue: 2, crowned: 3, through: 4, out: 5 };
+        const labels = { king: "King", challenger: "Challenger", crowned: "Crowned", through: "Semifinals", out: "Out" };
+        const rows = [...board].sort((a, b) => order[a.place] - order[b.place] || (a.queueAt || 99) - (b.queueAt || 99));
+        const pips = (count, total, color, shape) => (
+            <span style={{ display: "flex", gap: 3 }}>
+                {Array.from({ length: total }, (_, i) => (
+                    <span key={i} style={{ width: 9, height: 9, borderRadius: shape === "dot" ? 999 : 2, transform: shape === "dot" ? "none" : "rotate(45deg)", background: i < count ? color : "#d6d8e2", transition: "none" }} />
+                ))}
+            </span>
+        );
+        return (
+            <div key={archived ? "hall-cmp" : "cmp"} style={{ width: "100%", transition: "none" }}>
+                {king ? (
+                    <div style={{ display: "flex", justifyContent: "center", marginBottom: 22, transition: "none" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "10px 22px 10px 12px", borderRadius: 16, background: "#fff", boxShadow: "0 4px 16px rgba(0, 0, 0, 0.12), inset 0 0 0 2px #d8a441", transition: "none" }}>
+                            <div className={css.team_circle} style={{ background: king.team.color, width: 46, height: 46, flex: "0 0 auto" }} />
+                            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 6 }}>
+                                <span style={{ fontSize: 17, fontWeight: 800, color: "#2e2f42" }}>👑 King Team {king.team.name}</span>
+                                <span style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 12, fontWeight: 700, color: "#6b6e85" }}>
+                                    {pips(ev.streak, COMPASS_CROWN_DEFENCES, "#d8a441", "gem")}
+                                    {ev.streak} of {COMPASS_CROWN_DEFENCES} defences, {king.wins} {king.wins === 1 ? "win" : "wins"} in total
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                ) : null}
+                {renderPillBoard(rows.map(({ team, place, queueAt, wins, losses, kingWins }) =>
+                    renderTeamPill(team, {
+                        out: place === "out",
+                        faded: 0.62,
+                        accent: place === "king" || place === "crowned" ? "#d8a441" : place === "through" ? "#63c384" : null,
+                        title: `Team ${team.name}: ${place === "queue" ? `number ${queueAt} in the queue` : labels[place]}, ${wins} ${wins === 1 ? "win" : "wins"} (${kingWins} as King), ${losses} of ${COMPASS_LOSSES_OUT} losses`,
+                        children: (
+                            <>
+                                {place === "crowned" ? <span role="img" aria-label="Crowned">👑</span> : null}
+                                <span style={{ fontSize: 11, fontWeight: 800, color: place === "king" || place === "crowned" ? "#a9741a" : "#6b6e85" }}>{place === "queue" ? `#${queueAt}` : labels[place]}</span>
+                                <span style={{ fontSize: 11, fontWeight: 800, color: wins ? "#2e7d32" : "#999" }}>{wins} {wins === 1 ? "win" : "wins"}</span>
+                                {place === "out" ? null : pips(losses, COMPASS_LOSSES_OUT, "#be3939", "dot")}
+                            </>
+                        ),
+                    }),
+                ))}
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", justifyContent: "center", gap: "30px 34px", maxWidth: 1240, margin: "0 auto", transition: "none" }}>
+                    {getCompassReigns(ev).map((reign) => (
+                        <div key={reign.key} className={css.ess_ladder_rung} style={{ gap: 10 }}>
+                            <span className={css.ess_ladder_rung_label} style={{ display: "flex", alignItems: "center", gap: 6, color: reign.crowned ? "#a9741a" : undefined }}>
+                                {reign.crowned ? "👑 " : ""}King {reign.king?.name}
+                            </span>
+                            {reign.matches.map((match) => (
+                                <Fragment key={match.id}>{renderRoundMatch(match, matches, "kh", "K")}</Fragment>
+                            ))}
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+    };
+
+    const renderIslandSection = (ev, { archived = false, record = null, view = null } = {}) => {
+        if (!ev?.rounds) return null;
+        const { renderPlayoffs, renderRoundMatch } = makeRoundsTools("islandMain", islandEvent, ev, { archived, record });
+        if (view === "PO") {
+            if (!ev.playoffs) return null;
+            return (
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", transition: "none" }}>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: "#6b6e85", textAlign: "center", marginBottom: 6 }}>
+                        Semifinals: {ev.playoffs.sf.map((match) => `Team ${match[match.edge]?.name}`).join(" and ")} had the better record, so they start every set one mini-round up in its first round.
+                    </div>
+                    {renderPlayoffs()}
+                </div>
+            );
+        }
+        const dayIndex = Math.max(0, ev.rounds.findIndex((round) => `D${round.round}` === view));
+        const day = ev.rounds[dayIndex];
+        const dayDone = day.out.length > 0;
+        const signed = (value) => (value > 0 ? `+${value}` : String(value));
+        return (
+            <div key={`${archived ? "hall" : "live"}-isl-${dayIndex}`} style={{ width: "100%", transition: "none" }}>
+                {renderPillBoard(getIslandRecords(ev, archived ? dayIndex + 1 : null).map(({ team, w, l, rd, days, exit }) =>
+                    renderTeamPill(team, {
+                        out: !!exit,
+                        faded: 0.62,
+                        title: [
+                            `Team ${team.name}: ${w}-${l} ${archived ? `after Day ${day.round}` : "overall"}, round difference ${signed(rd)}`,
+                            ...(days.length > 1 ? days : []).map((item) => `Day ${item.day}: ${item.w}-${item.l}, round difference ${signed(item.rd)}`),
+                            exit ? `Left the island on Day ${exit}` : "Still on the island",
+                        ].join("\n"),
+                        children: (
+                            <span style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 11, fontWeight: 800, color: "#6b6e85" }}>
+                                <span>{w}-{l}</span>
+                                <span style={{ color: rd > 0 ? "#2e7d32" : rd < 0 ? "#be3939" : "#6b6e85" }}>{signed(rd)}</span>
+                                {exit ? <span style={{ color: "#be3939" }}>Left Day {exit}</span> : null}
+                            </span>
+                        ),
+                    }),
+                ))}
+                <div className={css.cst_groups} style={{ flexWrap: "wrap", gap: "44px 60px" }}>
+                    {day.pods.map((pod) => {
+                        const list = day.matches.filter((match) => match.group === pod.key);
+                        const waves = [...new Set(list.map((match) => match.wave))];
+                        return (
+                            <div key={pod.key} className={css.cst_group} style={{ width: 410 }}>
+                                <h3 className={css.cst_group_title}>Pod {pod.key}</h3>
+                                <table className={css.cst_table}>
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th style={{ textAlign: "left" }}>Team</th>
+                                            <th title="Wins">W</th>
+                                            <th title="Losses">L</th>
+                                            <th title="Rounds Difference">RD</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {getIslandPodStandings(ev, dayIndex, pod.key).map((row) => {
+                                            const safe = row.position < pod.teams.length;
+                                            return (
+                                                <tr key={row.team.id} className={dayDone ? (safe ? css.cst_row_qualified : css.cst_row_eliminated) : safe ? css.cst_row_in : ""}>
+                                                    <td>{row.position}</td>
+                                                    <td style={{ textAlign: "left" }}>
+                                                        <div className={css.cst_team_cell}>
+                                                            <span className={css.cst_team_dot} style={{ background: row.team.color }} />
+                                                            <span className={css.cst_team_name}>Team {row.team.name}</span>
+                                                            {dayDone ? (
+                                                                safe ? (
+                                                                    <FaCheck size={11} color="#2e7d32" title="Stays on the island" style={{ flexShrink: 0 }} />
+                                                                ) : (
+                                                                    <FaXmark size={12} color="#be3939" title="Leaves the island" style={{ flexShrink: 0 }} />
+                                                                )
+                                                            ) : null}
+                                                        </div>
+                                                    </td>
+                                                    <td>{row.w}</td>
+                                                    <td>{row.l}</td>
+                                                    <td style={{ color: row.rd > 0 ? "#2e7d32" : row.rd < 0 ? "red" : "" }}>{row.rd > 0 ? `+${row.rd}` : row.rd}</td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                                <div style={{ display: "flex", flexDirection: "column", gap: 34, width: "100%", marginTop: 14, transition: "none" }}>
+                                    {waves.map((wave) => (
+                                        <div key={wave} className={css.ess_ladder_rung} style={{ gap: 14, width: "100%" }}>
+                                            <span className={css.ess_ladder_rung_label}>Round {wave}</span>
+                                            <div style={{ display: "flex", justifyContent: "center", gap: 66, width: "100%", transition: "none" }}>
+                                                {list.filter((match) => match.wave === wave).map((match) => (
+                                                    <div key={match.id} style={{ flex: "0 0 170px", width: 170, transition: "none" }}>
+                                                        {renderRoundMatch(match, list, `${day.stage}-${pod.key}`, pod.key)}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+        );
+    };
+
+    const OPS_SECTION_RENDERERS = {
+        sdClash: renderClashSection,
+        nlMain: renderNorthlightSection,
+        lotusCh: renderLotusChallengerSection,
+        lotusMain: renderLotusSection,
+        eloMain: renderEloSection,
+        fortuneMain: renderFortuneSection,
+        compassMain: renderCompassSection,
+        islandMain: renderIslandSection,
+    };
+
+    const OPS_PAGE_PHASES = {
+        nlMain: (ev) => [{ id: "L", label: "Lives Stage" }, ...(ev?.playoffs ? [{ id: "PO", label: "Playoffs" }] : [])],
+        lotusMain: (ev) => [{ id: "G", label: "Group Stage" }, ...(ev?.playoffs ? [{ id: "PO", label: "Playoffs" }] : [])],
+        eloMain: (ev) => [{ id: "L", label: "Elo Stage" }, ...(ev?.playoffs ? [{ id: "PO", label: "Playoffs" }] : [])],
+        fortuneMain: (ev) => [{ id: "L", label: "Draw Stage" }, ...(ev?.playoffs ? [{ id: "PO", label: "Playoffs" }] : [])],
+        compassMain: (ev) => [{ id: "L", label: "Throne Stage" }, ...(ev?.playoffs ? [{ id: "PO", label: "Playoffs" }] : [])],
+        islandMain: (ev) => [...(ev?.rounds || []).map((round) => ({ id: `D${round.round}`, label: `Day ${round.round}` })), ...(ev?.playoffs ? [{ id: "PO", label: "Playoffs" }] : [])],
+    };
+
+    const renderOpsEventSection = (type, ev, options = {}) => OPS_SECTION_RENDERERS[type]?.(ev, options) ?? null;
+
+    const renderParallelSwitch = (parked, viewingParked) => {
+        if (!parallelOps) return null;
+        const { twin, role, labelOf, activeLabel, setView } = parallelOps;
+        const parkedRole = role === "main" ? "twin" : "main";
+        const names = { [role]: activeLabel, [parkedRole]: labelOf(twin.series) };
+        return (
+            <QualifierGroupNav
+                fixed
+                value={viewingParked ? parkedRole : role}
+                onChange={(next) => {
+                    if (next === role) {
+                        setView(null);
+                        return;
+                    }
+                    const parkedPhases = OPS_PAGE_PHASES[parked.type]?.(twin.event) ?? [];
+                    setView(parkedPhases[parkedPhases.length - 1]?.id ?? "L");
+                }}
+                groups={["main", "twin"]}
+                labelOf={(id) => names[id]}
+                anchorId="parallel-switch"
+            />
+        );
+    };
+
+    const renderOpsEventPage = (type) => {
+        const viewingParked = !!parallelOps && parallelOps.view != null;
+        const parked = parallelOps ? { type: parallelOps.twin.phase, ev: parallelOps.twin.event, series: parallelOps.twin.series, needed: parallelOps.twin.needed } : null;
+        const pageType = viewingParked ? parked.type : type;
+        const pageEvent = viewingParked ? parked.ev : premierEvent;
+        const finished = !viewingParked && tournamentResults?.kind === type;
+        const showEndButtons = showPickemLine2 && finished;
+        const highlightTeam = tournamentResults?.winner ?? tournamentResults?.qualifiers?.[0];
+        const phases = OPS_PAGE_PHASES[pageType]?.(pageEvent) ?? [];
+        const wanted = viewingParked ? parallelOps.view : premierView;
+        const view = phases.some((phase) => phase.id === wanted) ? wanted : phases[phases.length - 1]?.id ?? null;
+        const label = viewingParked ? parallelOps.labelOf(parked.series) : premierLabel;
+        const title = <>{label} | {phases.find((phase) => phase.id === view)?.label ?? (pageType === "sdClash" || pageType === "lotusCh" ? "Bracket" : "Main Event")}</>;
+        const phaseNav = phases.length > 1 ? renderPhaseNav(phases, "10%", { value: view, onChange: viewingParked ? parallelOps.setView : setPremierView }) : null;
+        const isChainStep = !opsEventOf(type)?.main || !!parallelOps?.pending;
+        const endRow = showEndButtons ? renderEndRow(highlightTeam, { chain: isChainStep }) : null;
+        const needed = viewingParked ? parked.needed : neededPickemPoints;
+        const side = showEndButtons || (viewingParked && parked.ev?.phase === "done") ? null : (
+            <NeededSpot top={parallelOps ? 150 : 96}>
+                <span className={css.match_modal_prompt}>Needed Pick&apos;em points:</span>
+                <span className={css.points}>
+                    <CountUp start={0} duration={1.2} end={needed} key={`${pageType}-${needed}`} />
+                    <NeededPerkTag value={needed} />
+                </span>
+            </NeededSpot>
+        );
+        const parkedRecord = viewingParked
+            ? { id: `parallel-${parked.series.type}-${parked.series.edition}`, type: parked.series.type, event: parked.type, number: parked.series.edition, eventState: parked.ev, finishedAt: new Date().toISOString(), places: [] }
+            : null;
+        const caption = viewingParked ? (
+            <div style={{ marginTop: 6, fontSize: 14, fontWeight: 700, color: "#6b6e85", textAlign: "center" }}>
+                {parked.ev?.phase === "done" ? "Already finished." : parallelOps.twin.started ? "Paused while the other event plays. It goes on by itself." : "Starts once the other event finishes its first stage."}
+            </div>
+        ) : null;
+
+        return (
+            <>
+                {renderParallelSwitch(parked, viewingParked)}
+                <div className={css.cst_page} style={{ paddingTop: parallelOps ? 110 : 56 }}>
+                    {phaseNav}
+                    {side}
+                    <div className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
+                        <div className={css.stage_title} style={{ marginBottom: 0 }}>
+                            {title}
+                        </div>
+                        {caption}
+                        {endRow}
+                    </div>
+                    <div style={{ marginTop: 24, display: "flex", justifyContent: "center" }}>
+                        {renderOpsEventSection(pageType, pageEvent, viewingParked ? { view, archived: true, record: parkedRecord } : { view })}
+                    </div>
+                </div>
+            </>
+        );
+    };
+
+    const renderPremierShowdownPage = () => {
+        const finished = tournamentResults?.kind === "pmsShowdown";
+        const showEndButtons = showPickemLine2 && finished;
+        const highlightTeam = tournamentResults?.qualifiers?.[0];
+        const title = <>{premierLabel} | Bracket</>;
+        const endRow = showEndButtons ? renderEndRow(highlightTeam) : null;
+        const side = showEndButtons ? null : (
+            <NeededSpot>
+                <span className={css.match_modal_prompt}>Needed Pick&apos;em points:</span>
+                <span className={css.points}>
+                    <CountUp start={0} duration={1.2} end={neededPickemPoints} key={neededPickemPoints} />
+                    <NeededPerkTag value={neededPickemPoints} />
+                </span>
+            </NeededSpot>
+        );
+
+        return (
+            <div className={css.cst_page} style={{ paddingTop: 56 }}>
+                {side}
+                <div className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
+                    <div className={css.stage_title} style={{ marginBottom: 0 }}>
+                        {title}
+                    </div>
+                    {endRow}
+                </div>
+                <div style={{ marginTop: 24, display: "flex", justifyContent: "center" }}>{renderPremierShowdownSection(premierEvent)}</div>
+            </div>
+        );
+    };
+
     const renderEwcPage = (kind) => {
         const isOq = kind === "ewcOq";
         const groupsList = isOq ? EWC_OQ_GROUPS : EWC_GROUPS;
@@ -2816,94 +3611,36 @@ export function createTournamentRenderers({
             ? renderQualifierTitle({ badgeHeight: 34, label: <>{ewcOqLabel} | {sectionTitle}</> })
             : <>{ewcLabel} | {sectionTitle}</>;
 
-        const endButtons = (
-            <>
-                <button className={`${css.gamble_button} ${css.back_button}`} onClick={() => setShowPickemSummary(true)}>
-                    Back to the Pick&apos;em challenge summary
-                </button>
-                <button
-                    className={`${css.gamble_button} ${css.back_back_button}`}
-                    style={highlightTeam ? { backgroundColor: hover ? highlightTeam.hoverOn : highlightTeam.color } : undefined}
-                    onMouseEnter={() => setHover(true)}
-                    onMouseLeave={() => setHover(false)}
-                    onClick={() => setShowWinnersScreen(true)}
-                >
-                    Back to the Winners&apos; screen
-                </button>
-            </>
-        );
-
-        const side = showEndButtons && !isOq ? (
-            <div className={css.pickem_buttons} style={{ top: "96px", left: "auto", right: "3%", zIndex: 19 }}>
-                {endButtons}
-                <button className={css.gamble_button} onClick={handleBackToHome}>
-                    To Home Page
-                </button>
-                <button className={css.gamble_button} onClick={handleBackToSpecialStart}>
-                    Back to the start of Special Mode
-                </button>
-                <button className={css.gamble_button} onClick={handleBackToGambling}>
-                    Back to normal Gambling
-                </button>
-            </div>
-        ) : showEndButtons ? (
-            <div
-                style={{
-                    position: "absolute",
-                    top: "50%",
-                    right: "calc(50% - 670px)",
-                    transform: "translateY(-50%)",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "flex-end",
-                    gap: 10,
-                }}
-            >
-                {endButtons}
-                <button className={css.gamble_button} onClick={handlePemProceedToNextEvent} data-proceed-button>
-                    Proceed
-                </button>
-            </div>
-        ) : (
-            <div
-                style={{
-                    position: "absolute",
-                    top: "50%",
-                    right: "calc(50% - 670px)",
-                    transform: "translateY(-50%)",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                }}
-            >
+        const endRow = showEndButtons ? renderEndRow(highlightTeam, { chain: isOq }) : null;
+        const side = showEndButtons ? null : (
+            <NeededSpot>
                 <span className={css.match_modal_prompt}>Needed Pick&apos;em points:</span>
                 <span className={css.points}>
                     <CountUp start={0} duration={1.2} end={neededPickemPoints} key={neededPickemPoints} />
                     <NeededPerkTag value={neededPickemPoints} />
                 </span>
-            </div>
+            </NeededSpot>
         );
 
         const content = isOq ? renderEwcOqSection(ewcOq, view) : renderEwcMainSection(ewcMain, view);
         const phaseValue = isGroupView ? "G" : view;
         const phaseNav = renderPhaseNav(phases, "10%", { value: phaseValue, onChange: handlePhaseChange });
-        const floatingSide = showEndButtons && !isOq;
 
         if (isGroupView) {
             return (
                 <>
                     <QualifierGroupNav fixed value={view} onChange={setEwcView} groups={groupsList} />
-                    <div className={css.qualifier_page} style={{ position: "relative", minWidth: 1464 }}>
+                    <div className={css.qualifier_page} style={{ position: "relative", minWidth: 1464, paddingTop: 112 }}>
                         {phaseNav}
-                        {floatingSide ? side : null}
                         <StickyBelow
                             anchor='[data-sticky-anchor="qualifier-groups"]'
-                            style={{ width: "calc(100% + 48px)", margin: "0 -24px 4px", padding: showEndButtons && !floatingSide ? "18px 0 36px" : "6px 0 16px" }}
+                            style={{ width: "calc(100% + 48px)", margin: "0 -24px 4px", padding: "6px 0 16px" }}
                         >
                             <div className={css.stage_title} style={{ marginBottom: 0 }}>
                                 {title}
                             </div>
-                            {floatingSide ? null : side}
+                            {endRow}
+                            {side}
                         </StickyBelow>
                         <div className={css.pem_stage1_area}>{content}</div>
                     </div>
@@ -2913,34 +3650,35 @@ export function createTournamentRenderers({
 
         if (!isOq) {
             return (
-                <div className={css.cst_page} style={{ paddingBottom: 12 }}>
+                <div className={css.cst_page} style={{ paddingTop: 118, paddingBottom: 12 }}>
                     {phaseNav}
-                    {floatingSide ? side : (
-                        <div style={{ gap: 0, top: "96px", left: "auto", right: "5%" }} className={css.pickem_buttons}>
+                    {showEndButtons ? null : (
+                        <NeededSpot>
                             <span className={css.match_modal_prompt}>Needed Pick&apos;em points:</span>
                             <span className={css.points}>
                                 <CountUp start={0} duration={1.2} end={neededPickemPoints} key={neededPickemPoints} />
                                 <NeededPerkTag value={neededPickemPoints} />
                             </span>
-                        </div>
+                        </NeededSpot>
                     )}
                     <div className={css.stage_title} style={{ marginBottom: 0 }}>
                         {title}
                     </div>
+                    {endRow}
                     <div style={{ width: "100%", marginTop: 0, display: "flex", justifyContent: "center" }}>{content}</div>
                 </div>
             );
         }
 
         return (
-            <div className={css.cst_page} style={{ paddingTop: 56 }}>
+            <div className={css.cst_page} style={{ paddingTop: 112 }}>
                 {phaseNav}
-                {floatingSide ? side : null}
-                <div className={css.ecl_header} style={showEndButtons && !floatingSide ? { minHeight: 176, padding: "18px 0 36px" } : { padding: "6px 0 16px" }}>
+                <div className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
                     <div className={css.stage_title} style={{ marginBottom: 0 }}>
                         {title}
                     </div>
-                    {floatingSide ? null : side}
+                    {endRow}
+                    {side}
                 </div>
                 <div style={{ marginTop: 24, display: "flex", justifyContent: "center" }}>{content}</div>
             </div>
@@ -2959,58 +3697,14 @@ export function createTournamentRenderers({
                 <div className={css.qualifier_page}>
                     <StickyBelow
                         anchor='[data-sticky-anchor="qualifier-groups"]'
-                        style={{ width: "calc(100% + 48px)", margin: "0 -24px 4px", padding: showPickemLine2 ? "18px 0 36px" : "6px 0 16px" }}
+                        style={{ width: "calc(100% + 48px)", margin: "0 -24px 4px", padding: "6px 0 16px" }}
                     >
                         <div className={css.stage_title} style={{ marginBottom: 0 }}>
                             {renderQualifierTitle({ badgeHeight: 34 })}
                         </div>
 
-                        {showPickemLine2 ? (
-                            <div
-                                style={{
-                                    position: "absolute",
-                                    top: "50%",
-                                    right: "calc(50% - 670px)",
-                                    transform: "translateY(-50%)",
-                                    display: "flex",
-                                    flexDirection: "column",
-                                    alignItems: "flex-end",
-                                    gap: 10,
-                                }}
-                            >
-                                <button
-                                    className={`${css.gamble_button} ${css.back_button}`}
-                                    onClick={() => setShowPickemSummary(true)}
-                                >
-                                    Back to the Pick'em challenge summary
-                                </button>
-                                <button
-                                    className={`${css.gamble_button} ${css.back_back_button}`}
-                                    style={firstQualified ? {
-                                        backgroundColor: hover ? firstQualified.hoverOn : firstQualified.color,
-                                    } : undefined}
-                                    onMouseEnter={() => setHover(true)}
-                                    onMouseLeave={() => setHover(false)}
-                                    onClick={() => setShowWinnersScreen(true)}
-                                >
-                                    Back to the Winners' screen
-                                </button>
-                                <button className={css.gamble_button} onClick={handlePemProceedToNextEvent} data-proceed-button>
-                                    Proceed
-                                </button>
-                            </div>
-                        ) : (
-                            <div
-                                style={{
-                                    position: "absolute",
-                                    top: "50%",
-                                    right: "calc(50% - 670px)",
-                                    transform: "translateY(-50%)",
-                                    display: "flex",
-                                    flexDirection: "column",
-                                    alignItems: "center",
-                                }}
-                            >
+                        {showPickemLine2 ? renderEndRow(firstQualified, { chain: true }) : (
+                            <NeededSpot>
                                 <span className={css.match_modal_prompt}>Needed Pick&apos;em points:</span>
                                 <span className={css.points}>
                                     <CountUp
@@ -3021,7 +3715,7 @@ export function createTournamentRenderers({
                                     />
                                 <NeededPerkTag value={neededPickemPoints} />
                                 </span>
-                            </div>
+                            </NeededSpot>
                         )}
                     </StickyBelow>
 
@@ -3141,16 +3835,17 @@ export function createTournamentRenderers({
 
     const renderCstNav = () => (isCstPlayoffs ? renderGroupStageNav("cstGroups") : null);
 
-    const renderPemNav = () => {
+    const renderPemNav = (top) => {
+        if (isNightfallSeries) return isPemPlayoffs ? renderGroupStageNav("pemStage1") : null;
         if (!isPemBigSeries) return isPemPlayoffs ? renderGroupStageNav("pemGroups") : null;
 
         const entries = [
             isPemPlayoffs && { id: "playoffs", label: "Playoffs" },
-            !!pemMain && { id: "pemGroups", label: "Stage II" },
+            !!pemMain && { id: "pemGroups", label: isFivefoldSeries ? "Main Bracket" : "Stage II" },
             { id: "pemStage1", label: "Stage I" },
         ].filter(Boolean);
 
-        return entries.length > 1 ? renderPhaseNav(entries) : null;
+        return entries.length > 1 ? renderPhaseNav(entries, top) : null;
     };
 
     const renderGroupStageNav = (groupStageViewId) => renderPhaseNav([
@@ -3158,15 +3853,13 @@ export function createTournamentRenderers({
         { id: groupStageViewId, label: "Group Stage" },
     ]);
 
-    const renderPhaseNav = (entries, top = "10%", { value = viewPhase, onChange = setViewPhase, fixedRight = null } = {}) => {
+    const renderPhaseNav = (entries, _top, { value = viewPhase, onChange = setViewPhase, fixedRight = null, fixedTop = "34%" } = {}) => {
         const nav = (
             <div
                 ref={navRef}
                 className={css.phase_nav}
                 style={{
-                    position: fixedRight ? "fixed" : "sticky",
-                    top: fixedRight ? top : NAV_STICKY_TOP,
-                    ...(fixedRight ? { right: fixedRight } : {}),
+                    ...(fixedRight ? { position: "fixed", top: fixedTop, right: fixedRight } : PHASE_NAV_SPOT),
                     pointerEvents: "auto",
                     zIndex: 19,
                     display: "flex",
@@ -3182,6 +3875,7 @@ export function createTournamentRenderers({
                         <button
                             key={entry.id}
                             data-results-active={isActive}
+                            data-quick-nav={entry.id === value ? "active" : ""}
                             onClick={() => onChange(entry.id)}
                             className={`${css.resultsNavigationButton} ${isActive ? css.resultsNavigationButtonActive : ""}`}
                         >
@@ -3204,12 +3898,7 @@ export function createTournamentRenderers({
                 />
             </div>
         );
-        if (fixedRight) return nav;
-        return (
-            <div className={css.phase_nav_rail} style={{ position: "absolute", top, left: "2%", bottom: 0, zIndex: 19, pointerEvents: "none", transition: "none" }}>
-                {nav}
-            </div>
-        );
+        return nav;
     };
 
     const renderCstTitle = (suffix = null) => (
@@ -3230,29 +3919,8 @@ export function createTournamentRenderers({
             <div className={css.cst_page}>
                 {renderCstNav()}
 
-                {showEndButtons ? (
-                    <div className={css.pickem_buttons} style={{ top: "96px", left: "auto", right: "3%" }}>
-                        <button
-                            className={`${css.gamble_button} ${css.back_button}`}
-                            onClick={() => setShowPickemSummary(true)}
-                        >
-                            Back to the Pick'em challenge summary
-                        </button>
-                        <button
-                            className={`${css.gamble_button} ${css.back_back_button}`}
-                            style={{ backgroundColor: hover ? champion.hoverOn : champion.color }}
-                            onMouseEnter={() => setHover(true)}
-                            onMouseLeave={() => setHover(false)}
-                            onClick={() => setShowWinnersScreen(true)}
-                        >
-                            Back to the Winners' screen
-                        </button>
-                        <button className={css.gamble_button} onClick={handlePemProceedToNextEvent} data-proceed-button>
-                            Proceed
-                        </button>
-                    </div>
-                ) : (
-                    <div style={{ gap: 0, top: "96px", left: "auto", right: "5%" }} className={css.pickem_buttons}>
+                {showEndButtons ? null : (
+                    <NeededSpot>
                         <span className={css.match_modal_prompt}>Needed Pick&apos;em points:</span>
                         <span className={css.points}>
                             <CountUp
@@ -3263,18 +3931,19 @@ export function createTournamentRenderers({
                             />
                         <NeededPerkTag value={neededPickemPoints} />
                         </span>
-                    </div>
+                    </NeededSpot>
                 )}
 
                 <div className={css.stage_title} style={{ marginBottom: 0 }}>
                     {renderCstTitle(showingPlayoffs ? "Playoffs" : "Group Stage")}
                 </div>
+                {showEndButtons ? renderEndRow(champion, { chain: true }) : null}
 
                 {showingPlayoffs ? (
                     <div style={{ width: "100%", marginTop: "-16px", height: "788px" }}>{renderPlayoffsBracket()}</div>
                 ) : (
                     <>
-                        <div className={css.info_text} style={{ fontSize: 14, color: "#777", marginBottom: showEndButtons ? 68 : 4 }}>
+                        <div className={css.info_text} style={{ fontSize: 14, color: "#777", marginBottom: 4 }}>
                             Win = 3 points, Tie (15-15) = 1 point. The top 2 teams of every Group go to the Playoffs.
                         </div>
                         {renderCstGroupStage(cst)}
@@ -3483,29 +4152,8 @@ export function createTournamentRenderers({
                     ])
                     : null}
 
-                {showEndButtons ? (
-                    <div className={css.pickem_buttons} style={{ top: "96px", left: "auto", right: "3%" }}>
-                        <button
-                            className={`${css.gamble_button} ${css.back_button}`}
-                            onClick={() => setShowPickemSummary(true)}
-                        >
-                            Back to the Pick'em challenge summary
-                        </button>
-                        <button
-                            className={`${css.gamble_button} ${css.back_back_button}`}
-                            style={{ backgroundColor: hover ? champion.hoverOn : champion.color }}
-                            onMouseEnter={() => setHover(true)}
-                            onMouseLeave={() => setHover(false)}
-                            onClick={() => setShowWinnersScreen(true)}
-                        >
-                            Back to the Winners' screen
-                        </button>
-                        <button className={css.gamble_button} onClick={handlePemProceedToNextEvent} data-proceed-button>
-                            Proceed
-                        </button>
-                    </div>
-                ) : (
-                    <div style={{ gap: 0, top: "96px", left: "auto", right: "5%" }} className={css.pickem_buttons}>
+                {showEndButtons ? null : (
+                    <NeededSpot>
                         <span className={css.match_modal_prompt}>Needed Pick&apos;em points:</span>
                         <span className={css.points}>
                             <CountUp
@@ -3516,18 +4164,19 @@ export function createTournamentRenderers({
                             />
                         <NeededPerkTag value={neededPickemPoints} />
                         </span>
-                    </div>
+                    </NeededSpot>
                 )}
 
                 <div className={css.stage_title} style={{ marginBottom: 0 }}>
                     {gccLabel} | {showingKnockout ? "Knockout Stage" : "League Phase"}
                 </div>
+                {showEndButtons ? renderEndRow(champion, { chain: true }) : null}
 
                 {showingKnockout ? (
                     <div style={{ width: "100%", marginTop: "24px" }}>{renderPlayoffsBracket()}</div>
                 ) : (
                     <>
-                        <div className={css.info_text} style={{ fontSize: 14, color: "#777", marginBottom: showEndButtons ? 56 : 4, textAlign: "center", maxWidth: 620 }}>
+                        <div className={css.info_text} style={{ fontSize: 14, color: "#777", marginBottom: 4, textAlign: "center", maxWidth: 620 }}>
                             Every team plays one team of every Pot. Places 1-4 go straight to the Quarterfinals,
                             places 5-12 play the Knockout Play-offs, places 13-16 are out. Ties in the table are broken
                             by Sets Difference, Rounds Difference and then the opponents&apos; wins.
@@ -3556,41 +4205,13 @@ export function createTournamentRenderers({
             <div className={css.cst_page} style={{ paddingBottom: 16 }}>
                 {entries.length > 1 ? renderPhaseNav(entries, "98px") : null}
 
-                {showEndButtons ? (
-                    <div className={css.pickem_buttons} style={{ top: "96px", left: "auto", right: "3%", zIndex: 19 }}>
-                        <button
-                            className={`${css.gamble_button} ${css.back_button}`}
-                            onClick={() => setShowPickemSummary(true)}
-                        >
-                            Back to the Pick'em challenge summary
-                        </button>
-                        <button
-                            className={`${css.gamble_button} ${css.back_back_button}`}
-                            style={{ backgroundColor: hover ? champion.hoverOn : champion.color }}
-                            onMouseEnter={() => setHover(true)}
-                            onMouseLeave={() => setHover(false)}
-                            onClick={() => setShowWinnersScreen(true)}
-                        >
-                            Back to the Winners' screen
-                        </button>
-                        <button className={css.gamble_button} onClick={handleBackToHome}>
-                            To Home Page
-                        </button>
-                        <button className={css.gamble_button} onClick={handleBackToSpecialStart}>
-                            Back to the start of Special Mode
-                        </button>
-                        <button className={css.gamble_button} onClick={handleBackToGambling}>
-                            Back to normal Gambling
-                        </button>
-                    </div>
-                ) : null}
-
                 <div className={css.ecl_header} style={{ padding: "0 0 20px", margin: "0 -24px -20px" }}>
                     <div className={css.stage_title} style={{ marginBottom: 0 }}>
                         {pbsLabel} | {PBS_STAGE_TITLES[view]}
                     </div>
+                    {showEndButtons ? renderEndRow(champion) : null}
                     {!showEndButtons ? (
-                        <div style={{ gap: 0, top: 0, left: "auto", right: "5%" }} className={css.pickem_buttons}>
+                        <NeededSpot>
                             <span className={css.match_modal_prompt}>Needed Pick&apos;em points:</span>
                             <span className={css.points}>
                                 <CountUp
@@ -3601,7 +4222,7 @@ export function createTournamentRenderers({
                                 />
                             <NeededPerkTag value={neededPickemPoints} />
                             </span>
-                        </div>
+                        </NeededSpot>
                     ) : null}
                 </div>
 
@@ -3614,6 +4235,7 @@ export function createTournamentRenderers({
     };
 
     return {
+        renderEndRow,
         renderPbsPage,
         renderGccPage,
         renderGccLeague,
@@ -3646,6 +4268,14 @@ export function createTournamentRenderers({
         renderSwcPage,
         renderEwcPage,
         renderEwcOqSection,
+        renderPremierGroupsPage,
+        renderPremierGroupsSection,
+        renderPremierShowdownPage,
+        renderOpsEventPage,
+        renderOpsEventSection,
+        renderPremierShowdownSection,
+        renderPremierFinalsPage,
+        renderPremierFinalsSection,
         renderEwcMainSection,
         renderSwcStormChase,
         renderSwcMainSection,

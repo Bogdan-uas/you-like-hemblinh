@@ -1,5 +1,6 @@
 import { makeBracketMatch, getMatchWinnerTeam, getMatchLoserTeam, bracketMatchPoints } from "./brackets.js";
 import { toBaseTeam } from "./teams.js";
+import { tallyPickPerks } from "../progress/pickPerks.js";
 
 export const SKYLINES_TYPE_ID = "Official Skylines";
 export const SKYLINES_FLOOR_COUNT = 8;
@@ -261,13 +262,14 @@ export const updateSkylinesMatch = (skylines, matchId, update) => {
 };
 
 export const getSkylinesPickem = (skylines) => {
-    const counts = { correct: 0 };
+    const counts = { correct: 0, perks: {} };
     SKYLINES_PICKEM_ROUNDS.forEach(({ key }) => { counts[key] = 0; });
     let total = 0;
     getSkylinesMatches(skylines).forEach((m) => {
         if (!m.played || !m.pickTeamId) return;
         const points = skylinesMatchPoints(m);
         total += points;
+        tallyPickPerks(m, counts.perks);
         if (m.winnerTeamId === m.pickTeamId) {
             counts[getSkylinesPickemKey(m)] += 1;
             counts.correct += points;

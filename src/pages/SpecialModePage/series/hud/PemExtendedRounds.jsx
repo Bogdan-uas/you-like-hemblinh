@@ -160,9 +160,11 @@ export const PemExtendedRoundsOverlay = ({ seriesState, details, setsToWin, pemT
                 <div className={`${css.panel} ${css.strip} ${css.er_strip}`}>
                     <span className={css.strip_deco} aria-hidden="true" />
                     <span className={css.strip_side}>Still {roundWins}-{roundLosses} after Quadruple Overtime</span>
-                    <span className={css.strip_trophy}>
-                        <PemTrophy type={pemType} size={38} className={css.trophy} />
-                    </span>
+                    {pemType === "none" ? null : (
+                        <span className={css.strip_trophy}>
+                            <PemTrophy type={pemType} size={38} className={css.trophy} />
+                        </span>
+                    )}
                     <span className={`${css.strip_side} ${css.strip_side_right}`}>Extended Rounds | First to {EXTENDED_ROUNDS_TO_WIN}</span>
                 </div>
                 <PemMainFrame>

@@ -1,12 +1,13 @@
+import { fatigueOf, fatigueLevelOf } from "../logic/fatigue.js";
 import { useState, useLayoutEffect, useRef } from "react";
 import css from "../SpecialModePage.module.css";
 // eslint-disable-next-line no-unused-vars
 import { motion } from "framer-motion";
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
-import { percentToRedYellowGreenHex, lightenHex, darkenHex } from "../logic/colors.js";
+import { lightenHex, darkenHex } from "../logic/colors.js";
+import s from "./StatBars.module.css";
 import {
     STAT_ROW_FONT_PX,
-    STAT_ROW_NOTE_COLOR,
     fitStatRowFont,
     STAT_ROW_MIN_FONT_PX,
     STATS_TAB_LINK_COLOR,
@@ -21,54 +22,124 @@ import {
     statToInputString,
 } from "../logic/teamStats.js";
 import { FormPanelBody, HeadToHeadPanelBody } from "./TeamHistory.jsx";
+import { FaBolt } from "react-icons/fa6";
+import { capFromInfo, overloadInfoOf, useOverload } from "../progress/overload.js";
 
-const StatScaleBar = ({ value, max = 100, height = 9, animated = true }) => {
-    const pct = Math.max(0, Math.min(100, (Number(value) || 0) / max * 100));
-    const mainColor = percentToRedYellowGreenHex(pct);
-    const litGradient = `linear-gradient(180deg, ${lightenHex(mainColor, 0.24)} 0%, ${mainColor} 45%, ${darkenHex(mainColor, 0.24)} 100%)`;
+const TONE_STOPS = [
+    [0, 357, 76, 56],
+    [30, 24, 92, 55],
+    [50, 43, 94, 49],
+    [75, 92, 58, 47],
+    [100, 145, 62, 41],
+];
+
+const hslHex = (h, sat, light) => {
+    const l = light / 100;
+    const a = (sat / 100) * Math.min(l, 1 - l);
+    const f = (n) => {
+        const k = (n + h / 30) % 12;
+        return Math.round((l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))) * 255)
+            .toString(16)
+            .padStart(2, "0");
+    };
+    return `#${f(0)}${f(8)}${f(4)}`;
+};
+
+const statTone = (pct) => {
+    const p = Math.max(0, Math.min(100, Number(pct) || 0));
+    const i = Math.max(0, TONE_STOPS.findIndex(([at]) => at >= p) - 1);
+    const from = TONE_STOPS[i];
+    const to = TONE_STOPS[Math.min(TONE_STOPS.length - 1, i + 1)];
+    const t = to[0] > from[0] ? (p - from[0]) / (to[0] - from[0]) : 0;
+    const fromHue = from[1] > to[1] ? from[1] - 360 : from[1];
+    const hue = (fromHue + (to[1] - fromHue) * t + 360) % 360;
+    return hslHex(hue, from[2] + (to[2] - from[2]) * t, from[3] + (to[3] - from[3]) * t);
+};
+
+const clampPct = (n) => Math.max(0, Math.min(100, n));
+
+const shiftTo = (pct) => ({ transform: `translateX(${pct - 100}%)` });
+
+const limitOf = (overload, key) => capFromInfo(overload, key);
+
+const StatScaleBar = ({ value, max = 100, height = 8, animated = true, scaleMax = null, limit = null, dim = false }) => {
+    const numeric = Number(value) || 0;
+    const scale = scaleMax > max ? scaleMax : max;
+    const tone = statTone((Math.min(numeric, max) / max) * 100);
+    const overloaded = scale === max && limit > max && numeric >= max;
+    const pct = clampPct((Math.min(numeric, max) / scale) * 100);
+    const boundary = scale > max ? (max / scale) * 100 : null;
+    const overPct = boundary !== null && numeric > max ? clampPct(((Math.min(numeric, scale) - max) / (scale - max)) * 100) : 0;
+    const surplus = overloaded ? clampPct(((numeric - max) / max) * 100) : 0;
+    const reach = overloaded ? clampPct(((limit - max) / max) * 100) : 0;
+    const moving = animated ? s.fill_animated : "";
 
     return (
         <div
+            className={`${s.track} ${overloaded ? s.track_over : ""} ${dim ? s.track_dim : ""}`}
             style={{
-                position: "relative",
-                width: "100%",
                 height: `${height}px`,
                 borderRadius: `${height / 2}px`,
-                overflow: "hidden",
-                background: "#14151f",
+                "--tone": tone,
+                "--tone-hi": lightenHex(tone, 0.3),
+                "--tone-lo": darkenHex(tone, 0.16),
             }}
         >
-            <div style={{ position: "absolute", inset: 0, background: litGradient, opacity: 0.26 }} />
-            <div
-                style={{
-                    position: "absolute",
-                    left: 0,
-                    top: 0,
-                    bottom: 0,
-                    width: `${pct}%`,
-                    background: litGradient,
-                    transition: animated ? "width 0.6s ease" : "none",
-                }}
-            />
-            {[10, 20, 30, 40, 50, 60, 70, 80, 90].map((tick) => (
-                <div
-                    key={tick}
-                    style={{
-                        position: "absolute",
-                        top: 0,
-                        bottom: 0,
-                        left: `${tick}%`,
-                        width: "1px",
-                        background: "rgba(255,255,255,0.75)",
-                    }}
-                />
+            {overloaded ? (
+                <>
+                    <div className={s.clip}>
+                        <div className={`${s.fill} ${moving}`} style={shiftTo(100)} />
+                    </div>
+                    <div className={s.clip}>
+                        <div className={`${s.electric} ${moving}`} style={{ transform: `translateX(${100 - surplus}%)` }}>
+                            <div className={s.surge} />
+                        </div>
+                    </div>
+                    {reach < 100 ? <div className={s.reach} style={{ left: `${100 - reach}%` }} /> : null}
+                </>
+            ) : (
+                <>
+                    {boundary !== null ? <div className={s.zone} style={{ left: `${boundary}%` }} /> : null}
+                    <div className={s.clip}>
+                        <div className={`${s.fill} ${moving}`} style={shiftTo(pct)} />
+                    </div>
+                    {overPct > 0 ? (
+                        <div className={s.over_clip} style={{ left: `${boundary}%` }}>
+                            <div className={`${s.over_fill} ${moving}`} style={shiftTo(overPct)}>
+                                <div className={s.surge} />
+                            </div>
+                        </div>
+                    ) : null}
+                </>
+            )}
+            {[25, 50, 75].map((tick) => (
+                <div key={tick} className={s.notch} style={{ left: `${(tick * max) / scale}%` }} />
             ))}
+            {boundary !== null ? <div className={s.boundary} style={{ left: `${boundary}%` }} /> : null}
         </div>
     );
 };
 
-export const StatFactorRow = ({ label, value, max = 100, diff, marginBottom = "8px", note = null }) => {
-    const rounded = Math.round((Number(value) || 0) * 10) / 10;
+const OverloadBadge = ({ overloaded, limit, over = 0 }) => (
+    <span
+        className={overloaded ? s.bolt_over : s.bolt_able}
+        title={overloaded ? `Overloaded: ${over} over 100, can go up to ${limit}` : `Overloadable: can go up to ${limit}`}
+    >
+        <FaBolt aria-label={overloaded ? "Overloaded" : "Overloadable"} />
+    </span>
+);
+
+const DiffPill = ({ diff, ...rest }) => (
+    <span {...rest} className={`${s.diff} ${diff > 0 ? s.diff_up : s.diff_down}`}>
+        {diff > 0 ? "+" : ""}
+        {diff}
+    </span>
+);
+
+export const StatFactorRow = ({ label, value, max = 100, diff, marginBottom = "8px", note = null, limit = null }) => {
+    const overloadable = limit > max;
+    const rounded = Math.round(Math.min(Number(value) || 0, max === 100 ? (overloadable ? limit : max) : Infinity) * 10) / 10;
+    const overloaded = overloadable && rounded >= max;
     const roundedDiff = diff == null ? null : Math.round(diff * 10) / 10;
     const rowRef = useRef(null);
     const labelRef = useRef(null);
@@ -87,9 +158,9 @@ export const StatFactorRow = ({ label, value, max = 100, diff, marginBottom = "8
         if (inlineNoteEl) inlineNoteEl.style.display = "";
         if (barNoteEl) barNoteEl.style.display = "none";
 
-        const diffEl = rowEl.querySelector("[data-stat-diff]");
-        const diffWidth = diffEl ? diffEl.getBoundingClientRect().width + 4 : 0;
-        const available = rowEl.clientWidth - diffWidth;
+        const rightEl = rowEl.querySelector("[data-stat-right]");
+        const rightWidth = rightEl ? rightEl.getBoundingClientRect().width + 6 : 0;
+        const available = rowEl.clientWidth - rightWidth;
         if (!(available > 0)) return;
 
         let natural = labelEl.getBoundingClientRect().width;
@@ -97,7 +168,7 @@ export const StatFactorRow = ({ label, value, max = 100, diff, marginBottom = "8
 
         if (inlineNoteEl && barNoteEl && fitStatRowFont(natural, available) < STAT_ROW_MIN_FONT_PX) {
             inlineNoteEl.style.display = "none";
-            barNoteEl.style.display = "";
+            barNoteEl.style.display = "inline";
             natural = labelEl.getBoundingClientRect().width;
             if (natural <= available) return;
         }
@@ -105,72 +176,37 @@ export const StatFactorRow = ({ label, value, max = 100, diff, marginBottom = "8
         labelEl.style.fontSize = `${Math.max(STAT_ROW_MIN_FONT_PX, fitStatRowFont(natural, available)) / 16}rem`;
     });
 
+    const bar = <StatScaleBar value={rounded} max={max} limit={overloadable ? limit : null} dim={!!note} />;
+
     return (
         <div style={{ marginBottom }}>
-            <div
-                ref={rowRef}
-                style={{
-                    display: "flex",
-                    alignItems: "baseline",
-                    justifyContent: "space-between",
-                    fontSize: `${STAT_ROW_FONT_PX}px`,
-                    fontWeight: 600,
-                    gap: "4px",
-                }}
-            >
-                <span ref={labelRef} style={{ transition: "none" }}>
-                    {label}: {rounded}/{max}
-                    {note && (
-                        <span
-                            ref={inlineNoteRef}
-                            style={{
-                                marginLeft: "6px",
-                                color: STAT_ROW_NOTE_COLOR,
-                                fontWeight: 600,
-                                fontSize: "0.88em",
-                                transition: "none"
-                            }}
-                        >
+            <div ref={rowRef} className={s.head} style={{ fontSize: `${STAT_ROW_FONT_PX}px` }}>
+                <span ref={labelRef} className={s.label}>
+                    {label}
+                    {overloadable ? <OverloadBadge overloaded={overloaded} limit={limit} over={Math.round((rounded - max) * 10) / 10} /> : null}
+                    {note ? (
+                        <span ref={inlineNoteRef} className={s.note}>
                             {note}
                         </span>
-                    )}
+                    ) : null}
                 </span>
-                {roundedDiff != null && roundedDiff !== 0 && (
-                    <span
-                        data-stat-diff
-                        style={{
-                            color: roundedDiff > 0 ? "#4caf50" : "#e53935",
-                            fontSize: "11.5px",
-                            fontWeight: 800,
-                            whiteSpace: "nowrap",
-                        }}
-                    >
-                        {roundedDiff > 0 ? "+" : ""}{roundedDiff}
+                <span data-stat-right className={s.right}>
+                    {roundedDiff != null && roundedDiff !== 0 ? <DiffPill diff={roundedDiff} /> : null}
+                    <span className={s.value}>
+                        <span className={`${s.value_num} ${overloaded ? s.value_over : ""}`}>{rounded}</span>
+                        <span className={`${s.value_max} ${overloaded ? s.value_max_over : ""}`}>/{overloadable ? limit : max}</span>
                     </span>
-                )}
+                </span>
             </div>
             {note ? (
                 <div style={{ display: "flex", alignItems: "center" }}>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                        <StatScaleBar value={rounded} max={max} />
-                    </div>
-                    <span
-                        ref={barNoteRef}
-                        style={{
-                            display: "none",
-                            marginLeft: "6px",
-                            color: STAT_ROW_NOTE_COLOR,
-                            fontWeight: 600,
-                            fontSize: "10.5px",
-                            lineHeight: "9px",
-                            whiteSpace: "nowrap",
-                        }}
-                    >
+                    <div style={{ flex: 1, minWidth: 0 }}>{bar}</div>
+                    <span ref={barNoteRef} className={s.bar_note}>
                         {note}
                     </span>
                 </div>
             ) : (
-                <StatScaleBar value={rounded} max={max} />
+                bar
             )}
         </div>
     );
@@ -183,18 +219,7 @@ export const StatAverageLine = ({ statsNow, statsBefore }) => {
     return (
         <>
             Average: {average}
-            {diff != null && diff !== 0 && (
-                <span
-                    style={{
-                        marginLeft: "6px",
-                        color: diff > 0 ? "#4caf50" : "#e53935",
-                        fontWeight: 800,
-                        whiteSpace: "nowrap",
-                    }}
-                >
-                    {diff > 0 ? "+" : ""}{diff}
-                </span>
-            )}
+            {diff != null && diff !== 0 ? <DiffPill diff={diff} style={{ marginLeft: "6px", verticalAlign: "1px" }} /> : null}
         </>
     );
 };
@@ -278,7 +303,29 @@ export const StatsTabLink = ({ side, tab, total, onClick, interactive = true }) 
     );
 };
 
+const FatigueLine = ({ teamId }) => {
+    const value = fatigueOf(teamId);
+    const level = fatigueLevelOf(value);
+    if (level === "fresh") return null;
+    return (
+        <div
+            style={{
+                marginTop: "-6px",
+                marginBottom: "10px",
+                fontWeight: 800,
+                fontSize: "11px",
+                textAlign: "center",
+                color: level === "exhausted" ? "#c62828" : "#b26a00",
+            }}
+        >
+            {level === "exhausted" ? `Exhausted · fatigue ${value}` : `Tired · fatigue ${value}`}
+        </div>
+    );
+};
+
 export const StatsFactorPanelBody = ({ team, statsNow, statsBefore, tab = 0 }) => {
+    const overloadState = useOverload();
+    const overload = overloadInfoOf(overloadState, team?.id);
     const defs = STAT_TABS[Math.max(0, Math.min(tab, STAT_TABS.length - 1))] ?? [];
 
     return (
@@ -306,6 +353,7 @@ export const StatsFactorPanelBody = ({ team, statsNow, statsBefore, tab = 0 }) =
             >
                 <StatAverageLine statsNow={statsNow} statsBefore={statsBefore} />
             </div>
+            <FatigueLine teamId={team?.id} />
             {defs.map((def) => {
                 const val = statsNow?.[def.key] ?? DEFAULT_TEAM_STAT_VALUES[def.key];
                 const beforeVal = statsBefore
@@ -320,6 +368,7 @@ export const StatsFactorPanelBody = ({ team, statsNow, statsBefore, tab = 0 }) =
                         value={val}
                         max={def.max}
                         diff={diff}
+                        limit={limitOf(overload, def.key)}
                     />
                 );
             })}
@@ -327,7 +376,7 @@ export const StatsFactorPanelBody = ({ team, statsNow, statsBefore, tab = 0 }) =
     );
 };
 
-const MatchStatsSidePanel = ({ side, team, opponent = null, open, statsNow, statsBefore, rowNotes = null, tab: tabProp = null, onTabChange = null, form = null, formBefore = false, onOpenEntry = null, onOpenProfile = null }) => {
+const MatchStatsSidePanel = ({ side, outset, team, opponent = null, open, statsNow, statsBefore, overload = null, rowNotes = null, tab: tabProp = null, onTabChange = null, form = null, formBefore = false, onOpenEntry = null, onOpenProfile = null }) => {
     const anchorProp = side === "left" ? "right" : "left";
     const [ownTab, setOwnTab] = useState(0);
     const hasH2h = !!form?.h2h;
@@ -355,7 +404,7 @@ const MatchStatsSidePanel = ({ side, team, opponent = null, open, statsNow, stat
                 bottom: isFormTab ? "auto" : 0,
                 minHeight: isFormTab ? "max(307.2px, 100%)" : "307.2px",
                 width: "230px",
-                [anchorProp]: "50%",
+                [anchorProp]: `calc(50% + ${outset})`,
                 zIndex: -1,
                 pointerEvents: open ? "auto" : "none",
                 transform: "translateX(-50%)",
@@ -435,6 +484,7 @@ const MatchStatsSidePanel = ({ side, team, opponent = null, open, statsNow, stat
                             max={def.max}
                             diff={diff}
                             note={rowNotes?.[def.key] ?? null}
+                            limit={limitOf(overload, def.key)}
                             marginBottom={i === defs.length - 1 ? "0px" : "8px"}
                         />
                     );
@@ -446,7 +496,7 @@ const MatchStatsSidePanel = ({ side, team, opponent = null, open, statsNow, stat
     );
 };
 
-const StatScaleSlider = ({ value, max = 100, onChange, height = 9, handleSize = 18 }) => {
+const StatScaleSlider = ({ value, max = 100, base = null, onChange, height = 10, handleSize = 18 }) => {
     const trackRef = useRef(null);
     const dragRef = useRef(null);
     const [dragging, setDragging] = useState(false);
@@ -454,6 +504,7 @@ const StatScaleSlider = ({ value, max = 100, onChange, height = 9, handleSize = 
 
     const numeric = Number(value) || 0;
     const pct = Math.max(0, Math.min(100, (numeric / max) * 100));
+    const overBase = base !== null && numeric > base;
 
     const valueFromPointer = (clientX) => {
         const rect = trackRef.current?.getBoundingClientRect();
@@ -516,7 +567,7 @@ const StatScaleSlider = ({ value, max = 100, onChange, height = 9, handleSize = 
             }}
         >
             <div ref={trackRef} style={{ width: "100%" }}>
-                <StatScaleBar value={numeric} max={max} height={height} animated={false} />
+                <StatScaleBar value={numeric} max={base ?? max} scaleMax={max} height={height} animated={false} />
             </div>
             <div
                 role="slider"
@@ -531,25 +582,14 @@ const StatScaleSlider = ({ value, max = 100, onChange, height = 9, handleSize = 
                 onKeyDown={handleKeyDown}
                 onFocus={(e) => setFocusVisible(e.currentTarget.matches(":focus-visible"))}
                 onBlur={() => setFocusVisible(false)}
+                className={`${s.knob} ${overBase ? s.knob_over : ""} ${focusVisible ? s.knob_focus : dragging ? s.knob_drag : ""}`}
                 style={{
-                    position: "absolute",
                     left: `${pct}%`,
-                    top: "50%",
                     width: `${handleSize}px`,
                     height: `${handleSize}px`,
-                    borderRadius: "50%",
-                    background: "#fff",
-                    boxShadow: focusVisible
-                        ? "0 0 0 3px rgba(13,106,255,0.45), 0 2px 5px rgba(0,0,0,0.4)"
-                        : dragging
-                            ? "0 0 0 1px rgba(0,0,0,0.25), 0 3px 8px rgba(0,0,0,0.5)"
-                            : "0 0 0 1px rgba(0,0,0,0.2), 0 2px 5px rgba(0,0,0,0.4)",
+                    "--tone": statTone((Math.min(numeric, base ?? max) / (base ?? max)) * 100),
                     transform: `translate(-50%, -50%) scale(${dragging ? 1.12 : 1})`,
-                    transition: "transform 0.12s ease, box-shadow 0.12s ease",
                     cursor: dragging ? "grabbing" : "grab",
-                    touchAction: "none",
-                    outline: "none",
-                    zIndex: 2,
                 }}
             />
         </div>
@@ -558,6 +598,7 @@ const StatScaleSlider = ({ value, max = 100, onChange, height = 9, handleSize = 
 
 export const ManageStatRow = ({
     def,
+    max: limit = null,
     currentValue,
     inputValue,
     isEditing,
@@ -567,7 +608,9 @@ export const ManageStatRow = ({
     onSlide,
 }) => {
     const typed = parseStatInput(inputValue);
-    const effective = typed === null ? currentValue : clampStat(typed, 0, def.max);
+    const max = limit ?? def.max;
+    const raised = max > def.max;
+    const effective = typed === null ? currentValue : clampStat(typed, 0, max);
     const differs =
         typed !== null &&
         Math.abs(Math.round(effective * 100) / 100 - Math.round(currentValue * 100) / 100) > 0.0001;
@@ -641,10 +684,11 @@ export const ManageStatRow = ({
                                 textAlign: "center",
                             }}
                         >
-                            {statToInputString(effective)}
+                            <span className={effective >= def.max && raised ? s.value_over : ""}>{statToInputString(effective)}</span>
                         </motion.button>
                     )}
-                    <span>/{def.max}</span>
+                    <span className={raised && effective >= def.max ? s.value_max_over : ""}>/{max}</span>
+                    {raised ? <OverloadBadge overloaded={effective >= def.max} limit={max} over={Math.round((effective - def.max) * 100) / 100} /> : null}
                     </span>
                 </div>
 
@@ -667,7 +711,8 @@ export const ManageStatRow = ({
 
             <StatScaleSlider
                 value={effective}
-                max={def.max}
+                max={max}
+                base={raised ? def.max : null}
                 onChange={(v) => onSlide(def.key, v)}
             />
         </div>
@@ -675,6 +720,7 @@ export const ManageStatRow = ({
 };
 
 export const MatchStatsOverlay = ({
+    outset = "0px",
     leftTeam,
     rightTeam,
     leftNow,
@@ -688,6 +734,8 @@ export const MatchStatsOverlay = ({
     onToggleRight,
     leftRowNotes = null,
     rightRowNotes = null,
+    leftOverload = null,
+    rightOverload = null,
     panelTabs = null,
     onPanelTabChange = null,
     leftForm = null,
@@ -709,11 +757,12 @@ export const MatchStatsOverlay = ({
                     position: "absolute",
                     top: "50%",
                     left: 0,
-                    transform: `translate(-50%, -50%) rotate(${leftOpen ? 180 : 0}deg)`,
-                    transition: "transform 0.4s ease",
+                    transform: "translate(-50%, -50%)",
                 }}
             >
-                <IoIosArrowBack size={18} color="#2e2f42" />
+                <span style={{ display: "flex", transform: `rotate(${leftOpen ? 180 : 0}deg)`, transition: "transform 0.4s ease" }}>
+                    <IoIosArrowBack size={18} color="#2e2f42" />
+                </span>
             </button>
 
             <button
@@ -725,20 +774,23 @@ export const MatchStatsOverlay = ({
                     position: "absolute",
                     top: "50%",
                     right: 0,
-                    transform: `translate(50%, -50%) rotate(${rightOpen ? 180 : 0}deg)`,
-                    transition: "transform 0.4s ease",
+                    transform: "translate(50%, -50%)",
                 }}
             >
-                <IoIosArrowForward size={18} color="#2e2f42" />
+                <span style={{ display: "flex", transform: `rotate(${rightOpen ? 180 : 0}deg)`, transition: "transform 0.4s ease" }}>
+                    <IoIosArrowForward size={18} color="#2e2f42" />
+                </span>
             </button>
 
             <MatchStatsSidePanel
                 side="left"
+                outset={outset}
                 team={leftTeam}
                 opponent={rightTeam}
                 open={leftOpen}
                 statsNow={leftNow}
                 statsBefore={showDiff ? leftBefore : null}
+                overload={leftOverload}
                 rowNotes={leftRowNotes}
                 tab={panelTabs?.left ?? null}
                 onTabChange={onPanelTabChange ? (next) => onPanelTabChange("left", next) : null}
@@ -749,11 +801,13 @@ export const MatchStatsOverlay = ({
             />
             <MatchStatsSidePanel
                 side="right"
+                outset={outset}
                 team={rightTeam}
                 opponent={leftTeam}
                 open={rightOpen}
                 statsNow={rightNow}
                 statsBefore={showDiff ? rightBefore : null}
+                overload={rightOverload}
                 rowNotes={rightRowNotes}
                 tab={panelTabs?.right ?? null}
                 onTabChange={onPanelTabChange ? (next) => onPanelTabChange("right", next) : null}

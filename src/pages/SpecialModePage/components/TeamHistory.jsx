@@ -33,6 +33,7 @@ import CountryFlag from "../worldMap/CountryFlag.jsx";
 import { EwcTrophy, OfficialTrophy } from "./Trophies.jsx";
 import { hasTrophyRoom, trophyRoomCounts } from "../logic/trophyCase.js";
 import rcss from "./TrophyRoom.module.css";
+import { capFromInfo, overloadInfoOf, useOverload } from "../progress/overload.js";
 
 const RESULT_WORD = { W: "Win", L: "Loss", T: "Tie" };
 const PROFILE_PAGE = 20;
@@ -639,6 +640,7 @@ export function ProfileFloodOverlay({ team, origin, onDone }) {
 
 export function TeamProfile({ team, history, origin, restored, rating, rank, rankColor, placings, stats: factorStats, streak, onOpenEntry, onOpenEvent, onClose, savedView, fromMatch = false, flooded = false, ewcTrophies = [], onOpenTrophyRoom = null, roomOpen = false }) {
     const { smoothScroll } = useSpecialModeSettings();
+    const profileOverload = overloadInfoOf(useOverload(), team?.id);
     const { wrapperRef, contentRef, lenisRef } = useScreenLenis(smoothScroll);
     const rootRef = useRef(null);
     const heroRef = useRef(null);
@@ -667,7 +669,7 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
     }, [phase, home]);
 
     useLayoutEffect(() => {
-        if (phase === "shown" || geo) return;
+        if (phase === "shown" || geo || !origin) return;
         const root = rootRef.current?.getBoundingClientRect();
         const hero = heroRef.current?.getBoundingClientRect();
         if (!root || !hero) return;
@@ -675,12 +677,13 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
         const cx = origin.x - root.left;
         const cy = origin.y - root.top;
         const radius = Math.max(Math.hypot(cx, cy), Math.hypot(root.width - cx, cy), Math.hypot(cx, root.height - cy), Math.hypot(root.width - cx, root.height - cy)) + 40;
-        setGeo({ cx, cy, radius, heroX: hero.left - root.left, heroY: hero.top - root.top - shiftY, heroSize: hero.width });
+        setGeo({ cx, cy, radius, heroX: hero.left - root.left, heroY: hero.top - root.top - shiftY, heroSize: hero.width, origin });
     }, [phase, geo, origin, contentRef]);
 
     useLayoutEffect(() => {
         if (phase !== "fly" || !geo || !flyRef.current) return undefined;
         const el = flyRef.current;
+        const from = geo.origin;
         const started = performance.now();
         let frame = 0;
         const step = (now) => {
@@ -692,14 +695,14 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
                 const size = hero.width;
                 const startX = geo.cx - size / 2;
                 const startY = geo.cy - size / 2;
-                const startScale = origin.size / size;
+                const startScale = from.size / size;
                 const x = startX + (hero.left - root.left - startX) * eased;
                 const y = startY + (hero.top - root.top - startY) * eased;
                 const scale = startScale + (1 - startScale) * eased;
                 el.style.width = `${size}px`;
                 el.style.height = `${size}px`;
                 el.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
-                const ring = ringStyle(origin, eased, scale, team.shadow);
+                const ring = ringStyle(from, eased, scale, team.shadow);
                 if (ring) {
                     el.style.borderWidth = "0px";
                     el.style.boxShadow = ring.boxShadow;
@@ -710,7 +713,7 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
         };
         frame = requestAnimationFrame(step);
         return () => cancelAnimationFrame(frame);
-    }, [phase, geo, origin, team.shadow]);
+    }, [phase, geo, team.shadow]);
 
     useEffect(() => {
         if (!savedView?.scrollTop) return;
@@ -741,7 +744,7 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
     const roomCounts = trophyRoomCounts(roomPlacings);
     const teamFill = team.gradient || team.color;
     const contentVisible = phase !== "flood";
-    const flyStart = geo ? { x: geo.cx - geo.heroSize / 2, y: geo.cy - geo.heroSize / 2, scale: origin.size / geo.heroSize } : null;
+    const flyStart = geo ? { x: geo.cx - geo.heroSize / 2, y: geo.cy - geo.heroSize / 2, scale: geo.origin.size / geo.heroSize } : null;
     const rankTone = rankColor && rankColor !== "#2e2f42" ? darkenHex(rankColor === "gold" ? "#ffd700" : rankColor === "silver" ? "#c0c0c0" : rankColor, 0.25) : NEUTRAL_COLOR;
 
     return (
@@ -758,7 +761,7 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
                 <motion.div
                     className={css.profile_flood}
                     style={{ left: geo.cx - geo.radius, top: geo.cy - geo.radius, width: geo.radius * 2, height: geo.radius * 2 }}
-                    initial={{ scale: flooded ? 1 : origin.size / (geo.radius * 2) }}
+                    initial={{ scale: flooded ? 1 : geo.origin.size / (geo.radius * 2) }}
                     animate={{ scale: 1 }}
                     transition={{ duration: 0.65, ease: FLOOD_EASE }}
                     onAnimationComplete={() => setPhase((p) => (p === "flood" ? "fly" : p))}
@@ -774,7 +777,7 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
                         background: teamFill,
                         boxShadow: team.shadow,
                         transform: `translate(${flyStart.x}px, ${flyStart.y}px) scale(${flyStart.scale})`,
-                        ...ringStyle(origin, 0, flyStart.scale, team.shadow),
+                        ...ringStyle(geo.origin, 0, flyStart.scale, team.shadow),
                     }}
                 />
             ) : null}
@@ -971,7 +974,7 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
                             <StatAverageLine statsNow={factorStats} statsBefore={null} />
                         </div>
                         {STAT_DEFINITIONS.map((def) => (
-                            <StatFactorRow key={def.key} label={def.label} value={factorStats?.[def.key] ?? DEFAULT_TEAM_STAT_VALUES[def.key]} max={def.max} diff={null} />
+                            <StatFactorRow key={def.key} label={def.label} value={factorStats?.[def.key] ?? DEFAULT_TEAM_STAT_VALUES[def.key]} max={def.max} diff={null} limit={capFromInfo(profileOverload, def.key)} />
                         ))}
                     </div>
 

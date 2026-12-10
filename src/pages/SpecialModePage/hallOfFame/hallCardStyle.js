@@ -1,3 +1,5 @@
+import { PEM_BIG_TYPE_ID } from "../logic/tournamentTypes.jsx";
+
 export const teamFill = (team) => team?.gradient || team?.color || "#8a8d99";
 
 export const formatHallDate = (iso, month = "short") => {
@@ -81,7 +83,7 @@ export const playHallMorph = (source, target, duration = 820) => {
     const head = shell(headRect, source.headBg, "18px 18px 0 0");
     const body = shell(bodyRect, source.bodyBg, "0 0 18px 18px");
     const tint = document.createElement("div");
-    const pickemBg = bg?.querySelector("[data-won]");
+    const pickemBg = bg?.querySelector("[data-bg=\"pickem\"]");
     Object.assign(tint.style, { position: "absolute", inset: "0", background: pickemBg ? getComputedStyle(pickemBg).backgroundImage : "#23913d", opacity: "0", transition: "none" });
     body.appendChild(tint);
 
@@ -293,4 +295,32 @@ export const playHallReturn = (source, card, faders = [], duration = 820) => {
         under.remove();
         over.remove();
     }, duration);
+};
+
+export const hallAccentOf = (item) => {
+    const type = String(item?.type ?? "");
+    if (!item?.event) return { base: "#3a3b52", deep: "#16171f", glow: "#ffd23c" };
+    if (/Esports World Cup/.test(type)) return { base: "#2a2b30", deep: "#050506", glow: "#c8a24a" };
+    if (/Premier World Final/.test(type)) return { base: "#b88a12", deep: "#3a2a04", glow: "#ffe58a" };
+    if (/Premier Season/.test(type)) return { base: "#5b6478", deep: "#1c2029", glow: "#e3e7f0" };
+    if (/Stormdraft Clash/.test(type)) return { base: "#34507e", deep: "#0c1628", glow: "#9fd8ff" };
+    if (/Northlight Masters/.test(type)) return { base: "#1d5a73", deep: "#081b26", glow: "#7dffcf" };
+    if (/Faceoff Elo Clash/.test(type)) return { base: "#b8430a", deep: "#1d0d05", glow: "#ff8a4d" };
+    if (/Fortune Cup/.test(type)) return { base: "#9a6a16", deep: "#0a3b27", glow: "#fbe39a" };
+    if (/Compass Crown/.test(type)) return { base: "#1c5f74", deep: "#071d29", glow: "#f3c677" };
+    if (/Clutch Island/.test(type)) return { base: "#d2543f", deep: "#3a1030", glow: "#ffd27a" };
+    if (/Lotus/.test(type)) return { base: "#4a2440", deep: "#140a14", glow: "#f2c230" };
+    if (/Stormdraft/.test(type)) return { base: "#2f8dff", deep: "#0a2a78", glow: "#8fd3ff" };
+    if (/Elite Star/.test(type)) return { base: "#d9142b", deep: "#5e0612", glow: "#ff7a86" };
+    if (/PGX/.test(type)) return { base: "#7a5a12", deep: "#2b1f05", glow: "#ffd23c" };
+    if (/Premier Bounty/.test(type)) return { base: "#12b36a", deep: "#06452a", glow: "#9dffcf" };
+    if (/Global Pro League/.test(type)) return { base: "#3c4a8c", deep: "#141a3a", glow: "#ffd23c" };
+    if (/Champions Series/.test(type)) return { base: "#7b4fd6", deep: "#2c1466", glow: "#c9b2ff" };
+    if (/Elite Competition/.test(type)) return { base: "#11909f", deep: "#063b42", glow: "#8ff0fa" };
+    if (/Global Challenger/.test(type)) return { base: "#e06a2a", deep: "#6b2508", glow: "#ffc28f" };
+    if (/Skylines/.test(type)) return { base: "#4a6fa5", deep: "#1a2740", glow: "#bcd6ff" };
+    if (type === PEM_BIG_TYPE_ID) return { base: "#c49000", deep: "#4f3900", glow: "#fff1a8" };
+    if (/Fivefold Masters/.test(type)) return { base: "#2a347a", deep: "#0b0f2c", glow: "#ffd95a" };
+    if (/Nightfall Masters/.test(type)) return { base: "#4b2fa8", deep: "#150a3d", glow: "#d9ccff" };
+    return { base: "#8a8fa0", deep: "#3a3d4a", glow: "#ffffff" };
 };

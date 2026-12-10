@@ -9,23 +9,23 @@ import { LeaderboardDividerSelect } from "../components/LeaderboardDividerSelect
 import { getLeaderboardDividers } from "../logic/leaderboardDividers.js";
 import { UnbeatenStreakFire } from "../components/StreakBadges.jsx";
 import { TeamStatsHoverPopover } from "../components/TeamStatsHoverPopover.jsx";
-import { useLeaderboardHover, useIsScrolling } from "./leaderboardHover.js";
-import { PemGoldTrophy, PemSilverTrophy, GplTrophy, PbsTrophy, PgxTrophy, EssTrophy, SwcTrophy, EwcTrophy, MedalWithBreakdown, OfficialTrophy } from "../components/Trophies.jsx";
-import { EMPTY_TEAM_PLACINGS, trophyCountToDisplay, buildPlacingItems } from "../logic/placings.jsx";
+import { useLeaderboardHover, useHoverFollowsScroll } from "./leaderboardHover.js";
+import { PemGoldTrophy, PemSilverTrophy, FivefoldTrophy, NightfallTrophy, ClashTrophy, NorthlightTrophy, LotusAcTrophy, GplTrophy, PbsTrophy, PgxTrophy, EssTrophy, SwcTrophy, EwcTrophy, MedalWithBreakdown, OfficialTrophy, OfficialEditionTrophy, PremierSeasonTrophy, PremierWorldTrophy } from "../components/Trophies.jsx";
+import { LOW_EVENT_TROPHIES, isLowEventTrophy, EMPTY_TEAM_PLACINGS, trophyCountToDisplay, buildPlacingItems } from "../logic/placings.jsx";
 import { readUnbeatenStreak } from "../logic/statsUi.js";
+import { isSecretUnlocked, useSpecialModeSettings } from "../logic/settings.js";
 import { DEFAULT_LEADERBOARD_SORT, formatOrdinal } from "../logic/teamData.js";
 import { TeamProfile } from "../components/TeamHistory.jsx";
-import { trophyTip, hasTrophyRoom } from "../logic/trophyCase.js";
+import { trophyTip, hasTrophyRoom, officialNumberOf } from "../logic/trophyCase.js";
 import { TrophyRoom } from "../components/TrophyRoom.jsx";
 import { regionOfTeam } from "../logic/ewcHomes.js";
 import { FaEarthEurope } from "react-icons/fa6";
 import WorldMapView from "../worldMap/WorldMapView.jsx";
 import CountryFlag from "../worldMap/CountryFlag.jsx";
 
-function LeaderboardHoverPopover({ store, cursorRef, teamStats, tab }) {
-    const hovered = useLeaderboardHover(store);
-    const scrolling = useIsScrolling();
-    const team = scrolling ? null : hovered;
+function LeaderboardHoverPopover({ store, cursorRef, teamStats, tab, teams }) {
+    const team = useLeaderboardHover(store);
+    useHoverFollowsScroll(store, cursorRef, teams);
 
     return (
         <AnimatePresence>
@@ -69,7 +69,8 @@ function LeaderboardStageDivider({ divider, aboveFrom, belowTo }) {
 }
 
 export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page }) {
-    const { isTournamentNumberButtonArmed, handleTournamentNumberClick, setIsTournamentNumberButtonArmed } = tournamentNumberAdmin;
+    const { handleTournamentNumberClick } = tournamentNumberAdmin;
+    const secretUnlocked = isSecretUnlocked(useSpecialModeSettings());
     const {
         leaderboardSortMode,
         handleLeaderboardSortChange,
@@ -131,6 +132,22 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
     React.useLayoutEffect(() => {
         const list = leaderboardListRef.current;
         if (!list) return undefined;
+        const fitTrophyRows = () => {
+            list.querySelectorAll("[data-trophy-fit]").forEach((el) => {
+                el.style.zoom = "";
+                const rect = el.getBoundingClientRect();
+                if (!rect.width || rect.left >= 16) return;
+                el.style.zoom = String(Math.max(0.4, (rect.right - 16) / rect.width));
+            });
+        };
+        fitTrophyRows();
+        window.addEventListener("resize", fitTrophyRows);
+        return () => window.removeEventListener("resize", fitTrophyRows);
+    });
+
+    React.useLayoutEffect(() => {
+        const list = leaderboardListRef.current;
+        if (!list) return undefined;
 
         const alignTailRows = () => {
             let widest = 0;
@@ -163,29 +180,17 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
                 position: "relative"
             }}
         >
-            <button
-                type="button"
-                className={css.gamble_button}
-                onClick={() => {
-                    if (!isTournamentNumberButtonArmed) {
-                        setIsTournamentNumberButtonArmed(true);
-                        return;
-                    }
-
-                    handleTournamentNumberClick();
-                }}
-                disabled={isTournamentNumberButtonLocked}
-                style={{
-                    position: "fixed",
-                    top: "7%",
-                    left: "2%",
-                    opacity: isTournamentNumberButtonArmed ? 1 : 0,
-                    pointerEvents: "auto",
-                    cursor: isTournamentNumberButtonArmed ? "pointer" : "default",
-                }}
-            >
-                Change tournament number
-            </button>
+            {secretUnlocked ? (
+                <button
+                    type="button"
+                    className={css.gamble_button}
+                    onClick={handleTournamentNumberClick}
+                    disabled={isTournamentNumberButtonLocked}
+                    style={{ position: "fixed", top: "7%", left: "2%", zIndex: 60 }}
+                >
+                    Change tournament number
+                </button>
+            ) : null}
             <LeaderboardSortSelect value={leaderboardSortMode} onChange={handleLeaderboardSortChange} />
             <LeaderboardDividerSelect value={leaderboardDividerSet} onChange={handleLeaderboardDividersChange} />
             <div className={css.leaderboard_header}>
@@ -272,16 +277,27 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
                                 : "";
 
                     const p = teamPlacings?.[t.id] ?? EMPTY_TEAM_PLACINGS;
-                    const trophyDisplay = trophyCountToDisplay(p.wins);
-                    const tier1TrophyDisplay = trophyCountToDisplay(p.tier1Wins);
-                    const pemBigTrophyDisplay = trophyCountToDisplay(p.pemBigWins);
-                    const gplTrophyDisplay = trophyCountToDisplay(p.gplWins);
-                    const pbsTrophyDisplay = trophyCountToDisplay(p.pbsWins);
-                    const pgxTrophyDisplay = trophyCountToDisplay(p.pgxWins);
-                    const essTrophyDisplay = trophyCountToDisplay(p.essWins);
-                    const swcTrophyDisplay = trophyCountToDisplay(p.swcWins);
-                    const ewcTrophyDisplay = trophyCountToDisplay(p.ewcWins);
-                    const hasTrophies = !!trophyDisplay || !!tier1TrophyDisplay || !!pemBigTrophyDisplay || !!gplTrophyDisplay || !!pbsTrophyDisplay || !!pgxTrophyDisplay || !!essTrophyDisplay || !!swcTrophyDisplay || !!ewcTrophyDisplay;
+                    const trophyTotal = ["wins", "tier1Wins", "pemBigWins", "fivefoldWins", "nightfallWins", "clashWins", "northlightWins", "lotusWins", "gplWins", "pbsWins", "pgxWins", "essWins", "swcWins", "ewcWins", "pmsFinalWins", "pmWorldWins", ...LOW_EVENT_TROPHIES.map((trophy) => trophy.key)].reduce((sum, key) => sum + (p[key] || 0), 0);
+                    const compactTrophies = trophyTotal > (rank <= 3 ? 12 : 22);
+                    const fitTrophies = (n) => (compactTrophies && n > 1 ? { mode: "count", n } : trophyCountToDisplay(n));
+                    const trophyDisplay = fitTrophies(p.wins);
+                    const tier1TrophyDisplay = fitTrophies(p.tier1Wins);
+                    const pemBigTrophyDisplay = fitTrophies(p.pemBigWins);
+                    const fivefoldTrophyDisplay = fitTrophies(p.fivefoldWins);
+                    const nightfallTrophyDisplay = fitTrophies(p.nightfallWins);
+                    const clashTrophyDisplay = fitTrophies(p.clashWins);
+                    const northlightTrophyDisplay = fitTrophies(p.northlightWins);
+                    const lotusTrophyDisplay = fitTrophies(p.lotusWins);
+                    const lowTrophyDisplays = LOW_EVENT_TROPHIES.map((trophy) => ({ ...trophy, display: fitTrophies(p[trophy.key]) })).filter((trophy) => trophy.display);
+                    const gplTrophyDisplay = fitTrophies(p.gplWins);
+                    const pbsTrophyDisplay = fitTrophies(p.pbsWins);
+                    const pgxTrophyDisplay = fitTrophies(p.pgxWins);
+                    const essTrophyDisplay = fitTrophies(p.essWins);
+                    const swcTrophyDisplay = fitTrophies(p.swcWins);
+                    const ewcTrophyDisplay = fitTrophies(p.ewcWins);
+                    const pmsFinalTrophyDisplay = fitTrophies(p.pmsFinalWins);
+                    const pmWorldTrophyDisplay = fitTrophies(p.pmWorldWins);
+                    const hasTrophies = !!trophyDisplay || !!tier1TrophyDisplay || !!pemBigTrophyDisplay || !!fivefoldTrophyDisplay || !!nightfallTrophyDisplay || !!clashTrophyDisplay || !!northlightTrophyDisplay || !!lotusTrophyDisplay || lowTrophyDisplays.length > 0 || !!gplTrophyDisplay || !!pbsTrophyDisplay || !!pgxTrophyDisplay || !!essTrophyDisplay || !!swcTrophyDisplay || !!ewcTrophyDisplay || !!pmsFinalTrophyDisplay || !!pmWorldTrophyDisplay;
 
                     const unbeatenStreak = readUnbeatenStreak(teamStats?.[t.id]);
                     const pointsRank = rankById[t.id] ?? rank;
@@ -329,6 +345,16 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
                                         {pemBigTrophyDisplay.n} <PemGoldTrophy />
                                     </span>
                                 ))}
+                            {fivefoldTrophyDisplay &&
+                                (fivefoldTrophyDisplay.mode === "icons" ? (
+                                    descendingIndexes(fivefoldTrophyDisplay.n).map((k) => (
+                                        <FivefoldTrophy key={k} data-tip={trophyTip(trophyCases, t.id, "fivefoldWins", k, "Fivefold Masters")} onClick={trophyClick({ key: "fivefoldWins", index: k })} style={{ cursor: "pointer", transition: "none" }} />
+                                    ))
+                                ) : (
+                                    <span title={`${fivefoldTrophyDisplay.n}× Fivefold Masters`} onClick={trophyClick({ key: "fivefoldWins" })} style={{ display: "inline-flex", alignItems: "center", gap: 4, transition: "none", cursor: "pointer" }}>
+                                        {fivefoldTrophyDisplay.n} <FivefoldTrophy />
+                                    </span>
+                                ))}
                             {pbsTrophyDisplay &&
                                 (pbsTrophyDisplay.mode === "icons" ? (
                                     descendingIndexes(pbsTrophyDisplay.n).map((k) => (
@@ -359,6 +385,58 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
                                         {swcTrophyDisplay.n} <SwcTrophy />
                                     </span>
                                 ))}
+                            {nightfallTrophyDisplay &&
+                                (nightfallTrophyDisplay.mode === "icons" ? (
+                                    descendingIndexes(nightfallTrophyDisplay.n).map((k) => (
+                                        <NightfallTrophy key={k} data-tip={trophyTip(trophyCases, t.id, "nightfallWins", k, "Nightfall Masters")} onClick={trophyClick({ key: "nightfallWins", index: k })} style={{ cursor: "pointer", transition: "none" }} />
+                                    ))
+                                ) : (
+                                    <span title={`${nightfallTrophyDisplay.n}× Nightfall Masters`} onClick={trophyClick({ key: "nightfallWins" })} style={{ display: "inline-flex", alignItems: "center", gap: 4, transition: "none", cursor: "pointer" }}>
+                                        {nightfallTrophyDisplay.n} <NightfallTrophy />
+                                    </span>
+                                ))}
+                            {clashTrophyDisplay &&
+                                (clashTrophyDisplay.mode === "icons" ? (
+                                    descendingIndexes(clashTrophyDisplay.n).map((k) => (
+                                        <ClashTrophy key={k} data-tip={trophyTip(trophyCases, t.id, "clashWins", k, "Stormdraft Clash")} onClick={trophyClick({ key: "clashWins", index: k })} style={{ cursor: "pointer", transition: "none" }} />
+                                    ))
+                                ) : (
+                                    <span title={`${clashTrophyDisplay.n}× Stormdraft Clash`} onClick={trophyClick({ key: "clashWins" })} style={{ display: "inline-flex", alignItems: "center", gap: 4, transition: "none", cursor: "pointer" }}>
+                                        {clashTrophyDisplay.n} <ClashTrophy />
+                                    </span>
+                                ))}
+                            {northlightTrophyDisplay &&
+                                (northlightTrophyDisplay.mode === "icons" ? (
+                                    descendingIndexes(northlightTrophyDisplay.n).map((k) => (
+                                        <NorthlightTrophy key={k} data-tip={trophyTip(trophyCases, t.id, "northlightWins", k, "Northlight Masters")} onClick={trophyClick({ key: "northlightWins", index: k })} style={{ cursor: "pointer", transition: "none" }} />
+                                    ))
+                                ) : (
+                                    <span title={`${northlightTrophyDisplay.n}× Northlight Masters`} onClick={trophyClick({ key: "northlightWins" })} style={{ display: "inline-flex", alignItems: "center", gap: 4, transition: "none", cursor: "pointer" }}>
+                                        {northlightTrophyDisplay.n} <NorthlightTrophy />
+                                    </span>
+                                ))}
+                            {lotusTrophyDisplay &&
+                                (lotusTrophyDisplay.mode === "icons" ? (
+                                    descendingIndexes(lotusTrophyDisplay.n).map((k) => (
+                                        <LotusAcTrophy key={k} data-tip={trophyTip(trophyCases, t.id, "lotusWins", k, "Lotus Asia Championship")} onClick={trophyClick({ key: "lotusWins", index: k })} style={{ cursor: "pointer", transition: "none" }} />
+                                    ))
+                                ) : (
+                                    <span title={`${lotusTrophyDisplay.n}× Lotus Asia Championship`} onClick={trophyClick({ key: "lotusWins" })} style={{ display: "inline-flex", alignItems: "center", gap: 4, transition: "none", cursor: "pointer" }}>
+                                        {lotusTrophyDisplay.n} <LotusAcTrophy />
+                                    </span>
+                                ))}
+                            {lowTrophyDisplays.map((trophy) => {
+                                const { key, label, display } = trophy;
+                                return display.mode === "icons" ? (
+                                    descendingIndexes(display.n).map((k) => (
+                                        <trophy.Icon key={`${key}-${k}`} data-tip={trophyTip(trophyCases, t.id, key, k, label)} onClick={trophyClick({ key, index: k })} style={{ cursor: "pointer", transition: "none" }} />
+                                    ))
+                                ) : (
+                                    <span key={key} title={`${display.n}× ${label}`} onClick={trophyClick({ key })} style={{ display: "inline-flex", alignItems: "center", gap: 4, transition: "none", cursor: "pointer" }}>
+                                        {display.n} <trophy.Icon />
+                                    </span>
+                                );
+                            })}
                             {essTrophyDisplay &&
                                 (essTrophyDisplay.mode === "icons" ? (
                                     descendingIndexes(essTrophyDisplay.n).map((k) => (
@@ -369,6 +447,16 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
                                         {essTrophyDisplay.n} <EssTrophy />
                                     </span>
                                 ))}
+                            {pmsFinalTrophyDisplay &&
+                                (pmsFinalTrophyDisplay.mode === "icons" ? (
+                                    descendingIndexes(pmsFinalTrophyDisplay.n).map((k) => (
+                                        <PremierSeasonTrophy key={k} data-tip={trophyTip(trophyCases, t.id, "pmsFinalWins", k, "Premier Season Final")} onClick={trophyClick({ key: "pmsFinalWins", index: k })} style={{ cursor: "pointer", transition: "none" }} />
+                                    ))
+                                ) : (
+                                    <span title={`${pmsFinalTrophyDisplay.n}× Premier Season Final`} onClick={trophyClick({ key: "pmsFinalWins" })} style={{ display: "inline-flex", alignItems: "center", gap: 4, transition: "none", cursor: "pointer" }}>
+                                        {pmsFinalTrophyDisplay.n} <PremierSeasonTrophy />
+                                    </span>
+                                ))}
                             {tier1TrophyDisplay &&
                                 (tier1TrophyDisplay.mode === "icons" ? (
                                     descendingIndexes(tier1TrophyDisplay.n).map((k) => (
@@ -377,6 +465,16 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
                                 ) : (
                                     <span title={`${tier1TrophyDisplay.n}× PEM Small Tournament`} onClick={trophyClick({ key: "tier1Wins" })} style={{ display: "inline-flex", alignItems: "center", gap: 4, transition: "none", cursor: "pointer" }}>
                                         {tier1TrophyDisplay.n} <PemSilverTrophy />
+                                    </span>
+                                ))}
+                            {pmWorldTrophyDisplay &&
+                                (pmWorldTrophyDisplay.mode === "icons" ? (
+                                    descendingIndexes(pmWorldTrophyDisplay.n).map((k) => (
+                                        <PremierWorldTrophy key={k} data-tip={trophyTip(trophyCases, t.id, "pmWorldWins", k, "Premier World Final")} onClick={trophyClick({ key: "pmWorldWins", index: k })} style={{ cursor: "pointer", transition: "none" }} />
+                                    ))
+                                ) : (
+                                    <span title={`${pmWorldTrophyDisplay.n}× Premier World Final`} onClick={trophyClick({ key: "pmWorldWins" })} style={{ display: "inline-flex", alignItems: "center", gap: 4, transition: "none", cursor: "pointer" }}>
+                                        {pmWorldTrophyDisplay.n} <PremierWorldTrophy />
                                     </span>
                                 ))}
                             {ewcTrophyDisplay &&
@@ -390,7 +488,7 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
                             {trophyDisplay &&
                                 (trophyDisplay.mode === "icons" ? (
                                     descendingIndexes(trophyDisplay.n).map((k) => (
-                                        <OfficialTrophy key={k} data-tip={trophyTip(trophyCases, t.id, "wins", k, "Official")} onClick={trophyClick({ key: "wins", index: k })} style={{ cursor: "pointer", verticalAlign: "middle", transition: "none" }} />
+                                        <OfficialEditionTrophy key={k} number={officialNumberOf(trophyCases, t.id, "wins", k)} data-tip={trophyTip(trophyCases, t.id, "wins", k, "Official")} onClick={trophyClick({ key: "wins", index: k })} style={{ cursor: "pointer", verticalAlign: "middle", transition: "none" }} />
                                     ))
                                 ) : (
                                     <span title={`${trophyDisplay.n}× Official`} onClick={trophyClick({ key: "wins" })} style={{ display: "inline-flex", alignItems: "center", gap: 4, transition: "none", cursor: "pointer" }}>
@@ -486,6 +584,7 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
                                 key={t.id}
                                 ref={getLeaderboardRowRef(t.id)}
                                 className={css.leaderboard_row}
+                                data-leaderboard-team={String(t.id)}
                                 data-leaderboard-tail={isTop10 ? undefined : ""}
                                 style={{ ...rowStyle, position: "relative", gap: rank === 3 ? "0px" : "", userSelect: "none" }}
                                 onMouseEnter={(e) => {
@@ -534,7 +633,7 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
                                         {rating}p
                                     </span>
                                     {!isTop10 && (
-                                        <span className={`${css.leaderboard_side_left} ${css.leaderboard_tail_side}`} style={{ fontSize: "16px" }}>
+                                        <span data-trophy-fit className={`${css.leaderboard_side_left} ${css.leaderboard_tail_side}`} style={{ fontSize: "16px" }}>
                                             {renderOriginalRanking({ position: "relative", marginRight: "6px" })}
                                             {hasTrophyCluster && renderTrophies()}
                                             {showStageDividers && placementChangeBadge}
@@ -544,7 +643,7 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
 
                                 <div style={{ position: "relative", transition: "none" }}>
                                     {isTop10 && (hasTrophyCluster || (showStageDividers && placementChangeBadge)) && (
-                                        <span className={css.leaderboard_side_left} style={{ fontSize: rank <= 3 ? "32px" : "16px" }}>
+                                        <span data-trophy-fit className={css.leaderboard_side_left} style={{ fontSize: rank <= 3 ? "32px" : "16px" }}>
                                             {hasTrophyCluster && renderTrophies()}
                                             {showStageDividers && placementChangeBadge}
                                         </span>
@@ -562,9 +661,9 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
                                                 </span>
                                             )}
                                             {buildPlacingItems(p, null)
-                                                .filter((item) => item.key !== "wins" && item.key !== "tier1Wins" && item.key !== "pemBigWins" && item.key !== "gplWins" && item.key !== "pbsWins" && item.key !== "pgxWins" && item.key !== "essWins" && item.key !== "swcWins" && item.key !== "ewcWins")
+                                                .filter((item) => item.key !== "wins" && item.key !== "tier1Wins" && item.key !== "pemBigWins" && item.key !== "fivefoldWins" && item.key !== "nightfallWins" && item.key !== "clashWins" && item.key !== "northlightWins" && item.key !== "lotusWins" && !isLowEventTrophy(item.key) && item.key !== "gplWins" && item.key !== "pbsWins" && item.key !== "pgxWins" && item.key !== "essWins" && item.key !== "swcWins" && item.key !== "ewcWins" && item.key !== "pmsFinalWins" && item.key !== "pmWorldWins")
                                                 .map((item) => (
-                                                    <span key={item.key} onClick={trophyClick(medalFocus[item.key] ?? null)} style={{ cursor: "pointer", transition: "none" }}>
+                                                    <span key={item.key} data-stats-hover-off onClick={trophyClick(medalFocus[item.key] ?? null)} style={{ cursor: "pointer", transition: "none" }}>
                                                     <MedalWithBreakdown
                                                         icon={item.icon}
                                                         value={item.value}
@@ -587,7 +686,7 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
             </div>
         </div>
 
-        <LeaderboardHoverPopover store={leaderboardHoverStore} cursorRef={leaderboardCursorRef} teamStats={teamStats} tab={leaderboardStatsTab} />
+        <LeaderboardHoverPopover store={leaderboardHoverStore} cursorRef={leaderboardCursorRef} teamStats={teamStats} tab={leaderboardStatsTab} teams={leaderboardDisplayOrder} />
         <AnimatePresence>
             {worldMapOpen ? <WorldMapView key="world-map" teams={allTeams ?? []} rankById={rankById} onClose={closeWorldMap} onOpenProfile={openTeamProfile} onTop={worldMapOnTop} /> : null}
         </AnimatePresence>

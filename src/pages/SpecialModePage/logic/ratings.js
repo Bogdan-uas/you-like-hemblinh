@@ -5,12 +5,14 @@ import { GPL_SWISS_RATING_WEIGHTS, GPL_PLAYOFFS_RATING_WEIGHTS } from "./gpl.js"
 import { PBS_RATING_WEIGHTS } from "./pbsConfig.js";
 import { PEM_GROUP_RATING_WEIGHTS, PEM_PLAYOFFS_RATING_WEIGHTS, PEM_BIG_GROUP_RATING_WEIGHTS, PEM_BIG_PLAYOFFS_RATING_WEIGHTS } from "./pemSeries.jsx";
 import { PEM_STAGE1_RATING_WEIGHTS } from "./pemStage1.jsx";
+import { FM_RATING_WEIGHTS } from "./masters.jsx";
 import { QUALIFIER_RATING_WEIGHTS, OPEN_QUALIFIER_RATING_WEIGHTS } from "./qualifier.jsx";
 import { SKYLINES_FLOOR_RATING_WEIGHTS, SKYLINES_ROOF_RATING_WEIGHTS } from "./skylines.jsx";
 import { PGX_CM_RATING_WEIGHTS, PGX_IM_RATING_WEIGHTS, PGX_GM_SWISS_RATING_WEIGHT, PGX_GM_PLAYOFFS_RATING_WEIGHTS } from "./pgx.jsx";
 import { essLadderRatingWeight, ESS_CH_RATING_WEIGHTS, ESS_FINAL_RATING_WEIGHTS } from "./ess.jsx";
 import { SWC_SC_RATING_WEIGHTS, SWC_MAIN_RATING_WEIGHTS } from "./swc.jsx";
 import { EWC_OQ_RATING_WEIGHTS, EWC_MAIN_RATING_WEIGHTS } from "./ewc.jsx";
+import { PMS_GROUPS_RATING_WEIGHTS, PMS_SHOWDOWN_RATING_WEIGHTS, PMS_FINAL_RATING_WEIGHTS, PM_WORLD_RATING_WEIGHTS, isPremierEventType, premierOpsOf } from "./premier.jsx";
 import { buildLeaderboard, clampMin0 } from "./teamData.js";
 
 export const expectedScore = (ratingA, ratingB) => {
@@ -30,10 +32,14 @@ const upsetMultiplier = (expectedWinner) => {
     return Math.min(1.30, bonus);
 };
 
+export const RATING_K_BASE = 30;
+
 const ratingGapDamp = (ratingA, ratingB) => {
     const gap = Math.abs((ratingA ?? 0) - (ratingB ?? 0));
     return 1 / (1 + gap / 600);
 };
+
+const upsetGapDamp = (ratingWinner, ratingLoser) => ((ratingWinner ?? 0) < (ratingLoser ?? 0) ? ratingGapDamp(ratingWinner, ratingLoser) : 1);
 
 const matchImportance = ({ phase, swissStageKey, playoffsStage, bestOf, loserSetsWon }) => {
     const stage =
@@ -45,6 +51,8 @@ const matchImportance = ({ phase, swissStageKey, playoffsStage, bestOf, loserSet
                 ? (OPEN_QUALIFIER_RATING_WEIGHTS[playoffsStage] ?? 0.66)
                 : phase === "pemGroup"
                     ? (PEM_GROUP_RATING_WEIGHTS[playoffsStage] ?? 1.0)
+                    : phase === "fivefoldMain"
+                    ? (FM_RATING_WEIGHTS[playoffsStage] ?? 1.5)
                     : phase === "cstGroup"
                         ? CST_GROUP_RATING_WEIGHT
                         : phase === "cstPlayoffs"
@@ -73,6 +81,16 @@ const matchImportance = ({ phase, swissStageKey, playoffsStage, bestOf, loserSet
                                                     ? (SWC_SC_RATING_WEIGHTS[playoffsStage] ?? 0.74)
                                                     : phase === "swcMain"
                                                     ? (SWC_MAIN_RATING_WEIGHTS[playoffsStage] ?? 1.28)
+                                                    : phase === "pmsGroups"
+                                                    ? (PMS_GROUPS_RATING_WEIGHTS[playoffsStage] ?? 0.7)
+                                                    : phase === "pmsShowdown"
+                                                    ? (PMS_SHOWDOWN_RATING_WEIGHTS[playoffsStage] ?? 0.66)
+                                                    : phase === "pmsFinal"
+                                                    ? (PMS_FINAL_RATING_WEIGHTS[playoffsStage] ?? 1.3)
+                                                    : phase === "pmWorld"
+                                                    ? (PM_WORLD_RATING_WEIGHTS[playoffsStage] ?? 1.2)
+                                                    : isPremierEventType(phase)
+                                                    ? (premierOpsOf(phase).ratingWeights?.[playoffsStage] ?? 1.2)
                                                     : phase === "ewcOq"
                                                     ? (EWC_OQ_RATING_WEIGHTS[playoffsStage] ?? 0.66)
                                                     : phase === "ewcMain"
@@ -96,15 +114,6 @@ const matchImportance = ({ phase, swissStageKey, playoffsStage, bestOf, loserSet
                                                                     : playoffsWeight(playoffsStage);
 
     return stage * boWeight(bestOf) * marginMultiplier({ bestOf, loserSetsWon });
-};
-
-const RECENCY_HALF_LIFE_DAYS = 120;
-const dayMs = 24 * 60 * 60 * 1000;
-
-const recencyWeight = (playedAtMs, nowMs = Date.now()) => {
-    if (!playedAtMs) return 1.0;
-    const ageDays = Math.max(0, (nowMs - playedAtMs) / dayMs);
-    return Math.pow(0.5, ageDays / RECENCY_HALF_LIFE_DAYS);
 };
 
 const swissStageWeight = (swissStageKey) => {
@@ -140,31 +149,20 @@ const computeRsDeltas = ({
     playoffsStage,
     bestOf,
     loserSetsWon,
-    playedAtMs,
 }) => {
     const rW = ratings?.[winnerId] ?? 0;
     const rL = ratings?.[loserId] ?? 0;
 
     const eW = expectedScore(rW, rL);
 
-    const K_BASE = 20;
-
     const imp = matchImportance({ phase, swissStageKey, playoffsStage, bestOf, loserSetsWon });
-    const rec = recencyWeight(playedAtMs);
     const upset = upsetMultiplier(eW);
-    const damp = ratingGapDamp(rW, rL);
+    const damp = upsetGapDamp(rW, rL);
 
-    const K = K_BASE * imp * rec * upset * damp;
+    const K = RATING_K_BASE * imp * upset * damp;
 
     const rawWinGain = K * (1 - eW);
     return { rawWinGain, eW, K, imp, upset, damp };
-};
-
-const lossScaleFromExpectedWinner = (eW) => {
-    if (eW >= 0.5) {
-        return 0.56 - 0.16 * eW;
-    }
-    return 0.72 - 0.20 * eW;
 };
 
 export const applyRatings = ({
@@ -197,27 +195,11 @@ export const applyRatings = ({
         playoffsStage,
         bestOf,
         loserSetsWon,
-        playedAtMs,
     });
 
     const MAX_WIN_POINTS = 165;
     const winPoints = Math.max(1, Math.min(MAX_WIN_POINTS, Math.round(rawWinGain)));
-    const lossScale = lossScaleFromExpectedWinner(eW);
-
-    let losePoints = Math.max(
-        1,
-        Math.min(
-            winPoints - 1,
-            Math.round(winPoints * lossScale * 1.1)
-        )
-    );
-
-    const isGrandFinal =
-        ["playoffs", "cstPlayoffs", "pemPlayoffs", "pemBigPlayoffs", "gplPlayoffs", "gccPlayoffs", "pbsPlayoffs", "ecl", "skyline", "pgxIm", "pgxPlayoffs", "essFin", "swcMain", "ewcMain"].includes(phase) && playoffsStage === "gf";
-
-    if (isGrandFinal) {
-        losePoints = Math.round(winPoints * 0.2);
-    }
+    const losePoints = Math.min(winPoints, beforePointsL);
 
     next[winnerId] = clampMin0(beforePointsW + winPoints);
     next[loserId] = clampMin0(beforePointsL - losePoints);
@@ -242,8 +224,6 @@ export const applyRatings = ({
                 loserSetsWon,
                 playedAtMs: playedAtMs ?? null,
                 expectedWinner: eW,
-                lossScale,
-                gfNoLossApplied: isGrandFinal,
             },
             before: {
                 [winnerId]: { points: beforePointsW, rank: beforeRankW },
@@ -265,9 +245,8 @@ export const applyTieRatings = ({ ratings, teams, leftId, rightId, phase, playof
 
     const eLeft = expectedScore(beforeLeft, beforeRight);
     const K =
-        20 *
+        RATING_K_BASE *
         matchImportance({ phase, playoffsStage, bestOf, loserSetsWon: 0 }) *
-        recencyWeight(playedAtMs) *
         ratingGapDamp(beforeLeft, beforeRight);
     const leftDelta = Math.max(-165, Math.min(165, Math.round(K * (0.5 - eLeft))));
 
@@ -293,6 +272,22 @@ export const applyTieRatings = ({ ratings, teams, leftId, rightId, phase, playof
             },
         },
     };
+};
+
+export const SEASON_RATING_PULL = 0.2;
+
+export const pullRatingsToAverage = (ratings, teamIds, share = SEASON_RATING_PULL) => {
+    const ids = teamIds.map(String).filter((id) => Number.isFinite(ratings?.[id]));
+    if (!ids.length) return { next: { ...ratings }, average: 0, changes: {} };
+    const average = ids.reduce((sum, id) => sum + ratings[id], 0) / ids.length;
+    const next = { ...ratings };
+    const changes = {};
+    ids.forEach((id) => {
+        const target = Math.round(average + (ratings[id] - average) * (1 - share));
+        if (target !== ratings[id]) changes[id] = { from: ratings[id], to: target };
+        next[id] = clampMin0(target);
+    });
+    return { next, average: Math.round(average), changes };
 };
 
 export const getRsPrediction = ({

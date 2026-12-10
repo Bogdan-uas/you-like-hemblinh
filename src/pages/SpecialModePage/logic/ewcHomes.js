@@ -85,6 +85,10 @@ export const EWC_COUNTRIES = {
     LT: { name: "Lithuania", language: "lt", flag: ["#fdb913", "#006a44", "#c1272d"] },
     LV: { name: "Latvia", language: "lv", flag: ["#9e3039", "#ffffff"] },
     EE: { name: "Estonia", language: "et", flag: ["#0072ce", "#000000", "#ffffff"] },
+    OM: { name: "Oman", language: "en", flag: ["#ffffff", "#db161b", "#009025"] },
+    BH: { name: "Bahrain", language: "en", flag: ["#ce1126", "#ffffff"] },
+    KW: { name: "Kuwait", language: "en", flag: ["#00d941", "#ffffff", "#f31830", "#000001"] },
+    MC: { name: "Monaco", language: "en", flag: ["#f31830", "#ffffff"] },
 };
 
 export const EWC_TEAM_HOMES = {

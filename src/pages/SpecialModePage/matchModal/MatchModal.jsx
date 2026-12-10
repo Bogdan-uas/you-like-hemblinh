@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import CountUp from "react-countup";
 import css from "../SpecialModePage.module.css";
 // eslint-disable-next-line no-unused-vars
@@ -18,7 +18,10 @@ import CountryFlag from "../worldMap/CountryFlag.jsx";
 import { EwcKeyBadge } from "../components/EwcCeremonies.jsx";
 import ecss from "../components/EwcCeremonies.module.css";
 import { EWC_ELIMINATING_STAGES } from "../logic/ewc.jsx";
-import { PemSeriesTrophy, GplTrophy, PbsTrophy, PgxTrophy, EssTrophy, SwcTrophy, EwcTrophy, Tier15Medal, BountyGem, OfficialTrophy, PlaceMedal } from "../components/Trophies.jsx";
+import { isOpsEvent, opsEventOf } from "../logic/eventKinds.js";
+import { medalVariantOf } from "../logic/placeMedals.js";
+import { FM_GROUP } from "../logic/masters.jsx";
+import { FivefoldTrophy, OpsEventTrophy, PemSeriesTrophy, GplTrophy, PbsTrophy, PgxTrophy, EssTrophy, SwcTrophy, EwcTrophy, Tier15Medal, BountyGem, OfficialTrophy, OfficialEditionTrophy, PlaceMedal, PremierSeasonTrophy, PremierWorldTrophy } from "../components/Trophies.jsx";
 import { PGX_SWISS_FORMAT } from "../logic/swiss.js";
 import { SimulateAttachment } from "../components/SimulateAttachment.jsx";
 import { PickPerksStrip } from "../progress/PickPerksStrip.jsx";
@@ -27,17 +30,86 @@ import { PickBonusBadges, PickStreakTag } from "../progress/HudPerks.jsx";
 import pcss from "../progress/Progress.module.css";
 import { GPL_SWISS_FORMAT } from "../logic/swiss.js";
 import { PENALTY_DISPLAY_CIRCLES } from "../logic/gameConstants.js";
-import { isPemPlayoffsKind } from "../logic/pemSeries.jsx";
+import { isPemMainPlayoffsKind } from "../logic/pemSeries.jsx";
 import { EMPTY_TEAM_PLACINGS, buildPlacingItems } from "../logic/placings.jsx";
 import { pickPredictionText } from "../logic/predictions.js";
 import { getRsPrediction } from "../logic/ratings.js";
 import { getMatchWinPrediction, getFinishedMatchStatActivation, getPreMatchStatActivation, buildStatRowNotes } from "../logic/statActivation.js";
 import { toDisplayedPercent } from "../logic/statEffects.js";
 import { readUnbeatenStreak, STREAK_FIRE_MODAL_SIZE } from "../logic/statsUi.js";
+import { usesPlayoffsHud } from "../logic/playoffsHud.js";
 import { formatOrdinal } from "../logic/teamData.js";
-import { PEM_BIG_TYPE_ID, PEM_SMALL_TYPE_ID } from "../logic/tournamentTypes.jsx";
+import { overloadInfoOf, useOverload } from "../progress/overload.js";
+import { PEM_BIG_TYPE_ID, PEM_SMALL_TYPE_ID, NIGHTFALL_MASTERS_TYPE_ID, FIVEFOLD_MASTERS_TYPE_ID } from "../logic/tournamentTypes.jsx";
+
+const PLACINGS_MAX_ROWS = 5;
+const PLACINGS_INNER_EDGE = 46;
+const PLACINGS_OUTER_EDGE = 22;
+
+const placingsLayoutOf = (left, right) => {
+    const count = Math.max(left.length, right.length);
+    const digits = Math.max(1, ...[...left, ...right].map((item) => String(item.value).length));
+    const fontSize = count > 5 ? 11 : 12;
+    const column = fontSize + 12 + Math.ceil(digits * fontSize * 0.6);
+    const columns = Math.ceil(count / PLACINGS_MAX_ROWS);
+    return { fontSize, column, row: count > 5 ? 16 : 17, extra: Math.max(0, columns * column + PLACINGS_OUTER_EDGE - PLACINGS_INNER_EDGE) };
+};
+
+const PlacingsColumns = ({ items, side, layout }) => {
+    if (!items.length) return null;
+    const rows = Math.ceil(items.length / Math.ceil(items.length / PLACINGS_MAX_ROWS));
+
+    return (
+        <div
+            className={css.placings_columns}
+            data-side={side}
+            style={{
+                gridTemplateRows: `repeat(${rows}, ${layout.row}px)`,
+                gridAutoColumns: layout.column,
+                fontSize: layout.fontSize,
+                [side === "left" ? "right" : "left"]: `calc(100% - ${PLACINGS_INNER_EDGE}px)`,
+            }}
+        >
+            {items.map((item) => (
+                <span key={item.key} className={css.placings_item} title={item.title ?? undefined}>
+                    <span className={css.placings_icon}>{item.icon}</span>
+                    <span>: {item.value}</span>
+                </span>
+            ))}
+        </div>
+    );
+};
+
+const LABEL_START = -76;
+const LABEL_END = 102;
+const LABEL_FLAG = 20;
+
+const FinishedTeamLabel = ({ children }) => {
+    const ref = useRef(null);
+    const [fit, setFit] = useState({ scale: 1, shift: 0 });
+
+    useLayoutEffect(() => {
+        const parts = [...ref.current.children];
+        const start = Math.min(...parts.map((part) => part.offsetLeft ?? 0)) - LABEL_FLAG;
+        const end = Math.max(...parts.map((part) => (part.offsetLeft ?? 0) + (part.offsetWidth ?? 0)));
+        const scale = Math.min(1, (LABEL_END - LABEL_START) / (end - start));
+        const shift = Math.min(Math.max(0, end * scale - LABEL_END), Math.max(0, start * scale - LABEL_START));
+        setFit((prev) => (Math.abs(prev.scale - scale) < 0.005 && Math.abs(prev.shift - shift) < 0.5 ? prev : { scale, shift }));
+    });
+
+    return (
+        <span
+            ref={ref}
+            style={{ width: "max-content", top: "62%", zIndex: 3, transform: fit.scale < 1 || fit.shift > 0 ? `translateX(${-fit.shift}px) scale(${fit.scale})` : undefined, transformOrigin: "left center", transition: "none" }}
+            className={css.finished_modal_team_label}
+        >
+            {children}
+        </span>
+    );
+};
 
 export function MatchModal({ modal, teams, actions, labels }) {
+    const overloadState = useOverload();
     const {
         modalLeftTeam,
         modalRightTeam,
@@ -79,6 +151,8 @@ export function MatchModal({ modal, teams, actions, labels }) {
         openHistoryEntry,
         openProfileFromModal,
         getMatchPlacings,
+        officialNumber = null,
+        breakdownOfficial = null,
     } = modal;
     const { placementColors, rankById, teamRatings, teamStats, allTeams, teamPlacings } = teams;
     const { closeMatchModal, handleChooseLeft, handleChooseRight, handleStartMatch, handleSimulateMatch, simulateEnabled } = actions;
@@ -161,6 +235,17 @@ export function MatchModal({ modal, teams, actions, labels }) {
         );
     };
 
+    const shownTeams = isPlayedModal ? getPickOrientedModalView(currentModalMatch, isBo1Modal) : { leftTeam: modalLeftTeam, rightTeam: modalRightTeam };
+    const placingItemsOf = (team) =>
+        buildPlacingItems(
+            isPlayedModal && getMatchPlacings ? getMatchPlacings(currentModalMatch, team?.id) : teamPlacings?.[team?.id] ?? EMPTY_TEAM_PLACINGS,
+            <OfficialTrophy />,
+        );
+    const placingItems = { left: placingItemsOf(shownTeams.leftTeam), right: placingItemsOf(shownTeams.rightTeam) };
+    const placingsLayout = placingsLayoutOf(placingItems.left, placingItems.right);
+    const modalSide = `min(${placingsLayout.extra}px, max(0px, (95vw - 480px) / 2))`;
+    const modalWidth = { width: `calc(480px + 2 * ${modalSide})`, paddingLeft: modalSide, paddingRight: modalSide };
+
     const modalIndicatorTop = {
         1: "-5%",
         2: "-3.6%",
@@ -203,7 +288,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                             className={css.modalSuccessPickemIndicator}
                             style={{
                                 top: modalIndicatorTop[playedSets] ?? "-2.5%",
-                                left: playedSets === 9 ? "-3%" : "-3.1%",
+                                left: "-15px",
                             }}
                         >
                             <FaCircle size={32} color="#37b737" />
@@ -214,7 +299,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                             className={css.modalSuccessPickemIndicator}
                             style={{
                                 top: modalIndicatorTop[playedSets] ?? "-2.5%",
-                                left: playedSets === 9 ? "-3%" : "-3.1%",
+                                left: "-15px",
                             }}
                         >
                             <FaCircle size={32} color="#be3939" />
@@ -241,14 +326,17 @@ export function MatchModal({ modal, teams, actions, labels }) {
                         isPlayedModal
                             ? didUserWin
                                 ? {
+                                    ...modalWidth,
                                     border: "2px solid #006a32",
                                     overflow: "hidden",
                                 }
                                 : {
+                                    ...modalWidth,
                                     border: "2px solid rgb(188, 108, 108)",
                                     overflow: "hidden",
                                 }
                             : {
+                                ...modalWidth,
                                 border: "2px solid #999",
                             }
                     }
@@ -382,9 +470,6 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                     )`
                         };
 
-                        const leftStats = teamPlacings?.[modalLeftTeam?.id] ?? EMPTY_TEAM_PLACINGS;
-                        const rightStats = teamPlacings?.[modalRightTeam?.id] ?? EMPTY_TEAM_PLACINGS;
-
                         const leftStreak = readUnbeatenStreak(teamStats?.[modalLeftTeam?.id]);
                         const rightStreak = readUnbeatenStreak(teamStats?.[modalRightTeam?.id]);
 
@@ -404,30 +489,6 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                     }}
                                 >
                                     <UnbeatenStreakFire value={value} size={STREAK_FIRE_MODAL_SIZE} />
-                                </div>
-                            );
-                        };
-
-                        const renderStats = (stats) => {
-                            const items = buildPlacingItems(stats, <OfficialTrophy />);
-
-                            if (items.length === 0) return null;
-
-                            return (
-                                <div
-                                    className={css.team_stats_badge}
-                                    style={{
-                                        position: "absolute",
-                                        top: "25%",
-                                        right: stats === leftStats ? "85%" : "auto",
-                                        left: stats === rightStats ? "84%" : "auto",
-                                    }}
-                                >
-                                    {items.map((i) => (
-                                        <span key={i.key} className={css.stat_item} title={i.title ?? undefined}>
-                                            {i.icon}: {i.value}
-                                        </span>
-                                    ))}
                                 </div>
                             );
                         };
@@ -495,7 +556,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                                     ? "pgxCm"
                                                                     : modalContext?.type === "pgxIm"
                                                                     ? "pgxIm"
-                                                                    : modalContext?.type === "essLq" || modalContext?.type === "essCh" || modalContext?.type === "essFin" || modalContext?.type === "swcSc" || modalContext?.type === "swcMain" || modalContext?.type === "ewcOq" || modalContext?.type === "ewcMain"
+                                                                    : modalContext?.type === "essLq" || modalContext?.type === "essCh" || modalContext?.type === "essFin" || modalContext?.type === "swcSc" || modalContext?.type === "swcMain" || modalContext?.type === "ewcOq" || modalContext?.type === "ewcMain" || modalContext?.type === "pmsGroups" || modalContext?.type === "pmsShowdown" || modalContext?.type === "pmsFinal" || modalContext?.type === "pmWorld"
                                                                     ? modalContext.type
                                                                     : modalContext?.kind === "pbs"
                                                                         ? "pbsPlayoffs"
@@ -671,7 +732,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                         return (
                             <>
                                 <div className={css.match_modal_row}>
-                                    {renderStats(leftStats)}
+                                    <PlacingsColumns items={placingItems.left} side="left" layout={placingsLayout} />
                                     {renderStreakFire("left")}
                                     <div
                                         onMouseEnter={() => setHoveredTeamId(modalLeftTeam?.id)}
@@ -839,7 +900,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                             </>
                                         )}
                                     </div>
-                                    {renderStats(rightStats)}
+                                    <PlacingsColumns items={placingItems.right} side="right" layout={placingsLayout} />
                                     {renderStreakFire("right")}
                                 </div>
 
@@ -934,7 +995,28 @@ export function MatchModal({ modal, teams, actions, labels }) {
 
                             const stage = modalContext?.stage;
                             const isGrandFinal = stage === "gf";
-                            const isThirdPlace = stage === "thirdPlace" || ((modalContext?.type === "swcMain" || modalContext?.type === "ewcMain") && stage === "tp");
+                            const opsMain = isOpsEvent(modalContext?.type) && opsEventOf(modalContext.type).main ? opsEventOf(modalContext.type) : null;
+                            const isFivefoldMain = modalContext?.type === "pemGroup" && modalContext?.group === FM_GROUP;
+                            const isThirdPlace = stage === "thirdPlace" || ((modalContext?.type === "swcMain" || modalContext?.type === "ewcMain" || modalContext?.type === "pmsFinal" || modalContext?.type === "pmWorld" || opsMain) && stage === "tp");
+
+                            const stakeKind = modalContext?.kind;
+                            const stakeType = modalContext?.type;
+                            const stakeMedal =
+                                stakeKind === "cst" || stakeKind === "gcc" || stakeType === "ecl" || stakeType === "skyline" || stakeType === "pgxIm" || stakeType === "essCh"
+                                    ? null
+                                    : medalVariantOf(
+                                          stakeKind === "gpl" ? { event: "gpl" }
+                                          : stakeKind === "pbs" ? { event: "pbs" }
+                                          : stakeType === "ewcMain" ? { event: "ewc" }
+                                          : stakeType === "pmsFinal" || stakeType === "pmWorld" ? { event: stakeType }
+                                          : stakeType === "swcMain" ? { event: "swc" }
+                                          : stakeType === "essFin" ? { event: "ess" }
+                                          : stakeKind === "pgx" ? { event: "pgxGm" }
+                                          : opsMain ? { event: stakeType }
+                                          : isFivefoldMain ? { event: "main", type: FIVEFOLD_MASTERS_TYPE_ID }
+                                          : isPemMainPlayoffsKind(stakeKind) ? { event: "main", type: stakeKind === "nightfall" ? NIGHTFALL_MASTERS_TYPE_ID : stakeKind === "pemBig" ? PEM_BIG_TYPE_ID : PEM_SMALL_TYPE_ID }
+                                          : { event: null, number: officialNumber }
+                                      );
 
                             const labelFlag = (team, badge) => {
                                 const flag = <CountryFlag team={team} size={14} style={{ position: "absolute", right: "100%", top: "50%", translate: "-3px -50%", transition: "none" }} />;
@@ -971,6 +1053,13 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                             </span>
                                         );
                                     }
+                                    if (isWinner && (modalContext?.type === "pmsFinal" || modalContext?.type === "pmWorld")) {
+                                        return (
+                                            <span style={{ marginLeft: '-24px', marginRight: '4px', color: '#2e2f42' }}>
+                                                {modalContext.type === "pmWorld" ? <PremierWorldTrophy /> : <PremierSeasonTrophy />}+
+                                            </span>
+                                        );
+                                    }
                                     if (isWinner && modalContext?.type === "swcMain") {
                                         return (
                                             <span style={{ marginLeft: '-24px', marginRight: '4px', color: '#2e2f42' }}>
@@ -992,24 +1081,31 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                             </span>
                                         );
                                     }
-                                    if (isWinner && isPemPlayoffsKind(modalContext?.kind)) {
+                                    if (isWinner && (opsMain || isFivefoldMain)) {
                                         return (
                                             <span style={{ marginLeft: '-28px', marginRight: '4px', color: '#2e2f42' }}>
-                                                <PemSeriesTrophy type={modalContext.kind === "pemBig" ? PEM_BIG_TYPE_ID : PEM_SMALL_TYPE_ID} />+
+                                                {opsMain ? <OpsEventTrophy type={opsMain.typeId} /> : <FivefoldTrophy />}+
+                                            </span>
+                                        );
+                                    }
+                                    if (isWinner && isPemMainPlayoffsKind(modalContext?.kind)) {
+                                        return (
+                                            <span style={{ marginLeft: '-28px', marginRight: '4px', color: '#2e2f42' }}>
+                                                <PemSeriesTrophy type={modalContext.kind === "nightfall" ? NIGHTFALL_MASTERS_TYPE_ID : modalContext.kind === "pemBig" ? PEM_BIG_TYPE_ID : PEM_SMALL_TYPE_ID} />+
                                             </span>
                                         );
                                     }
                                     if (isWinner) {
                                         return (
                                             <span style={{ marginLeft: '-28px', marginRight: '4px', color: '#2e2f42' }}>
-                                                <OfficialTrophy style={{ color: '#2e2f42' }} />+
+                                                <OfficialEditionTrophy number={officialNumber} style={{ color: '#2e2f42' }} />+
                                             </span>
                                         );
                                     }
                                     if (isLoser) {
                                         return (
                                             <span style={{ marginLeft: '-36px', marginRight: '4px', color: '#2e2f42' }}>
-                                                <PlaceMedal place={2} />+
+                                                <PlaceMedal place={2} variant={stakeMedal} />+
                                             </span>
                                         );
                                     }
@@ -1023,19 +1119,16 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                     );
                                 }
 
-                                if ((isThirdPlace && isWinner) || ((modalContext?.type === "ecl" || modalContext?.type === "essFin") && stage === "cf" && isLoser) || (modalContext?.type === "essCh" && stage === "sf" && isLoser)) {
+                                if ((isThirdPlace && isWinner) || ((modalContext?.type === "ecl" || modalContext?.type === "essFin" || modalContext?.type === "sdClash" || isFivefoldMain) && stage === "cf" && isLoser) || (modalContext?.type === "essCh" && stage === "sf" && isLoser)) {
                                     return (
                                         <span style={{ marginLeft: '-36px', marginRight: '4px', color: '#2e2f42' }}>
-                                            <PlaceMedal place={3} />+
+                                            <PlaceMedal place={3} variant={stakeMedal} />+
                                         </span>
                                     );
                                 }
 
                                 return null;
                             };
-
-                            const displayedLeftStats = getMatchPlacings ? getMatchPlacings(currentModalMatch, modalPlayedLeft?.id) : teamPlacings?.[modalPlayedLeft?.id] ?? EMPTY_TEAM_PLACINGS;
-                            const displayedRightStats = getMatchPlacings ? getMatchPlacings(currentModalMatch, modalPlayedRight?.id) : teamPlacings?.[modalPlayedRight?.id] ?? EMPTY_TEAM_PLACINGS;
 
                             const leftStreakAfter = readUnbeatenStreak(
                                 currentModalMatch?.statsMeta?.after?.[modalPlayedLeft?.id]
@@ -1076,33 +1169,6 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                 );
                             };
 
-                            const renderStats = (stats, side) => {
-                                const items = buildPlacingItems(stats, <OfficialTrophy />);
-
-                                if (!items.length) return null;
-
-                                return (
-                                    <div
-                                        className={css.team_stats_badge}
-                                        style={{
-                                            position: "absolute",
-                                            top: "20%",
-                                            zIndex: 2,
-                                            transition: "opacity 0.3s ease",
-                                            ...(side === "left"
-                                                ? { right: "88.5%" }
-                                                : { left: "88.5%" }),
-                                        }}
-                                    >
-                                        {items.map((i) => (
-                                            <span key={i.key} className={css.stat_item} title={i.title ?? undefined}>
-                                                {i.icon}: {i.value}
-                                            </span>
-                                        ))}
-                                    </div>
-                                );
-                            };
-
                             return (
                                 <>
                                     <div className={css.finishedMatchReview}>
@@ -1110,7 +1176,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                             style={{ marginBottom: isBo1Modal ? 0 : "10px" }}
                                             className={css.match_modal_row}
                                         >
-                                            {renderStats(displayedLeftStats, "left")}
+                                            <PlacingsColumns items={placingItems.left} side="left" layout={placingsLayout} />
                                             {renderStreakFire("left")}
                                             <div
                                                 style={{
@@ -1191,7 +1257,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                                         {rankSticker()}
                                                                     </span>
                                                                 </span>
-                                                                <span style={{ width: 'max-content', top: '62%', zIndex: 3, }} className={css.finished_modal_team_label}>
+                                                                <FinishedTeamLabel>
                                                                     {labelFlag(modalPlayedLeft, getPlacementBadge(winnerIsLeft, leftIsLoser))}
                                                                     <span style={{ color: '#ffffff', textShadow: currentModalMatch.pickTeamId === modalPlayedLeft?.id && leftIsPick ? leftPickFailed ? '0 0 8px red' : '0 0 8px #2e7d32' : '0 0 4px #000' }}>
                                                                         {modalPlayedLeft?.name}
@@ -1207,7 +1273,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                                             <BountyGem size={11} />+{pbsBonusOf(id)}p
                                                                         </span>
                                                                     )}
-                                                                </span>
+                                                                </FinishedTeamLabel>
                                                             </>
                                                         );
                                                     })()}
@@ -1353,7 +1419,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                                         {rankSticker()}
                                                                     </span>
                                                                 </span>
-                                                                <span style={{ width: 'max-content', top: '62%', zIndex: 3, }} className={css.finished_modal_team_label}>
+                                                                <FinishedTeamLabel>
                                                                     {labelFlag(modalPlayedRight, getPlacementBadge(winnerIsRight, rightIsLoser))}
                                                                     <span style={{ color: '#ffffff', textShadow: currentModalMatch.pickTeamId === modalPlayedRight?.id && rightIsPick ? rightPickFailed ? '0 0 8px 2px red' : '0 0 8px 2px #2e7d32' : '0 0 4px #000' }}>
                                                                         {modalPlayedRight?.name}
@@ -1369,13 +1435,13 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                                             <BountyGem size={11} />+{pbsBonusOf(id)}p
                                                                         </span>
                                                                     )}
-                                                                </span>
+                                                                </FinishedTeamLabel>
                                                             </>
                                                         );
                                                     })()}
                                                 </span>
                                             </div>
-                                            {renderStats(displayedRightStats, "right")}
+                                            <PlacingsColumns items={placingItems.right} side="right" layout={placingsLayout} />
                                             {renderStreakFire("right")}
                                             <div
                                                 style={{
@@ -1550,6 +1616,8 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                                 wins,
                                                                 losses,
                                                                 won,
+                                                                headStart = false,
+                                                                headStartLabel = "Advantage",
                                                                 tie = false,
                                                                 firstHalfLeft,
                                                                 firstHalfRight,
@@ -1561,6 +1629,40 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                             }) => {
                                                                 const isDecider = set === modalBestOf;
                                                                 const label = isDecider ? "Decider" : `Set ${set}`;
+
+                                                                if (headStart) {
+                                                                    const scoreFor = (value, color, glow, opacity) => (
+                                                                        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", minWidth: "60px" }}>
+                                                                            <span className={css.round_text} style={{ opacity, height: "42px", marginTop: "1px" }}>
+                                                                                <span style={{ color, fontSize: "36px", textShadow: glow ? `0 0 6px ${color}, 0 0 14px ${color}66, 0 2px 6px rgba(0,0,0,0.4)` : "none" }}>{value}</span>
+                                                                            </span>
+                                                                        </div>
+                                                                    );
+                                                                    return (
+                                                                        <li key={set} className={css.seriesSummaryItem} style={{ display: "flex", flexDirection: "row", justifyContent: "center", alignItems: "flex-start", gap: "36px" }}>
+                                                                            {scoreFor(wins, leftColor, won, won ? 1 : 0.4)}
+                                                                            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", minWidth: "160px" }}>
+                                                                                <button
+                                                                                    type="button"
+                                                                                    className={css.gamble_button}
+                                                                                    style={{ fontSize: "inherit", lineHeight: 1.1, padding: "1px 1px" }}
+                                                                                    onClick={(e) => {
+                                                                                        e.stopPropagation();
+                                                                                        setBreakdownSetIndex(set - 1);
+                                                                                    }}
+                                                                                >
+                                                                                    <span className={css.info_text} style={{ fontWeight: 600, color: "#ffffff" }}>
+                                                                                        {label}
+                                                                                    </span>
+                                                                                </button>
+                                                                                <span style={{ fontSize: "15px", textAlign: "center", marginTop: "2px", whiteSpace: "nowrap" }} className={css.vs}>
+                                                                                    {headStartLabel}
+                                                                                </span>
+                                                                            </div>
+                                                                            {scoreFor(losses, rightColor, !won, won ? 0.4 : 1)}
+                                                                        </li>
+                                                                    );
+                                                                }
 
                                                                 const leftGlow = won && !tie;
                                                                 const rightGlow = !won && !tie;
@@ -2472,6 +2574,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                         {leftKey ? <div className={`${ecss.modal_key} ${ecss.modal_key_left}`}>{leftKey}</div> : null}
                         {rightKey ? <div className={`${ecss.modal_key} ${ecss.modal_key_right}`}>{rightKey}</div> : null}
                         <MatchStatsOverlay
+                            outset={modalSide}
                             leftTeam={statsLeftTeam}
                             rightTeam={statsRightTeam}
                             showDiff={isPlayedModal}
@@ -2491,6 +2594,16 @@ export function MatchModal({ modal, teams, actions, labels }) {
                             rightOpen={modalStatsPanels.right}
                             onToggleLeft={() => toggleModalStatsPanel("left")}
                             onToggleRight={() => toggleModalStatsPanel("right")}
+                            leftOverload={
+                                isPlayedModal
+                                    ? currentModalMatch?.statsMeta?.overload?.[statsLeftTeam?.id] ?? null
+                                    : overloadInfoOf(overloadState, statsLeftTeam?.id)
+                            }
+                            rightOverload={
+                                isPlayedModal
+                                    ? currentModalMatch?.statsMeta?.overload?.[statsRightTeam?.id] ?? null
+                                    : overloadInfoOf(overloadState, statsRightTeam?.id)
+                            }
                             leftRowNotes={buildStatRowNotes(statActivation?.left)}
                             rightRowNotes={buildStatRowNotes(statActivation?.right)}
                             panelTabs={statsPanelTabs}
@@ -2533,9 +2646,10 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                 }
                                 matchTitle={modalTitle}
                                 matchNumber={showModalMatchNumber ? modalMatchNumber : null}
-                                isPlayoffs={modalContext.type === "playoffs"}
+                                isPlayoffs={usesPlayoffsHud(modalContext.type, { skylineRound: modalContext.round, pemGroup: modalContext.group })}
                                 pointLabelText={breakdownPointLabel}
                                 hud={breakdownHud}
+                                official={breakdownOfficial}
                                 skyline={modalContext.type === "skyline" ? { skylineRound: modalContext.round, skylineFloor: modalContext.floor, skylineStage: modalContext.stage } : null}
                                 pickemBonuses={pickemBonuses}
                                 pickemStreak={pickemStreak}

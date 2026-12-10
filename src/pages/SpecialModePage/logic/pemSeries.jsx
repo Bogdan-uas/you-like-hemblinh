@@ -13,6 +13,26 @@ import {
 import { getPemSeriesConfig } from "./pemConfig.js";
 import { toBaseTeam } from "./teams.js";
 import { PEM_SMALL_TYPE_ID } from "./tournamentTypes.jsx";
+import {
+    FM_GROUP,
+    FM_STAGE_ORDER,
+    FM_PICKEM_ROUNDS,
+    getBestOfForFivefoldMain,
+    fivefoldStageLabel,
+    isSingleFivefoldStage,
+    fivefoldSlotSource,
+    canOpenFivefoldMatch,
+    findCurrentFivefoldMatch,
+    findNextFivefoldMatch,
+    advanceFivefoldMain,
+    getFivefoldStakeTexts,
+} from "./masters.jsx";
+
+const isFm = (group) => group === FM_GROUP;
+
+export const pemMainGroupsOf = (groupStage) => (groupStage?.[FM_GROUP] ? [FM_GROUP] : PEM_MAIN_GROUPS);
+
+export const isFivefoldMainStage = (groupStage) => !!groupStage?.[FM_GROUP];
 
 export const PEM_MAIN_GROUPS = ["A", "B"];
 
@@ -67,16 +87,20 @@ export const PEM_BIG_PLAYOFFS_BIG_STAGE = {
 
 export const isPemPlayoffsKind = (kind) => kind === "pem" || kind === "pemBig";
 
+export const isPemMainPlayoffsKind = (kind) => isPemPlayoffsKind(kind) || kind === "nightfall";
+
 export const getRandomPemNeededPickemPoints = (type = PEM_SMALL_TYPE_ID) => {
     const [min, max] = getPemSeriesConfig(type).neededPickem;
     return Math.floor(Math.random() * (max - min + 1)) + min;
 };
 
-export const pemGroupStageLabel = (stage) => PEM_GROUP_STAGE_LABELS[stage] ?? "";
+export const pemGroupStageLabel = (stage, group = null) => (isFm(group) ? fivefoldStageLabel(stage) : PEM_GROUP_STAGE_LABELS[stage] ?? "");
 
-export const isSinglePemGroupStage = (stage) => PEM_GROUP_STAGE_SIZES[stage] === 1;
+export const isSinglePemGroupStage = (stage, group = null) => (isFm(group) ? isSingleFivefoldStage(stage) : PEM_GROUP_STAGE_SIZES[stage] === 1);
 
-export const getBestOfForPemGroup = (stage) => (stage === "uf" || stage === "lf" ? 5 : 3);
+export const getBestOfForPemGroup = (stage, group = null) => (isFm(group) ? getBestOfForFivefoldMain(stage) : stage === "uf" || stage === "lf" ? 5 : 3);
+
+export const pemGroupStageOrderOf = (group = null) => (isFm(group) ? FM_STAGE_ORDER : PEM_GROUP_STAGE_ORDER);
 
 const PEM_GROUP_BRACKET_ORDER = [
     [0, 7],
@@ -85,7 +109,8 @@ const PEM_GROUP_BRACKET_ORDER = [
     [2, 5],
 ];
 
-export const pemGroupSlotSource = (stage, idx, slotKey) => {
+export const pemGroupSlotSource = (stage, idx, slotKey, group = null) => {
+    if (isFm(group)) return fivefoldSlotSource(stage, idx, slotKey);
     const second = slotKey === "slotB";
     switch (stage) {
         case "usf": return { stage: "uo", idx: idx * 2 + (second ? 1 : 0), want: "winner" };
@@ -130,26 +155,30 @@ export const buildPemMainEventTeams = (pemSeries) => {
 export const buildPemMainGroupStage = (groups) =>
     Object.fromEntries(PEM_MAIN_GROUPS.map((group) => [group, buildPemGroupBracket(group, groups[group] || [])]));
 
-export const canOpenPemGroupMatch = (bracket, stage, idx) => canOpenBracketMatch(PEM_GROUP_STAGE_ORDER, bracket, stage, idx);
+export const canOpenPemGroupMatch = (bracket, stage, idx) =>
+    isFm(bracket?.group) ? canOpenFivefoldMatch(bracket, stage, idx) : canOpenBracketMatch(PEM_GROUP_STAGE_ORDER, bracket, stage, idx);
 
-export const findCurrentPemGroupMatch = (bracket) => findCurrentBracketMatch(PEM_GROUP_STAGE_ORDER, bracket);
+export const findCurrentPemGroupMatch = (bracket) => (isFm(bracket?.group) ? findCurrentFivefoldMatch(bracket) : findCurrentBracketMatch(PEM_GROUP_STAGE_ORDER, bracket));
 
-export const findNextPemGroupMatch = (bracket, current) => findNextBracketMatch(PEM_GROUP_STAGE_ORDER, bracket, current);
+export const findNextPemGroupMatch = (bracket, current) =>
+    isFm(bracket?.group) ? findNextFivefoldMatch(bracket, current) : findNextBracketMatch(PEM_GROUP_STAGE_ORDER, bracket, current);
 
 export const advancePemGroupBracket = (bracket, stage, idx, winner, loser) =>
-    advanceBracket(PEM_GROUP_ROUTES, bracket, stage, idx, winner, loser);
+    isFm(bracket?.group) ? advanceFivefoldMain(bracket, stage, idx, winner, loser) : advanceBracket(PEM_GROUP_ROUTES, bracket, stage, idx, winner, loser);
 
-const isPemGroupFinished = (bracket) => isBracketFinished(PEM_GROUP_STAGE_ORDER, bracket);
+const isPemGroupFinished = (bracket) => isBracketFinished(pemGroupStageOrderOf(bracket?.group), bracket);
 
 export const isPemGroupStageFinished = (groupStage) =>
-    !!groupStage && PEM_MAIN_GROUPS.every((group) => isPemGroupFinished(groupStage[group]));
+    !!groupStage && pemMainGroupsOf(groupStage).every((group) => isPemGroupFinished(groupStage[group]));
 
 export const getPemGroupMatches = (groupStage) =>
-    PEM_MAIN_GROUPS.flatMap((group) =>
-        PEM_GROUP_STAGE_ORDER.flatMap((stage) => groupStage?.[group]?.[stage] || [])
+    pemMainGroupsOf(groupStage).flatMap((group) =>
+        pemGroupStageOrderOf(group).flatMap((stage) => groupStage?.[group]?.[stage] || [])
     );
 
-export const pemGroupMatchPoints = (match) => bracketMatchPoints(match, getBestOfForPemGroup(match?.stage));
+export const pemGroupMatchPoints = (match) => bracketMatchPoints(match, getBestOfForPemGroup(match?.stage, match?.group));
+
+export const pemGroupPickemRoundsOf = (groupStage) => (isFivefoldMainStage(groupStage) ? FM_PICKEM_ROUNDS : PEM_GROUP_PICKEM_ROUNDS);
 
 export const PEM_GROUP_PICKEM_ROUNDS = [
     { stage: "uo", label: "Opening Rounds" },
@@ -166,7 +195,8 @@ export const PEM_GROUP_PICKEM_ROUNDS = [
 
 const PEM_ELIMINATED_TEXT = "doesn't make into Playoffs";
 
-export const getPemGroupStakeTexts = (stage) => {
+export const getPemGroupStakeTexts = (stage, group = null) => {
+    if (isFm(group)) return getFivefoldStakeTexts(stage);
     switch (stage) {
         case "uo": return { winner: <>goes to <b>Upper Semifinals</b></>, loser: <>drops to <b>Lower Round 1</b></> };
         case "usf": return { winner: <>qualifies to <b>Playoffs</b> and goes to the <b>Upper Final</b></>, loser: <>drops to <b>Lower Semifinals</b></> };

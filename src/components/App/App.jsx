@@ -12,6 +12,7 @@ import { Toaster } from "react-hot-toast";
 import { AppToast } from "./AppToast.jsx";
 import { useModalPresence } from "./useModalPresence.js";
 import PageScrollbar from "../PageScrollbar/PageScrollbar.jsx";
+import FestiveLayer from "../../festive/FestiveLayer.jsx";
 
 function App() {
   const isModalOpen = useModalPresence();
@@ -27,6 +28,7 @@ function App() {
         {(t) => <AppToast t={t} />}
       </Toaster>
       <PageScrollbar />
+      <FestiveLayer />
       <Suspense fallback={<Loader />}>
         <Layout>
           <Routes>

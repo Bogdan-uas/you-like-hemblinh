@@ -642,8 +642,10 @@ export const EwcSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, 
                         >
                             <span className={css.tile_pic}>
                                 <span className={css.tile_mark} aria-hidden="true">{mark}</span>
-                                <span className={css.tile_logo_slot}>
-                                    <Logo team={chip.winnerTeam} className={css.tile_logo} />
+                                <span className={css.tile_lockup}>
+                                    <span className={css.tile_logo_slot}>
+                                        <Logo team={chip.winnerTeam} className={css.tile_logo} />
+                                    </span>
                                 </span>
                                 <span className={css.tile_extra}>
                                     {chip.result?.extra ? `${chip.result.extra.label} ${chip.result.extra.left}:${chip.result.extra.right}` : ""}

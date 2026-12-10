@@ -1,83 +1,62 @@
 import { useId, useState } from "react";
 import css from "../SpecialModePage.module.css";
-import PemTrophyIcon from "../../../components/PemTrophyIcon/PemTrophyIcon.jsx";
-import GplTrophyIcon from "../../../components/GplTrophyIcon/GplTrophyIcon.jsx";
-import PbsTrophyIcon from "../../../components/PbsTrophyIcon/PbsTrophyIcon.jsx";
-import PgxTrophyIcon from "../../../components/PgxTrophyIcon/PgxTrophyIcon.jsx";
-import EssTrophyIcon from "../../../components/EssTrophyIcon/EssTrophyIcon.jsx";
-import SwcTrophyIcon from "../../../components/SwcTrophyIcon/SwcTrophyIcon.jsx";
 import EwcTrophyIcon from "../../../components/EwcTrophyIcon/EwcTrophyIcon.jsx";
-import { PEM_TROPHY_SILVER, PEM_TROPHY_GOLD } from "../logic/pemConfig.js";
-import { PBS_TROPHY_BODY, PBS_TROPHY_GEM } from "../logic/pbsConfig.js";
-import { PEM_BIG_TYPE_ID } from "../logic/tournamentTypes.jsx";
+import OfficialHostTrophyIcon from "../../../components/OfficialHostTrophyIcon/OfficialHostTrophyIcon.jsx";
+import EpicTrophyIcon from "../../../components/EpicTrophyIcon/EpicTrophyIcon.jsx";
+import OriginalTrophyIcon from "../../../components/EpicTrophyIcon/OriginalTrophyIcon.jsx";
+import TrophyMedal from "../../../components/EpicTrophyIcon/TrophyMedal.jsx";
+import { hasTrophyMedal } from "../../../components/EpicTrophyIcon/medalLooks.js";
+import { PEM_BIG_TYPE_ID, FIVEFOLD_MASTERS_TYPE_ID, NIGHTFALL_MASTERS_TYPE_ID } from "../logic/tournamentTypes.jsx";
+import { officialHostOf } from "../logic/officialHosts.js";
 
 export const PemSilverTrophy = ({ style, ...props }) => (
-    <PemTrophyIcon
-        color={PEM_TROPHY_SILVER}
-        style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }}
-        {...props}
-    />
+    <EpicTrophyIcon variant="pemsmall" style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }} {...props} />
 );
 
 export const PemGoldTrophy = ({ style, ...props }) => (
-    <PemTrophyIcon
-        color={PEM_TROPHY_GOLD}
-        style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }}
-        {...props}
-    />
+    <EpicTrophyIcon variant="pembig" style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }} {...props} />
 );
 
 export const GplTrophy = ({ style, ...props }) => (
-    <GplTrophyIcon
-        color="#2e2f42"
-        globeColor={PEM_TROPHY_GOLD}
-        style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }}
-        {...props}
-    />
+    <EpicTrophyIcon variant="gpl" style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }} {...props} />
 );
 
 export const PbsTrophy = ({ style, ...props }) => (
-    <PbsTrophyIcon
-        color={PBS_TROPHY_BODY}
-        gemColor={PBS_TROPHY_GEM}
-        style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }}
-        {...props}
-    />
+    <EpicTrophyIcon variant="bounty" style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }} {...props} />
+);
+
+export const PremierSeasonTrophy = ({ style, ...props }) => (
+    <EpicTrophyIcon variant="season" style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }} {...props} />
+);
+
+export const PremierWorldTrophy = ({ style, ...props }) => (
+    <EpicTrophyIcon variant="premierworld" style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }} {...props} />
 );
 
 export const PgxTrophy = ({ style, ...props }) => (
-    <PgxTrophyIcon
-        color={{ top: "#ffffff", middle: "#c0c0c0", bottom: "#6f6f6f" }}
-        accentColor="linear-gradient(180deg, #fff7b3 0%, gold 45%, #c49000 100%)"
-        style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }}
-        {...props}
-    />
+    <EpicTrophyIcon variant="pgx" style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }} {...props} />
 );
 
 export const EssTrophy = ({ style, ...props }) => (
-    <EssTrophyIcon
-        color={{ top: "#ffffff", middle: "#c9ccd2", bottom: "#7a7d85" }}
-        accentColor="linear-gradient(180deg, #f2283a 0%, #d9142b 28%, #b80e22 72%, #6e0614 100%)"
-        style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }}
-        {...props}
-    />
+    <EpicTrophyIcon variant="ess" style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }} {...props} />
 );
 
 export const SwcTrophy = ({ style, ...props }) => (
-    <SwcTrophyIcon
-        color={PEM_TROPHY_GOLD}
-        accentColor="linear-gradient(180deg, #f2fbff 0%, #8fd3ff 20%, #2f8dff 46%, #1650d6 72%, #0a2a78 100%)"
-        glowColor="#5cb8ff"
-        baseColor={{ top: "#4a4c60", middle: "#2e2f42", bottom: "#15161f" }}
-        plaqueColor={{ top: "#ffffff", middle: "#c9ccd2", bottom: "#7a7d85" }}
-        style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }}
-        {...props}
-    />
+    <EpicTrophyIcon variant="swc" style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }} {...props} />
 );
 
 export const EwcTrophy = ({ style, ...props }) => (
     <EwcTrophyIcon style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }} {...props} />
 );
+
+export const OfficialHostTrophy = ({ style, ...props }) => (
+    <OfficialHostTrophyIcon style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }} {...props} />
+);
+
+export const OfficialEditionTrophy = ({ number, color, gold, ...props }) => {
+    const { host, creator } = officialHostOf(number);
+    return creator || number == null ? <OfficialTrophy color={color} gold={gold} {...props} /> : <OfficialHostTrophy host={host.id} {...props} />;
+};
 
 export const Tier15Medal = ({ size = "1em", style, title }) => <PlaceMedal place={1} ribbon={TIER15_RIBBON} emblem="star" size={size} style={style} title={title} />;
 
@@ -125,8 +104,59 @@ export const BountyGem = ({ size = "1em", style, title }) => {
     );
 };
 
+export const FivefoldTrophy = ({ style, ...props }) => (
+    <EpicTrophyIcon variant="fivefold" style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }} {...props} />
+);
+
+export const NightfallTrophy = ({ style, ...props }) => (
+    <EpicTrophyIcon variant="nightfall" style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }} {...props} />
+);
+
+export const ClashTrophy = ({ style, ...props }) => (
+    <EpicTrophyIcon variant="clash" style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }} {...props} />
+);
+
+export const NorthlightTrophy = ({ style, ...props }) => (
+    <EpicTrophyIcon variant="northlight" style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }} {...props} />
+);
+
+export const LotusAcTrophy = ({ style, ...props }) => (
+    <EpicTrophyIcon variant="lotusac" style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }} {...props} />
+);
+
+export const EloClashTrophy = ({ style, ...props }) => (
+    <EpicTrophyIcon variant="eloclash" style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }} {...props} />
+);
+
+export const FortuneTrophy = ({ style, ...props }) => (
+    <EpicTrophyIcon variant="fortune" style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }} {...props} />
+);
+
+export const CompassTrophy = ({ style, ...props }) => (
+    <EpicTrophyIcon variant="compass" style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }} {...props} />
+);
+
+export const IslandTrophy = ({ style, ...props }) => (
+    <EpicTrophyIcon variant="island" style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }} {...props} />
+);
+
+const OPS_EVENT_TROPHIES = {
+    "Stormdraft Clash": ClashTrophy,
+    "Northlight Masters": NorthlightTrophy,
+    "Lotus Asia Championship": LotusAcTrophy,
+    "Faceoff Elo Clash": EloClashTrophy,
+    "Fortune Cup": FortuneTrophy,
+    "Compass Crown": CompassTrophy,
+    "Clutch Island": IslandTrophy,
+};
+
+export const OpsEventTrophy = ({ type, ...props }) => {
+    const Icon = OPS_EVENT_TROPHIES[type] ?? ClashTrophy;
+    return <Icon {...props} />;
+};
+
 export const PemSeriesTrophy = ({ type, ...props }) =>
-    type === PEM_BIG_TYPE_ID ? <PemGoldTrophy {...props} /> : <PemSilverTrophy {...props} />;
+    type === FIVEFOLD_MASTERS_TYPE_ID ? <FivefoldTrophy {...props} /> : type === NIGHTFALL_MASTERS_TYPE_ID ? <NightfallTrophy {...props} /> : type === PEM_BIG_TYPE_ID ? <PemGoldTrophy {...props} /> : <PemSilverTrophy {...props} />;
 
 export const MedalWithBreakdown = ({ icon, value, title, onHoverChange, style }) => {
     const [open, setOpen] = useState(false);
@@ -153,73 +183,7 @@ export const MedalWithBreakdown = ({ icon, value, title, onHoverChange, style })
     );
 };
 
-const OFFICIAL_STAR = Array.from({ length: 10 }, (_, i) => {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    const r = i % 2 ? 4.6 : 11;
-    return `${(60 + r * Math.cos(a)).toFixed(2)} ${(38 + r * Math.sin(a)).toFixed(2)}`;
-}).join(" L");
-
-export const OfficialTrophy = ({ size = "1em", color = "currentColor", gold = false, title, style, ...props }) => {
-    const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-    const id = (n) => `of-${n}-${uid}`;
-    const body = gold ? "#d9a400" : color;
-    return (
-        <svg
-            viewBox="0 0 120 128"
-            role={title ? "img" : undefined}
-            aria-hidden={title ? undefined : true}
-            style={{ display: "inline-block", verticalAlign: "middle", height: size, width: typeof size === "number" ? (size * 120) / 128 : `calc(${size} * 0.9375)`, flexShrink: 0, overflow: "visible", filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }}
-            {...props}
-        >
-            {title && <title>{title}</title>}
-            <defs>
-                <linearGradient id={id("shade")} x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0" stopColor="#fff" stopOpacity="0.34" />
-                    <stop offset="0.38" stopColor="#fff" stopOpacity="0.06" />
-                    <stop offset="0.62" stopColor="#000" stopOpacity="0.05" />
-                    <stop offset="1" stopColor="#000" stopOpacity="0.42" />
-                </linearGradient>
-                <linearGradient id={id("gold")} x1="0" y1="0" x2="0.3" y2="1">
-                    <stop offset="0" stopColor="#fff4b8" />
-                    <stop offset="0.45" stopColor="#ffd23c" />
-                    <stop offset="1" stopColor="#b98200" />
-                </linearGradient>
-                <linearGradient id={id("plate")} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor="#fff1a8" />
-                    <stop offset="0.55" stopColor="#e0b232" />
-                    <stop offset="1" stopColor="#a87b1c" />
-                </linearGradient>
-            </defs>
-            <g fill="none" stroke={body} strokeWidth="7" strokeLinecap="round">
-                <path d="M26 20 H15 C7 20 5 28 7 36 C10 48 19 56 31 58" />
-                <path d="M94 20 H105 C113 20 115 28 113 36 C110 48 101 56 89 58" />
-            </g>
-            <g fill="none" stroke={`url(#${id("shade")})`} strokeWidth="7" strokeLinecap="round">
-                <path d="M26 20 H15 C7 20 5 28 7 36 C10 48 19 56 31 58" />
-                <path d="M94 20 H105 C113 20 115 28 113 36 C110 48 101 56 89 58" />
-            </g>
-            <path d="M24 12 H96 V30 C96 58 80 75 60 77 C40 75 24 58 24 30 Z" fill={body} />
-            <path d="M24 12 H96 V30 C96 58 80 75 60 77 C40 75 24 58 24 30 Z" fill={`url(#${id("shade")})`} />
-            <path d="M31 18 C30 40 36 58 48 68 C38 62 31 46 31 18 Z" fill="#fff" fillOpacity="0.28" />
-            <rect x="21" y="8" width="78" height="7" rx="3.5" fill={`url(#${id("gold")})`} />
-            <rect x="21" y="8" width="78" height="2.4" rx="1.2" fill="#fff" fillOpacity="0.55" />
-            <circle cx="60" cy="38" r="15" fill="none" stroke={`url(#${id("gold")})`} strokeWidth="2.2" />
-            <path d={`M${OFFICIAL_STAR} Z`} fill={`url(#${id("gold")})`} stroke="#8a6400" strokeOpacity="0.5" strokeWidth="0.6" strokeLinejoin="round" />
-            <path d="M54 76 H66 L64.5 93 H55.5 Z" fill={body} />
-            <path d="M54 76 H66 L64.5 93 H55.5 Z" fill={`url(#${id("shade")})`} />
-            <path d="M40 93 H80 L85 103 H35 Z" fill={body} />
-            <path d="M40 93 H80 L85 103 H35 Z" fill={`url(#${id("shade")})`} />
-            <rect x="40" y="93" width="40" height="1.8" fill="#fff" fillOpacity="0.35" />
-            <rect x="29" y="103" width="62" height="20" rx="2.5" fill={body} />
-            <rect x="29" y="103" width="62" height="20" rx="2.5" fill={`url(#${id("shade")})`} />
-            <rect x="29" y="103" width="62" height="2.4" fill={`url(#${id("gold")})`} />
-            <rect x="41" y="108" width="38" height="11" rx="1.5" fill={`url(#${id("plate")})`} stroke="#7a5a10" strokeOpacity="0.45" strokeWidth="0.6" />
-            <text x="60" y="115.6" textAnchor="middle" fontSize="6.2" fontWeight="900" textLength="31" lengthAdjust="spacingAndGlyphs" fill="#4a3410" fontFamily="Arial, sans-serif">
-                OFFICIAL
-            </text>
-        </svg>
-    );
-};
+export const OfficialTrophy = (props) => <OriginalTrophyIcon {...props} />;
 
 const PLACE_MEDAL_METALS = {
     1: ["#fff6c2", "#ffd23c", "#b8860b", "#7a5600"],
@@ -237,7 +201,10 @@ const MEDAL_STAR = Array.from({ length: 10 }, (_, i) => {
     return `${(32 + r * Math.cos(a)).toFixed(2)} ${(65 + r * Math.sin(a)).toFixed(2)}`;
 }).join(" L");
 
-export function PlaceMedal({ place = 1, size = "1em", ribbon = MEDAL_RIBBON, emblem = null, title, style }) {
+export const PlaceMedal = ({ variant = null, place = 1, ...props }) =>
+    place >= 1 && place <= 3 && hasTrophyMedal(variant) ? <TrophyMedal variant={variant} place={place} size={props.size} title={props.title} style={props.style} /> : <RoundMedal place={place} {...props} />;
+
+function RoundMedal({ place = 1, size = "1em", ribbon = MEDAL_RIBBON, emblem = null, title, style }) {
     const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
     const id = (n) => `pm-${n}-${uid}`;
     const [hi, mid, low, edge] = PLACE_MEDAL_METALS[place] ?? PLACE_MEDAL_METALS[1];

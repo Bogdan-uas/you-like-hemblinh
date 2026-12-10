@@ -8,6 +8,323 @@ import { readUnbeatenStreak } from "../logic/statsUi.js";
 import { STAT_DEFINITIONS, DEFAULT_TEAM_STAT_VALUES, UNBEATEN_STREAK_DEFINITION, statToInputString } from "../logic/teamStats.js";
 import { NUMBERED_TOURNAMENT_TYPES } from "../logic/tournamentTypes.jsx";
 import { FadeOut } from "../components/FadeOut.jsx";
+import { PLACING_CATEGORIES } from "./usePlacingsAdmin.js";
+
+const SMALL_ACTION_STYLE = {
+    padding: "2px 8px",
+    fontSize: "11px",
+    fontWeight: 600,
+    lineHeight: "16px",
+    whiteSpace: "nowrap",
+    color: "#fff",
+    background: "#747bff",
+    border: "none",
+    borderRadius: 6,
+    cursor: "pointer",
+};
+
+const EDITED_DOT_STYLE = {
+    position: "absolute",
+    zIndex: 2,
+    top: -3,
+    right: -3,
+    width: 14,
+    height: 14,
+    borderRadius: "50%",
+    background: "#ff8a00",
+    border: "2px solid #fff",
+    boxShadow: "0 0 4px rgba(0,0,0,.45)",
+    pointerEvents: "none",
+};
+
+function ChangesConfirmModal({ question, kindHeading, edits, format, onCancel, onConfirm }) {
+    return (
+        <motion.div
+            className={css.restart_modal}
+            initial={{ y: "-100%" }}
+            animate={{ y: 0 }}
+            transition={{ duration: 0, ease: "easeInOut" }}
+            style={{
+                width: "620px",
+                top: 0,
+                x: "-50%",
+                opacity: 1,
+                animation: "none",
+                borderRadius: "0 0 12px 12px",
+            }}
+        >
+            <p className={css.restart_text}>{question}</p>
+
+            <div
+                style={{
+                    width: "100%",
+                    maxHeight: "320px",
+                    overflowY: "auto",
+                    border: "1px solid #ddd",
+                    borderRadius: 8,
+                    margin: "4px 0 12px",
+                }}
+            >
+                <table
+                    style={{
+                        width: "100%",
+                        borderCollapse: "collapse",
+                        fontSize: "13px",
+                        color: "#2e2f42",
+                    }}
+                >
+                    <thead>
+                        <tr>
+                            {["Team", kindHeading, "Original", "New"].map((heading, i) => (
+                                <th
+                                    key={heading}
+                                    style={{
+                                        position: "sticky",
+                                        top: 0,
+                                        background: "#f4f4f6",
+                                        padding: "8px 10px",
+                                        textAlign: i >= 2 ? "right" : "left",
+                                        fontWeight: 800,
+                                        borderBottom: "1px solid #ddd",
+                                    }}
+                                >
+                                    {heading}
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {edits.map(({ team, changes }) =>
+                            changes.map((change, i) => {
+                                const isLastOfTeam = i === changes.length - 1;
+                                const cellStyle = {
+                                    padding: "6px 10px",
+                                    borderBottom: isLastOfTeam ? "1px solid #ddd" : "1px solid #f0f0f0",
+                                };
+
+                                return (
+                                    <tr key={`${team.id}-${change.key}`}>
+                                        {i === 0 && (
+                                            <td
+                                                rowSpan={changes.length}
+                                                style={{
+                                                    padding: "6px 10px",
+                                                    borderBottom: "1px solid #ddd",
+                                                    borderRight: "1px solid #ddd",
+                                                    verticalAlign: "top",
+                                                    fontWeight: 800,
+                                                    whiteSpace: "nowrap",
+                                                    color: team.color ?? "#2e2f42",
+                                                }}
+                                            >
+                                                Team {team.name}
+                                            </td>
+                                        )}
+                                        <td style={cellStyle}>{change.label}</td>
+                                        <td style={{ ...cellStyle, textAlign: "right", opacity: 0.6 }}>{format(change.from)}</td>
+                                        <td
+                                            style={{
+                                                ...cellStyle,
+                                                textAlign: "right",
+                                                fontWeight: 800,
+                                                color: change.to > change.from ? "#1a9a4a" : "#d33a3a",
+                                            }}
+                                        >
+                                            {format(change.to)}
+                                        </td>
+                                    </tr>
+                                );
+                            })
+                        )}
+                    </tbody>
+                </table>
+            </div>
+
+            <div className={css.restart_buttons}>
+                <button className={css.cancel_button} onClick={onCancel}>
+                    Cancel
+                </button>
+                <button className={css.confirm_button} onClick={onConfirm}>
+                    Confirm
+                </button>
+            </div>
+        </motion.div>
+    );
+}
+
+function PlacingsFormModal({ mode, placingsAdmin, page }) {
+    const {
+        allSelected,
+        hasAnySelected,
+        placingCategory,
+        placingAmount,
+        canConfirmPlacings,
+        canDraftPending,
+        handleDraftPending,
+        handleOpenAddPlacingsFinal,
+        handleOpenRemovePlacingsFinal,
+        getTeamsForRemovePicker,
+        closePlacingsAdminModals,
+        placingEditedTeamIds,
+        placingChangeCount,
+        placingEdits,
+        rebalanceableSelected,
+        handleRebalanceSelected,
+        isRebalanceDone,
+        displayedPlacingValueOf,
+        sortPlacingValueOf,
+        setSelectedPlacingTeamIds,
+        selectedPlacingTeamIds,
+        toggleTeamSelection,
+        setPlacingCategory,
+        setPlacingAmount,
+    } = placingsAdmin;
+    const { allTeams, toggleSelectAllTeams, teamRatings } = page;
+    const isAdd = mode === "add";
+    const pickerTeams = isAdd ? allTeams : getTeamsForRemovePicker();
+    const showPicker = isAdd || !!placingCategory;
+
+    return (
+        <div className={css.restart_modal} style={{ width: "520px" }}>
+            <p className={css.restart_text} style={{ marginBottom: 12 }}>
+                {isAdd ? "Add tournament placings" : "Remove tournament placings"}
+            </p>
+
+            <div style={{ display: "flex", gap: 10, marginBottom: 10, width: "100%", alignItems: "center" }}>
+                <button type="button" className={css.gamble_button} onClick={toggleSelectAllTeams} disabled={allTeams.length === 0}>
+                    {allSelected ? "Unselect all" : "Select all"}
+                </button>
+
+                {hasAnySelected && (
+                    <button type="button" className={css.cancel_button} onClick={() => setSelectedPlacingTeamIds([])}>
+                        Clear
+                    </button>
+                )}
+
+                {rebalanceableSelected.length > 0 && (
+                    <button
+                        type="button"
+                        onClick={handleRebalanceSelected}
+                        title="Set the points of the selected teams to their rebalanced rating (only once per team)"
+                        style={{ ...SMALL_ACTION_STYLE, marginLeft: "auto" }}
+                    >
+                        {rebalanceableSelected.length === 1 ? "Rebalanced rating" : `Rebalanced rating (${rebalanceableSelected.length} teams)`}
+                    </button>
+                )}
+            </div>
+            <div
+                style={{
+                    overflowY: "auto",
+                    overflowX: "hidden",
+                    height: "180px",
+                    width: "100%",
+                    border: "1px solid #999",
+                    borderRadius: 8,
+                    padding: 12,
+                }}
+            >
+                {!showPicker ? (
+                    <div style={{ width: "100%", height: "100%" }} />
+                ) : (
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", userSelect: "none" }}>
+                        {[...pickerTeams]
+                            .sort((a, b) => sortPlacingValueOf(b) - sortPlacingValueOf(a))
+                            .map((t) => {
+                                const isSelected = selectedPlacingTeamIds.includes(t.id);
+                                const isEdited = placingEditedTeamIds.has(t.id);
+                                const value = displayedPlacingValueOf(t);
+                                return (
+                                    <span key={t.id} style={{ position: "relative", display: "inline-flex" }}>
+                                        <button
+                                            type="button"
+                                            onClick={(e) => toggleTeamSelection(t.id, e.ctrlKey || e.metaKey || e.shiftKey)}
+                                            style={{
+                                                width: 37.2,
+                                                height: 37.2,
+                                                boxShadow: isSelected ? `0 0 12px ${t.unlitColor}` : isEdited ? "0 0 6px rgba(255, 138, 0, 0.7)" : "none",
+                                                border: isSelected ? `2px solid ${t.unlitColor}` : isEdited ? "2px dashed #ff8a00" : "2px solid #999",
+                                                background: t.color,
+                                                display: "flex",
+                                                alignItems: "center",
+                                                justifyContent: "center",
+                                                position: "relative",
+                                                overflow: "hidden",
+                                            }}
+                                            className={css.team_circle_ro32}
+                                            title={`Team ${t.name} • ${teamRatings?.[t.id] ?? 0}p${isRebalanceDone(t.id) ? " • rating rebalanced" : ""}${isEdited ? " • in the draft" : ""}`}
+                                        >
+                                            <span style={{ color: "#ffffff", fontSize: "12px", textShadow: "0 0 4px #000" }} className={css.modal_team_rating}>
+                                                {value}
+                                                {value !== null && (placingCategory === "points" || !placingCategory) ? "p" : ""}
+                                            </span>
+                                        </button>
+                                        {isEdited && <span aria-hidden="true" style={EDITED_DOT_STYLE} />}
+                                    </span>
+                                );
+                            })}
+                    </div>
+                )}
+            </div>
+
+            <div style={{ display: "flex", gap: 12, width: "100%", marginTop: 14, alignItems: "center" }}>
+                <select
+                    className={css.reset_input}
+                    style={{ marginBottom: 0, width: "34%" }}
+                    value={placingCategory}
+                    onChange={(e) => setPlacingCategory(e.target.value)}
+                >
+                    <option value=""></option>
+                    {PLACING_CATEGORIES.map((category) => (
+                        <option key={category.value} value={category.value}>
+                            {category.label}
+                        </option>
+                    ))}
+                </select>
+
+                <input
+                    className={css.reset_input}
+                    style={{ marginBottom: 0, width: "34%" }}
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    type="text"
+                    placeholder="Amount"
+                    value={placingAmount}
+                    onChange={(e) => setPlacingAmount(e.target.value.replace(/[^\d]/g, ""))}
+                />
+
+                <button
+                    type="button"
+                    className={`${css.gamble_button} ${!canDraftPending ? css.locked : ""}`}
+                    disabled={!canDraftPending}
+                    onClick={() => handleDraftPending(mode)}
+                    title="Keep this change in the draft and make another one"
+                    style={{ whiteSpace: "nowrap" }}
+                >
+                    Put in draft
+                </button>
+            </div>
+
+            <div className={css.reset_label} style={{ width: "100%", marginTop: 8, marginBottom: 0, minHeight: 18, opacity: 0.8 }}>
+                {placingChangeCount > 0
+                    ? `In the draft: ${placingChangeCount} ${placingChangeCount === 1 ? "change" : "changes"} for ${placingEdits.length} ${placingEdits.length === 1 ? "team" : "teams"}`
+                    : "Click a team to edit it, Ctrl+click to choose more teams at once"}
+            </div>
+
+            <div className={css.restart_buttons} style={{ marginTop: 10 }}>
+                <button className={css.cancel_button} onClick={closePlacingsAdminModals}>
+                    Cancel
+                </button>
+                <button
+                    className={`${css.confirm_button} ${!canConfirmPlacings() ? css.locked : ""}`}
+                    disabled={!canConfirmPlacings()}
+                    onClick={isAdd ? handleOpenAddPlacingsFinal : handleOpenRemovePlacingsFinal}
+                >
+                    Confirm
+                </button>
+            </div>
+        </div>
+    );
+}
 
 export function LeaderboardAdminModals({ full, tournamentNumberAdmin, statsAdmin, placingsAdmin, page }) {
     const {
@@ -68,51 +385,33 @@ export function LeaderboardAdminModals({ full, tournamentNumberAdmin, statsAdmin
         handleManageStatsInputChange,
         handleManageStatsInputBlur,
         handleManageStatsSlide,
+        manageStatLimitOf,
     } = statsAdmin;
     const {
         isAddPlacingsCodeModalOpen,
-        placingsAdminCode,
-        handleVerifyAddPlacingsPassword,
-        isAddPlacingsModalOpen,
-        canSelectAllPlacings,
-        allSelected,
-        hasAnySelected,
-        placingCategory,
-        placingAmount,
-        canConfirmPlacings,
-        handleOpenAddPlacingsFinal,
-        isAddPlacingsFinalModalOpen,
-        handleApplyAddPlacings,
         isRemovePlacingsCodeModalOpen,
-        handleVerifyRemovePlacingsPassword,
-        isRemovePlacingsModalOpen,
-        getTeamsForRemovePicker,
-        handleOpenRemovePlacingsFinal,
-        isRemovePlacingsFinalModalOpen,
-        handleApplyRemovePlacings,
+        placingsAdminCode,
         setPlacingsAdminCode,
         setIsAddPlacingsCodeModalOpen,
-        clearPlacingsAdminState,
-        setSelectedPlacingTeamIds,
-        selectedPlacingTeamIds,
-        toggleTeamSelection,
-        setPlacingCategory,
-        setPlacingAmount,
-        setIsAddPlacingsModalOpen,
-        setIsAddPlacingsFinalModalOpen,
         setIsRemovePlacingsCodeModalOpen,
-        setIsRemovePlacingsModalOpen,
-        setIsRemovePlacingsFinalModalOpen,
+        clearPlacingsAdminState,
+        handleVerifyAddPlacingsPassword,
+        handleVerifyRemovePlacingsPassword,
+        isAddPlacingsModalOpen,
+        isRemovePlacingsModalOpen,
+        isAddPlacingsFinalModalOpen,
+        isRemovePlacingsFinalModalOpen,
+        placingChangeCount,
+        placingEdits,
+        closePlacingsAdminModals,
+        handleApplyPlacingDraft,
     } = placingsAdmin;
     const {
         renderTournamentLabelFor,
         getTypeNumber,
         allTeams,
-        toggleSelectAllTeams,
         rankById,
         teamRatings,
-        getSortValue,
-        getDisplayedValue,
     } = page;
 
     return (
@@ -421,24 +720,7 @@ export function LeaderboardAdminModals({ full, tournamentNumberAdmin, statsAdmin
                                                         {`${teamRatings?.[team.id] ?? 0}p`}
                                                     </span>
                                                 </button>
-                                                {isEdited && (
-                                                    <span
-                                                        aria-hidden="true"
-                                                        style={{
-                                                            position: "absolute",
-                                                            zIndex: 2,
-                                                            top: -3,
-                                                            right: -3,
-                                                            width: 14,
-                                                            height: 14,
-                                                            borderRadius: "50%",
-                                                            background: "#ff8a00",
-                                                            border: "2px solid #fff",
-                                                            boxShadow: "0 0 4px rgba(0,0,0,.45)",
-                                                            pointerEvents: "none",
-                                                        }}
-                                                    />
-                                                )}
+                                                {isEdited && <span aria-hidden="true" style={EDITED_DOT_STYLE} />}
                                                 </span>
                                             );
                                         })}
@@ -470,6 +752,7 @@ export function LeaderboardAdminModals({ full, tournamentNumberAdmin, statsAdmin
                                     <React.Fragment key={def.key}>
                                         <ManageStatRow
                                             def={def}
+                                            max={manageStatLimitOf(def)}
                                             currentValue={currentValue}
                                             inputValue={manageStatsValues[def.key]}
                                             isEditing={manageStatsEditingKey === def.key}
@@ -567,18 +850,7 @@ export function LeaderboardAdminModals({ full, tournamentNumberAdmin, statsAdmin
                                 type="button"
                                 onClick={handleManageStatsRatingBased}
                                 title="Set this team's stats to match its rating and leaderboard placement"
-                                style={{
-                                    padding: "2px 8px",
-                                    fontSize: "11px",
-                                    fontWeight: 600,
-                                    lineHeight: "16px",
-                                    whiteSpace: "nowrap",
-                                    color: "#fff",
-                                    background: "#747bff",
-                                    border: "none",
-                                    borderRadius: 6,
-                                    cursor: "pointer",
-                                }}
+                                style={SMALL_ACTION_STYLE}
                             >
                                 Based on rating
                             </button>
@@ -615,500 +887,62 @@ export function LeaderboardAdminModals({ full, tournamentNumberAdmin, statsAdmin
         )}</FadeOut>
 
         {full && isManageStatsFinalModalOpen && (
-            <motion.div
-                className={css.restart_modal}
-                initial={{ y: "-100%" }}
-                animate={{ y: 0 }}
-                transition={{ duration: 0, ease: "easeInOut" }}
-                style={{
-                    width: "620px",
-                    top: 0,
-                    x: "-50%",
-                    opacity: 1,
-                    animation: "none",
-                    borderRadius: "0 0 12px 12px",
-                }}
-            >
-                <p className={css.restart_text}>
-                    Are you sure you want to edit{" "}
-                    <b>{manageStatsChangeCount === 1 ? "this stat" : "these stats"}</b>?
-                </p>
-
-                <div
-                    style={{
-                        width: "100%",
-                        maxHeight: "320px",
-                        overflowY: "auto",
-                        border: "1px solid #ddd",
-                        borderRadius: 8,
-                        margin: "4px 0 12px",
-                    }}
-                >
-                    <table
-                        style={{
-                            width: "100%",
-                            borderCollapse: "collapse",
-                            fontSize: "13px",
-                            color: "#2e2f42",
-                        }}
-                    >
-                        <thead>
-                            <tr>
-                                {["Team", "Stat", "Original", "New"].map((heading, i) => (
-                                    <th
-                                        key={heading}
-                                        style={{
-                                            position: "sticky",
-                                            top: 0,
-                                            background: "#f4f4f6",
-                                            padding: "8px 10px",
-                                            textAlign: i >= 2 ? "right" : "left",
-                                            fontWeight: 800,
-                                            borderBottom: "1px solid #ddd",
-                                        }}
-                                    >
-                                        {heading}
-                                    </th>
-                                ))}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {manageStatsEdits.map(({ team, changes }) =>
-                                changes.map((change, i) => {
-                                    const isLastOfTeam = i === changes.length - 1;
-                                    const cellStyle = {
-                                        padding: "6px 10px",
-                                        borderBottom: isLastOfTeam ? "1px solid #ddd" : "1px solid #f0f0f0",
-                                    };
-
-                                    return (
-                                        <tr key={`${team.id}-${change.key}`}>
-                                            {i === 0 && (
-                                                <td
-                                                    rowSpan={changes.length}
-                                                    style={{
-                                                        padding: "6px 10px",
-                                                        borderBottom: "1px solid #ddd",
-                                                        borderRight: "1px solid #ddd",
-                                                        verticalAlign: "top",
-                                                        fontWeight: 800,
-                                                        whiteSpace: "nowrap",
-                                                        color: team.color ?? "#2e2f42",
-                                                    }}
-                                                >
-                                                    Team {team.name}
-                                                </td>
-                                            )}
-                                            <td style={cellStyle}>{change.label}</td>
-                                            <td style={{ ...cellStyle, textAlign: "right", opacity: 0.6 }}>
-                                                {statToInputString(change.from)}
-                                            </td>
-                                            <td
-                                                style={{
-                                                    ...cellStyle,
-                                                    textAlign: "right",
-                                                    fontWeight: 800,
-                                                    color: change.to > change.from ? "#1a9a4a" : "#d33a3a",
-                                                }}
-                                            >
-                                                {statToInputString(change.to)}
-                                            </td>
-                                        </tr>
-                                    );
-                                })
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-
-                <div className={css.restart_buttons}>
-                    <button className={css.cancel_button} onClick={closeStatsAdminModals}>
-                        Cancel
-                    </button>
-                    <button className={css.confirm_button} onClick={handleManageStatsFinalConfirm}>
-                        Confirm
-                    </button>
-                </div>
-            </motion.div>
+            <ChangesConfirmModal
+                question={<>Are you sure you want to edit <b>{manageStatsChangeCount === 1 ? "this stat" : "these stats"}</b>?</>}
+                kindHeading="Stat"
+                edits={manageStatsEdits}
+                format={statToInputString}
+                onCancel={closeStatsAdminModals}
+                onConfirm={handleManageStatsFinalConfirm}
+            />
         )}
 
-        <FadeOut>{isAddPlacingsCodeModalOpen && (
-            <div className={css.restart_modal}>
-                <div style={{ width: "100%" }}>
-                    <label className={css.reset_label} htmlFor="placings-admin-code-add">
-                        Identification code
-                    </label>
-                    <input
-                        id="placings-admin-code-add"
-                        className={css.reset_input}
-                        type="password"
-                        value={placingsAdminCode}
-                        onChange={(e) => setPlacingsAdminCode(e.target.value)}
-                        autoComplete="off"
-                    />
-                </div>
-
-                <div className={css.restart_buttons}>
-                    <button className={css.cancel_button} onClick={() => { setIsAddPlacingsCodeModalOpen(false); clearPlacingsAdminState(); }}>
-                        Cancel
-                    </button>
-                    <button className={css.confirm_button} onClick={handleVerifyAddPlacingsPassword}>
-                        Confirm
-                    </button>
-                </div>
-            </div>
-        )}</FadeOut>
-
-        <FadeOut>{isAddPlacingsModalOpen && (
-            <div className={css.restart_modal} style={{ width: "520px" }}>
-                <p className={css.restart_text} style={{ marginBottom: 12 }}>
-                    Add tournament placings
-                </p>
-
-                <div style={{ display: "flex", gap: 10, marginBottom: 10 }}>
-                    <button
-                        type="button"
-                        className={css.gamble_button}
-                        onClick={toggleSelectAllTeams}
-                        disabled={allTeams.length === 0 || canSelectAllPlacings}
-                    >
-                        {allSelected ? "Unselect all" : "Select all"}
-                    </button>
-
-                    {hasAnySelected && (
-                        <button
-                            type="button"
-                            className={css.cancel_button}
-                            onClick={() => setSelectedPlacingTeamIds([])}
-                            disabled={canSelectAllPlacings}
-                        >
-                            Clear
-                        </button>
-                    )}
-                </div>
-                <div
-                    style={{
-                        overflowY: "auto",
-                        overflowX: "hidden",
-                        height: "180px",
-                        width: "100%",
-                        border: "1px solid #999",
-                        borderRadius: 8,
-                        padding: 12,
-                    }}
-                >
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
-                        {[...allTeams]
-                            .sort((a, b) => getSortValue(b) - getSortValue(a))
-                            .map((t) => {
-                                const isSelected = selectedPlacingTeamIds.includes(t.id);
-                                return (
-                                    <button
-                                        key={t.id}
-                                        type="button"
-                                        onClick={() => toggleTeamSelection(t.id)}
-                                        style={{
-                                            width: 37.2,
-                                            height: 37.2,
-                                            boxShadow: isSelected ? `0 0 12px ${t.unlitColor}` : "none",
-                                            border: isSelected ? `2px solid ${t.unlitColor}` : "2px solid #999",
-                                            background: t.color,
-                                            display: "flex",
-                                            alignItems: "center",
-                                            justifyContent: "center",
-                                            position: "relative",
-                                            overflow: "hidden",
-                                        }}
-                                        className={css.team_circle_ro32}
-                                        title={`Team ${t.name} • ${teamRatings?.[t.id] ?? 0}p`}
-                                    >
-                                        <span
-                                            style={{
-                                                color: "#ffffff",
-                                                fontSize: "12px",
-                                                textShadow: "0 0 4px #000"
-                                            }}
-                                            className={css.modal_team_rating}
-                                        >
-                                            {getDisplayedValue(t)}{placingCategory === "points" ? "p" : ""}
-                                        </span>
-                                    </button>
-                                );
-                            })}
-                    </div>
-                </div>
-
-                <div style={{ display: "flex", gap: 12, width: "50%", marginTop: 14 }}>
-                    <select
-                        className={css.reset_input}
-                        style={{ marginBottom: 0 }}
-                        value={placingCategory}
-                        onChange={(e) => {
-                            setPlacingCategory(e.target.value);
-                        }}
-                    >
-                        <option value=""></option>
-                        <option value="wins">🏆</option>
-                        <option value="seconds">🥈</option>
-                        <option value="thirds">🥉</option>
-                        <option value="ewcWins">🏆 (EWC)</option>
-                        <option value="pemBigWins">🏆 (PEM Big)</option>
-                        <option value="gplWins">🏆 (GPL)</option>
-                        <option value="pbsWins">🏆 (PBS)</option>
-                        <option value="pgxWins">🏆 (PGX)</option>
-                        <option value="tier1Wins">🏆 (PEM Small)</option>
-                        <option value="essWins">🏆 (ESS)</option>
-                        <option value="swcWins">🏆 (SWC)</option>
-                        <option value="tier1Seconds">🥈 (Tier 1)</option>
-                        <option value="tier1Thirds">🥉 (Tier 1)</option>
-                        <option value="ewcSeconds">🥈 (EWC)</option>
-                        <option value="ewcThirds">🥉 (EWC)</option>
-                        <option value="tier15Wins">🏅 (Tier 1.5)</option>
-                        <option value="tier15Seconds">🥈 (Tier 1.5)</option>
-                        <option value="tier15Thirds">🥉 (Tier 1.5)</option>
-                        <option value="tier2Wins">🥇 (Tier 2)</option>
-                        <option value="tier2Seconds">🥈 (Tier 2)</option>
-                        <option value="tier2Thirds">🥉 (Tier 2)</option>
-                        <option value="points">points</option>
-                    </select>
-
-                    <input
-                        className={css.reset_input}
-                        style={{ marginBottom: 0 }}
-                        inputMode="numeric"
-                        pattern="[0-9]*"
-                        type="text"
-                        placeholder="Amount"
-                        value={placingAmount}
-                        onChange={(e) => {
-                            const raw = e.target.value;
-                            const onlyDigits = raw.replace(/[^\d]/g, "");
-                            setPlacingAmount(onlyDigits);
-                        }}
-                    />
-                </div>
-
-                <div className={css.restart_buttons} style={{ marginTop: 14 }}>
-                    <button className={css.cancel_button} onClick={() => { setIsAddPlacingsModalOpen(false); clearPlacingsAdminState(); }}>
-                        Cancel
-                    </button>
-                    <button className={`${css.confirm_button} ${!canConfirmPlacings() ? css.locked : ""}`} disabled={!canConfirmPlacings()} onClick={handleOpenAddPlacingsFinal}>
-                        Confirm
-                    </button>
-                </div>
-            </div>
-        )}</FadeOut>
-
-        <FadeOut>{isAddPlacingsFinalModalOpen && (
-            <div className={css.restart_modal}>
-                <p className={css.restart_text}>
-                    <b>Are you sure?!</b> <br />
-                    By pressing "Confirm", you'll apply these placings.
-                </p>
-
-                <div className={css.restart_buttons}>
-                    <button className={css.cancel_button} onClick={() => { setIsAddPlacingsFinalModalOpen(false); clearPlacingsAdminState(); }}>
-                        Cancel
-                    </button>
-                    <button className={css.confirm_button} onClick={handleApplyAddPlacings}>
-                        Confirm
-                    </button>
-                </div>
-            </div>
-        )}</FadeOut>
-
-        <FadeOut>{isRemovePlacingsCodeModalOpen && (
-            <div className={css.restart_modal}>
-                <div style={{ width: "100%" }}>
-                    <label className={css.reset_label} htmlFor="placings-admin-code-remove">
-                        Identification code
-                    </label>
-                    <input
-                        id="placings-admin-code-remove"
-                        className={css.reset_input}
-                        type="password"
-                        value={placingsAdminCode}
-                        onChange={(e) => setPlacingsAdminCode(e.target.value)}
-                        autoComplete="off"
-                    />
-                </div>
-
-                <div className={css.restart_buttons}>
-                    <button className={css.cancel_button} onClick={() => { setIsRemovePlacingsCodeModalOpen(false); clearPlacingsAdminState(); }}>
-                        Cancel
-                    </button>
-                    <button className={css.confirm_button} onClick={handleVerifyRemovePlacingsPassword}>
-                        Confirm
-                    </button>
-                </div>
-            </div>
-        )}</FadeOut>
-
-        <FadeOut>{isRemovePlacingsModalOpen && (
-            <div className={css.restart_modal} style={{ width: "520px" }}>
-                <p className={css.restart_text} style={{ marginBottom: 12 }}>
-                    Remove tournament placings
-                </p>
-
-                <div style={{ display: "flex", gap: 10, marginBottom: 10 }}>
-                    <button
-                        type="button"
-                        className={css.gamble_button}
-                        onClick={toggleSelectAllTeams}
-                        disabled={allTeams.length === 0 || canSelectAllPlacings}
-                    >
-                        {allSelected ? "Unselect all" : "Select all"}
-                    </button>
-
-                    {hasAnySelected && (
-                        <button
-                            type="button"
-                            className={css.cancel_button}
-                            onClick={() => setSelectedPlacingTeamIds([])}
-                            disabled={canSelectAllPlacings}
-                        >
-                            Clear
-                        </button>
-                    )}
-                </div>
-                <div
-                    style={{
-                        overflowY: "auto",
-                        overflowX: "hidden",
-                        height: "180px",
-                        width: "100%",
-                        border: "1px solid #999",
-                        borderRadius: 8,
-                        padding: 12,
-                    }}
-                >
-                    {!placingCategory ? (
-                        <div style={{ width: "100%", height: "100%" }} />
-                    ) : (
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
-                            {[...getTeamsForRemovePicker()]
-                                .sort((a, b) => getSortValue(b) - getSortValue(a))
-                                .map((t) => {
-                                    const isSelected = selectedPlacingTeamIds.includes(t.id);
-                                    return (
-                                        <button
-                                            key={t.id}
-                                            type="button"
-                                            onClick={() => toggleTeamSelection(t.id)}
-                                            style={{
-                                                width: 37.2,
-                                                height: 37.2,
-                                                boxShadow: isSelected ? `0 0 12px ${t.unlitColor}` : "none",
-                                                border: isSelected ? `2px solid ${t.unlitColor}` : "2px solid #999",
-                                                background: t.color,
-                                                display: "flex",
-                                                alignItems: "center",
-                                                justifyContent: "center",
-                                                position: "relative",
-                                                overflow: "hidden",
-                                            }}
-                                            className={css.team_circle_ro32}
-                                            title={`Team ${t.name} • ${teamRatings?.[t.id] ?? 0}p`}
-                                        >
-                                            <span
-                                                style={{
-                                                    color: "#ffffff",
-                                                    fontSize: "12px",
-                                                    textShadow: "0 0 4px #000"
-                                                }}
-                                                className={css.modal_team_rating}
-                                            >
-                                                {getDisplayedValue(t)}{placingCategory === "points" ? "p" : ""}
-                                            </span>
-                                        </button>
-                                    );
-                                })}
+        {["add", "remove"].map((mode) => {
+            const codeOpen = mode === "add" ? isAddPlacingsCodeModalOpen : isRemovePlacingsCodeModalOpen;
+            const setCodeOpen = mode === "add" ? setIsAddPlacingsCodeModalOpen : setIsRemovePlacingsCodeModalOpen;
+            return (
+                <FadeOut key={`code-${mode}`}>{codeOpen && (
+                    <div className={css.restart_modal}>
+                        <div style={{ width: "100%" }}>
+                            <label className={css.reset_label} htmlFor={`placings-admin-code-${mode}`}>
+                                Identification code
+                            </label>
+                            <input
+                                id={`placings-admin-code-${mode}`}
+                                className={css.reset_input}
+                                type="password"
+                                value={placingsAdminCode}
+                                onChange={(e) => setPlacingsAdminCode(e.target.value)}
+                                autoComplete="off"
+                            />
                         </div>
-                    )}
-                </div>
 
-                <div style={{ display: "flex", gap: 12, width: "50%", marginTop: 14 }}>
-                    <select
-                        className={css.reset_input}
-                        style={{ marginBottom: 0 }}
-                        value={placingCategory}
-                        onChange={(e) => {
-                            setPlacingCategory(e.target.value);
-                        }}
-                    >
-                        <option value=""></option>
-                        <option value="wins">🏆</option>
-                        <option value="seconds">🥈</option>
-                        <option value="thirds">🥉</option>
-                        <option value="ewcWins">🏆 (EWC)</option>
-                        <option value="pemBigWins">🏆 (PEM Big)</option>
-                        <option value="gplWins">🏆 (GPL)</option>
-                        <option value="pbsWins">🏆 (PBS)</option>
-                        <option value="pgxWins">🏆 (PGX)</option>
-                        <option value="tier1Wins">🏆 (PEM Small)</option>
-                        <option value="essWins">🏆 (ESS)</option>
-                        <option value="swcWins">🏆 (SWC)</option>
-                        <option value="tier1Seconds">🥈 (Tier 1)</option>
-                        <option value="tier1Thirds">🥉 (Tier 1)</option>
-                        <option value="ewcSeconds">🥈 (EWC)</option>
-                        <option value="ewcThirds">🥉 (EWC)</option>
-                        <option value="tier15Wins">🏅 (Tier 1.5)</option>
-                        <option value="tier15Seconds">🥈 (Tier 1.5)</option>
-                        <option value="tier15Thirds">🥉 (Tier 1.5)</option>
-                        <option value="tier2Wins">🥇 (Tier 2)</option>
-                        <option value="tier2Seconds">🥈 (Tier 2)</option>
-                        <option value="tier2Thirds">🥉 (Tier 2)</option>
-                        <option value="points">points</option>
-                    </select>
+                        <div className={css.restart_buttons}>
+                            <button className={css.cancel_button} onClick={() => { setCodeOpen(false); clearPlacingsAdminState(); }}>
+                                Cancel
+                            </button>
+                            <button className={css.confirm_button} onClick={mode === "add" ? handleVerifyAddPlacingsPassword : handleVerifyRemovePlacingsPassword}>
+                                Confirm
+                            </button>
+                        </div>
+                    </div>
+                )}</FadeOut>
+            );
+        })}
 
-                    <input
-                        className={css.reset_input}
-                        style={{ marginBottom: 0 }}
-                        inputMode="numeric"
-                        pattern="[0-9]*"
-                        type="text"
-                        placeholder="Amount"
-                        value={placingAmount}
-                        onChange={(e) => {
-                            const raw = e.target.value;
-                            const onlyDigits = raw.replace(/[^\d]/g, "");
-                            setPlacingAmount(onlyDigits);
-                        }}
-                    />
-                </div>
+        <FadeOut>{isAddPlacingsModalOpen && <PlacingsFormModal mode="add" placingsAdmin={placingsAdmin} page={page} />}</FadeOut>
+        <FadeOut>{isRemovePlacingsModalOpen && <PlacingsFormModal mode="remove" placingsAdmin={placingsAdmin} page={page} />}</FadeOut>
 
-                <div className={css.restart_buttons} style={{ marginTop: 14 }}>
-                    <button className={css.cancel_button} onClick={() => { setIsRemovePlacingsModalOpen(false); clearPlacingsAdminState(); }}>
-                        Cancel
-                    </button>
-                    <button
-                        className={`${css.confirm_button} ${!canConfirmPlacings() ? css.locked : ""}`}
-                        disabled={!canConfirmPlacings()}
-                        onClick={handleOpenRemovePlacingsFinal}
-                    >
-                        Confirm
-                    </button>
-                </div>
-            </div>
-        )}</FadeOut>
-
-        <FadeOut>{isRemovePlacingsFinalModalOpen && (
-            <div className={css.restart_modal}>
-                <p className={css.restart_text}>
-                    <b>Are you sure?!</b> <br />
-                    By pressing "Confirm", you'll remove these placings.
-                </p>
-
-                <div className={css.restart_buttons}>
-                    <button className={css.cancel_button} onClick={() => { setIsRemovePlacingsFinalModalOpen(false); clearPlacingsAdminState(); }}>
-                        Cancel
-                    </button>
-                    <button className={css.confirm_button} onClick={handleApplyRemovePlacings}>
-                        Confirm
-                    </button>
-                </div>
-            </div>
-        )}</FadeOut>
+        {(isAddPlacingsFinalModalOpen || isRemovePlacingsFinalModalOpen) && (
+            <ChangesConfirmModal
+                question={<>Are you sure you want to make <b>{placingChangeCount === 1 ? "this change" : "these changes"}</b>?</>}
+                kindHeading="Change"
+                edits={placingEdits}
+                format={(value) => Number(value).toLocaleString("en-US")}
+                onCancel={closePlacingsAdminModals}
+                onConfirm={handleApplyPlacingDraft}
+            />
+        )}
         </>
     );
 }

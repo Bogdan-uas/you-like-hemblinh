@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 // eslint-disable-next-line no-unused-vars
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useIsPresent } from "framer-motion";
 import { FaLocationDot, FaXmark } from "react-icons/fa6";
 import CountryStage from "./CountryStage.jsx";
 import CountryFlag from "./CountryFlag.jsx";
@@ -11,14 +11,26 @@ import css from "./WorldMap.module.css";
 
 const HOLD_MS = 1700;
 
+const POPUP_ROLL_MS = 0.8;
+const POPUP_TOP = 70;
+const POPUP_CLEARANCE = 110;
+
 const stageTargetOf = (host) => (host ? { code: host.code, flag: host.flag, dots: [{ id: "host", hq: { city: host.city, lat: host.lat, lon: host.lon } }], activeId: "host" } : null);
 
 export function HostPopup({ host, title = null, onClose }) {
     const [landed, setLanded] = useState(false);
     const target = useMemo(() => stageTargetOf(host), [host]);
     const isMain = host?.relation === "main";
+    const present = useIsPresent();
+    const popupRef = useRef(null);
+    const offscreenY = () => -((popupRef.current?.offsetHeight ?? Math.min(560, window.innerHeight - 110)) + POPUP_TOP + POPUP_CLEARANCE);
+    const rollVariants = {
+        away: () => ({ y: offscreenY(), transition: { duration: POPUP_ROLL_MS, ease: [0.64, 0, 0.78, 0] } }),
+        shown: { y: 0, transition: { duration: POPUP_ROLL_MS, ease: [0.22, 1, 0.36, 1] } },
+    };
 
     useEffect(() => {
+        if (!present) return undefined;
         const onKey = (e) => {
             if (e.key !== "Escape") return;
             e.preventDefault();
@@ -27,16 +39,25 @@ export function HostPopup({ host, title = null, onClose }) {
         };
         window.addEventListener("keydown", onKey, true);
         return () => window.removeEventListener("keydown", onKey, true);
-    }, [onClose]);
+    }, [onClose, present]);
 
     return createPortal(
-        <motion.div className={css.host_popup_backdrop} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.3, delay: 0.1 } }} transition={{ duration: 0.25 }} onClick={onClose}>
+        <motion.div
+            className={css.host_popup_backdrop}
+            style={{ pointerEvents: present ? "auto" : "none" }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: POPUP_ROLL_MS * 0.6, delay: POPUP_ROLL_MS * 0.4, ease: "easeIn" } }}
+            transition={{ duration: POPUP_ROLL_MS * 0.6, ease: "easeOut" }}
+            onClick={onClose}
+        >
             <motion.div
+                ref={popupRef}
                 className={css.host_popup}
-                initial={{ y: "-110%" }}
-                animate={{ y: 0 }}
-                exit={{ y: "-110%", transition: { duration: 0.38, ease: [0.55, 0, 0.75, 0.2] } }}
-                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                variants={rollVariants}
+                initial="away"
+                animate="shown"
+                exit="away"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className={css.host_popup_stage}>
@@ -51,12 +72,6 @@ export function HostPopup({ host, title = null, onClose }) {
                         <motion.div key="city" className={css.host_popup_city} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
                             <FaLocationDot className={css.host_reveal_pin} aria-hidden="true" />
                             <span>{host?.city}</span>
-                            {host && host.city !== host.country ? (
-                                <span className={css.host_popup_country}>
-                                    <CountryFlag code={host.code} size={20} title={host.country} />
-                                    {host.country}
-                                </span>
-                            ) : null}
                         </motion.div>
                     ) : null}
                 </AnimatePresence>

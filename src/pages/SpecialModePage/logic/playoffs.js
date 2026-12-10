@@ -1,6 +1,6 @@
 import { CST_PLAYOFFS_BEST_OF } from "./cst.js";
 import { GCC_KNOCKOUT_BEST_OF } from "./gcc.js";
-import { PEM_PLAYOFFS_BEST_OF, PEM_BIG_PLAYOFFS_BEST_OF } from "./pemConfig.js";
+import { PEM_PLAYOFFS_BEST_OF, PEM_BIG_PLAYOFFS_BEST_OF, NIGHTFALL_PLAYOFFS_BEST_OF } from "./pemConfig.js";
 import { PBS_BEST_OF } from "./pbsConfig.js";
 
 export const PGX_PLAYOFFS_BEST_OF = { qf: 3, sf: 5, thirdPlace: 5, gf: 7 };
@@ -21,6 +21,7 @@ export const stageLabelPlayoffs = (stage) => {
 export const getBestOfForPlayoffs = (stage, kind = null) => {
     if (kind === "cst") return CST_PLAYOFFS_BEST_OF[stage] ?? 3;
     if (kind === "pem") return PEM_PLAYOFFS_BEST_OF[stage] ?? 5;
+    if (kind === "nightfall") return NIGHTFALL_PLAYOFFS_BEST_OF[stage] ?? 3;
     if (kind === "pemBig" || kind === "gpl") return PEM_BIG_PLAYOFFS_BEST_OF[stage] ?? 5;
     if (kind === "gcc") return GCC_KNOCKOUT_BEST_OF[stage] ?? 3;
     if (kind === "pbs") return PBS_BEST_OF[stage] ?? 3;

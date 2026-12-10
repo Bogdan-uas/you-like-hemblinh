@@ -1,8 +1,12 @@
+import { PMS_GROUP_CONNECTOR_LINKS, PMS_GROUPS_STAGE_LABELS, PMS_SHOWDOWN_CONNECTOR_LINKS, PMS_SHOWDOWN_COLUMN_TITLES, PMS_FINALS_PLAYOFF_CONNECTOR_LINKS, PMS_FINALS_COLUMN_TITLES, PMS_FINALS_GROUP_CONNECTOR_LINKS, PMS_FINALS_STAGE_LABELS } from "../logic/premier.jsx";
 import { useLayoutEffect, useRef, useState } from "react";
 import css from "../SpecialModePage.module.css";
 import { BracketConnectors } from "./BracketConnectors.jsx";
 import { QUALIFIER_CONNECTOR_LINKS, PEM_GROUP_CONNECTOR_LINKS, PEM_PLAYOFFS_CONNECTOR_LINKS, GCC_KNOCKOUT_CONNECTOR_LINKS, PBS_FINALS_CONNECTOR_LINKS } from "../logic/bracketConnectors.js";
 import { ECL_CONNECTOR_LINKS, ECL_COLUMN_TITLES } from "../logic/ecl.jsx";
+import { CLASH_COLUMN_TITLES } from "../logic/clash.jsx";
+import { LOTUS_COLUMN_TITLES, LOTUS_PLAYOFF_CONNECTOR_LINKS } from "../logic/lotus.jsx";
+import { NORTHLIGHT_COLUMN_TITLES, NORTHLIGHT_PLAYOFF_CONNECTOR_LINKS, NORTHLIGHT_LIVES_STAGES, NORTHLIGHT_POOL_LABELS } from "../logic/northlight.jsx";
 import { PBS_ROUND_TITLES } from "../logic/pbsConfig.js";
 import { PEM_GROUP_COLUMN_TITLES } from "../logic/pemSeries.jsx";
 import { PEM_STAGE1_CONNECTOR_LINKS, PEM_STAGE1_STAGE_LABELS } from "../logic/pemStage1.jsx";
@@ -12,14 +16,16 @@ import { ESS_LADDERS, ESS_CH_PLAYOFFS_CONNECTOR_LINKS, ESS_FINAL_CONNECTOR_LINKS
 import { SWC_SC_CONNECTOR_LINKS, SWC_SC_COLUMN_TITLES, SWC_PLAYOFFS_CONNECTOR_LINKS, SWC_PLAYOFFS_COLUMN_TITLES } from "../logic/swc.jsx";
 import { EWC_OQ_KO_CONNECTOR_LINKS, EWC_OQ_KO_COLUMN_TITLES, EWC_GROUP_CONNECTOR_LINKS, EWC_GROUP_STAGE_LABELS, EWC_PLAYOFFS_CONNECTOR_LINKS, EWC_PLAYOFFS_COLUMN_TITLES } from "../logic/ewc.jsx";
 
-export const PlayInBracketLayout = ({ bracket, renderMatch }) => (
+export const PlayInBracketLayout = ({ bracket, renderMatch, stage = "pi", title = "Play-in", destText = null }) => (
     <div className={css.play_in_bracket}>
-        <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>Play-in</h4>
+        <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>{title}</h4>
         <div className={css.play_in_matches}>
-            {(bracket?.pi || []).map((match, idx) => (
+            {(bracket?.[stage] || []).map((match, idx) => (
                 <div key={match.id} className={css.play_in_slot}>
-                    {renderMatch(match, "pi", idx)}
-                    {match.dest ? (
+                    {renderMatch(match, stage, idx)}
+                    {destText ? (
+                        <span className={css.play_in_destination}>{destText(match, idx)}</span>
+                    ) : match.dest ? (
                         <span className={css.play_in_destination}>
                             Winner goes to <b>Group {match.dest.group}</b>
                         </span>
@@ -34,6 +40,12 @@ const isByeOpeningLink = (bracket, link) => {
     const [stage, idx] = link.from.split("-");
     return stage === "lr1" || (stage === "uo" && !!bracket.uo[Number(idx)]?.bye);
 };
+
+const BracketPartLabel = ({ text, span = "1 / -1", row = undefined, first = false, indent = 0 }) => (
+    <h4 className={css.column_title} style={{ gridColumn: span, gridRow: row, justifySelf: "start", margin: first ? 0 : "28px 0 0", marginLeft: indent, fontSize: 16, opacity: 0.55, transition: "none" }}>
+        {text}
+    </h4>
+);
 
 export const QualifierBracketLayout = ({ bracket, renderMatch }) => {
     const byeOpening = isByeOpeningBracket(bracket);
@@ -56,6 +68,7 @@ export const QualifierBracketLayout = ({ bracket, renderMatch }) => {
         <div className={css.qualifier_bracket}>
             <BracketConnectors links={links} />
 
+            <BracketPartLabel text="Upper Bracket" first />
             {column("uo", byeOpening ? css.columnQuarters : css.columnRo16)}
             {column("uqf", css.columnQuarters)}
             <div />
@@ -63,6 +76,7 @@ export const QualifierBracketLayout = ({ bracket, renderMatch }) => {
             <div />
             {column("uf", css.columnGrandFinal)}
 
+            <BracketPartLabel text="Lower Bracket" indent={byeOpening ? 234 : 0} />
             {byeOpening ? <div /> : column("lr1", css.columnRo16)}
             {column("lr2", css.columnRo16)}
             {column("lr3", css.columnQuarters)}
@@ -87,10 +101,12 @@ export const PemGroupBracketLayout = ({ bracket, renderMatch }) => {
         <div className={css.pem_group_bracket}>
             <BracketConnectors links={PEM_GROUP_CONNECTOR_LINKS} />
 
+            <BracketPartLabel text="Upper Bracket" first />
             {column("uo", css.columnRo16)}
             {column("usf", css.columnQuarters)}
             {column("uf", css.columnGrandFinal)}
 
+            <BracketPartLabel text="Lower Bracket" />
             {column("lr1", css.columnPemLower)}
             {column("lsf", css.columnPemLower)}
             {column("lf", css.columnGrandFinal)}
@@ -98,10 +114,10 @@ export const PemGroupBracketLayout = ({ bracket, renderMatch }) => {
     );
 };
 
-export const PemStage1BracketLayout = ({ bracket, renderMatch }) => {
+export const PemStage1BracketLayout = ({ bracket, renderMatch, labels = PEM_STAGE1_STAGE_LABELS }) => {
     const column = (stage, columnClass) => (
         <div key={stage} className={css.column_container} style={{ width: 170, transition: "none" }}>
-            <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>{PEM_STAGE1_STAGE_LABELS[stage]}</h4>
+            <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>{labels[stage]}</h4>
             <div className={columnClass} style={{ width: "100%", transition: "none" }}>
                 {(bracket?.[stage] || []).map((match, idx) => renderMatch(match, stage, idx))}
             </div>
@@ -112,11 +128,125 @@ export const PemStage1BracketLayout = ({ bracket, renderMatch }) => {
         <div className={css.pem_stage1_bracket}>
             <BracketConnectors links={PEM_STAGE1_CONNECTOR_LINKS} />
 
+            <BracketPartLabel text="Upper Bracket" first />
             {column("uo", css.columnRo16)}
             {column("uf", css.columnGrandFinal)}
 
+            <BracketPartLabel text="Lower Bracket" />
             {column("lr1", css.columnGrandFinal)}
             {column("lr2", css.columnGrandFinal)}
+        </div>
+    );
+};
+
+export const PremierGroupBracketLayout = ({ bracket, renderMatch }) => {
+    const column = (stage, columnClass, style = null) => (
+        <div key={stage} className={css.column_container} style={{ width: 170, transition: "none", ...style }}>
+            <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>{PMS_GROUPS_STAGE_LABELS[stage]}</h4>
+            <div className={columnClass} style={{ width: "100%", transition: "none" }}>
+                {(bracket?.[stage] || []).map((match, idx) => renderMatch(match, stage, idx))}
+            </div>
+        </div>
+    );
+
+    return (
+        <div className={css.pms_group_bracket}>
+            <BracketConnectors links={PMS_GROUP_CONNECTOR_LINKS} />
+
+            <BracketPartLabel text="Upper Bracket" span="1 / span 2" row={1} first />
+            {column("uo", css.columnRo16, { gridColumn: 1, gridRow: 2 })}
+            {column("uf", css.columnGrandFinal, { gridColumn: 2, gridRow: 2 })}
+            {column("gf", css.columnGrandFinal, { gridColumn: 3, gridRow: "2 / span 3" })}
+
+            <BracketPartLabel text="Lower Bracket" span="1 / span 2" row={3} />
+            {column("lf", css.columnGrandFinal, { gridColumn: 1, gridRow: 4 })}
+            {column("cf", css.columnGrandFinal, { gridColumn: 2, gridRow: 4 })}
+        </div>
+    );
+};
+
+const PMS_SHOWDOWN_QUALIFIED_LINKS = [0, 1].map((idx) => ({ from: `sf-${idx}`, to: `q-${idx}` }));
+
+export const PremierShowdownLayout = ({ bracket, renderMatch, renderQualified }) => (
+    <div className={css.pms_showdown_bracket}>
+        <BracketConnectors links={[...PMS_SHOWDOWN_CONNECTOR_LINKS, ...PMS_SHOWDOWN_QUALIFIED_LINKS]} />
+        <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>{PMS_SHOWDOWN_COLUMN_TITLES.r16}</h4>
+        <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>{PMS_SHOWDOWN_COLUMN_TITLES.qf}</h4>
+        <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>{PMS_SHOWDOWN_COLUMN_TITLES.sf}</h4>
+        <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>Qualified</h4>
+        <div className={css.columnRo16} style={{ width: "100%", transition: "none" }}>
+            {(bracket?.r16 || []).map((match, idx) => renderMatch(match, "r16", idx))}
+        </div>
+        <div className={css.columnQuarters} style={{ width: "100%", transition: "none" }}>
+            {(bracket?.qf || []).map((match, idx) => renderMatch(match, "qf", idx))}
+        </div>
+        <div className={css.columnSemis} style={{ width: "100%", transition: "none" }}>
+            {(bracket?.sf || []).map((match, idx) => (
+                <div key={match.id} className={css.ess_sf_cell}>
+                    {renderMatch(match, "sf", idx)}
+                    <span className={css.ess_qualified_side}>
+                        <span data-bracket-rect={`q-${idx}`} className={css.ess_qualified_anchor}>{renderQualified(match, idx)}</span>
+                    </span>
+                </div>
+            ))}
+        </div>
+        <div />
+    </div>
+);
+
+export const PremierFinalsGroupLayout = ({ bracket, renderMatch }) => {
+    const column = (stage, columnClass, style = null) => (
+        <div key={stage} className={css.column_container} style={{ width: 170, transition: "none", ...style }}>
+            <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>{PMS_FINALS_STAGE_LABELS[stage]}</h4>
+            <div className={columnClass} style={{ width: "100%", transition: "none" }}>
+                {(bracket?.[stage] || []).map((match, idx) => renderMatch(match, stage, idx))}
+            </div>
+        </div>
+    );
+
+    return (
+        <div className={css.pms_finals_group_bracket}>
+            <BracketConnectors links={PMS_FINALS_GROUP_CONNECTOR_LINKS} />
+
+            <BracketPartLabel text="Upper Bracket" span="1 / span 2" row={1} first />
+            {column("uo", css.columnRo16, { gridColumn: 1, gridRow: 2 })}
+            {column("uf", css.columnGrandFinal, { gridColumn: 2, gridRow: 2 })}
+
+            <BracketPartLabel text="Lower Bracket" span="1 / span 2" row={3} />
+            {column("lf", css.columnGrandFinal, { gridColumn: 1, gridRow: 4 })}
+        </div>
+    );
+};
+
+export const PremierFinalsPlayoffsLayout = ({ bracket, renderMatch }) => {
+    const column = (stage, columnClass) => (
+        <div className={css.column_container} style={{ width: 170, transition: "none" }}>
+            <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>{PMS_FINALS_COLUMN_TITLES[stage]}</h4>
+            <div className={columnClass} style={{ width: "100%", transition: "none" }}>
+                {(bracket?.[stage] || []).map((match, idx) => renderMatch(match, stage, idx))}
+            </div>
+        </div>
+    );
+
+    return (
+        <div className={css.bracket_container} style={{ height: 700, transition: "none" }}>
+            <div className={css.bracket_inner} style={{ position: "relative", transition: "none" }}>
+                <BracketConnectors links={PMS_FINALS_PLAYOFF_CONNECTOR_LINKS} />
+                {column("qf", css.columnQuarters)}
+                {column("sf", css.columnQuarters)}
+                <div className={css.column_container} style={{ width: 170, position: "relative", transition: "none" }}>
+                    <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>{PMS_FINALS_COLUMN_TITLES.gf}</h4>
+                    <div className={css.columnGrandFinal} style={{ width: "100%", transition: "none" }}>
+                        {(bracket?.gf || []).map((match, idx) => renderMatch(match, "gf", idx))}
+                    </div>
+                    <div className={css.thirdPlace_container} style={{ top: "calc(100% + 28px)", left: "50%", transform: "translateX(-50%)", marginTop: 0, transition: "none" }}>
+                        <h4 style={{ width: "17ch" }} className={`${css.column_title} ${css.qualifier_column_title}`}>{PMS_FINALS_COLUMN_TITLES.tp}</h4>
+                        <div className={css.columnThirdPlace} style={{ width: 170, transition: "none" }}>
+                            {(bracket?.tp || []).map((match, idx) => renderMatch(match, "tp", idx))}
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     );
 };
@@ -135,8 +265,9 @@ export const EclBracketLayout = ({ bracket, renderMatch }) => {
         <div className={css.ecl_bracket}>
             <BracketConnectors links={ECL_CONNECTOR_LINKS} />
 
-            {column("gf", css.columnGrandFinal, { gridColumn: 7, gridRow: "1 / span 2" })}
+            {column("gf", css.columnGrandFinal, { gridColumn: 7, gridRow: "2 / span 3" })}
 
+            <BracketPartLabel text="Upper Bracket" first span="1 / -1" row={1} />
             {column("uo", css.columnRo16)}
             {column("uqf", css.columnQuarters)}
             <div />
@@ -144,6 +275,7 @@ export const EclBracketLayout = ({ bracket, renderMatch }) => {
             <div />
             {column("uf", css.columnGrandFinal)}
 
+            <BracketPartLabel text="Lower Bracket" span="1 / span 6" row={3} />
             {column("lr1", css.columnRo16)}
             {column("lr2", css.columnRo16)}
             {column("lr3", css.columnQuarters)}
@@ -153,6 +285,130 @@ export const EclBracketLayout = ({ bracket, renderMatch }) => {
         </div>
     );
 };
+
+export const ClashBracketLayout = ({ bracket, renderMatch }) => {
+    const links = ECL_CONNECTOR_LINKS.filter((link) => !isByeOpeningLink(bracket, link));
+    const column = (stage, columnClass, style = null) => (
+        <div key={stage} className={css.column_container} style={{ width: 170, transition: "none", ...style }}>
+            <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>{CLASH_COLUMN_TITLES[stage]}</h4>
+            <div className={columnClass} style={{ width: "100%", transition: "none" }}>
+                {(bracket?.[stage] || []).map((match, idx) => (stage === "uo" && match.bye ? null : renderMatch(match, stage, idx)))}
+            </div>
+        </div>
+    );
+
+    return (
+        <div className={css.ecl_bracket}>
+            <BracketConnectors links={links} />
+
+            {column("gf", css.columnGrandFinal, { gridColumn: 7, gridRow: "2 / span 3" })}
+
+            <BracketPartLabel text="Upper Bracket" first span="1 / -1" row={1} />
+            {column("uo", css.columnQuarters)}
+            {column("uqf", css.columnQuarters)}
+            <div />
+            {column("usf", css.columnSemis)}
+            <div />
+            {column("uf", css.columnGrandFinal)}
+
+            <BracketPartLabel text="Lower Bracket" span="1 / span 6" row={3} indent={226} />
+            <div />
+            {column("lr2", css.columnRo16)}
+            {column("lr3", css.columnQuarters)}
+            {column("lsf", css.columnQuarters)}
+            {column("lf", css.columnGrandFinal)}
+            {column("cf", css.columnGrandFinal)}
+        </div>
+    );
+};
+
+export const NorthlightLivesLayout = ({ rounds, renderMatch, renderResting }) => (
+    <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "center", gap: 54, transition: "none" }}>
+        {(rounds || []).map((round) => (
+            <div key={round.round} className={css.column_container} style={{ width: 170, transition: "none" }}>
+                <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>Round {round.round}</h4>
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, width: "100%", transition: "none" }}>
+                    {round.qualified?.length ? (
+                        <div className={css.ess_ladder_rung} style={{ gap: 8 }}>
+                            <span className={css.ess_ladder_rung_label}>Qualified</span>
+                            {renderResting(round, round.qualified, "qualified")}
+                        </div>
+                    ) : null}
+                    {round.byes?.length ? (
+                        <div className={css.ess_ladder_rung} style={{ gap: 8 }}>
+                            <span className={css.ess_ladder_rung_label}>Resting</span>
+                            {renderResting(round, round.byes, "rest")}
+                        </div>
+                    ) : null}
+                    {NORTHLIGHT_LIVES_STAGES.map((stage) => {
+                        const items = round.matches.filter((match) => match.stage === stage);
+                        if (!items.length) return null;
+                        return (
+                            <div key={stage} className={css.ess_ladder_rung} style={{ gap: 10 }}>
+                                <span className={css.ess_ladder_rung_label}>{NORTHLIGHT_POOL_LABELS[stage]}</span>
+                                {items.map((match) => renderMatch(round, match))}
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+        ))}
+    </div>
+);
+
+export const NorthlightPlayoffsLayout = ({ bracket, renderMatch }) => (
+    <div className={css.bracket_container} style={{ height: 560, transition: "none" }}>
+        <div className={css.bracket_inner} style={{ position: "relative", transition: "none" }}>
+            <BracketConnectors links={NORTHLIGHT_PLAYOFF_CONNECTOR_LINKS} />
+            <div className={css.column_container} style={{ width: 170, transition: "none" }}>
+                <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>{NORTHLIGHT_COLUMN_TITLES.sf}</h4>
+                <div className={css.columnQuarters} style={{ width: "100%", transition: "none" }}>
+                    {(bracket?.sf || []).map((match, idx) => renderMatch(match, "sf", idx))}
+                </div>
+            </div>
+            <div className={css.column_container} style={{ width: 170, position: "relative", transition: "none" }}>
+                <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>{NORTHLIGHT_COLUMN_TITLES.gf}</h4>
+                <div className={css.columnGrandFinal} style={{ width: "100%", transition: "none" }}>
+                    {(bracket?.gf || []).map((match, idx) => renderMatch(match, "gf", idx))}
+                </div>
+                <div className={css.thirdPlace_container} style={{ top: "calc(100% + 28px)", left: "50%", transform: "translateX(-50%)", marginTop: 0, transition: "none" }}>
+                    <h4 style={{ width: "17ch" }} className={`${css.column_title} ${css.qualifier_column_title}`}>{NORTHLIGHT_COLUMN_TITLES.tp}</h4>
+                    <div className={css.columnThirdPlace} style={{ width: 170, transition: "none" }}>
+                        {(bracket?.tp || []).map((match, idx) => renderMatch(match, "tp", idx))}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+);
+
+export const LotusPlayoffsLayout = ({ bracket, renderMatch }) => (
+    <div className={css.bracket_container} style={{ height: 660, marginTop: -30, transition: "none" }}>
+        <div className={css.bracket_inner} style={{ position: "relative", transition: "none" }}>
+            <BracketConnectors links={LOTUS_PLAYOFF_CONNECTOR_LINKS} />
+            {[["qf", css.columnRo16], ["sf", css.columnQuarters]].map(([stage, columnClass]) => (
+                <div key={stage} className={css.column_container} style={{ width: 170, transition: "none" }}>
+                    <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>{LOTUS_COLUMN_TITLES[stage]}</h4>
+                    <div className={columnClass} style={{ width: "100%", transition: "none" }}>
+                        {(bracket?.[stage] || []).map((match, idx) => renderMatch(match, stage, idx))}
+                    </div>
+                </div>
+            ))}
+            <div className={css.column_container} style={{ width: 170, position: "relative", transition: "none" }}>
+                <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>{LOTUS_COLUMN_TITLES.gf}</h4>
+                <div className={css.columnGrandFinal} style={{ width: "100%", transition: "none" }}>
+                    {(bracket?.gf || []).map((match, idx) => renderMatch(match, "gf", idx))}
+                </div>
+                <div className={css.thirdPlace_container} style={{ top: "calc(100% + 28px)", left: "50%", transform: "translateX(-50%)", marginTop: 0, transition: "none" }}>
+                    <h4 style={{ width: "17ch" }} className={`${css.column_title} ${css.qualifier_column_title}`}>{LOTUS_COLUMN_TITLES.tp}</h4>
+                    <div className={css.columnThirdPlace} style={{ width: 170, transition: "none" }}>
+                        {(bracket?.tp || []).map((match, idx) => renderMatch(match, "tp", idx))}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+);
 
 export const GccKnockoutLayout = ({ bracket, renderMatch }) => {
     const column = (stage, title, columnClass) => (
@@ -390,13 +646,15 @@ export const EssFinalsBracketLayout = ({ bracket, renderMatch }) => {
         <div className={css.ess_final_bracket}>
             <BracketConnectors links={ESS_FINAL_CONNECTOR_LINKS} />
 
-            {column("gf", css.columnGrandFinal, { gridColumn: 5, gridRow: "1 / span 2" })}
+            {column("gf", css.columnGrandFinal, { gridColumn: 5, gridRow: "2 / span 3" })}
 
+            <BracketPartLabel text="Upper Bracket" first span="1 / -1" row={1} />
             {column("uo", css.columnRo16)}
             {column("usf", css.columnQuarters)}
             <div />
             {column("uf", css.columnGrandFinal)}
 
+            <BracketPartLabel text="Lower Bracket" span="1 / span 4" row={3} />
             {column("lr1", css.columnPemLower)}
             {column("lsf", css.columnPemLower)}
             {column("lf", css.columnGrandFinal)}
@@ -504,8 +762,10 @@ export const EwcGroupLayout = ({ bracket, renderMatch }) => {
     return (
         <div className={css.pem_stage1_bracket}>
             <BracketConnectors links={EWC_GROUP_CONNECTOR_LINKS} />
+            <BracketPartLabel text="Upper Bracket" first />
             {column("uo", css.columnRo16)}
             {column("us", css.columnQuarters)}
+            <BracketPartLabel text="Lower Bracket" />
             {column("lr1", css.columnRo16)}
             {column("lr2", css.columnRo16)}
         </div>

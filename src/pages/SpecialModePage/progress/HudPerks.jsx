@@ -1,10 +1,10 @@
-import { FaShieldHalved, FaStar, FaXmark } from "react-icons/fa6";
+import { FaDiceFive, FaFire, FaShieldHalved, FaStar, FaXmark } from "react-icons/fa6";
 import { LostStreakFire, SavedStreakFire, UnbeatenStreakFire } from "../components/StreakBadges.jsx";
 import css from "./Progress.module.css";
 import page from "../SpecialModePage.module.css";
-import { BONUS_OPTIONS, insurancePayout, pickedBonusesOf } from "./progressConfig.js";
+import { BONUS_OPTIONS, DOMINATION_MARGIN, insurancePayout, pickedBonusesOf } from "./progressConfig.js";
 import { basePickemPoints } from "./progressEngine.js";
-import { bonusPayout } from "./pickPerks.js";
+import { bonusMaxShares, bonusPayout } from "./pickPerks.js";
 import { comebackValueLabel } from "../logic/comebacks.js";
 import { useProgress } from "./progressStore.js";
 import { getLiveSetResult, getSetResultWinner } from "../logic/series.js";
@@ -43,7 +43,7 @@ const bonusOutcomes = (pick, seriesState) => {
         });
         const amount = Math.min(payout, left);
         left -= amount;
-        return amount > 0 ? { kind: "paid", value: `+${amount}` } : { kind: "lost", value: "No points" };
+        return amount > 0 ? { kind: "paid", value: `+${amount}` } : { kind: "lost", value: payout > 0 ? "Cap reached" : "No points", capped: payout > 0 };
     });
 };
 
@@ -98,8 +98,28 @@ export function HudInsurance({ variant, hud, seriesState, ghost = false }) {
     const { progress } = useProgress();
     const pick = progress.activePick;
     const chosen = pickedBonusesOf(pick);
-    if (!pick?.insured && !chosen.length) return null;
+    if (!pick?.insured && !pick?.allIn && !chosen.length) return null;
     const chips = [];
+
+    if (pick.allIn) {
+        const done = !!seriesState?.banner;
+        const won = done && seriesWon(seriesState);
+        const swing = Math.max(1, pick.bestOf || 1);
+        chips.push(
+            <HudChip
+                key="allIn"
+                kind="insurance"
+                variant={variant}
+                hud={hud}
+                ghost={ghost}
+                label="All-in"
+                value={done ? (won ? `+${swing}` : `−${swing}`) : "×2"}
+                icon={FaDiceFive}
+                tone={done ? (won ? "paid" : "returned") : null}
+                title={done ? (won ? `All-in: your pick won, so it gives ${swing} more Pick'em points` : `All-in: your pick lost, so it costs ${swing} Pick'em points`) : `All-in: double Pick'em points if this pick wins, ${swing} points lost if it loses`}
+            />,
+        );
+    }
 
     if (pick.insured) {
         const outcome = insuranceOutcome(pick, seriesState);
@@ -129,12 +149,12 @@ export function HudInsurance({ variant, hud, seriesState, ghost = false }) {
     }
 
     const outcomes = bonusOutcomes(pick, seriesState);
-    let shownLeft = pick.bonusLeft ?? 0;
+    const shares = bonusMaxShares(chosen, pick.bonusLeft ?? 0);
     chosen.forEach((bonus, i) => {
         const outcome = outcomes[i];
         const name = BONUS_LABELS[bonus.type] ?? "Bonus";
-        const amount = Math.max(0, Math.min(bonus.value || 0, shownLeft));
-        shownLeft -= amount;
+        const amount = shares[i];
+        const capped = outcome?.capped || (!outcome && amount <= 0);
         chips.push(
             <HudChip
                 key={`bonus-${bonus.type}`}
@@ -142,13 +162,15 @@ export function HudInsurance({ variant, hud, seriesState, ghost = false }) {
                 hud={hud}
                 ghost={ghost}
                 label={name}
-                value={outcome?.value ?? (bonus.type === "comebackBonus" ? comebackValueLabel(amount, pick.bestOf) : `+${amount}`)}
+                value={outcome?.value ?? (capped ? "Cap reached" : bonus.type === "comebackBonus" ? comebackValueLabel(amount, pick.bestOf) : `+${amount}`)}
                 icon={outcome?.kind === "lost" ? FaXmark : FaStar}
                 tone={outcome?.kind === "paid" ? "paid" : outcome?.kind === "lost" ? "returned" : null}
                 title={
                     outcome?.kind === "paid"
                         ? `Your ${name} bonus is activated: ${outcome.value} Pick'em point${outcome.value === "+1" ? "" : "s"}`
-                        : outcome?.kind === "lost"
+                        : capped
+                            ? `The bonus Pick'em points of this tournament are already covered by your other bonus, so your ${name} bonus gives no points this time (it isn't used up)`
+                            : outcome?.kind === "lost"
                             ? `Your ${name} bonus wasn't activated in this match, so it gives no points this time (it isn't used up)`
                             : `${name} bonus: ${bonus.type === "comebackBonus" ? comebackValueLabel(amount, pick.bestOf) : `+${amount}`}, if ${BONUS_WHEN[bonus.type] ?? "it is activated"}`
                 }
@@ -167,7 +189,7 @@ export function NeededPerkTag({ value, cut = null, fallback = true }) {
     const found = cut ?? (fallback ? findCut(progress, value) : null);
     if (!found || found.after !== value || found.before <= found.after) return null;
     return (
-        <span className={css.needed_tag} title={`Your level benefit: ${found.pct}% fewer needed Pick'em points (${found.before} → ${found.after})`}>
+        <span className={css.needed_tag} title={`Your skill: ${found.pct}% fewer needed Pick'em points (${found.before} → ${found.after})`}>
             −{found.before - found.after}
         </span>
     );
@@ -177,16 +199,21 @@ const BONUS_INFO = {
     insurance: ["Insurance", "Pick'em Insurance: your insured pick lost, so it won back a share of the points it missed"],
     insuranceReturned: ["Insurance returned", "Pick'em Insurance: your won sets already gave every point it could win back, so it came back to you"],
     insuranceUnused: ["Not needed", "Pick'em Insurance: your insured pick won, so the insurance wasn't needed and is used up"],
-    gfBonus: ["Grand Final", "Level benefit: Grand Final bonus for a correct Grand Final pick"],
-    upsetBonus: ["Upset", "Level benefit: upset bonus for a correct pick with 35% or less predicted"],
-    longShotBonus: ["Long shot", "Level benefit: long shot bonus for a correct pick with 15% or less predicted"],
-    streakBonus: ["Streak", "Level benefit: streak bonus for every 5th correct pick in a row"],
-    comebackBonus: ["Comeback", "Level benefit: comeback bonus, your pick came back from 2 sets behind (1 in a Best of 3) and won. A bigger comeback gives more"],
-    sweepBonus: ["Sweep", "Level benefit: sweep bonus, your pick won without losing a set"],
-    overtimeBonus: ["Overtime", "Level benefit: overtime bonus, your pick won a series with an Overtime"],
-    deciderBonus: ["Decider", "Level benefit: decider bonus, your pick won a series that went to its last possible set"],
-    knockoutBonus: ["Knockout", "Level benefit: knockout bonus for a correct pick in a knockout match"],
-    longSeriesBonus: ["Long series", "Level benefit: long series bonus for a correct pick in a Best of 5 or longer"],
+    gfBonus: ["Grand Final", "Skill: Grand Final bonus for a correct Grand Final pick"],
+    upsetBonus: ["Upset", "Skill: upset bonus for a correct pick with more than 15% and up to 35% predicted"],
+    longShotBonus: ["Long shot", "Skill: long shot bonus for a correct pick with 15% or less predicted"],
+    streakBonus: ["Streak", "Skill: streak bonus for every 5th correct pick in a row"],
+    comebackBonus: ["Comeback", "Skill: comeback bonus, your pick came back from 2 sets behind (1 in a Best of 3) and won. A bigger comeback gives more"],
+    sweepBonus: ["Sweep", "Skill: sweep bonus, your pick won without losing a set"],
+    overtimeBonus: ["Overtime", "Skill: overtime bonus, your pick won a series with an Overtime"],
+    deciderBonus: ["Decider", "Skill: decider bonus, your pick won a series that went to its last possible set"],
+    knockoutBonus: ["Knockout", "Skill: knockout bonus for a correct pick in a knockout match"],
+    longSeriesBonus: ["Long series", "Skill: long series bonus for a correct pick in a Best of 5 or longer"],
+    closeSetBonus: ["Close set", "Skill: close set bonus, your pick won and took a set 13-11"],
+    bagelBonus: ["Bagel", "Skill: bagel bonus, your pick won and took a set 13-0"],
+    dominationBonus: ["Domination", `Skill: domination bonus, your pick won every set by ${DOMINATION_MARGIN} or more rounds`],
+    hotHand: ["Hot hand", "Skill: Hot hand, a correct pick from 10 in a row on"],
+    allIn: ["All-in", "Skill: All-in doubles the Pick'em points of a correct pick and costs as many for a wrong one"],
 };
 
 export function PickStreakTag({ streak }) {
@@ -251,8 +278,8 @@ export function PickBonusBadges({ bonuses }) {
                 className={`${page.breakdown_pickem_pill} ${css.bonus_pill} ${muted ? css.bonus_pill_muted : ""}`}
                 title={title}
             >
-                {bonus.type.startsWith("insurance") ? <FaShieldHalved aria-hidden="true" /> : null}
-                {bonus.points ? `+${bonus.points} ${label}` : label}
+                {bonus.type.startsWith("insurance") ? <FaShieldHalved aria-hidden="true" /> : bonus.type === "allIn" ? <FaDiceFive aria-hidden="true" /> : bonus.type === "hotHand" ? <FaFire aria-hidden="true" /> : null}
+                {bonus.points ? `${bonus.points > 0 ? "+" : "−"}${Math.abs(bonus.points)} ${label}` : label}
             </span>
         );
     });

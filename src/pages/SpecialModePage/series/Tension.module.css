@@ -1,0 +1,114 @@
+.root {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+    transition: none;
+}
+
+.root * {
+    pointer-events: none;
+    transition: none;
+}
+
+.fade,
+.bands,
+.press,
+.tug,
+.relief {
+    position: absolute;
+    inset: 0;
+}
+
+.root .fade,
+.root .field {
+    transition: opacity 1.1s ease;
+}
+
+.fade {
+    opacity: 0;
+}
+
+.band {
+    position: absolute;
+    left: -2%;
+    right: -2%;
+    height: 24vh;
+}
+
+.band_top {
+    top: 0;
+    transform-origin: 50% 0;
+    background: linear-gradient(180deg, rgba(10, 11, 26, 0.42) 0%, rgba(10, 11, 26, 0.16) 45%, rgba(10, 11, 26, 0) 100%);
+}
+
+.band_bottom {
+    bottom: 0;
+    transform-origin: 50% 100%;
+    background: linear-gradient(0deg, rgba(10, 11, 26, 0.42) 0%, rgba(10, 11, 26, 0.16) 45%, rgba(10, 11, 26, 0) 100%);
+}
+
+.bands {
+    transform-origin: 50% 50%;
+}
+
+.side {
+    position: absolute;
+    top: -2%;
+    bottom: -2%;
+    width: 72vw;
+}
+
+.side_left {
+    left: -14vw;
+}
+
+.side_right {
+    right: -14vw;
+}
+
+.release,
+.shift,
+.field {
+    position: absolute;
+    inset: 0;
+}
+
+.root .shift {
+    transition: transform 0.9s cubic-bezier(0.33, 0, 0.2, 1);
+}
+
+.field {
+    opacity: 0;
+}
+
+.side_left .field {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--team) 58%, transparent) 0%, color-mix(in srgb, var(--team) 34%, transparent) 30%, color-mix(in srgb, var(--team) 10%, transparent) 62%, transparent 100%);
+}
+
+.side_right .field {
+    background: linear-gradient(270deg, color-mix(in srgb, var(--team) 58%, transparent) 0%, color-mix(in srgb, var(--team) 34%, transparent) 30%, color-mix(in srgb, var(--team) 10%, transparent) 62%, transparent 100%);
+}
+
+.wash {
+    position: absolute;
+    inset: 0;
+    background: var(--team);
+    opacity: 0;
+}
+
+.wave {
+    position: absolute;
+    top: -2%;
+    bottom: -2%;
+    left: 0;
+    width: 100vw;
+    background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--team) 20%, transparent) 30%, color-mix(in srgb, var(--team) 62%, transparent) 72%, color-mix(in srgb, var(--team) 26%, transparent) 88%, transparent 100%);
+    opacity: 0;
+}
+
+.wave_right {
+    background: linear-gradient(270deg, transparent 0%, color-mix(in srgb, var(--team) 20%, transparent) 30%, color-mix(in srgb, var(--team) 62%, transparent) 72%, color-mix(in srgb, var(--team) 26%, transparent) 88%, transparent 100%);
+}

@@ -17,17 +17,25 @@ const Header = ({
     isScoreBoardButtonLocked,
     setIsAddTournamentPlacingsModalOpen,
     setIsRemoveTournamentPlacingsModalOpen,
-    arePlacingButtonsArmed = false,
+    showSecretButtons = false,
     hasAnyPlacings = false,
     onInfoPage,
     onHallOfFame,
     onWorldMap,
     isWorldMapOpen = false,
+    onLeaveExhibition,
 }) => {
-    const armedStyle = { opacity: 1, pointerEvents: "auto" };
-    const unarmedStyle = { opacity: 0, pointerEvents: "auto", cursor: "default" };
-    const fullyHidden = { opacity: 0, pointerEvents: "none" };
-
+    if (onLeaveExhibition) {
+        return (
+            <header className={css.header}>
+                <div className={css.bottom_buttons}>
+                    <button className={`${css.restart_button} ${isButtonLocked ? css.locked : ""}`} onClick={onLeaveExhibition} disabled={isButtonLocked}>
+                        Leave the exhibition?
+                    </button>
+                </div>
+            </header>
+        );
+    }
     return (
         <header className={css.header}>
             <div className={css.bottom_buttons}>
@@ -68,14 +76,16 @@ const Header = ({
                             Close leaderboard?
                         </button>
 
-                        <button
-                            className={`${css.restart_button} ${isScoreBoardResetButtonLocked ? css.locked : ""}`}
-                            onClick={setIsScoreBoardResetModalOpen}
-                            disabled={isScoreBoardResetButtonLocked}
-                            style={{ pointerEvents: isGameWon ? "none" : "auto" }}
-                        >
-                            Reset the leaderboard?
-                        </button>
+                        {showSecretButtons ? (
+                            <button
+                                className={`${css.restart_button} ${isScoreBoardResetButtonLocked ? css.locked : ""}`}
+                                onClick={setIsScoreBoardResetModalOpen}
+                                disabled={isScoreBoardResetButtonLocked}
+                                style={{ pointerEvents: isGameWon ? "none" : "auto" }}
+                            >
+                                Reset the leaderboard?
+                            </button>
+                        ) : null}
                     </div>
                 ) : isIntroClosed ? (
                     <button
@@ -125,35 +135,28 @@ const Header = ({
                     </button>
                 ) : null}
 
-                {isLeaderboardOpen && !isHallOfFameOpen ? (
-                    <>
+                {showSecretButtons && isLeaderboardOpen && !isHallOfFameOpen ? (
+                    <div style={{ position: "fixed", top: "calc(7% + 54px)", left: "2%", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 10 }}>
                         <button
                             className={`${css.restart_button} ${isScoreBoardButtonLocked ? css.locked : ""}`}
                             onClick={setIsAddTournamentPlacingsModalOpen}
                             disabled={isScoreBoardButtonLocked}
-                            style={{
-                                pointerEvents: isGameWon ? "none" : "auto",
-                                marginLeft: onWorldMap ? "175px" : onHallOfFame ? "345px" : "512px",
-                                ...(arePlacingButtonsArmed ? armedStyle : unarmedStyle),
-                            }}
+                            style={{ pointerEvents: isGameWon ? "none" : "auto" }}
                         >
                             Add tournament placings?
                         </button>
 
-                        <button
-                            className={`${css.restart_button} ${isScoreBoardButtonLocked ? css.locked : ""}`}
-                            onClick={setIsRemoveTournamentPlacingsModalOpen}
-                            disabled={isScoreBoardButtonLocked}
-                            style={{
-                                pointerEvents: isGameWon ? "none" : "auto",
-                                ...(hasAnyPlacings
-                                    ? (arePlacingButtonsArmed ? armedStyle : unarmedStyle)
-                                    : fullyHidden),
-                            }}
-                        >
-                            Remove tournament placings?
-                        </button>
-                    </>
+                        {hasAnyPlacings ? (
+                            <button
+                                className={`${css.restart_button} ${isScoreBoardButtonLocked ? css.locked : ""}`}
+                                onClick={setIsRemoveTournamentPlacingsModalOpen}
+                                disabled={isScoreBoardButtonLocked}
+                                style={{ pointerEvents: isGameWon ? "none" : "auto" }}
+                            >
+                                Remove tournament placings?
+                            </button>
+                        ) : null}
+                    </div>
                 ) : null}
             </div>
         </header>

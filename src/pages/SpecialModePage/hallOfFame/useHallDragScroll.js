@@ -17,6 +17,7 @@ export function useHallDragScroll() {
     });
     const hallMomentumFrameRef = useRef(null);
     const hallSuppressClickRef = useRef(false);
+    const hallDragShieldRef = useRef(null);
 
     const HALL_DRAG_THRESHOLD = 4;
 
@@ -76,6 +77,31 @@ export function useHallDragScroll() {
         hallMomentumFrameRef.current = requestAnimationFrame(step);
     };
 
+    const dropDragShield = () => {
+        const shield = hallDragShieldRef.current;
+        if (!shield) return;
+        hallDragShieldRef.current = null;
+        shield.remove();
+    };
+
+    const raiseDragShield = (pointerId) => {
+        dropDragShield();
+        const shield = document.createElement("div");
+        shield.style.cssText = "position:fixed;inset:0;z-index:2147483646;cursor:grabbing;user-select:none;touch-action:none;background:transparent;transition:none";
+        shield.addEventListener("pointermove", handleHallPointerMove);
+        shield.addEventListener("pointerup", handleHallPointerUp);
+        shield.addEventListener("pointercancel", handleHallPointerUp);
+        shield.addEventListener("lostpointercapture", handleHallPointerUp);
+        shield.addEventListener("wheel", (event) => handleHallWheel(event), { passive: true });
+        document.body.appendChild(shield);
+        hallDragShieldRef.current = shield;
+        try {
+            shield.setPointerCapture(pointerId);
+        } catch {
+            return;
+        }
+    };
+
     const handleHallPointerDown = (e) => {
         const container = hallScrollRef.current;
         if (!container) return;
@@ -112,14 +138,8 @@ export function useHallDragScroll() {
 
             drag.isDragging = true;
             hallSuppressClickRef.current = true;
-            container.style.cursor = "grabbing";
-            container.style.userSelect = "none";
-
-            try {
-                container.setPointerCapture(e.pointerId);
-            } catch {
-                // ignore
-            }
+            window.getSelection?.()?.removeAllRanges();
+            raiseDragShield(e.pointerId);
         }
 
         e.preventDefault();
@@ -150,18 +170,7 @@ export function useHallDragScroll() {
         if (!drag.isDown) return;
         if (drag.pointerId !== null && e.pointerId !== drag.pointerId) return;
 
-        if (container) {
-            container.style.cursor = "grab";
-            container.style.userSelect = "";
-
-            try {
-                if (drag.pointerId !== null && container.hasPointerCapture(drag.pointerId)) {
-                    container.releasePointerCapture(drag.pointerId);
-                }
-            } catch {
-                // ignore
-            }
-        }
+        dropDragShield();
 
         const wasDragging = drag.isDragging;
         const releaseVelocity = drag.velocity;
@@ -199,6 +208,7 @@ export function useHallDragScroll() {
             hallScrollTargetRef.current = container.scrollLeft;
         }
 
+        if (!hallScrollFrameRef.current) hallScrollTargetRef.current = container.scrollLeft;
         hallScrollTargetRef.current += e.deltaY;
 
         const maxScroll =
@@ -236,6 +246,9 @@ export function useHallDragScroll() {
         hallScrollTargetRef.current = container.scrollLeft;
 
         return () => {
+            hallDragShieldRef.current?.remove();
+            hallDragShieldRef.current = null;
+
             if (hallScrollFrameRef.current) {
                 cancelAnimationFrame(hallScrollFrameRef.current);
                 hallScrollFrameRef.current = null;

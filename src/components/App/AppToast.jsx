@@ -303,6 +303,195 @@ const CstToast = ({ t, message }) => {
     );
 };
 
+const FaceoffToast = ({ t, message }) => {
+    const { barRef, close } = useDrainClose(t);
+    const event = eventOf(t.icon);
+    const accent = t.accent ?? event.accent;
+
+    return (
+        <div
+            className={`${css.fo} ${t.visible ? css.fo_enter : css.fo_exit}`}
+            style={{ "--toast-accent": readableAccent(accent) }}
+            onClick={close}
+            {...t.ariaProps}
+        >
+            <div key={t.seq ?? t.id} className={css.fo_swap}>
+                <span className={css.fo_icon}>
+                    <span className={css.fo_emoji}>{t.icon ?? "📣"}</span>
+                </span>
+                <span className={css.fo_body}>
+                    <span className={css.fo_head}>
+                        <span className={css.fo_label}>
+                            <span className={css.fo_dot} aria-hidden="true" />
+                            {t.label ?? event.label}
+                        </span>
+                        <span className={css.fo_brand}>Faceoff</span>
+                    </span>
+                    <span className={css.fo_message}>{message}</span>
+                </span>
+            </div>
+            <Countdown t={t} barRef={barRef} />
+        </div>
+    );
+};
+
+const LotusToast = ({ t, message }) => {
+    const { barRef, close } = useDrainClose(t);
+    const event = eventOf(t.icon);
+    const accent = t.accent ?? event.accent;
+
+    return (
+        <div
+            className={`${css.lo} ${t.visible ? css.lo_enter : css.lo_exit}`}
+            style={{ "--toast-accent": readableAccent(accent) }}
+            onClick={close}
+            {...t.ariaProps}
+        >
+            <div key={t.seq ?? t.id} className={css.lo_swap}>
+                <span className={css.lo_icon}>
+                    <span className={css.lo_emoji}>{t.icon ?? "📣"}</span>
+                </span>
+                <span className={css.lo_body}>
+                    <span className={css.lo_head}>
+                        <span className={css.lo_label}>
+                            <span className={css.lo_petal} aria-hidden="true" />
+                            {t.label ?? event.label}
+                        </span>
+                        <span className={css.lo_brand}>
+                            <svg className={css.lo_mark} viewBox="-26 -30 52 32" aria-hidden="true">
+                                {[-48, 48, 0].map((angle) => (
+                                    <path key={angle} d="M0 0 C-6 -8 -6 -19 0 -28 C6 -19 6 -8 0 0 Z" transform={`rotate(${angle})`} />
+                                ))}
+                            </svg>
+                            Lotus
+                        </span>
+                    </span>
+                    <span className={css.lo_message}>{message}</span>
+                </span>
+            </div>
+            <Countdown t={t} barRef={barRef} />
+        </div>
+    );
+};
+
+const NorthlightToast = ({ t, message }) => {
+    const { barRef, close } = useDrainClose(t);
+    const event = eventOf(t.icon);
+    const accent = t.accent ?? event.accent;
+
+    return (
+        <div
+            className={`${css.nlt} ${t.visible ? css.nlt_enter : css.nlt_exit}`}
+            style={{ "--toast-accent": readableAccent(accent) }}
+            onClick={close}
+            {...t.ariaProps}
+        >
+            <div key={t.seq ?? t.id} className={css.nlt_swap}>
+                <span className={css.nlt_icon}>
+                    <span className={css.nlt_emoji}>{t.icon ?? "📣"}</span>
+                </span>
+                <span className={css.nlt_body}>
+                    <span className={css.nlt_head}>
+                        <span className={css.nlt_label}>
+                            <span className={css.nlt_petal} aria-hidden="true" />
+                            {t.label ?? event.label}
+                        </span>
+                        <span className={css.nlt_brand}>
+                            <svg className={css.nlt_mark} viewBox="-16 -16 32 32" aria-hidden="true">
+                                <path d="M0 -14 L2.6 -2.6 L14 0 L2.6 2.6 L0 14 L-2.6 2.6 L-14 0 L-2.6 -2.6 Z" />
+                            </svg>
+                            Northlight
+                        </span>
+                    </span>
+                    <span className={css.nlt_message}>{message}</span>
+                </span>
+            </div>
+            <Countdown t={t} barRef={barRef} />
+        </div>
+    );
+};
+
+const KIT_TOASTS = {
+    fortune: {
+        brand: "Fortuna",
+        look: css.kt_fortune,
+        mark: "M0 0C-2-4-9-6-9-11C-9-15-4-16 0-12C4-16 9-15 9-11C9-6 2-4 0 0ZM0 0C4-2 6-9 11-9C15-9 16-4 12 0C16 4 15 9 11 9C6 9 4 2 0 0ZM0 0C2 4 9 6 9 11C9 15 4 16 0 12C-4 16-9 15-9 11C-9 6-2 4 0 0ZM0 0C-4 2-6 9-11 9C-15 9-16 4-12 0C-16-4-15-9-11-9C-6-9-4-2 0 0Z",
+    },
+    compass: { brand: "Compass", look: css.kt_compass, mark: "M0-16L4-4L16 0L4 4L0 16L-4 4L-16 0L-4-4Z" },
+    island: { brand: "PlayHouse", look: css.kt_island, mark: "M-16 4C-12-2-8-2-4 2S4 6 8 2S14-1 16 1V8C12 5 8 6 4 9S-4 13-8 9S-13 7-16 10ZM-6-6A6 6 0 0 1 6-6Z" },
+};
+
+const KitToast = ({ t, message }) => {
+    const { barRef, close } = useDrainClose(t);
+    const event = eventOf(t.icon);
+    const kit = KIT_TOASTS[t.hud];
+
+    return (
+        <div
+            className={`${css.kt} ${kit.look} ${t.visible ? css.kt_enter : css.kt_exit}`}
+            onClick={close}
+            {...t.ariaProps}
+        >
+            <span className={css.kt_back} aria-hidden="true" />
+            <div key={t.seq ?? t.id} className={css.kt_swap}>
+                <span className={css.kt_icon}>
+                    <span className={css.kt_emoji}>{t.icon ?? "📣"}</span>
+                </span>
+                <span className={css.kt_body}>
+                    <span className={css.kt_head}>
+                        <span className={css.kt_label}>{t.label ?? event.label}</span>
+                        <span className={css.kt_brand}>
+                            <svg className={css.kt_mark} viewBox="-17 -17 34 34" aria-hidden="true">
+                                <path d={kit.mark} />
+                            </svg>
+                            {kit.brand}
+                        </span>
+                    </span>
+                    <span className={css.kt_message}>{message}</span>
+                </span>
+            </div>
+            <Countdown t={t} barRef={barRef} />
+        </div>
+    );
+};
+
+const NightfallToast = ({ t, message }) => {
+    const { barRef, close } = useDrainClose(t);
+    const event = eventOf(t.icon);
+    const accent = t.accent ?? event.accent;
+
+    return (
+        <div
+            className={`${css.nf} ${t.visible ? css.nf_enter : css.nf_exit}`}
+            style={{ "--toast-accent": readableAccent(accent) }}
+            onClick={close}
+            {...t.ariaProps}
+        >
+            <div key={t.seq ?? t.id} className={css.nf_swap}>
+                <span className={css.nf_icon}>
+                    <span className={css.nf_emoji}>{t.icon ?? "📣"}</span>
+                </span>
+                <span className={css.nf_body}>
+                    <span className={css.nf_head}>
+                        <span className={css.nf_label}>
+                            <span className={css.nf_petal} aria-hidden="true" />
+                            {t.label ?? event.label}
+                        </span>
+                        <span className={css.nf_brand}>
+                            <svg className={css.nf_mark} viewBox="-16 -16 32 32" aria-hidden="true">
+                                <path d="M6 -13 A13 13 0 1 0 13 6 A10 10 0 1 1 6 -13 Z" />
+                            </svg>
+                            Nightfall
+                        </span>
+                    </span>
+                    <span className={css.nf_message}>{message}</span>
+                </span>
+            </div>
+            <Countdown t={t} barRef={barRef} />
+        </div>
+    );
+};
+
 const EssToast = ({ t, message }) => {
     const { barRef, close } = useDrainClose(t);
     const event = eventOf(t.icon);
@@ -357,6 +546,11 @@ export function AppToast({ t }) {
 
     if (t.variant === "series" && t.hud === "ess") return <EssToast t={t} message={message} />;
     if (t.variant === "series" && t.hud === "cst") return <CstToast t={t} message={message} />;
+    if (t.variant === "series" && t.hud === "faceoff") return <FaceoffToast t={t} message={message} />;
+    if (t.variant === "series" && t.hud === "lotus") return <LotusToast t={t} message={message} />;
+    if (t.variant === "series" && t.hud === "nightfall") return <NightfallToast t={t} message={message} />;
+    if (t.variant === "series" && t.hud === "northlight") return <NorthlightToast t={t} message={message} />;
+    if (t.variant === "series" && KIT_TOASTS[t.hud]) return <KitToast t={t} message={message} />;
     if (t.variant === "series" && t.hud === "pgx") return <PgxToast t={t} message={message} />;
     if (t.variant === "series" && t.hud === "pbs") return <PbsToast t={t} message={message} />;
     if (t.variant === "series" && t.hud === "swc") return <SwcToast t={t} message={message} />;

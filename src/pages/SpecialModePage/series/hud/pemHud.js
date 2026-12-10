@@ -30,9 +30,9 @@ export const pemOvertimeName = (block) => BREAKDOWN_OT_NAMES[block] ?? `${block}
 export const isFreshPemSeries = (s) =>
     !!s.active &&
     !s.banner &&
-    (s.setNumber ?? 1) === 1 &&
+    (s.setNumber ?? 1) === (s.headStart ? 2 : 1) &&
     (s.roundWins ?? 0) + (s.roundLosses ?? 0) === 0 &&
-    (s.miniWins ?? 0) + (s.miniLosses ?? 0) === 0 &&
+    (s.miniWins ?? 0) + (s.miniLosses ?? 0) === (s.setEdge ? 1 : 0) &&
     s.lastMultiplierLeft == null;
 
 export const pemSetLabel = (set, total) => (set === total && total > 1 ? "Decider" : `Set ${set}`);
@@ -62,6 +62,7 @@ export const buildPemSetChips = (seriesState) => {
 };
 
 export const toPemChipResult = (finished) => ({
+    headStart: !!finished.headStart,
     leftScore: finished.leftScore,
     rightScore: finished.rightScore,
     extra: finished.penaltiesPlayed

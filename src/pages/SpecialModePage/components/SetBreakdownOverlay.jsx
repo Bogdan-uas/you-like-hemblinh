@@ -5,20 +5,28 @@ import { PickBonusBadges } from "../progress/HudPerks.jsx";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
 import { FaCheck, FaXmark, FaCircle, FaCircleHalfStroke } from "react-icons/fa6";
+import { flushSync } from "react-dom";
 import Lenis from "lenis";
+import { DeferredRound } from "./DeferredRound.jsx";
+import { createRoundGate, firstRoundsFor } from "../logic/roundGate.js";
 import { BreakdownDivider, BreakdownScoreRow, BreakdownModalScoreboard, MiniRoundTimeline } from "./BreakdownParts.jsx";
 import { BREAKDOWN_OT_NAMES, BREAKDOWN_OT_SHORT } from "../logic/breakdownStyles.js";
 import { PENALTY_DISPLAY_CIRCLES } from "../logic/gameConstants.js";
-import { buildExtendedRoundWinnerList, buildExtendedRoundDetails } from "../logic/series.js";
+import { buildExtendedRoundWinnerList, buildExtendedRoundDetails, getRoundEdge } from "../logic/series.js";
 import { ExtendedRoundsTrack } from "./ExtendedRounds.jsx";
 import { BREAKDOWN_HIDDEN_LS_KEY, BREAKDOWN_FULL_HEIGHT_LS_KEY } from "../logic/storageKeys.js";
 import { useSpecialModeSettings } from "../logic/settings.js";
 import { PemRoundRow, PemBoard } from "../series/hud/PemBreakdown.jsx";
-import { PbsRow, PbsBoard, PbsSets } from "../series/hud/PbsHud.jsx";
+import { PbsRow, PbsBoard, PbsSets, PbsErTrack } from "../series/hud/PbsHud.jsx";
 import { SwcRow, SwcBoard, SwcSets } from "../series/hud/SwcHud.jsx";
 import { EwcRow, EwcBoard, EwcSets } from "../series/hud/EwcHud.jsx";
 import { PgxRow, PgxBoard, PgxSets } from "../series/hud/PgxHud.jsx";
 import { CstRow, CstBoard, CstSets } from "../series/hud/CstHud.jsx";
+import { FaceoffRow, FaceoffBoard, FaceoffSets } from "../series/hud/FaceoffHud.jsx";
+import { LotusRow, LotusBoard, LotusSets, LotusErTrack } from "../series/hud/LotusHud.jsx";
+import { kitHudOf } from "../series/hud/kitHuds.js";
+import { NightfallRow, NightfallBoard, NightfallSets, NightfallErTrack } from "../series/hud/NightfallHud.jsx";
+import { NorthlightRow, NorthlightBoard, NorthlightSets, NorthlightErTrack } from "../series/hud/NorthlightHud.jsx";
 import { EssRow, EssBoard, EssSets } from "../series/hud/EssHud.jsx";
 import { PemErTrack } from "../series/hud/PemExtendedRounds.jsx";
 import { PemSetChips, PemDivider } from "../series/hud/PemParts.jsx";
@@ -27,7 +35,7 @@ import { SkylinePlate, SkylineFloorFrame } from "../series/hud/SkylinesHud.jsx";
 import skyCss from "../series/hud/Skylines.module.css";
 import { lockPageScroll } from "../../../components/PageScrollbar/scrollLock.js";
 
-const ROUND_BATCH = 3;
+const ROUNDS_DELAY_MS = 700;
 
 const rootFontSize = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
 
@@ -158,16 +166,18 @@ export const SetBreakdownOverlay = ({
     isPlayoffs = false,
     pointLabelText = "MATCH POINT!!!",
     hud = "official",
+    official = null,
     skyline = null,
     pickemBonuses = [],
 }) => {
-    const isBroadcast = hud === "pem" || hud === "gpl" || hud === "pbs" || hud === "pgx" || hud === "cst" || hud === "ess" || hud === "gcc" || hud === "swc" || hud === "ewc";
-    const hudTheme = hudCss[`theme_${hud}`] ?? "";
-    const ScoreRow = hud === "ess" ? EssRow : hud === "cst" ? CstRow : hud === "pgx" ? PgxRow : hud === "pbs" ? PbsRow : hud === "swc" ? SwcRow : hud === "ewc" ? EwcRow : isBroadcast ? PemRoundRow : BreakdownScoreRow;
-    const ModalBoard = hud === "ess" ? EssBoard : hud === "cst" ? CstBoard : hud === "pgx" ? PgxBoard : hud === "pbs" ? PbsBoard : hud === "swc" ? SwcBoard : hud === "ewc" ? EwcBoard : isBroadcast ? PemBoard : BreakdownModalScoreboard;
+    const isBroadcast = hud === "pem" || hud === "gpl" || hud === "pbs" || hud === "pgx" || hud === "cst" || hud === "ess" || hud === "gcc" || hud === "swc" || hud === "ewc" || hud === "faceoff" || hud === "lotus" || hud === "nightfall" || hud === "northlight" || !!kitHudOf(hud);
+    const kitHud = kitHudOf(hud);
+    const hudTheme = hudCss[`theme_${official === "pem" ? "pem_official" : hud}`] ?? "";
+    const ScoreRow = kitHud ? kitHud.Row : hud === "ess" ? EssRow : hud === "faceoff" ? FaceoffRow : hud === "lotus" ? LotusRow : hud === "nightfall" ? NightfallRow : hud === "northlight" ? NorthlightRow : hud === "cst" ? CstRow : hud === "pgx" ? PgxRow : hud === "pbs" ? PbsRow : hud === "swc" ? SwcRow : hud === "ewc" ? EwcRow : isBroadcast ? PemRoundRow : BreakdownScoreRow;
+    const ModalBoard = kitHud ? kitHud.Board : hud === "ess" ? EssBoard : hud === "faceoff" ? FaceoffBoard : hud === "lotus" ? LotusBoard : hud === "nightfall" ? NightfallBoard : hud === "northlight" ? NorthlightBoard : hud === "cst" ? CstBoard : hud === "pgx" ? PgxBoard : hud === "pbs" ? PbsBoard : hud === "swc" ? SwcBoard : hud === "ewc" ? EwcBoard : isBroadcast ? PemBoard : BreakdownModalScoreboard;
     const Divider = isBroadcast ? PemDivider : BreakdownDivider;
-    const ErTrack = isBroadcast ? PemErTrack : ExtendedRoundsTrack;
-    const BroadcastSets = hud === "ess" ? EssSets : hud === "cst" ? CstSets : hud === "pgx" ? PgxSets : hud === "pbs" ? PbsSets : hud === "swc" ? SwcSets : hud === "ewc" ? EwcSets : PemSetChips;
+    const ErTrack = kitHud ? kitHud.ErTrack : hud === "pbs" ? PbsErTrack : hud === "nightfall" ? NightfallErTrack : hud === "northlight" ? NorthlightErTrack : hud === "lotus" ? LotusErTrack : isBroadcast ? PemErTrack : ExtendedRoundsTrack;
+    const BroadcastSets = kitHud ? kitHud.Sets : hud === "ess" ? EssSets : hud === "faceoff" ? FaceoffSets : hud === "lotus" ? LotusSets : hud === "nightfall" ? NightfallSets : hud === "northlight" ? NorthlightSets : hud === "cst" ? CstSets : hud === "pgx" ? PgxSets : hud === "pbs" ? PbsSets : hud === "swc" ? SwcSets : hud === "ewc" ? EwcSets : PemSetChips;
     const isBo1 = bestOf === 1;
     const isSkylines = hud === "skylines" && !!skyline;
     const skylineRow = (lit, row) =>
@@ -316,6 +326,7 @@ export const SetBreakdownOverlay = ({
         const extDetails = hasExtended ? buildExtendedRoundDetails(extendedRounds, log) : null;
 
         return {
+            edge: getRoundEdge(log[0]),
             extDetails,
             firstHalf,
             secondHalf,
@@ -335,22 +346,15 @@ export const SetBreakdownOverlay = ({
     const totalRounds = plan
         ? plan.firstHalf.length + plan.secondHalf.length + plan.overtimes.reduce((sum, ot) => sum + ot.rounds.length, 0)
         : 0;
-    const [renderCount, setRenderCount] = useState(ROUND_BATCH);
-    const [chunking, setChunking] = useState(true);
-    const shownIndexRef = useRef(index);
+    const gate = useMemo(() => createRoundGate(firstRoundsFor(readStoredFullModalHeight()), index), [index]);
 
     useEffect(() => {
-        if (shownIndexRef.current === index) return;
-        shownIndexRef.current = index;
-        setChunking(false);
-        setRenderCount(ROUND_BATCH);
-    }, [index]);
-
-    useEffect(() => {
-        if (!chunking || renderCount >= totalRounds) return;
-        const id = requestAnimationFrame(() => setRenderCount((count) => count + ROUND_BATCH));
-        return () => cancelAnimationFrame(id);
-    }, [chunking, renderCount, totalRounds]);
+        const timer = setTimeout(() => gate.start(totalRounds + 2), ROUNDS_DELAY_MS);
+        return () => {
+            clearTimeout(timer);
+            gate.stop();
+        };
+    }, [gate, totalRounds]);
 
     const setsWonByLeft = useMemo(
         () =>
@@ -449,6 +453,8 @@ export const SetBreakdownOverlay = ({
 
     const scrollToSection = (id) => {
         const container = scrollRef.current;
+        flushSync(() => gate.finish());
+        lenisRef.current?.resize();
         const node = sectionRefs.current[id];
         if (!container || !node) return;
         lenisRef.current?.scrollTo(
@@ -498,6 +504,7 @@ export const SetBreakdownOverlay = ({
 
     if (!entry || !plan) return null;
 
+    const edgeProps = kitHud && plan.edge ? { edge: plan.edge } : {};
     const won = !!entry.won;
     const isTieSet = !!entry.tie;
     const tieDecided = !!plan.tieDecidedBy;
@@ -508,9 +515,10 @@ export const SetBreakdownOverlay = ({
 
     const isFinalSet = index === (sets?.length ?? 0) - 1;
 
-    const roundsPlayed = (entry.wins ?? 0) + (entry.losses ?? 0);
-    const roundsLabel =
-        roundsPlayed % 10 === 1 && roundsPlayed % 100 !== 11
+    const roundsPlayed = entry.headStart ? "UF" : (entry.wins ?? 0) + (entry.losses ?? 0);
+    const roundsLabel = entry.headStart
+        ? "Advantage"
+        : roundsPlayed % 10 === 1 && roundsPlayed % 100 !== 11
             ? "Round"
             : "Rounds";
 
@@ -544,8 +552,6 @@ export const SetBreakdownOverlay = ({
     };
 
     const renderRound = (round, key, ordinal) => {
-        if (ordinal >= renderCount) return null;
-
         const isDecisive =
             !tieDecided &&
             plan.lastLogged &&
@@ -584,8 +590,10 @@ export const SetBreakdownOverlay = ({
             : { leftOpacity: 1, rightOpacity: 1 };
 
         return (
-            <div key={key} data-round-key={round.key} className={css.breakdown_round} style={isBroadcast ? { maxWidth: hud === "pbs" ? "620px" : hud === "swc" ? "780px" : hud === "ewc" ? "800px" : hud === "cst" ? "900px" : hud === "ess" ? "740px" : "812px", padding: "14px 0" } : undefined}>
+            <DeferredRound key={key} gate={gate} order={ordinal}>
+            <div data-round-key={round.key} className={css.breakdown_round} style={isBroadcast ? { maxWidth: kitHud ? kitHud.rowWidth : hud === "pbs" ? "620px" : hud === "swc" ? "780px" : hud === "ewc" ? "800px" : hud === "cst" ? "900px" : hud === "faceoff" ? "930px" : hud === "lotus" || hud === "nightfall" || hud === "northlight" ? "940px" : hud === "ess" ? "740px" : "812px", padding: "14px 0" } : undefined}>
                 {skylineRow(isDecisive, <ScoreRow
+                    official={official}
                     leftTeam={leftTeam}
                     rightTeam={rightTeam}
                     leftScore={round.scoreLeft}
@@ -626,11 +634,13 @@ export const SetBreakdownOverlay = ({
                             ? isTieSet ? { tie: true } : { team: won ? leftTeam : rightTeam }
                             : null
                     }
+                    {...edgeProps}
                     {...opacities}
                 />)}
 
-                <MiniRoundTimeline minis={round.minis} leftTeam={leftTeam} rightTeam={rightTeam} />
+                <MiniRoundTimeline minis={round.minis} leftTeam={leftTeam} rightTeam={rightTeam} edge={getRoundEdge(round)} hud={hud} />
             </div>
+            </DeferredRound>
         );
     };
 
@@ -649,7 +659,7 @@ export const SetBreakdownOverlay = ({
         }
         return {
             set: i + 1,
-            result: { leftScore: s.wins, rightScore: s.losses, extra },
+            result: { leftScore: s.wins, rightScore: s.losses, extra, headStart: !!s.headStart },
             winnerColor: s.tie ? null : s.won ? leftTeam?.color : rightTeam?.color,
             winnerSide: s.tie ? null : s.won ? "left" : "right",
         };
@@ -660,7 +670,6 @@ export const SetBreakdownOverlay = ({
     const handleSetSwitched = () => {
         lenisRef.current?.scrollTo(0, { immediate: true, force: true });
         if (scrollRef.current) scrollRef.current.scrollTop = 0;
-        setChunking(true);
         requestAnimationFrame(() => updateActiveSection());
     };
 
@@ -680,7 +689,7 @@ export const SetBreakdownOverlay = ({
     const shownTotal = totalPickemPoints + bonusPoints;
     const totalTitle = [
         !won && totalPickemPoints > 0 ? "Your pick took some sets, but not the series" : null,
-        bonusPoints > 0 ? `Includes +${bonusPoints} from your level benefits` : null,
+        bonusPoints > 0 ? `Includes +${bonusPoints} from your skills` : null,
     ].filter(Boolean).join(". ") || undefined;
 
     const totalPill = isClinchingSet && (!isBo1 || bonusPoints > 0) ? (
@@ -768,6 +777,42 @@ export const SetBreakdownOverlay = ({
                             transition={{ duration: 0.32, ease: "easeInOut" }}
                             style={{ transition: "none" }}
                         >
+                            {entry.headStart ? (
+                                <div>
+                                    <Divider to={entry.headStartLabel ?? "Advantage"} first />
+                                    <p
+                                        className={css.info_text}
+                                        style={{ fontSize: "15px", color: "#555", fontWeight: 600, margin: "18px auto 0", maxWidth: "620px" }}
+                                    >
+                                        <span style={{ color: (won ? leftTeam : rightTeam)?.color, fontWeight: 900 }}>
+                                            Team {(won ? leftTeam : rightTeam)?.name}
+                                        </span>
+                                        {" "}won the Upper Final, so this set was counted for them automatically, before the first round of the Grand Final.
+                                    </p>
+                                    <div style={{ marginTop: "34px", display: "flex", justifyContent: "center", transition: "none" }}>
+                                        <ModalBoard
+                                            official={official}
+                                            leftTeam={leftTeam}
+                                            rightTeam={rightTeam}
+                                            leftScore={entry.wins}
+                                            rightScore={entry.losses}
+                                            isPlayoffs={isPlayoffs}
+                                            centerMinWidth={170}
+                                            animated={false}
+                                            setLinesTotal={setLinesTotal}
+                                            leftSets={leftSetsAfter}
+                                            rightSets={rightSetsAfter}
+                                            leftGlow={won}
+                                            rightGlow={!won}
+                                            roundsPlayed="UF"
+                                            roundsLabel="Advantage"
+                                            roundsLine="Advantage"
+                                            {...decisiveOpacities(won)}
+                                        />
+                                    </div>
+                                </div>
+                            ) : null}
+
                             {plan.firstHalf.length > 0 && (
                                 <div ref={(node) => { sectionRefs.current.firstHalf = node; }}>
                                     <Divider to="First Half" first />
@@ -775,11 +820,13 @@ export const SetBreakdownOverlay = ({
                                 </div>
                             )}
 
-                            {plan.secondHalf.length > 0 && plan.firstHalf.length < renderCount && (
+                            {plan.secondHalf.length > 0 && (
+                                <DeferredRound gate={gate} order={plan.firstHalf.length}>
                                 <div ref={(node) => { sectionRefs.current.secondHalf = node; }}>
                                     <Divider from="First Half" to="Second Half" />
                                     {plan.secondHalf.map((round, i) => renderRound(round, `s${index}-sh-${i}`, plan.firstHalf.length + i))}
                                 </div>
+                                </DeferredRound>
                             )}
 
                             {plan.overtimes.map(({ block, rounds }, i) => {
@@ -792,20 +839,21 @@ export const SetBreakdownOverlay = ({
                                 const label = BREAKDOWN_OT_NAMES[block] ?? `${block}x Overtime`;
                                 const offset = plan.firstHalf.length + plan.secondHalf.length
                                     + plan.overtimes.slice(0, i).reduce((sum, ot) => sum + ot.rounds.length, 0);
-                                if (offset >= renderCount) return null;
 
                                 return (
+                                    <DeferredRound key={`ot-${block}`} gate={gate} order={offset}>
                                     <div
-                                        key={`ot-${block}`}
                                         ref={(node) => { sectionRefs.current[`ot${block}`] = node; }}
                                     >
                                         <Divider from={previousLabel} to={label} section="overtime" level={block} />
                                         {rounds.map((round, j) => renderRound(round, `s${index}-ot-${block}-${j}`, offset + j))}
                                     </div>
+                                    </DeferredRound>
                                 );
                             })}
 
-                            {plan.hasExtended && plan.extDetails && renderCount >= totalRounds && (
+                            {plan.hasExtended && plan.extDetails && (
+                                <DeferredRound gate={gate} order={totalRounds}>
                                 <div ref={(node) => { sectionRefs.current.extended = node; }}>
                                     <Divider
                                         from={
@@ -875,6 +923,7 @@ export const SetBreakdownOverlay = ({
 
                                                     <div style={{ marginTop: "34px", transition: "none" }}>
                                                     <ModalBoard
+                        official={official}
                                                         leftTeam={leftTeam}
                                                         rightTeam={rightTeam}
                                                         leftScore={left}
@@ -892,6 +941,7 @@ export const SetBreakdownOverlay = ({
                                                                 ? { team: won ? leftTeam : rightTeam }
                                                                 : null
                                                         }
+                                                        {...edgeProps}
                                                         {...(extDecisive
                                                             ? decisiveOpacities(!!won)
                                                             : { leftOpacity: 1, rightOpacity: 1 })}
@@ -902,9 +952,11 @@ export const SetBreakdownOverlay = ({
                                         );
                                     })()}
                                 </div>
+                                </DeferredRound>
                             )}
 
-                            {plan.penalties && renderCount >= totalRounds && (
+                            {plan.penalties && (
+                                <DeferredRound gate={gate} order={totalRounds + 1}>
                                 <div ref={(node) => { sectionRefs.current.penalties = node; }}>
                                     <Divider
                                         from="Extended Rounds"
@@ -920,6 +972,7 @@ export const SetBreakdownOverlay = ({
                                         return (
                                             <div style={{ marginTop: "14px" }}>
                                                 <ScoreRow
+                    official={official}
                                                     leftTeam={leftTeam}
                                                     rightTeam={rightTeam}
                                                     leftScore={leftScore}
@@ -942,6 +995,7 @@ export const SetBreakdownOverlay = ({
                                         );
                                     })()}
                                 </div>
+                                </DeferredRound>
                             )}
                         </motion.div>
                     </AnimatePresence>
@@ -1010,6 +1064,7 @@ export const SetBreakdownOverlay = ({
                 {!isBo1 && isBroadcast && (
                     <div style={{ marginTop: isModalHidden ? 0 : "12px", transition: "none" }}>
                         <BroadcastSets
+                            official={official}
                             chips={setChips.map((chip) => ({
                                 set: chip.set,
                                 label: chip.set === bestOf ? "DEC" : `S${chip.set}`,
@@ -1038,6 +1093,7 @@ export const SetBreakdownOverlay = ({
                 <div className={`${css.breakdown_modal_board} ${isSkylines ? skyCss.host : ""}`} style={{ marginTop: (isModalHidden ? 26 : 34) + (isSkylines ? 14 : 0) }}>
                     {isSkylines ? <SkylineFloorFrame seriesState={skyline} className={skyCss.frame_dmb} /> : null}
                     <ModalBoard
+                        official={official}
                         leftTeam={leftTeam}
                         rightTeam={rightTeam}
                         leftScore={entry.wins}
@@ -1050,6 +1106,8 @@ export const SetBreakdownOverlay = ({
                         rightGlow={!won && !isTieSet}
                         roundsPlayed={roundsPlayed}
                         roundsLabel={roundsLabel}
+                        roundsLine={entry.headStart ? "Advantage" : null}
+                        {...edgeProps}
                         {...(isTieSet ? { leftOpacity: 1, rightOpacity: 1 } : decisiveOpacities(!!won))}
                     />
                 </div>

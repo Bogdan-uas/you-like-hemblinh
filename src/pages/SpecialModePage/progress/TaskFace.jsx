@@ -1,5 +1,7 @@
 import { FaCheck } from "react-icons/fa6";
 import css from "./Progress.module.css";
+import { SealLook } from "./Cosmetics.jsx";
+import { useWorn } from "./cosmeticLooks.js";
 import { TASK_LOOKS, formatXp } from "./progressUi.js";
 
 const DIFF_COLORS = {
@@ -17,6 +19,13 @@ const formatDoneDate = (iso) => {
 };
 
 export function TaskSeal() {
+    const seal = useWorn().seal;
+    if (seal)
+        return (
+            <span className={css.task_seal} data-task-seal aria-hidden="true">
+                <SealLook kind={seal} />
+            </span>
+        );
     return (
         <span className={css.task_seal} data-task-seal aria-hidden="true">
             <span className={css.task_seal_burst} />

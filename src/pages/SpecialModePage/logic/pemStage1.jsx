@@ -76,8 +76,12 @@ const buildPemStage1GroupBracket = (group, teams4) => {
     return bracket;
 };
 
+const STAGE1_GROUP_KEYS = ["A", "B", "C", "D"];
+
+export const pemStage1GroupsOf = (stage1) => (stage1?.D ? STAGE1_GROUP_KEYS : PEM_MAIN_GROUPS);
+
 export const buildPemStage1 = (groups) =>
-    Object.fromEntries(PEM_MAIN_GROUPS.map((group) => [group, buildPemStage1GroupBracket(group, groups[group] || [])]));
+    Object.fromEntries(STAGE1_GROUP_KEYS.filter((group) => groups[group]).map((group) => [group, buildPemStage1GroupBracket(group, groups[group] || [])]));
 
 export const canOpenPemStage1Match = (bracket, stage, idx) => canOpenBracketMatch(PEM_STAGE1_STAGE_ORDER, bracket, stage, idx);
 
@@ -89,10 +93,10 @@ export const advancePemStage1Bracket = (bracket, stage, idx, winner, loser) =>
     advanceBracket(PEM_STAGE1_ROUTES, bracket, stage, idx, winner, loser);
 
 export const isPemStage1Finished = (stage1) =>
-    !!stage1 && PEM_MAIN_GROUPS.every((group) => isBracketFinished(PEM_STAGE1_STAGE_ORDER, stage1[group]));
+    !!stage1 && pemStage1GroupsOf(stage1).every((group) => isBracketFinished(PEM_STAGE1_STAGE_ORDER, stage1[group]));
 
 export const getPemStage1Matches = (stage1) =>
-    PEM_MAIN_GROUPS.flatMap((group) =>
+    pemStage1GroupsOf(stage1).flatMap((group) =>
         PEM_STAGE1_STAGE_ORDER.flatMap((stage) => stage1?.[group]?.[stage] || [])
     );
 
@@ -111,6 +115,19 @@ export const PEM_STAGE1_PICKEM_ROUNDS = [
     key: `ps1_${round.stage}`,
     total: PEM_STAGE1_STAGE_SIZES[round.stage] * PEM_MAIN_GROUPS.length,
 }));
+
+export const NIGHTFALL_GROUP_PICKEM_ROUNDS = [
+    { stage: "uo", label: "Opening Matches of the Group Stage" },
+    { stage: "lr1", label: "Elimination Matches of the Group Stage" },
+    { stage: "uf", label: "Winners' Matches of the Group Stage" },
+    { stage: "lr2", label: "Decider Matches of the Group Stage" },
+].map((round) => ({
+    ...round,
+    key: `ps1_${round.stage}`,
+    total: PEM_STAGE1_STAGE_SIZES[round.stage] * STAGE1_GROUP_KEYS.length,
+}));
+
+export const pemStage1PickemRoundsOf = (stage1) => (stage1?.D ? NIGHTFALL_GROUP_PICKEM_ROUNDS : PEM_STAGE1_PICKEM_ROUNDS);
 
 const PEM_STAGE1_ELIMINATED_TEXT = "flies out of this tournament";
 

@@ -1,0 +1,39 @@
+import { useMemo } from "react";
+import css from "./Progress.module.css";
+import cos from "./Cosmetics.module.css";
+import { useProgress } from "./progressStore.js";
+import { wornOf } from "./skillTree.js";
+
+export const useWorn = () => {
+    const { progress } = useProgress();
+    return useMemo(() => wornOf(progress), [progress]);
+};
+
+export const chipClassOf = (kind) => (kind ? `${css.chip_cos} ${css[`chip_${kind}`] ?? ""}` : "");
+
+export const trailClassesOf = (kind) => {
+    const pick = (name) => `${css[name]} ${kind ? cos[`${name}_${kind}`] ?? "" : ""}`;
+    return { soul: pick("soul"), wisp: pick("soul_wisp"), impact: pick("soul_impact"), spark: pick("soul_spark"), label: pick("soul_label") };
+};
+
+export const calendarClassOf = (kind) => (kind ? `${css.cal_cos} ${css[`cal_${kind}`] ?? ""}` : "");
+
+export const levelUpTitleClassOf = (kind) => (kind ? cos[`lu_title_${kind}`] ?? "" : "");
+
+export const levelUpTextClassOf = (kind) => (kind === "comic" || kind === "ink" ? cos.lu_text_dark : "");
+
+const themed = (prefix) => (kind) => (kind ? `${css[prefix]} ${css[`${prefix}_${kind}`] ?? ""}` : "");
+
+export const widgetClassOf = themed("wg");
+export const achPopClassOf = themed("ap");
+export const taskPopClassOf = themed("tp");
+export const summaryClassOf = themed("sm");
+export const backdropClassOf = themed("bd");
+export const tabsClassOf = themed("tb");
+export const badgeClassOf = themed("bg");
+
+export const emblemTint = (fx) => {
+    if (!fx || fx.strength < 2) return undefined;
+    const c = fx.palette.colors;
+    return { "--em-a": c[1], "--em-b": c[Math.max(1, c.length - 2)], "--em-c": c[0], "--em-glow": fx.glow };
+};

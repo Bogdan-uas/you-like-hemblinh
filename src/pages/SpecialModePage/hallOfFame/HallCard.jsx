@@ -1,4 +1,4 @@
-import { FaCheck, FaXmark } from "react-icons/fa6";
+import { FaArrowTrendUp, FaCheck, FaLock, FaXmark } from "react-icons/fa6";
 import { NeededPerkTag } from "../progress/HudPerks.jsx";
 import { HostBadge } from "../worldMap/HostCity.jsx";
 import { TournamentTierBadge } from "../components/TournamentTypeInfo.jsx";
@@ -9,15 +9,15 @@ import css from "./HallCard.module.css";
 
 const lengthTier = (name) => ((name ?? "").length > 9 ? "long" : (name ?? "").length > 6 ? "mid" : "short");
 
-const PLACE_MARK = { 2: <PlaceMedal place={2} size={26} />, 3: <PlaceMedal place={3} size={26} />, 4: <PlaceMedal place={4} size={26} /> };
+const placeMarkOf = (place, medal) => (place >= 2 && place <= 4 ? <PlaceMedal place={place} size={26} variant={medal} /> : null);
 
-const PlaceRow = ({ place, label, team }) => (
+const PlaceRow = ({ place, label, team, mark = null, medal = null }) => (
     <span className={css.place} data-place={place} style={{ "--team": team?.color ?? "#8a8d99" }}>
-        <span className={css.place_mark}>{PLACE_MARK[place] ?? place}</span>
+        <span className={css.place_mark} data-text={mark ? "" : undefined}>{mark ?? placeMarkOf(place, medal) ?? place}</span>
         <span className={css.place_circle} style={{ background: teamFill(team) }} />
         <span className={css.place_text}>
             <span className={css.place_name} data-len={lengthTier(team?.name)}>Team {team?.name ?? "—"}</span>
-            <span className={css.place_label} style={{ textShadow: glowOf(team?.color) }}>
+            <span className={css.place_label} data-len={typeof label === "string" && label.length > 10 ? "long" : undefined} style={{ textShadow: glowOf(team?.color) }}>
                 {label}
             </span>
         </span>
@@ -37,7 +37,9 @@ const TeamGrid = ({ teams, size }) => (
     </span>
 );
 
-export function HallCard({ item, accent, tier, tierText, title, numberText, trophy, host, hostTitle, champion, places = [], qualified = null, badge = null, onOpen, dimmed = false, chosen = false }) {
+const PREVIEW_ICON = { invited: <FaLock aria-hidden="true" />, predicted: <FaArrowTrendUp aria-hidden="true" /> };
+
+export function HallCard({ item, accent, tier, tierText, title, numberText, trophy, host, hostTitle, champion, places = [], medal = null, qualified = null, badge = null, onOpen, dimmed = false, chosen = false, preview = null }) {
     const won = !!item.pickemWon;
     const needed = Number(item.neededPickemPoints) || 0;
     const achieved = Number(item.achievedPickemPoints) || 0;
@@ -51,7 +53,8 @@ export function HallCard({ item, accent, tier, tierText, title, numberText, trop
             type="button"
             className={css.card}
             data-hall-id={item.id}
-            data-won={won}
+            data-won={preview ? undefined : won}
+            data-preview={preview?.status}
             data-official={official || undefined}
             data-anniversary={theme ? "" : undefined}
             data-dimmed={dimmed || undefined}
@@ -73,10 +76,10 @@ export function HallCard({ item, accent, tier, tierText, title, numberText, trop
                         <TournamentTierBadge tier={tier} size={15} />
                         {tierText}
                     </span>
-                    {date ? <span className={css.date} data-morph-key="date">{date}</span> : null}
+                    {preview ? <span className={css.date} data-morph-key="date">{preview.kicker}</span> : date ? <span className={css.date} data-morph-key="date">{date}</span> : null}
                 </span>
                 <span className={css.head_body}>
-                    <span className={css.title} data-morph-key="title" data-long={`${title} ${numberText}`.length > 30}>
+                    <span className={css.title} data-morph-key="title" data-long={`${title} ${numberText}`.length > 30} data-wide={`${title} ${numberText}`.length > 20}>
                         {title}
                         {numberText ? (
                             <>
@@ -92,6 +95,17 @@ export function HallCard({ item, accent, tier, tierText, title, numberText, trop
                 {host ? <HostBadge host={host} title={hostTitle} variant="dark" className={css.host} morphKey="host" /> : <span className={css.host_space} />}
             </span>
 
+            {preview ? (
+                <span className={css.pickem} data-status={preview.status} data-morph="bar">
+                    <span className={css.pickem_icon} data-morph-key="pickem-icon">
+                        {preview.status === "live" ? <span className={css.live_dot} /> : PREVIEW_ICON[preview.status]}
+                    </span>
+                    <span className={css.pickem_text}>
+                        <b className={css.pickem_title} data-morph-key="pickem-title">{preview.title}</b>
+                        <span data-morph-fade="">{preview.note}</span>
+                    </span>
+                </span>
+            ) : (
             <span className={css.pickem} data-won={won} data-morph="bar">
                 <span className={css.pickem_icon} data-morph-key="pickem-icon">{won ? <FaCheck aria-hidden="true" /> : <FaXmark aria-hidden="true" />}</span>
                 <span className={css.pickem_text}>
@@ -106,6 +120,16 @@ export function HallCard({ item, accent, tier, tierText, title, numberText, trop
                 </span>
                 <span className={css.pickem_diff} data-morph-key="pickem-diff">{diff > 0 ? `+${diff}` : diff}</span>
             </span>
+            )}
+
+            {preview?.places?.length ? (
+                <span className={css.places} data-morph-fade="">
+                    <span className={css.section_label}>{preview.placesTitle}</span>
+                    {preview.places.map((entry) => (
+                        <PlaceRow key={entry.team.id} {...entry} />
+                    ))}
+                </span>
+            ) : null}
 
             {champion ? (
                 <span className={css.champion} data-morph-fade="" data-minor={tier === "tier2" || tier === "tier15" || undefined} data-badge={badge ? "" : undefined} style={{ "--team": champion.color }}>
@@ -135,7 +159,7 @@ export function HallCard({ item, accent, tier, tierText, title, numberText, trop
             {places.length ? (
                 <span className={css.places} data-morph-fade="">
                     {places.map((entry) => (
-                        <PlaceRow key={entry.place} {...entry} />
+                        <PlaceRow key={entry.place} {...entry} medal={medal} />
                     ))}
                 </span>
             ) : null}

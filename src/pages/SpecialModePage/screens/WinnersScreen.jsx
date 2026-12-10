@@ -2,11 +2,16 @@ import css from "../SpecialModePage.module.css";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ReactFitty } from "react-fitty";
-import { PemSeriesTrophy, GplTrophy, PbsTrophy, PgxTrophy, EssTrophy, SwcTrophy, EwcTrophy, OfficialTrophy, PlaceMedal } from "../components/Trophies.jsx";
+import { PemSeriesTrophy, OpsEventTrophy, GplTrophy, PbsTrophy, PgxTrophy, EssTrophy, SwcTrophy, EwcTrophy, OfficialEditionTrophy, OfficialHostTrophy, PlaceMedal, PremierSeasonTrophy, PremierWorldTrophy } from "../components/Trophies.jsx";
 import { TournamentNumberText } from "../components/TournamentNumberText.jsx";
 import { PodiumEffect, ConfettiRain } from "../components/PodiumEffects.jsx";
 import { useSpecialModeSettings } from "../logic/settings.js";
-import { PODIUM_QUOTES, WINNERS_TIMELINE, GPL_PODIUM_TROPHY_SIZE, GPL_PODIUM_TROPHY_STYLE, PBS_PODIUM_TROPHY_SIZE, PBS_PODIUM_TROPHY_STYLE, PGX_PODIUM_TROPHY_SIZE, PGX_PODIUM_TROPHY_STYLE, ESS_PODIUM_TROPHY_SIZE, ESS_PODIUM_TROPHY_STYLE, SWC_PODIUM_TROPHY_SIZE, SWC_PODIUM_TROPHY_STYLE, EWC_PODIUM_TROPHY_SIZE, EWC_PODIUM_TROPHY_STYLE, OFFICIAL_PODIUM_TROPHY_SIZE, OFFICIAL_PODIUM_TROPHY_STYLE } from "../logic/winnersAndPickem.js";
+import { PEM_BIG_TYPE_ID } from "../logic/tournamentTypes.jsx";
+import { officialHostOf } from "../logic/officialHosts.js";
+import { isPemTwinType } from "../logic/pemConfig.js";
+import { isOpsEvent, opsEventOf } from "../logic/eventKinds.js";
+import { medalVariantOf } from "../logic/placeMedals.js";
+import { PODIUM_QUOTES, WINNERS_TIMELINE, EWC_PODIUM_TROPHY_SIZE, EWC_PODIUM_TROPHY_STYLE, OFFICIAL_HOST_PODIUM_TROPHY_SIZE, EPIC_PODIUM_TROPHY_SIZE, EPIC_PODIUM_TROPHY_STYLE, SLIM_PODIUM_TROPHY_STYLE, WIDE_PODIUM_TROPHY_SIZE, WIDE_PODIUM_TROPHY_STYLE, officialHostPodiumStyle } from "../logic/winnersAndPickem.js";
 
 const RISE_EASE = [0.16, 1, 0.3, 1];
 const POP_SPRING = { type: "spring", stiffness: 260, damping: 15 };
@@ -17,7 +22,7 @@ const PLACES = [
         riseFrom: 900,
         logo: css.runnerUpLogo,
         medal: css.runnerUpMedal,
-        medalIcon: <PlaceMedal place={2} />,
+        medalPlace: 2,
         podium: css.secondPodium,
         name: css.runnerUpName,
         label: css.runnerUpLabel,
@@ -31,7 +36,7 @@ const PLACES = [
         riseFrom: 1100,
         logo: css.winnerLogo,
         medal: css.winnerMedal,
-        medalIcon: <PlaceMedal place={1} />,
+        medalPlace: 1,
         podium: css.firstPodium,
         name: css.firstPlaceName,
         label: css.firstPlaceLabel,
@@ -45,7 +50,7 @@ const PLACES = [
         riseFrom: 700,
         logo: css.placeLogoThird,
         medal: css.thirdPlaceMedal,
-        medalIcon: <PlaceMedal place={3} />,
+        medalPlace: 3,
         podium: css.thirdPodium,
         name: css.thirdPlaceName,
         label: css.thirdPlaceLabel,
@@ -59,7 +64,7 @@ const PLACES = [
         riseFrom: 600,
         logo: css.placeLogoFourth,
         medal: css.fourthPlaceMedal,
-        medalIcon: <PlaceMedal place={4} />,
+        medalPlace: 4,
         podium: css.fourthPodium,
         name: css.fourthPlaceName,
         label: css.fourthPlaceLabel,
@@ -80,7 +85,7 @@ export function WinnersScreen({ winners, labels, actions }) {
         showPodium,
         showProceed,
     } = winners;
-    const { cstLabel, eclLabel, pemLabel, gccLabel, pbsLabel, skylinesLabel, pgxImLabel, pgxGmLabel, essLabel, swcLabel, ewcLabel, tournamentLabel, pemType } = labels;
+    const { cstLabel, eclLabel, pemLabel, gccLabel, pbsLabel, skylinesLabel, pgxImLabel, pgxGmLabel, essLabel, swcLabel, ewcLabel, premierLabel, tournamentLabel, pemType } = labels;
     const { handleProceed } = actions;
     const reduceMotion = useReducedMotion();
 
@@ -95,33 +100,55 @@ export function WinnersScreen({ winners, labels, actions }) {
     const isEssResults = tournamentResults.kind === "ess";
     const isSwcResults = tournamentResults.kind === "swc";
     const isEwcResults = tournamentResults.kind === "ewc";
+    const isOpsResults = isOpsEvent(tournamentResults.kind) && !!opsEventOf(tournamentResults.kind)?.main;
+    const isPremierResults = tournamentResults.kind === "pmsFinal" || tournamentResults.kind === "pmWorld" || isOpsResults;
     const isPgxQualifiedWinner = tournamentResults.kind === "pgxIm";
     const isPemResults = tournamentResults.kind === "pem";
     const isGplResults = tournamentResults.kind === "gpl";
     const isPbsResults = tournamentResults.kind === "pbs";
-    const isOfficialResults = !isPemResults && !isGplResults && !isPbsResults && !isPgxResults && !isEssResults && !isSwcResults && !isEwcResults;
-    const animated = !hasPlayedWinnerAnimation;
-    const { podiumEffects } = useSpecialModeSettings();
+    const isOfficialResults = !isPemResults && !isGplResults && !isPbsResults && !isPgxResults && !isEssResults && !isSwcResults && !isEwcResults && !isPremierResults;
+    const officialEdition = isOfficialResults ? officialHostOf(tournamentResults.tournament?.number ?? tournamentNumber) : null;
+    const hostEdition = officialEdition && !officialEdition.creator ? officialEdition.host : null;
+    const { podiumEffects, skipPodiumReveal } = useSpecialModeSettings();
+    const animated = !hasPlayedWinnerAnimation && !skipPodiumReveal;
     const effects = animated && !reduceMotion && podiumEffects;
-    const finalLabel = tournamentResults.kind === "cst" ? cstLabel : tournamentResults.kind === "ecl" ? eclLabel : tournamentResults.kind === "gcc" ? gccLabel : tournamentResults.kind === "skylines" ? skylinesLabel : tournamentResults.kind === "pgxIm" ? pgxImLabel : isPgxResults ? pgxGmLabel : isEssResults ? essLabel : isSwcResults ? swcLabel : isEwcResults ? ewcLabel : isPemResults ? pemLabel : isPbsResults ? pbsLabel : tournamentLabel;
+    const finalLabel = tournamentResults.kind === "cst" ? cstLabel : tournamentResults.kind === "ecl" ? eclLabel : tournamentResults.kind === "gcc" ? gccLabel : tournamentResults.kind === "skylines" ? skylinesLabel : tournamentResults.kind === "pgxIm" ? pgxImLabel : isPgxResults ? pgxGmLabel : isEssResults ? essLabel : isSwcResults ? swcLabel : isEwcResults ? ewcLabel : isPremierResults ? premierLabel : isPemResults ? pemLabel : isPbsResults ? pbsLabel : tournamentLabel;
     const headlineKey = hasPlayedWinnerAnimation ? "top-4" : winnersText;
+    const resultsKind = tournamentResults.kind ?? null;
+    const medalVariant = isTier2Results
+        ? null
+        : medalVariantOf({
+              event: resultsKind === "pem" ? "main" : resultsKind === "pgx" ? "pgxGm" : resultsKind,
+              type: resultsKind === "pem" ? pemType : tournamentResults.tournament?.type,
+              number: tournamentResults.tournament?.number ?? tournamentNumber,
+          });
 
     const renderTrophy = () => (
         isPemResults
-            ? <PemSeriesTrophy type={pemType} style={{ marginLeft: "6px", marginTop: "-52px" }} />
+            ? isPemTwinType(pemType)
+                ? <PemSeriesTrophy type={pemType} size={EPIC_PODIUM_TROPHY_SIZE} style={EPIC_PODIUM_TROPHY_STYLE} />
+                : <PemSeriesTrophy type={pemType} size={pemType === PEM_BIG_TYPE_ID ? EPIC_PODIUM_TROPHY_SIZE : WIDE_PODIUM_TROPHY_SIZE} style={pemType === PEM_BIG_TYPE_ID ? SLIM_PODIUM_TROPHY_STYLE : WIDE_PODIUM_TROPHY_STYLE} />
             : isGplResults
-                ? <GplTrophy size={GPL_PODIUM_TROPHY_SIZE} style={GPL_PODIUM_TROPHY_STYLE} />
+                ? <GplTrophy size={EPIC_PODIUM_TROPHY_SIZE} style={SLIM_PODIUM_TROPHY_STYLE} />
                 : isPbsResults
-                    ? <PbsTrophy size={PBS_PODIUM_TROPHY_SIZE} style={PBS_PODIUM_TROPHY_STYLE} />
+                    ? <PbsTrophy size={EPIC_PODIUM_TROPHY_SIZE} style={EPIC_PODIUM_TROPHY_STYLE} />
                     : isPgxResults
-                    ? <PgxTrophy size={PGX_PODIUM_TROPHY_SIZE} style={PGX_PODIUM_TROPHY_STYLE} />
+                    ? <PgxTrophy size={EPIC_PODIUM_TROPHY_SIZE} style={EPIC_PODIUM_TROPHY_STYLE} />
                     : isEssResults
-                    ? <EssTrophy size={ESS_PODIUM_TROPHY_SIZE} style={ESS_PODIUM_TROPHY_STYLE} />
+                    ? <EssTrophy size={EPIC_PODIUM_TROPHY_SIZE} style={EPIC_PODIUM_TROPHY_STYLE} />
                     : isSwcResults
-                    ? <SwcTrophy size={SWC_PODIUM_TROPHY_SIZE} style={SWC_PODIUM_TROPHY_STYLE} />
+                    ? <SwcTrophy size={EPIC_PODIUM_TROPHY_SIZE} style={EPIC_PODIUM_TROPHY_STYLE} />
+                    : isOpsResults
+                    ? <OpsEventTrophy type={tournamentResults.tournament?.type} size={EPIC_PODIUM_TROPHY_SIZE} style={EPIC_PODIUM_TROPHY_STYLE} />
+                    : isPremierResults
+                    ? tournamentResults.kind === "pmWorld"
+                        ? <PremierWorldTrophy size={EPIC_PODIUM_TROPHY_SIZE} style={EPIC_PODIUM_TROPHY_STYLE} />
+                        : <PremierSeasonTrophy size={EPIC_PODIUM_TROPHY_SIZE} style={EPIC_PODIUM_TROPHY_STYLE} />
                     : isEwcResults
                     ? <EwcTrophy size={EWC_PODIUM_TROPHY_SIZE} style={EWC_PODIUM_TROPHY_STYLE} keyColor={tournamentResults.winner?.color} motto={tournamentResults.motto} shardColors={tournamentResults.pickedKeys?.map((team) => team.color)} />
-                    : <OfficialTrophy size={OFFICIAL_PODIUM_TROPHY_SIZE} style={OFFICIAL_PODIUM_TROPHY_STYLE} />
+                    : hostEdition
+                    ? <OfficialHostTrophy host={hostEdition.id} size={OFFICIAL_HOST_PODIUM_TROPHY_SIZE} style={officialHostPodiumStyle(hostEdition.id)} />
+                    : <OfficialEditionTrophy number={tournamentResults.tournament?.number ?? tournamentNumber} size={WIDE_PODIUM_TROPHY_SIZE} style={WIDE_PODIUM_TROPHY_STYLE} />
     );
 
     const renderPlace = (place) => {
@@ -177,11 +204,11 @@ export function WinnersScreen({ winners, labels, actions }) {
                     animate={{ scale: 1, rotate: 0, opacity: 1 }}
                     transition={animated ? { ...POP_SPRING, ...at(-0.2) } : { duration: 0 }}
                 >
-                    {place.medalIcon}
+                    <PlaceMedal place={place.medalPlace} variant={medalVariant} />
                 </motion.span>
                 {isWinner && !isTier2Results ? (
                     <motion.span
-                        className={`${css.winnerTrophy} ${isOfficialResults ? css.winnerTrophyHeld : ""}`}
+                        className={css.winnerTrophy}
                         initial={animated ? { opacity: 0, scale: 0.3, rotate: -70 } : false}
                         animate={{ opacity: 1, scale: 1, rotate: 0 }}
                         transition={animated ? { type: "spring", stiffness: 200, damping: 12, ...at(0.1) } : { duration: 0 }}

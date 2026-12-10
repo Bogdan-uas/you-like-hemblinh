@@ -1,7 +1,7 @@
 .stage {
     position: relative;
     overflow: hidden;
-    background: #eef1f6;
+    background: #cfdbea;
     transition: none;
 }
 
@@ -16,11 +16,36 @@
 }
 
 .ocean {
-    fill: #eef1f6;
+    fill: #cfdbea;
 }
 
+.sphere {
+    stroke: rgba(46, 47, 66, 0.14);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+}
+
+.graticule {
+    fill: none;
+    stroke: rgba(60, 88, 140, 0.16);
+    stroke-width: 0.8px;
+    vector-effect: non-scaling-stroke;
+}
+
+
+
+.shallows {
+    fill: none;
+    stroke: #fbfdff;
+    stroke-opacity: 0.9;
+    stroke-width: 9px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+}
+
+
+
 .land {
-    fill: #c4c8d1;
     stroke: #ffffff;
     stroke-width: 0.7px;
     stroke-linejoin: round;
@@ -810,6 +835,7 @@
     background: #eef1f6;
     box-shadow: 0 28px 70px rgba(0, 0, 0, 0.4);
     cursor: default;
+    will-change: transform;
     transition: none;
 }
 
@@ -871,17 +897,6 @@
     color: #2e2f42;
     text-shadow: 0 3px 0 #ffffff, 0 10px 30px rgba(214, 165, 49, 0.35);
     pointer-events: none;
-}
-
-.host_popup_country {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-left: 6px;
-    font-size: 20px;
-    font-weight: 800;
-    color: #6b6e7c;
-    text-shadow: none;
 }
 
 .host_popup_close {

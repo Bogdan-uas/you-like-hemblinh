@@ -273,3 +273,18 @@
     white-space: nowrap;
 }
 
+.bg_pickem[data-status] {
+    background: linear-gradient(180deg, #7b7f99 0%, #545871 100%);
+}
+
+.bg_pickem[data-status="invited"] {
+    background: linear-gradient(180deg, #43b467 0%, #2b8a4a 100%);
+}
+
+.pickem_icon[data-status] {
+    color: #545871;
+}
+
+.pickem_icon[data-status="invited"] {
+    color: #2b8a4a;
+}

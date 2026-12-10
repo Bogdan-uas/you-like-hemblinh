@@ -821,13 +821,20 @@
     display: flex;
     justify-content: center;
     gap: 5px;
+    width: 100%;
+    min-width: 0;
 }
 
 .dash {
-    width: 14px;
+    flex: 0 1 14px;
+    min-width: 5px;
     height: 5px;
     border-radius: 3px;
     background: var(--s-dash);
+}
+
+.dashes[data-many="true"] {
+    gap: 3px;
 }
 
 .dash_lit {
@@ -2165,7 +2172,7 @@ button.set:disabled {
     justify-content: center;
     gap: 34px;
     overflow: hidden;
-    background: rgba(11, 24, 41, 0.96);
+    background: #0b1829;
     cursor: pointer;
 }
 
@@ -2668,3 +2675,152 @@ button.set:disabled {
 }
 
 
+
+.off {
+    --s-panel: url("./stormClouds.svg") 0 0 / 420px 140px repeat, linear-gradient(180deg, #1d263b 0%, #0f1422 100%);
+    --s-box: linear-gradient(180deg, #0b1020 0%, #05070d 100%);
+    --s-gold: #f3c34a;
+    --s-gold-deep: #a8770f;
+    --s-gold-edge: inset 0 2px 0 rgba(255, 216, 112, 0.85), inset 0 0 0 1px rgba(243, 195, 74, 0.32);
+}
+
+.off .panel,
+.off .badge,
+.off .point_tab,
+.off .er_face,
+.off .intro_team {
+    box-shadow: var(--s-gold-edge), 0 4px 16px rgba(0, 0, 0, 0.34), 0 0 22px -8px rgba(31, 176, 239, 0.45);
+}
+
+.off .strip,
+.off .set {
+    box-shadow: var(--s-gold-edge), 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.off .set {
+    box-shadow: inset 0 -3px 0 var(--set-color, transparent), var(--s-gold-edge), 0 4px 10px rgba(0, 0, 0, 0.24);
+}
+
+.off .box {
+    box-shadow: inset 0 2px 0 rgba(255, 216, 112, 0.85), inset 0 -2px 0 rgba(243, 195, 74, 0.45);
+}
+
+.off .strip_event {
+    background: linear-gradient(90deg, #8a5d06 0%, #e4ae2c 18%, #ffe08a 50%, #e4ae2c 82%, #8a5d06 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -2px 0 rgba(90, 60, 0, 0.45), 0 4px 14px rgba(168, 119, 15, 0.35);
+}
+
+.off .strip_event_name {
+    color: #2a1d02;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}
+
+.off .strip_number {
+    background: #1a1204;
+    color: var(--s-gold);
+}
+
+.off .badge_mark {
+    position: relative;
+    margin: -6px -2px;
+}
+
+.off_halo {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 66px;
+    height: 66px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(31, 176, 239, 0.55) 0%, rgba(243, 195, 74, 0.18) 60%, transparent 100%);
+    pointer-events: none;
+}
+
+.off .badge_mark > :not(.off_halo) {
+    position: relative;
+    filter: drop-shadow(0 0 8px rgba(31, 176, 239, 0.65));
+}
+
+.off.intro {
+    background:
+        radial-gradient(70% 70% at 50% 42%, rgba(18, 30, 56, 0.55) 0%, rgba(5, 8, 16, 0.9) 100%),
+        url("./stormClouds.svg") 50% 50% / 1680px 560px repeat,
+        #070b16;
+}
+
+.off .intro_mark {
+    filter: drop-shadow(0 0 18px rgba(31, 176, 239, 0.7)) drop-shadow(0 0 2px rgba(243, 195, 74, 0.9));
+}
+
+.off .intro_event {
+    background: linear-gradient(180deg, #fff6d6 0%, #f3c34a 60%, #c8901a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.off .panel {
+    background: linear-gradient(180deg, #1d263b 0%, #0f1422 100%);
+}
+
+.off .panel_clip::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: calc(100% + 420px);
+    background: url("./stormCloudsOnly.svg") 0 50% / 420px 140px repeat;
+    animation: swc-off-drift 24s linear infinite;
+    will-change: transform;
+}
+
+.off .panel_right .panel_clip::before {
+    animation-duration: 31s;
+    animation-delay: -11s;
+}
+
+.off .panel_clip::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("./stormBolts.svg") 50% 50% / 380px 100% no-repeat;
+    opacity: 0;
+    animation: swc-off-strike 7.6s linear infinite;
+}
+
+.off .panel_right .panel_clip::after {
+    animation-delay: -3.8s;
+}
+
+@keyframes swc-off-drift {
+    to {
+        transform: translateX(-420px);
+    }
+}
+
+@keyframes swc-off-strike {
+    0%,
+    84%,
+    100% {
+        opacity: 0;
+    }
+
+    85% {
+        opacity: 0.95;
+    }
+
+    86.2% {
+        opacity: 0.2;
+    }
+
+    87.6% {
+        opacity: 0.8;
+    }
+
+    91% {
+        opacity: 0;
+    }
+}

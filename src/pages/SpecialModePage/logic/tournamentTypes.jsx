@@ -1,6 +1,6 @@
-import { PemSmallDescription, PemBigDescription, GplDescription, PbsDescription, PgxDescription, EssDescription, SwcDescription, EwcDescription } from "../components/TournamentTypeInfo.jsx";
 import { SKYLINES_TYPE_ID } from "./skylines.jsx";
-import { TOURNAMENT_NUMBERS_LS_KEY, TOURNAMENT_PICKER_LS_KEY, TOURNAMENT_BANS_LS_KEY, CURRENT_TOURNAMENT_TYPE_LS_KEY } from "./storageKeys.js";
+import { officialLongNameOf, officialNameOf } from "./officialHosts.js";
+import { TOURNAMENT_NUMBERS_LS_KEY, TOURNAMENT_BANS_LS_KEY, CURRENT_TOURNAMENT_TYPE_LS_KEY } from "./storageKeys.js";
 
 export const PEM_SMALL_TYPE_ID = "PEM Small Tournament";
 export const PEM_BIG_TYPE_ID = "PEM Big Tournament";
@@ -19,13 +19,36 @@ export const SWC_TYPE_ID = "Stormdraft World Championship";
 export const SWC_SC_TYPE_ID = "Stormdraft World Championship Storm Chase";
 export const EWC_TYPE_ID = "Esports World Cup";
 export const EWC_OQ_TYPE_ID = "Esports World Cup Open Qualifier";
+export const PREMIER_GROUPS_TYPE_ID = "Premier Season Groups";
+export const PREMIER_SHOWDOWN_TYPE_ID = "Premier Season Showdown";
+export const PREMIER_FINAL_TYPE_ID = "Premier Season Final";
+export const PREMIER_WORLD_TYPE_ID = "Premier World Final";
+
+export const PREMIER_CIRCUIT_READY = true;
+
+export const FIVEFOLD_MASTERS_TYPE_ID = "Fivefold Masters";
+export const NIGHTFALL_MASTERS_TYPE_ID = "Nightfall Masters";
+export const LOTUS_TYPE_ID = "Lotus Asia Championship";
+export const LOTUS_CH_TYPE_ID = "Lotus Challenger";
+export const STORMDRAFT_CLASH_TYPE_ID = "Stormdraft Clash";
+export const NORTHLIGHT_TYPE_ID = "Northlight Masters";
+export const FACEOFF_ELO_TYPE_ID = "Faceoff Elo Clash";
+export const COMPASS_TYPE_ID = "Compass Crown";
+export const FORTUNE_TYPE_ID = "Fortune Cup";
+export const CLUTCH_ISLAND_TYPE_ID = "Clutch Island";
+
+export const ROTATION_TIER1_READY = [FIVEFOLD_MASTERS_TYPE_ID, NIGHTFALL_MASTERS_TYPE_ID, LOTUS_TYPE_ID, STORMDRAFT_CLASH_TYPE_ID, NORTHLIGHT_TYPE_ID, FACEOFF_ELO_TYPE_ID, COMPASS_TYPE_ID, FORTUNE_TYPE_ID, CLUTCH_ISLAND_TYPE_ID];
+
+export const TIER1_BEST_OF = {
+    low: { sf: 5, gf: 7 },
+    high: { qf: 5, sf: 7, gf: 9 },
+};
 
 export const TOURNAMENT_TYPES = [
     {
         id: "Official",
         label: "Official",
         tier: "official",
-        description: "Biggest tournament. 32 teams, seeded by the Leaderboard: places 17-32 start in Stage I, places 9-16 join in Stage II and the top 8 in Stage III. 8 teams advance from each Swiss Stage, ending in the 8-team Playoffs. Places 33-64 play the Official Skylines (Tier 2) next to it: 8 Floors of 4 teams, 4 Rounds with an elevator (1st goes up 2 Floors, 2nd up 1, 3rd down 1, 4th down 2) and a Rooftop Final for the 4 teams on the Penthouse.",
         highlightCard: true,
         fields: [
             { key: "stage1", label: "Qualifiers to Stage I", multi: true, exactCount: 32 },
@@ -46,51 +69,90 @@ export const TOURNAMENT_TYPES = [
         label: "PEM Small Tournament",
         longLabel: "Pro Extreme Masters Small Tournament",
         tier: "tier1",
-        descriptionNode: <PemSmallDescription />,
     },
     {
         id: PEM_BIG_TYPE_ID,
         label: "PEM Big Tournament",
         longLabel: "Pro Extreme Masters Big Tournament",
         tier: "tier1",
-        descriptionNode: <PemBigDescription />,
+    },
+    {
+        id: FIVEFOLD_MASTERS_TYPE_ID,
+        label: "Fivefold Masters",
+        tier: "tier1",
+        twinOf: PEM_BIG_TYPE_ID,
+    },
+    {
+        id: NIGHTFALL_MASTERS_TYPE_ID,
+        label: "Nightfall Masters",
+        tier: "tier1",
+        twinOf: PEM_SMALL_TYPE_ID,
+    },
+    {
+        id: STORMDRAFT_CLASH_TYPE_ID,
+        label: "Stormdraft Clash",
+        tier: "tier1",
+    },
+    {
+        id: NORTHLIGHT_TYPE_ID,
+        label: "Northlight Masters",
+        tier: "tier1",
+    },
+    {
+        id: LOTUS_TYPE_ID,
+        label: "Lotus Asia Championship",
+        tier: "tier1",
+    },
+    {
+        id: FACEOFF_ELO_TYPE_ID,
+        label: "Faceoff Elo Clash",
+        tier: "tier1",
+    },
+    {
+        id: COMPASS_TYPE_ID,
+        label: "Compass Crown",
+        tier: "tier1",
+    },
+    {
+        id: FORTUNE_TYPE_ID,
+        label: "Fortune Cup",
+        tier: "tier1",
+    },
+    {
+        id: CLUTCH_ISLAND_TYPE_ID,
+        label: "Clutch Island",
+        tier: "tier1",
     },
     {
         id: GPL_TYPE_ID,
         label: "Global Pro League",
         tier: "tier1",
-        descriptionNode: <GplDescription />,
     },
     {
         id: PBS_TYPE_ID,
         label: "Premier Bounty Series",
         tier: "tier1",
         numberPrefix: "Season ",
-        descriptionNode: <PbsDescription />,
     },
     {
         id: PGX_GM_TYPE_ID,
         label: "PGX Grandmasters",
         tier: "tier1",
-        descriptionNode: <PgxDescription />,
     },
     {
         id: ESS_TYPE_ID,
         label: "Elite Star Series",
         tier: "tier1",
-        descriptionNode: <EssDescription />,
     },
     {
         id: SWC_TYPE_ID,
         label: "Stormdraft World Championship",
         tier: "tier1",
-        descriptionNode: <SwcDescription />,
     },
     {
         id: EWC_TYPE_ID,
         label: "Esports World Cup",
         tier: "tier1",
-        descriptionNode: <EwcDescription />,
     },
 ];
 
@@ -105,12 +167,31 @@ const EVENT_TOURNAMENT_TYPES = [
     { id: ESS_LQ_TYPE_ID, label: "Elite Star Series Ladder Qualifier", tier: "qualifier" },
     { id: SWC_SC_TYPE_ID, label: "Stormdraft World Championship Storm Chase", tier: "qualifier" },
     { id: EWC_OQ_TYPE_ID, label: "Esports World Cup Open Qualifier", tier: "qualifier" },
+    { id: LOTUS_CH_TYPE_ID, label: "Lotus Challenger", tier: "tier15" },
 ];
 
-export const NUMBERED_TOURNAMENT_TYPES = [...TOURNAMENT_TYPES, ...EVENT_TOURNAMENT_TYPES];
+const PREMIER_TOURNAMENT_TYPES = [
+    { id: PREMIER_GROUPS_TYPE_ID, label: "Premier Season Groups", tier: "qualifier" },
+    { id: PREMIER_SHOWDOWN_TYPE_ID, label: "Premier Season Showdown", tier: "tier15" },
+    { id: PREMIER_FINAL_TYPE_ID, label: "Premier Season Final", tier: "tier1" },
+    { id: PREMIER_WORLD_TYPE_ID, label: "Premier World Final", tier: "tier1" },
+];
+
+export const NUMBERED_TOURNAMENT_TYPES = [...TOURNAMENT_TYPES, ...EVENT_TOURNAMENT_TYPES, ...PREMIER_TOURNAMENT_TYPES];
+
+export const PICKABLE_TOURNAMENT_TYPES = [...TOURNAMENT_TYPES, ...PREMIER_TOURNAMENT_TYPES];
 
 export const getTournamentTypeConfig = (id) =>
     NUMBERED_TOURNAMENT_TYPES.find((type) => type.id === id) || TOURNAMENT_TYPES[0];
+
+export const tournamentLabelOf = (typeId, number) =>
+    (typeId == null || typeId === "Official") && number != null && number !== "" ? officialNameOf(number) : getTournamentTypeConfig(typeId).label;
+
+export const tournamentLongLabelOf = (typeId, number) => {
+    if ((typeId == null || typeId === "Official") && number != null && number !== "") return officialLongNameOf(number);
+    const config = getTournamentTypeConfig(typeId);
+    return config.longLabel ?? config.label;
+};
 
 export const formatTournamentNumber = (typeId, number) =>
     `${getTournamentTypeConfig(typeId).numberPrefix ?? "#"}${number}`;
@@ -137,33 +218,14 @@ export const saveTournamentNumbers = (numbers) => {
 
 export const ACTIVE_TOURNAMENT_TYPE = "Official";
 
-export const DEFAULT_TOURNAMENT_PICKER = { random: true, ids: [] };
-
 const isKnownTournamentType = (id) => TOURNAMENT_TYPES.some((type) => type.id === id);
 
-export const loadTournamentPicker = () => {
-    try {
-        const parsed = JSON.parse(localStorage.getItem(TOURNAMENT_PICKER_LS_KEY) || "null");
-        const ids = Array.isArray(parsed?.ids) ? parsed.ids.filter(isKnownTournamentType) : [];
-        if (parsed?.random || ids.length === 0) return DEFAULT_TOURNAMENT_PICKER;
-        return { random: false, ids };
-    } catch {
-        return DEFAULT_TOURNAMENT_PICKER;
-    }
-};
-
-export const saveTournamentPicker = (picker) => {
-    try {
-        localStorage.setItem(TOURNAMENT_PICKER_LS_KEY, JSON.stringify(picker));
-    } catch {
-        console.error("Couldn't save the tournament choice");
-    }
-};
+const isPickableTournamentType = (id) => PICKABLE_TOURNAMENT_TYPES.some((type) => type.id === id);
 
 export const loadCurrentTournamentType = () => {
     try {
         const saved = localStorage.getItem(CURRENT_TOURNAMENT_TYPE_LS_KEY);
-        return isKnownTournamentType(saved) ? saved : ACTIVE_TOURNAMENT_TYPE;
+        return isPickableTournamentType(saved) ? saved : ACTIVE_TOURNAMENT_TYPE;
     } catch {
         return ACTIVE_TOURNAMENT_TYPE;
     }
@@ -231,12 +293,7 @@ export const getTournamentBanList = (tournamentBans) =>
 
 const pickRandomItem = (items) => items[Math.floor(Math.random() * items.length)];
 
-export const pickTournamentType = (picker, tournamentBans = DEFAULT_TOURNAMENT_BANS) => {
-    if (!picker?.random) {
-        const chosen = (picker?.ids ?? []).filter(isKnownTournamentType);
-        if (chosen.length > 0) return pickRandomItem(chosen);
-    }
-
+export const pickTournamentType = (tournamentBans = DEFAULT_TOURNAMENT_BANS) => {
     const allIds = TOURNAMENT_TYPES.map((type) => type.id);
     const allowedIds = allIds.filter((id) => !(tournamentBans?.bans?.[id] > 0));
     return pickRandomItem(allowedIds.length > 0 ? allowedIds : allIds);

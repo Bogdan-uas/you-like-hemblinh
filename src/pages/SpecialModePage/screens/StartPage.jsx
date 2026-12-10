@@ -1,24 +1,66 @@
-import React from "react";
 import { Link } from "react-router-dom";
 import css from "../SpecialModePage.module.css";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
-import { WhiteCaretIcon, TournamentTierInfo, TournamentTierBadge } from "../components/TournamentTypeInfo.jsx";
-import { TOURNAMENT_TYPES, getTournamentBanList } from "../logic/tournamentTypes.jsx";
+import { WhiteCaretIcon, TournamentTierBadge } from "../components/TournamentTypeInfo.jsx";
+import { getTournamentTypeConfig, loadTournamentNumbers } from "../logic/tournamentTypes.jsx";
+import { formatTournamentNumber, tournamentLongLabelOf } from "../logic/tournamentNames.js";
+import { useSeason, seasonPosition, openSeasonScreen } from "../logic/seasons.js";
+import { hostPlaceText, slotHostOf } from "../logic/hostCities.js";
+import { TOURNAMENT_NUMBER_LS_KEY } from "../logic/storageKeys.js";
+import { TournamentNumberText } from "../components/TournamentNumberText.jsx";
+import CountryFlag from "../worldMap/CountryFlag.jsx";
+import { TournamentsModal } from "./TournamentsModal.jsx";
+
+const nextNumberOf = (typeId) => {
+    try {
+        if (typeId === "Official") return (Number(localStorage.getItem(TOURNAMENT_NUMBER_LS_KEY)) || 0) + 1;
+    } catch {
+        return 1;
+    }
+    return (Number(loadTournamentNumbers()?.[typeId]) || 0) + 1;
+};
+
+function SeasonNextUp() {
+    const season = useSeason();
+    const position = seasonPosition(season);
+    const slot = season?.slots?.find((item) => item.status !== "done") ?? null;
+    if (!position || !slot) return null;
+    const type = getTournamentTypeConfig(slot.typeId);
+    const number = nextNumberOf(slot.typeId);
+    const host = slotHostOf(slot, number);
+    return (
+        <button type="button" className={css.season_next} onClick={openSeasonScreen} title="Open the Season">
+            <span className={css.season_next_kicker}>
+                Season {position.number} · {position.label}
+            </span>
+            <span className={css.season_next_title}>
+                <TournamentTierBadge tier={type.tier} size={18} />
+                <TournamentNumberText text={`${tournamentLongLabelOf(slot.typeId, number, host?.city)} ${formatTournamentNumber(slot.typeId, number)}`} />
+            </span>
+            {host ? (
+                <span className={css.season_next_host}>
+                    {host.code ? <CountryFlag code={host.code} size={12} /> : null}
+                    {hostPlaceText(host)}
+                </span>
+            ) : null}
+        </button>
+    );
+}
 
 export function StartPage({ intro, picker, actions }) {
     const { colorSeq } = intro;
     const {
         isTournamentPickerOpen,
         tournamentPicker,
-        tournamentBans,
         handlePickRandomTournament,
         setIsTournamentPickerOpen,
-        handleToggleTournamentType,
+        handleToggleChain,
+        handleToggleStep,
+        adminPick,
+        officialNext = 1,
     } = picker;
     const { handleTournamentStart, navigate } = actions;
-    const bannedTournaments = getTournamentBanList(tournamentBans);
-
 
     return (
         <>
@@ -77,6 +119,8 @@ export function StartPage({ intro, picker, actions }) {
                 </div>
             </div>
 
+            <SeasonNextUp />
+
             <footer className={css.intro_footer}>
                 <div className={css.start_split}>
                     <button
@@ -88,7 +132,7 @@ export function StartPage({ intro, picker, actions }) {
                     <button
                         type="button"
                         className={`${css.gamble_button} ${css.start_split_toggle}`}
-                        aria-label="Choose tournaments"
+                        aria-label="Tournaments and Seasons"
                         aria-haspopup="dialog"
                         aria-expanded={isTournamentPickerOpen}
                         onClick={() => setIsTournamentPickerOpen((open) => !open)}
@@ -111,81 +155,15 @@ export function StartPage({ intro, picker, actions }) {
                     className={css.tournament_picker_overlay}
                     onClick={() => setIsTournamentPickerOpen(false)}
                 >
-                    <div
-                        className={`${css.tournament_picker_modal} ${css.hidden_scrollbar}`}
-                        role="dialog"
-                        aria-modal="true"
-                        aria-label="Choose tournaments"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <TournamentTierInfo />
-                        <h2 className={css.game_title} style={{ color: "#2e2f42", fontSize: "26px", fontStyle: "italic", width: "100%", textAlign: "center", marginBottom: "12px" }}>
-                            Choose how you want to play
-                        </h2>
-                        <button
-                            type="button"
-                            role="checkbox"
-                            aria-checked={tournamentPicker.random}
-                            className={`${css.tournament_option} ${tournamentPicker.random ? css.tournament_option_selected : ""}`}
-                            onClick={handlePickRandomTournament}
-                            style={{ borderRadius: "12px" }}
-                        >
-                            <span className={css.tournament_option_title} style={{ fontSize: "18px" }}>
-                                Random
-                            </span>
-                            <span className={css.tournament_option_description}>
-                                Random order of tournaments.
-                                <br />
-                                Every tournament has the same chance to occur each time, except the ones, which have just been played.
-                            </span>
-                            {bannedTournaments.length > 0 && (
-                                <span className={css.tournament_option_description} style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 6 }}>
-                                    <b>Excluded from the next rolls:</b>
-                                    {bannedTournaments.map(({ type, rolls }) => (
-                                        <span key={type.id} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                                            <TournamentTierBadge tier={type.tier} size={16} />
-                                            <span>
-                                                <b>{type.longLabel ?? type.label}</b> for {rolls === 1 ? "the next tournament" : `the next ${rolls} tournaments`}
-                                            </span>
-                                        </span>
-                                    ))}
-                                </span>
-                            )}
-                        </button>
-
-                        <div className={css.divider} />
-
-                        <div className={css.tournament_option_list}>
-                            {TOURNAMENT_TYPES.map((type, index) => {
-                                const isChosen = !tournamentPicker.random && tournamentPicker.ids.includes(type.id);
-                                return (
-                                    <React.Fragment key={type.id}>
-                                        {index > 0 && <div className={css.tournament_option_separator} />}
-                                        <button
-                                            type="button"
-                                            role="checkbox"
-                                            aria-checked={isChosen}
-                                            className={`${css.tournament_option} ${isChosen ? css.tournament_option_selected : ""}`}
-                                            onClick={() => handleToggleTournamentType(type.id)}
-                                        >
-                                            <span
-                                                className={css.tournament_option_title}
-                                                style={{ display: "inline-flex", alignItems: "center", gap: 8 }}
-                                            >
-                                                <TournamentTierBadge tier={type.tier} />
-                                                {type.longLabel ?? type.label}
-                                            </span>
-                                            {(type.descriptionNode || type.description) && (
-                                                <span className={css.tournament_option_description}>
-                                                    {type.descriptionNode ?? type.description}
-                                                </span>
-                                            )}
-                                        </button>
-                                    </React.Fragment>
-                                );
-                            })}
-                        </div>
-                    </div>
+                    <TournamentsModal
+                        picker={tournamentPicker}
+                        adminPick={adminPick}
+                        officialNext={officialNext}
+                        onPickSeasons={handlePickRandomTournament}
+                        onToggleChain={handleToggleChain}
+                        onToggleStep={handleToggleStep}
+                        onClose={() => setIsTournamentPickerOpen(false)}
+                    />
                 </motion.div>
             )}</AnimatePresence>
         </>

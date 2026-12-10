@@ -3,11 +3,13 @@ import { levelInfo } from "./progressConfig.js";
 
 export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export const bridge = { levelUp: null, token: null };
+export const bridge = { levelUp: null, token: null, drain: null, levelBar: null };
 
 export const playLevelUp = (level) => (bridge.levelUp ? bridge.levelUp(level) : Promise.resolve());
 
 export const flyToken = (token) => (bridge.token ? bridge.token(token) : Promise.resolve());
+
+export const playXpDrain = (drain) => (bridge.drain ? bridge.drain(drain) : Promise.resolve());
 
 export const centerOf = (el) => {
     const rect = el?.getBoundingClientRect?.();

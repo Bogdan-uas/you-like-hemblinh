@@ -1,17 +1,14 @@
-export const GPL_PODIUM_TROPHY_SIZE = 100;
-export const GPL_PODIUM_TROPHY_STYLE = { marginLeft: "10px", marginTop: "-84px" };
-export const PBS_PODIUM_TROPHY_SIZE = 100;
-export const PBS_PODIUM_TROPHY_STYLE = { marginLeft: "10px", marginTop: "-84px" };
-export const PGX_PODIUM_TROPHY_SIZE = 100;
-export const PGX_PODIUM_TROPHY_STYLE = { marginLeft: "10px", marginTop: "-74px" };
-export const ESS_PODIUM_TROPHY_SIZE = 100;
-export const ESS_PODIUM_TROPHY_STYLE = { marginLeft: "10px", marginTop: "-74px" };
-export const SWC_PODIUM_TROPHY_SIZE = 140;
-export const SWC_PODIUM_TROPHY_STYLE = { marginLeft: "4px", marginTop: "-108px" };
 export const EWC_PODIUM_TROPHY_SIZE = 140;
 export const EWC_PODIUM_TROPHY_STYLE = { marginLeft: "4px", marginTop: "-108px" };
-export const OFFICIAL_PODIUM_TROPHY_SIZE = 100;
-export const OFFICIAL_PODIUM_TROPHY_STYLE = { display: "block" };
+export const OFFICIAL_HOST_PODIUM_TROPHY_SIZE = 140;
+export const OFFICIAL_HOST_PODIUM_TROPHY_STYLE = { marginLeft: "-24px", marginTop: "-104px" };
+export const EPIC_PODIUM_TROPHY_SIZE = 140;
+export const EPIC_PODIUM_TROPHY_STYLE = { marginLeft: "-6px", marginTop: "-122px" };
+export const SLIM_PODIUM_TROPHY_STYLE = { marginLeft: "10px", marginTop: "-118px" };
+export const WIDE_PODIUM_TROPHY_SIZE = 120;
+export const WIDE_PODIUM_TROPHY_STYLE = { marginLeft: "-4px", marginTop: "-106px" };
+const EPIC_OFFICIAL_HOSTS = ["pgx", "premier", "elite", "stormdraft", "lotus", "faceoff"];
+export const officialHostPodiumStyle = (hostId) => (EPIC_OFFICIAL_HOSTS.includes(hostId) ? EPIC_PODIUM_TROPHY_STYLE : OFFICIAL_HOST_PODIUM_TROPHY_STYLE);
 
 export const WINNERS_TIMELINE = {
     headline: 500,
@@ -201,8 +198,32 @@ const withShine = (theme, glint = ANNIVERSARY_GLINT) => ({
 
 export const ANNIVERSARY_THEMES = [
     {
-        min: 1000,
+        min: 10000,
         max: Infinity,
+        every: 1000,
+        gradient: "linear-gradient(90deg,#ffffff 0%,#ffd1f7 14%,#a8f0ff 28%,#fff3b0 42%,#c9b8ff 56%,#ffffff 70%,#ffd1f7 84%,#a8f0ff 100%)",
+        glow: "#f4e9ff",
+        animation: "gradientShift 6s linear infinite",
+    },
+    {
+        min: 5000,
+        max: 9999,
+        every: 500,
+        gradient: "linear-gradient(90deg,#14093d 0%,#3b2bd6 20%,#7a9cff 38%,#e8f0ff 50%,#ff5ec8 66%,#3b2bd6 84%,#14093d 100%)",
+        glow: "#7a6cff",
+        animation: "gradientShift 14s linear infinite",
+    },
+    {
+        min: 2500,
+        max: 4999,
+        every: 250,
+        gradient: "linear-gradient(90deg,#3dffb4 0%,#d8fff1 18%,#14c2a3 38%,#2a7bd6 62%,#7a3bd6 82%,#3dffb4 100%)",
+        glow: "#33f0c0",
+        animation: "gradientShift 20s linear infinite",
+    },
+    {
+        min: 1000,
+        max: 2499,
         every: 100,
         gradient: "linear-gradient(90deg,#ffd700 0%,#ffffff 18%,#7df9ff 35%,#ffd700 100%)",
         glow: "#ffd700",
@@ -287,7 +308,7 @@ export const getTournamentNumberStyle = (theme) => (
 );
 
 export const PICKEM_PLAYOFF_KEYS = ["ro16", "qf", "sf", "tpd", "gf"];
-export const PICKEM_STEP_MS = 1000;
+export const PICKEM_STEP_MS = 520;
 export const PICKEM_INTRO_SCALE = 8;
 export const PICKEM_INTRO_HOLD_S = 0.5;
 export const PICKEM_INTRO_MOVE_S = 1.4;

@@ -1,7 +1,7 @@
 import css from "../SpecialModePage.module.css";
 import { FadeOut } from "../components/FadeOut.jsx";
 
-export function GameControlModals({ controls }) {
+export function GameControlModals({ controls, exhibition = null }) {
     const {
         isRestartModalOpen,
         confirmRestart,
@@ -39,7 +39,13 @@ export function GameControlModals({ controls }) {
                 <FadeOut>{isTerminateModalOpen && (
                     <div className={css.restart_modal} data-key-blocker>
                         <p className={css.restart_text}>
-                            Are you sure you want to terminate the game?
+                            {exhibition === "replay" ? "Stop the rewatch?" : exhibition ? (
+                                <>
+                                    Are you sure you want to leave the exhibition? <br /> <strong>This series will not be kept!</strong>
+                                </>
+                            ) : (
+                                "Are you sure you want to terminate the game?"
+                            )}
                         </p>
                         <div className={css.restart_buttons}>
                             <button
@@ -52,7 +58,7 @@ export function GameControlModals({ controls }) {
                                 className={css.confirm_button}
                                 onClick={confirmTerminate}
                             >
-                                Terminate
+                                {exhibition ? "Leave" : "Terminate"}
                             </button>
                         </div>
                     </div>

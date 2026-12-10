@@ -44,8 +44,6 @@ export const PBS_ROUND_TITLES = {
     sf: "Semifinals",
 };
 
-export const PBS_TROPHY_BODY = "linear-gradient(180deg, #ffffff 0%, #eef0f4 50%, #c9ccd4 100%)";
-export const PBS_TROPHY_GEM = "linear-gradient(180deg, #9dffcf 0%, #12b36a 50%, #06582f 100%)";
 
 const PBS_MIN_NEEDED_PICKEM = 74;
 const PBS_MAX_NEEDED_PICKEM = 120;

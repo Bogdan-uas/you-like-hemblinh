@@ -41,6 +41,7 @@ export const QualifierGroupNav = ({ value, onChange, fixed = false, groups = QUA
                             key={group}
                             type="button"
                             data-group-active={isActive}
+                            data-quick-nav={group === value ? "active" : ""}
                             onClick={() => onChange(group)}
                             className={`${css.resultsNavigationButton} ${css.groupNavigationButton} ${isActive ? css.resultsNavigationButtonActive : ""}`}
                         >

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 // eslint-disable-next-line no-unused-vars
 import { motion, useScroll, useTransform } from "framer-motion";
-import { FaCheck, FaXmark } from "react-icons/fa6";
+import { FaCheck, FaXmark, FaLock, FaArrowTrendUp } from "react-icons/fa6";
 import { NeededPerkTag } from "../progress/HudPerks.jsx";
 import { HostBadge } from "../worldMap/HostCity.jsx";
 import { TournamentTierBadge } from "../components/TournamentTypeInfo.jsx";
@@ -25,7 +25,7 @@ const useViewportWidth = () => {
     return width;
 };
 
-export function SummaryHero({ record, accent, tier, tierText, title, numberText, trophy, host, anchor }) {
+export function SummaryHero({ record, accent, tier, tierText, title, numberText, trophy, host, anchor, preview = null }) {
     const won = !!record.pickemWon;
     const needed = Number(record.neededPickemPoints) || 0;
     const achieved = Number(record.achievedPickemPoints) || 0;
@@ -97,7 +97,7 @@ export function SummaryHero({ record, accent, tier, tierText, title, numberText,
                         <span className={css.bg_banner} data-bg="banner">
                             <span className={css.banner_pattern} />
                         </span>
-                        <span className={css.bg_pickem} data-won={won} data-bg="pickem" />
+                        <span className={css.bg_pickem} data-won={preview ? undefined : won} data-status={preview?.status} data-bg="pickem" />
                     </motion.div>
                 </motion.div>
 
@@ -109,9 +109,9 @@ export function SummaryHero({ record, accent, tier, tierText, title, numberText,
                                     <TournamentTierBadge tier={tier} size={18} />
                                     {tierText}
                                 </span>
-                                {date ? (
+                                {preview || date ? (
                                     <span className={css.date} data-morph-key="date">
-                                        {date}
+                                        {preview ? preview.kicker : date}
                                     </span>
                                 ) : null}
                             </div>
@@ -132,6 +132,19 @@ export function SummaryHero({ record, accent, tier, tierText, title, numberText,
                             {trophy}
                         </span>
                     </div>
+                    {preview ? (
+                    <div className={css.pickem} data-part="pickem">
+                        <span className={css.pickem_icon} data-status={preview.status} data-morph-key="pickem-icon">
+                            {preview.status === "invited" ? <FaLock aria-hidden="true" /> : <FaArrowTrendUp aria-hidden="true" />}
+                        </span>
+                        <span className={css.pickem_title} data-morph-key="pickem-title">
+                            {preview.title}
+                        </span>
+                        <span className={css.pickem_stat} data-morph-extra="">
+                            {preview.note}
+                        </span>
+                    </div>
+                    ) : (
                     <div className={css.pickem} data-part="pickem">
                         <span className={css.pickem_icon} data-won={won} data-morph-key="pickem-icon">
                             {won ? <FaCheck aria-hidden="true" /> : <FaXmark aria-hidden="true" />}
@@ -153,6 +166,7 @@ export function SummaryHero({ record, accent, tier, tierText, title, numberText,
                             {diff > 0 ? `+${diff}` : diff}
                         </span>
                     </div>
+                    )}
                 </motion.div>
             </div>
             <div className={css.spacer} style={{ height: fullHeight - compactHeight + 8 }} aria-hidden="true" />

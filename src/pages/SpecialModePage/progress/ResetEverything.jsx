@@ -5,7 +5,7 @@ import { FaTriangleExclamation } from "react-icons/fa6";
 import css from "./Progress.module.css";
 import page from "../SpecialModePage.module.css";
 import { FadeOut } from "../components/FadeOut.jsx";
-import { clearHallOfFameStore, readHallOfFame } from "../logic/hallOfFameDb.js";
+import { clearHallOfFameStore, clearSeasonHistoryStore, readHallOfFame } from "../logic/hallOfFameDb.js";
 import { hasStorageChanges, removeEverythingFromStorage } from "./resetStorage.js";
 import { progressIsPristine, progressResetAll } from "./progressStore.js";
 
@@ -116,6 +116,7 @@ export function ResetEverything() {
 
     const resetNow = async () => {
         await clearHallOfFameStore().catch(() => null);
+        await clearSeasonHistoryStore().catch(() => null);
         progressResetAll();
         removeEverythingFromStorage();
         window.location.reload();

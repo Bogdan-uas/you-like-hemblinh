@@ -7,7 +7,6 @@ import { formatOrdinal } from "../logic/teamData.js";
 import { getTournamentTypeConfig, TOURNAMENT_TYPES } from "../logic/tournamentTypes.jsx";
 
 export function useHallOfFameManager({ allTeams, hallTeamSortMode, teamRatings, rankById, hallOfFame, setHallOfFame, setSelectedHallTournament }) {
-    const [isHallManagerButtonArmed, setIsHallManagerButtonArmed] = useState(false);
     const [isHallManagerCodeModalOpen, setIsHallManagerCodeModalOpen] = useState(false);
     const [isHallManagerModeModalOpen, setIsHallManagerModeModalOpen] = useState(false);
     const [isHallManagerSelectModalOpen, setIsHallManagerSelectModalOpen] = useState(false);
@@ -490,8 +489,6 @@ export function useHallOfFameManager({ allTeams, hallTeamSortMode, teamRatings, 
     };
 
     return {
-        isHallManagerButtonArmed,
-        setIsHallManagerButtonArmed,
         handleHallManagerClick,
         hallManagerForm,
         isHallManagerCodeModalOpen,

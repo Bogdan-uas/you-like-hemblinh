@@ -106,6 +106,7 @@ import {
     PGX_IM_PICKEM_ROUNDS,
     PGX_GM_PLAYOFFS_BIG_STAGE,
     pickPgxCity,
+    rememberPgxCity,
     buildPgxSeeds,
     buildPgxCandidate,
     buildPgxGroups,
@@ -135,6 +136,7 @@ import {
     getPgxInternationalStakeTexts,
     getPgxInternationalPlaces,
     getPgxInternationalResults,
+    PGX_CM_QUALIFIER_COUNT,
 } from "./logic/pgx.jsx";
 import {
     ESS_TYPE_ID,
@@ -190,6 +192,8 @@ import {
     getBestOfForEssFinal,
     isSingleEssFinalStage,
     getRandomEssNeededPickemPoints,
+    ESS_LQ_QUALIFIER_COUNT,
+    ESS_CH_QUALIFIER_COUNT,
 } from "./logic/ess.jsx";
 import {
     SWC_TYPE_ID,
@@ -226,6 +230,7 @@ import {
     getBestOfForSwcMain,
     getRandomSwcNeededPickemPoints,
     isSingleSwcStage,
+    SWC_SC_QUALIFIER_COUNT,
 } from "./logic/swc.jsx";
 import {
     EWC_TYPE_ID,
@@ -265,7 +270,27 @@ import {
     latestEwcRecordBefore,
     ewcStageLabel,
     buildEwcTrophiesByTeam,
+    EWC_GROUPS,
 } from "./logic/ewc.jsx";
+import {
+    premierGroupsSeeds,
+    buildPremierGroups,
+    buildPremierShowdown,
+    premierShowdownField,
+    buildPremierFinals,
+    premierFinalField,
+    premierWorldField,
+    PMS_FINAL_PICKEM_ROUNDS,
+    PM_WORLD_PICKEM_ROUNDS,
+    premierOpsOf,
+    premierMatchNumberOf,
+    isPremierEventType as isPremierType,
+    premierTypeOfEvent,
+    getRandomPremierNeededPickemPoints,
+    PMS_GROUPS_PICKEM_ROUNDS,
+    PMS_SHOWDOWN_PICKEM_ROUNDS,
+    PMS_GROUPS_BIG_STAGE_GAINS,
+} from "./logic/premier.jsx";
 import { EWC_LANGUAGES, EWC_MOTTO_EN, ewcHomeOf } from "./logic/ewcHomes.js";
 import { EwcPressCeremony, EwcKeyPickScreen } from "./components/EwcCeremonies.jsx";
 import EwcKey from "./components/EwcKey.jsx";
@@ -294,7 +319,7 @@ import {
 import { readHallOfFame, saveHallTournament as writeHallTournament, sortHallOfFame, hallRecordTime } from "./logic/hallOfFameDb.js";
 import { compactPlacings, placingsAtTime } from "./logic/placingsHistory.js";
 import { ProgressLayer } from "./progress/ProgressLayer.jsx";
-import { applyPickPerks, pickBonusesOf, pickPerkBreakdown } from "./progress/pickPerks.js";
+import { applyPickPerks, pickBonusesOf, pickPerkBreakdown, tallyPickPerks } from "./progress/pickPerks.js";
 import { isKnockoutContext } from "./progress/progressConfig.js";
 import {
     progressApplyNeededPerk as perkNeeded,
@@ -315,7 +340,17 @@ import {
     getProgress,
     progressSetBonusArmed,
     progressSetInsuranceArmed,
+    progressCloseSummary,
+    progressOpenArena,
+    progressPhantomResult,
+    progressSetPhantomHost,
+    progressTakePhantomSeries,
+    subscribeProgress,
 } from "./progress/progressStore.js";
+import { PHANTOM_ENGINE, PHANTOM_RATING_EDGE, PHANTOM_SERIES_TEAM, canRewatch, eggOf, phantomPair, phantomTurn, withPhantomTape } from "./phantom/phantomQuest.js";
+import { overloadMetaOf, seedWithLimits } from "./progress/overload.js";
+import { useQuickSim } from "./quickSim/useQuickSim.js";
+import { QuickSimControl } from "./quickSim/QuickSimControl.jsx";
 import { schedulePristineCapture } from "./progress/resetStorage.js";
 import {
     buildPbsSeeds,
@@ -336,9 +371,43 @@ import {
 import { PBS_BEST_OF, PBS_BIG_STAGE, PBS_NEXT_DRAFT_ROUND, PBS_STAGE_ORDER, getRandomPbsNeededPickemPoints } from "./logic/pbsConfig.js";
 import { usePbsDraftClock, clearPbsDraftProgress } from "./logic/pbsDraftClock.js";
 import { PbsDraftShow } from "./components/PbsDraftShow.jsx";
-import { getPemSeriesConfig, isPemSeriesType, PEM_BIG_PLAYOFFS_BEST_OF, PEM_PLAYOFFS_BEST_OF } from "./logic/pemConfig.js";
+import { buildStormdraftClash, getRandomClashNeededPickemPoints, CLASH_FIELD } from "./logic/clash.jsx";
+import { buildNorthlightMasters, getRandomNorthlightNeededPickemPoints, NORTHLIGHT_FIELD, NORTHLIGHT_TYPE_ID } from "./logic/northlight.jsx";
+import { buildLotusChallenger, buildLotusMain, getRandomLotusChallengerNeededPickemPoints, getRandomLotusNeededPickemPoints, LOTUS_CH_FROM, LOTUS_CH_FIELD, LOTUS_DIRECT, LOTUS_TYPE_ID, LOTUS_CH_TYPE_ID, LOTUS_GROUPS, LOTUS_GROUP_SIZE } from "./logic/lotus.jsx";
+import { DEFAULT_CHAIN_PICKER, loadChainPicker, saveChainPicker, toggleChainPick, toggleStepPick, resolveExhibitionPlan, planStartType, planNextStep, chainById, loadExhibitionPlan, saveExhibitionPlan } from "./logic/tournamentChains.jsx";
+import { buildEloClash, getRandomEloNeededPickemPoints, ELO_FIELD, FACEOFF_ELO_TYPE_ID } from "./logic/eloClash.jsx";
+import { buildFortuneCup, getRandomFortuneNeededPickemPoints, FORTUNE_FIELD, FORTUNE_TYPE_ID } from "./logic/fortune.jsx";
+import { buildCompassCrown, getRandomCompassNeededPickemPoints, COMPASS_FIELD, COMPASS_TYPE_ID } from "./logic/compass.jsx";
+import { buildClutchIsland, getRandomIslandNeededPickemPoints, ISLAND_FIELD, CLUTCH_ISLAND_TYPE_ID } from "./logic/clutchIsland.jsx";
+
+const OPS_STARTS = {
+    [FACEOFF_ELO_TYPE_ID]: { event: "eloMain", field: ELO_FIELD, build: buildEloClash, needed: getRandomEloNeededPickemPoints, withRatings: true },
+    [FORTUNE_TYPE_ID]: { event: "fortuneMain", field: FORTUNE_FIELD, build: buildFortuneCup, needed: getRandomFortuneNeededPickemPoints },
+    [COMPASS_TYPE_ID]: { event: "compassMain", field: COMPASS_FIELD, build: buildCompassCrown, needed: getRandomCompassNeededPickemPoints },
+    [CLUTCH_ISLAND_TYPE_ID]: { event: "islandMain", field: ISLAND_FIELD, build: buildClutchIsland, needed: getRandomIslandNeededPickemPoints },
+    [STORMDRAFT_CLASH_TYPE_ID]: { event: "sdClash", field: CLASH_FIELD, build: buildStormdraftClash, needed: getRandomClashNeededPickemPoints },
+    [NORTHLIGHT_TYPE_ID]: { event: "nlMain", field: NORTHLIGHT_FIELD, build: buildNorthlightMasters, needed: getRandomNorthlightNeededPickemPoints },
+    [LOTUS_TYPE_ID]: { event: "lotusCh", from: LOTUS_CH_FROM, field: LOTUS_CH_FIELD, build: buildLotusChallenger, needed: getRandomLotusChallengerNeededPickemPoints, editionType: LOTUS_TYPE_ID, keep: (sorted) => ({ main: sorted.slice(0, LOTUS_DIRECT) }) },
+};
+import { isOpsEvent, opsEventOf, opsPointLabelOf } from "./logic/eventKinds.js";
+import { splitParallelField, parallelBreakReached, parallelBreakPassed, parallelTypeOf } from "./logic/parallel.js";
+import { getPemSeriesConfig, isPemSeriesType, pemHudOf, PEM_BIG_PLAYOFFS_BEST_OF, PEM_PLAYOFFS_BEST_OF } from "./logic/pemConfig.js";
 import {
-    isPemPlayoffsKind,
+    FIVEFOLD_MASTERS_TYPE_ID,
+    NIGHTFALL_MASTERS_TYPE_ID,
+    FM_GROUP,
+    FM_PICKEM_ROUNDS,
+    FM_BIG_STAGE_GAINS,
+    NIGHTFALL_PLAYOFFS_BEST_OF,
+    buildFivefoldMain,
+    getFivefoldResults,
+    getFivefoldPlaces,
+    splitNightfallGroups,
+    buildNightfallPlayoffs,
+    getNightfallStage1StakeTexts,
+} from "./logic/masters.jsx";
+import {
+    isPemMainPlayoffsKind,
     isSinglePemGroupStage,
     getBestOfForPemGroup,
     PEM_MAIN_GROUPS,
@@ -356,6 +425,9 @@ import {
     PEM_PLAYOFFS_BIG_STAGE,
     getRandomPemNeededPickemPoints,
     getPemGroupStakeTexts,
+    pemGroupStageOrderOf,
+    pemMainGroupsOf,
+
 } from "./logic/pemSeries.jsx";
 import {
     isSinglePemStage1Stage,
@@ -371,6 +443,9 @@ import {
     buildPemBigStage2Teams,
     buildPemStage1,
     getPemStage1StakeTexts,
+    pemStage1GroupsOf,
+
+    NIGHTFALL_GROUP_PICKEM_ROUNDS,
 } from "./logic/pemStage1.jsx";
 import { loadTeamPlacings, EMPTY_TEAM_PLACINGS, saveTeamPlacings } from "./logic/placings.jsx";
 import { PGX_PLAYOFFS_BEST_OF, getBestOfForPlayoffs, buildPlayoffsBracket, buildGplPlayoffs, buildOfficialPlayoffs, buildPgxPlayoffs, canOpenPlayoffsMatch } from "./logic/playoffs.js";
@@ -407,8 +482,8 @@ import {
     getQualifierRoundTotals,
     OPEN_QUALIFIER_SPOTS,
 } from "./logic/qualifier.jsx";
-import { applyRatings, applyTieRatings } from "./logic/ratings.js";
-import { defaultSeriesState, buildExtendedRoundWinnerList, buildExtendedRoundDetails, round2, encodeMiniRound, buildSeriesRoundKey, getLiveSetResult, getSetResultWinner } from "./logic/series.js";
+import { applyRatings, applyTieRatings, pullRatingsToAverage, SEASON_RATING_PULL } from "./logic/ratings.js";
+import { setStartMinis, defaultSeriesState, buildExtendedRoundWinnerList, buildExtendedRoundDetails, round2, encodeMiniRound, buildSeriesRoundKey, getLiveSetResult, getSetResultWinner } from "./logic/series.js";
 import {
     resetBattleExperience,
     pullStatsTowardStart,
@@ -433,7 +508,15 @@ import {
 import { DEFAULT_STATS_PANELS_STATE, ROUND_LOG_LS_KEY, STORAGE_KEY } from "./logic/storageKeys.js";
 import { parseSave, stringifySave } from "./logic/savePacking.js";
 import { buildTrophyCases } from "./logic/trophyCase.js";
-import { OFFICIAL_TYPE_ID, hostOfLink, hostOfRecord, isHostRevealed, markHostRevealed } from "./logic/hostCities.js";
+import { OFFICIAL_TYPE_ID, hostOfLink, hostOfRecord, isHostRevealed, markHostRevealed, presetHostCity } from "./logic/hostCities.js";
+import { officialHostOf, officialNameOf, lockOfficialHosts, officialHostField } from "./logic/officialHosts.js";
+import { planOffseason, applyOffseason } from "./logic/offseason.js";
+import { HALL_FOCUS_EVENT, setSeasonHallRecords, ensureSeasonState, getSeason, resetSeasons, upgradeSeasonHistory, reconcileSeasonWithRecords, loadSeasonHistory, seasonCancelLive, seasonOpenSummaryThen, seasonRecordSaved, seasonSlotRanking, seasonStartExhibition, seasonEndExhibition, seasonStartSlot, seasonOffseasonDue, seasonMarkOffseason, seasonSlotResting, seasonTagRecord } from "./logic/seasons.js";
+import { SeasonLayer } from "./seasons/SeasonLayer.jsx";
+import { getFestive } from "../../festive/festiveState.js";
+import { applyTwist } from "../../festive/twists.js";
+import { orderRatingsOf, rankingTeamsOf } from "./logic/seasonFields.js";
+import { withSeededRandom } from "./logic/seededRandom.js";
 import { HostBadge, HostReveal } from "./worldMap/HostCity.jsx";
 import {
     getBestOfForSwissNet,
@@ -463,6 +546,7 @@ import {
     saveLastTournamentChanges,
     buildTournamentChangesFromHallRecord,
     getTournamentChangesById,
+    PLACEMENT_COLORS,
 } from "./logic/teamData.js";
 import { getAllTeams64, toBaseTeam, uniqById } from "./logic/teams.js";
 import {
@@ -474,29 +558,8 @@ import {
     clearStatsSnapshot,
     saveStatsSnapshot,
 } from "./logic/teamStats.js";
-import {
-    loadTournamentPicker,
-    loadCurrentTournamentType,
-    PEM_SMALL_TYPE_ID,
-    PEM_BIG_TYPE_ID,
-    CST_TYPE_ID,
-    ECL_TYPE_ID,
-    GPL_TYPE_ID,
-    GCC_TYPE_ID,
-    PBS_TYPE_ID,
-    formatTournamentNumber,
-    loadTournamentNumbers,
-    saveTournamentNumbers,
-    getTournamentTypeConfig,
-    saveTournamentPicker,
-    DEFAULT_TOURNAMENT_PICKER,
-    pickTournamentType,
-    saveCurrentTournamentType,
-    loadTournamentBans,
-    saveTournamentBans,
-    applyTournamentBan,
-    DEFAULT_TOURNAMENT_BANS,
-} from "./logic/tournamentTypes.jsx";
+import { loadCurrentTournamentType, PEM_SMALL_TYPE_ID, PEM_BIG_TYPE_ID, CST_TYPE_ID, ECL_TYPE_ID, GPL_TYPE_ID, GCC_TYPE_ID, PBS_TYPE_ID, loadTournamentNumbers, saveTournamentNumbers, getTournamentTypeConfig, pickTournamentType, saveCurrentTournamentType, loadTournamentBans, saveTournamentBans, applyTournamentBan, DEFAULT_TOURNAMENT_BANS, PREMIER_GROUPS_TYPE_ID, PREMIER_SHOWDOWN_TYPE_ID, PREMIER_FINAL_TYPE_ID, PREMIER_WORLD_TYPE_ID, STORMDRAFT_CLASH_TYPE_ID } from "./logic/tournamentTypes.jsx";
+import { formatTournamentNumber, isCityNamedType, tournamentLabelOf } from "./logic/tournamentNames.js";
 import { getAnniversaryTheme as getTournamentTheme, getTournamentNumberStyle, PICKEM_STEP_MS, PICKEM_PLAYOFF_KEYS, WINNERS_TIMELINE, PODIUM_QUOTES } from "./logic/winnersAndPickem.js";
 import { useHallOfFame } from "./hallOfFame/useHallOfFame.js";
 import { useLeaderboard } from "./leaderboard/useLeaderboard.js";
@@ -532,10 +595,12 @@ import { SettingsContext, loadSettings, saveSettings, useGambleKey, useSecretKey
 import { DEFAULT_CHEAT_DRAFT, CHEAT_SCRIPTS, TIE_SCORE, buildCheatAnchor, getCheatMiniWinner, isCheatFinished, describeCheat, getMiniRoundOdds, getRoundOdds, normalizeCheatDraft, loadCheatDraft, saveCheatDraft } from "./logic/secretCheats.js";
 
 const saveHallTournament = (record) => {
-    progressUseEventSlot(record?.event === "skylines" ? "skylines" : "main");
-    const withPerk = progressWithNeededPerk(record);
+    progressUseEventSlot(record?.event === "skylines" ? "skylines" : record?.parallel?.role === "twin" ? "twin" : "main");
+    const withPerk = progressWithNeededPerk(seasonTagRecord(record));
     progressEventFinished(withPerk);
-    return writeHallTournament(withPerk);
+    const saved = writeHallTournament(withPerk);
+    seasonRecordSaved(withPerk);
+    return saved;
 };
 
 const PRISTINE_CAPTURE_MS = 6000;
@@ -594,6 +659,7 @@ function SpecialModePage() {
             <SpecialModeContent />
             <SettingsPanel settings={settings} onChange={updateSettings} open={isSettingsOpen} setOpen={setIsSettingsOpen} />
             <ProgressLayer />
+            <SeasonLayer />
         </SettingsContext.Provider>
     );
 }
@@ -601,7 +667,10 @@ function SpecialModePage() {
 function SpecialModeContent() {
     const settingsForSecret = useSpecialModeSettings();
     const secretUnlocked = isSecretUnlocked(settingsForSecret);
-    const { smoothScroll, closeWithEscape, fastExtendedRounds, skipPodiumReveal, commentaryToasts, simulateEnabled, simulateMode, simulateSpeed, simulateSlowDown, simulateInstant, simulateInSeries, ewcPressCeremony, skipSeriesEnd } = useSpecialModeSettings();
+    const { smoothScroll, closeWithEscape, fastExtendedRounds, skipPodiumReveal, commentaryToasts, simulateEnabled, simulateMode, simulateSpeed, simulateSlowDown, simulateInstant, simulateInSeries, ewcPressCeremony, skipSeriesEnd, quickSimEnabled } = useSpecialModeSettings();
+    const quickSimActiveRef = useRef(false);
+    const quickSimApiRef = useRef(null);
+    const quickSim = useQuickSim(quickSimApiRef);
     const extRoundPace = fastExtendedRounds ? 0.5 : 1;
     const navigate = useNavigate();
     const allTeams = useMemo(() => getAllTeams64(), []);
@@ -613,7 +682,16 @@ function SpecialModeContent() {
 
     const [showIntro, setShowIntro] = useState(true);
     const [isTournamentPickerOpen, setIsTournamentPickerOpen] = useState(false);
-    const [tournamentPicker, setTournamentPicker] = useState(loadTournamentPicker);
+    const [tournamentPicker, setTournamentPicker] = useState(loadChainPicker);
+    const [exhibitionPlan, setExhibitionPlan] = useState(loadExhibitionPlan);
+    const exhibitionPlanRef = useRef(exhibitionPlan);
+    const exhibitionJumpRef = useRef(null);
+    const pendingExhibitionRef = useRef(null);
+    const updateExhibitionPlan = (plan) => {
+        exhibitionPlanRef.current = plan;
+        setExhibitionPlan(plan);
+        saveExhibitionPlan(plan);
+    };
     const [currentTournamentType, setCurrentTournamentType] = useState(loadCurrentTournamentType);
     const [tournamentBans, setTournamentBans] = useState(loadTournamentBans);
     const [showTournamentIntro, setShowTournamentIntro] = useState(false);
@@ -707,9 +785,6 @@ function SpecialModeContent() {
     }, [skylines]);
 
     const isSkylinesPhase = activePhase === "skylines" && !!skylines;
-    useEffect(() => {
-        progressUseEventSlot(isSkylinesPhase ? "skylines" : "main");
-    }, [isSkylinesPhase]);
 
     const [pgxSeries, setPgxSeries] = useState(null);
     const [pgxCm, setPgxCm] = useState(null);
@@ -815,6 +890,7 @@ function SpecialModeContent() {
     const isEwcMainPhase = ewcSeries?.event === "main" && !!ewcMain;
 
     function resetEwcState() {
+        resetPremierState();
         setEwcSeries(null);
         setEwcOq(null);
         ewcOqRef.current = null;
@@ -822,15 +898,60 @@ function SpecialModeContent() {
         ewcMainRef.current = null;
         setEwcView("PI");
     }
+
+    const [premierSeries, setPremierSeries] = useState(null);
+    const [premierEvent, setPremierEvent] = useState(null);
+    const [premierView, setPremierView] = useState("A");
+    const premierEventRef = useRef(premierEvent);
+
+    useEffect(() => {
+        premierEventRef.current = premierEvent;
+    }, [premierEvent]);
+
+    const isPmsGroupsPhase = premierSeries?.event === "groups" && !!premierEvent;
+    const isPmsShowdownPhase = premierSeries?.event === "showdown" && !!premierEvent;
+    const isPmsFinalPhase = premierSeries?.event === "final" && !!premierEvent;
+    const isPmWorldPhase = premierSeries?.event === "world" && !!premierEvent;
+    const isPremierPhase = !!premierSeries && !!premierEvent;
+    const isOpsEventPhase = isPremierPhase && isOpsEvent(premierSeries?.event);
+    const isLotusChPhase = isOpsEventPhase && premierSeries?.event === "lotusCh";
+    const premierType = premierTypeOfEvent(premierSeries?.event) ?? "pmsGroups";
+
+    const [opsTwin, setOpsTwin] = useState(null);
+    const opsTwinRef = useRef(opsTwin);
+    const [opsTwinView, setOpsTwinView] = useState(null);
+    const opsTwinSwapDueRef = useRef(false);
+
+    useEffect(() => {
+        opsTwinRef.current = opsTwin;
+    }, [opsTwin]);
+
+    const isParallelOps = !!opsTwin && !!premierSeries?.parallel && isOpsEventPhase;
+    const opsTwinPending = isParallelOps && opsTwin.event?.phase !== "done";
+    const eventSlotNow = isSkylinesPhase ? "skylines" : premierSeries?.parallel === "twin" ? "twin" : "main";
+
+    useEffect(() => {
+        progressUseEventSlot(eventSlotNow);
+    }, [eventSlotNow]);
+
+    function resetPremierState() {
+        setPremierSeries(null);
+            setOpsTwin(null);
+        setPremierEvent(null);
+        premierEventRef.current = null;
+        setPremierView("A");
+    }
     const isSkylinesView = viewPhase === "skylines" && !!skylines;
     const officialPausedStage = isSkylinesPhase ? ["stage1", "stage2", "stage3"][skylines.block] ?? "stage3" : null;
 
     const pemType = pemSeries?.type ?? PEM_SMALL_TYPE_ID;
     const pemConfig = getPemSeriesConfig(pemType);
-    const isPemBigSeries = !!pemSeries && pemType === PEM_BIG_TYPE_ID;
+    const isPemBigSeries = !!pemSeries && pemConfig.stage1;
+    const isFivefoldSeries = !!pemSeries && pemType === FIVEFOLD_MASTERS_TYPE_ID;
+    const isNightfallSeries = !!pemSeries && pemType === NIGHTFALL_MASTERS_TYPE_ID;
 
     const isPemMainPhase = pemSeries?.event === "main" && (!!pemMain || !!pemStage1);
-    const isPemPlayoffs = isPemMainPhase && isPemPlayoffsKind(playoffs?.kind);
+    const isPemPlayoffs = isPemMainPhase && isPemMainPlayoffsKind(playoffs?.kind);
 
     const [isMatchModalOpen, setIsMatchModalOpen] = useState(false);
     const [modalContext, setModalContext] = useState(null);
@@ -1003,6 +1124,52 @@ function SpecialModeContent() {
     const { isLeaderboardOpen, setIsLeaderboardOpen, setLeaderboardStatsTab } = leaderboardState;
 
     useEffect(() => {
+        setSeasonHallRecords(hallOfFame);
+    }, [hallOfFame]);
+
+    useEffect(() => {
+        const onFocus = () => {
+            setSelectedHallMatch(null);
+            hall.setSelectedHallTournament(null);
+            setIsHallOfFameOpen(true);
+        };
+        window.addEventListener(HALL_FOCUS_EVENT, onFocus);
+        return () => window.removeEventListener(HALL_FOCUS_EVENT, onFocus);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    useEffect(() => {
+        if (getSeason()) {
+            loadSeasonHistory()
+                .then(() => readHallOfFame())
+                .then((records) => {
+                    reconcileSeasonWithRecords(records);
+                    upgradeSeasonHistory(records);
+                })
+                .catch(() => {});
+            return undefined;
+        }
+        let cancelled = false;
+        loadSeasonHistory()
+            .then(() => readHallOfFame())
+            .then((records) => {
+                if (cancelled || getSeason()) return;
+                let liveTypeId = null;
+                try {
+                    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+                    if (saved && saved.showIntro === false && !saved.tournamentResults) liveTypeId = loadCurrentTournamentType();
+                } catch {
+                    liveTypeId = null;
+                }
+                ensureSeasonState({ records, liveTypeId });
+            })
+            .catch((error) => console.warn("The season could not be prepared:", error));
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
+    useEffect(() => {
         const isTournamentLive = !showIntro && !tournamentResults;
         if (lastTournamentChanges !== undefined || isTournamentLive || !hallOfFame.length) return;
         const derived = buildTournamentChangesFromHallRecord(hallOfFame[0], teamRatingsRef.current);
@@ -1038,9 +1205,7 @@ function SpecialModeContent() {
         isRemovePlacingsFinalModalOpen,
         handleAddPlacingsClick,
         handleRemovePlacingsClick,
-        arePlacingButtonsArmed,
         hasAnyPlacings,
-        placingCategory,
         setSelectedPlacingTeamIds,
         allTeamIds,
     } = placingsAdmin;
@@ -1057,6 +1222,7 @@ function SpecialModeContent() {
         resetTournamentBans: () => {
             setTournamentBans(DEFAULT_TOURNAMENT_BANS);
             saveTournamentBans(DEFAULT_TOURNAMENT_BANS);
+            resetSeasons();
         },
         ratingsSnapshotRef,
         statsSnapshotRef,
@@ -1077,7 +1243,6 @@ function SpecialModeContent() {
         isTournamentNumberTypeModalOpen,
         isTournamentNumberModalOpen,
         isTournamentNumberFinalModalOpen,
-        setIsTournamentNumberButtonArmed,
     } = tournamentNumberAdmin;
     const hallDrag = useHallDragScroll();
 
@@ -1151,6 +1316,7 @@ function SpecialModeContent() {
         if (modalContext.type === "essFin") return locateEssFinalMatch(essFin, modalContext.matchId)?.match ?? null;
         if (modalContext.type === "swcSc") return locateSwcScMatch(swcSc, modalContext.matchId)?.match ?? null;
         if (modalContext.type === "swcMain") return locateSwcMainMatch(swcMain, modalContext.matchId)?.match ?? null;
+        if (isPremierType(modalContext.type)) return premierOpsOf(modalContext.type).locate(premierEvent, modalContext.matchId)?.match ?? null;
         if (modalContext.type === "ewcOq") return locateEwcOqMatch(ewcOq, modalContext.matchId)?.match ?? null;
         if (modalContext.type === "ewcMain") return locateEwcMainMatch(ewcMain, modalContext.matchId)?.match ?? null;
 
@@ -1160,14 +1326,14 @@ function SpecialModeContent() {
 
         return null;
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [modalContext, stage1, stage2, stage3, playoffs, qualifier, cst, ecl, pemStage1, pemMain, gcc, skylines, pgxCm, pgxIm, essLq, essCh, essFin, swcSc, swcMain, ewcOq, ewcMain, selectedHallMatch]);
+    }, [modalContext, stage1, stage2, stage3, playoffs, qualifier, cst, ecl, pemStage1, pemMain, gcc, skylines, pgxCm, pgxIm, essLq, essCh, essFin, swcSc, swcMain, ewcOq, ewcMain, premierEvent, selectedHallMatch]);
 
     const modalBestOf = useMemo(() => {
         if (!modalContext) return null;
         if (modalContext.type === "swiss") return getBestOfForSwissNet(modalContext.net, modalContext.stageKey, modalContext.format);
         if (modalContext.type === "gccLeague") return GCC_LEAGUE_BEST_OF;
         if (modalContext.type === "qualifier") return getBestOfForQualifier(modalContext.stage, modalContext.owner);
-        if (modalContext.type === "pemGroup") return getBestOfForPemGroup(modalContext.stage);
+        if (modalContext.type === "pemGroup") return getBestOfForPemGroup(modalContext.stage, modalContext.group);
         if (modalContext.type === "ecl") return getBestOfForEcl(modalContext.stage);
         if (modalContext.type === "skyline") return getBestOfForSkylines(modalContext.stage, modalContext.floor);
         if (modalContext.type === "pgxCm") return getBestOfForPgxCandidate(modalContext.stage);
@@ -1177,6 +1343,7 @@ function SpecialModeContent() {
         if (modalContext.type === "essFin") return getBestOfForEssFinal(modalContext.stage);
         if (modalContext.type === "swcSc") return getBestOfForSwcStormChase(modalContext.stage);
         if (modalContext.type === "swcMain") return getBestOfForSwcMain(modalContext.stage);
+        if (isPremierType(modalContext.type)) return premierOpsOf(modalContext.type).bestOf(modalContext.stage);
         if (modalContext.type === "ewcOq") return getBestOfForEwcOq(modalContext.stage);
         if (modalContext.type === "ewcMain") return getBestOfForEwcMain(modalContext.stage);
         if (modalContext.type === "pemStage1") return getBestOfForPemStage1(modalContext.stage);
@@ -1409,7 +1576,7 @@ function SpecialModeContent() {
             height: rect.height,
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [viewPhase, skylinesRoundView, pgxView, essView, !!essCh?.playoffs, swcView, !!swcMain?.playoffs, ewcView, !!ewcMain?.playoffs, ewcOq?.phase]);
+    }, [viewPhase, skylinesRoundView, pgxView, essView, !!essCh?.playoffs, swcView, !!swcMain?.playoffs, ewcView, !!ewcMain?.playoffs, ewcOq?.phase, premierView, premierEvent?.phase]);
 
     useEffect(() => {
         requestAnimationFrame(updateResultsIndicator);
@@ -1538,7 +1705,7 @@ function SpecialModeContent() {
         isTournamentNumberTypeModalOpen ||
         isTournamentNumberModalOpen ||
         isTournamentNumberFinalModalOpen ||
-        showIntro ||
+        (showIntro && !(seriesState.active && seriesState.phase === "phantom")) ||
         isLocked;
 
     const isTournamentNumberButtonLocked =
@@ -1698,6 +1865,12 @@ function SpecialModeContent() {
             setEwcMain(parsed.ewcMain ?? null);
             ewcMainRef.current = parsed.ewcMain ?? null;
             setEwcView(parsed.ewcView ?? "PI");
+            setPremierSeries(parsed.premierSeries ?? null);
+            setPremierEvent(parsed.premierEvent ?? parsed.pmsGroups ?? null);
+            premierEventRef.current = parsed.premierEvent ?? parsed.pmsGroups ?? null;
+            setPremierView(parsed.premierView ?? "A");
+            setOpsTwin(parsed.opsTwin ?? null);
+            opsTwinRef.current = parsed.opsTwin ?? null;
 
             setSeriesState(parsed.seriesState ? { ...defaultSeriesState, ...parsed.seriesState } : defaultSeriesState);
 
@@ -1813,6 +1986,10 @@ function SpecialModeContent() {
             ewcOq,
             ewcMain,
             ewcView,
+            premierSeries,
+            premierEvent,
+            premierView,
+            opsTwin,
             seriesState,
             neededPickemPoints,
             finalPickemPoints,
@@ -1889,6 +2066,10 @@ function SpecialModeContent() {
         ewcOq,
         ewcMain,
         ewcView,
+        premierSeries,
+        premierEvent,
+        premierView,
+        opsTwin,
         seriesState,
         neededPickemPoints,
         finalPickemPoints,
@@ -1920,7 +2101,7 @@ function SpecialModeContent() {
         <>
             Global Pro League{" "}
             <span style={getTournamentNumberStyle(getTournamentTheme(gplEdition))}>
-                #{gplEdition}
+                {formatTournamentNumber(GPL_TYPE_ID, gplEdition)}
             </span>
         </>
     ), [gplEdition]);
@@ -1982,11 +2163,30 @@ function SpecialModeContent() {
     ), [ewcEdition]);
 
     const ewcOqLabel = useMemo(() => renderEwcLabel("Esports World Cup Open Qualifier"), [renderEwcLabel]);
+
+    const premierEventType = premierSeries?.type ?? PREMIER_GROUPS_TYPE_ID;
+    const premierEdition = premierSeries?.edition ?? (tournamentNumbers?.[premierEventType] ?? 0);
+
+    const opsLabelOf = (series) => (
+        <>
+            {tournamentLabelOf(parallelTypeOf(series.type), series.edition)}{" "}
+            <span style={getTournamentNumberStyle(getTournamentTheme(series.edition))}>#{series.edition}</span>
+        </>
+    );
+
+    const premierLabel = useMemo(() => (
+        <>
+            {tournamentLabelOf(premierEventType, premierEdition)}{" "}
+            <span style={getTournamentNumberStyle(getTournamentTheme(premierEdition))}>
+                #{premierEdition}
+            </span>
+        </>
+    ), [premierEdition, premierEventType]);
     const ewcLabel = useMemo(() => renderEwcLabel("Esports World Cup"), [renderEwcLabel]);
 
     const tournamentLabel = useMemo(() => (isGplMainPhase ? gplLabel : isPgxMainPhase ? pgxGmLabel : (
         <>
-            Official{" "}
+            {officialNameOf(tournamentNumber)}{" "}
             <span style={getTournamentNumberStyle(tournamentTheme)}>
                 #{tournamentNumber}
             </span>
@@ -2017,9 +2217,15 @@ function SpecialModeContent() {
 
     const pemEdition = pemSeries?.edition ?? (tournamentNumbers?.[pemType] ?? 0);
 
-    const isOfficialPhase = ["stage1", "stage2", "stage3", "playoffs"].includes(activePhase) && !pemSeries && !gplSeries && !pgxSeries && !essSeries && !swcSeries && !ewcSeries && !pbs && !isSkylinesPhase && !isQualifierPhase;
+    const isOfficialPhase = ["stage1", "stage2", "stage3", "playoffs"].includes(activePhase) && !pemSeries && !gplSeries && !pgxSeries && !essSeries && !swcSeries && !ewcSeries && !premierSeries && !pbs && !isSkylinesPhase && !isQualifierPhase;
     const hostLinkFor = (typeId, number, relation = "host") => ({ typeId, number, relation });
-    const hostedEvent = isEwcMainPhase || isEwcOqPhase
+    const hostedEvent = isParallelOps && opsTwinView != null
+        ? hostLinkFor(parallelTypeOf(opsTwin.series.type), opsTwin.series.edition, opsTwin.series.event === "lotusCh" ? "main" : "host")
+        : isLotusChPhase
+        ? hostLinkFor(LOTUS_TYPE_ID, premierEdition, "main")
+        : isPmsGroupsPhase || isPmsFinalPhase || isPmWorldPhase || isOpsEventPhase
+        ? hostLinkFor(premierEventType, premierEdition)
+        : isEwcMainPhase || isEwcOqPhase
         ? hostLinkFor(EWC_TYPE_ID, ewcEdition, isEwcOqPhase ? "main" : "host")
         : isSwcMainPhase || isSwcScPhase
             ? hostLinkFor(SWC_TYPE_ID, swcEdition, isSwcScPhase ? "main" : "host")
@@ -2049,7 +2255,7 @@ function SpecialModeContent() {
         [hostedKey],
     );
     const [hostReveal, setHostReveal] = useState(null);
-    const hostTitle = hostedEvent ? `${getTournamentTypeConfig(hostedEvent.typeId).label}${hostedEvent.city ? ` ${hostedEvent.city}` : ""} ${formatTournamentNumber(hostedEvent.typeId, hostedEvent.number)}` : null;
+    const hostTitle = hostedEvent ? `${tournamentLabelOf(hostedEvent.typeId, hostedEvent.number)}${hostedEvent.city ? ` ${hostedEvent.city}` : ""} ${formatTournamentNumber(hostedEvent.typeId, hostedEvent.number)}` : null;
 
     useEffect(() => {
         if (!showTournamentIntro || !hostedEvent || !currentHost || hostReveal) return;
@@ -2072,18 +2278,67 @@ function SpecialModeContent() {
     const attachHost = (record) => {
         const host = hostOfRecord(record);
         if (host && !record.host) record.host = { city: host.city, code: host.code, lat: host.lat, lon: host.lon };
+        if (!record.event && Number(record.number) >= 1 && !record.officialHost) record.officialHost = officialHostField(record.number);
         return record;
     };
 
     const qualifierOwner = qualifier?.owner ?? null;
+
+    const currentExhibitionStep = (chain) => {
+        switch (chain?.kind) {
+            case "official":
+                return activePhase === "skylines" || tournamentResults?.kind === "skylines" ? "skylines" : "official";
+            case "pem":
+                return pemSeries?.event ?? null;
+            case "gpl":
+                return gplSeries?.event ?? null;
+            case "pbs":
+                return qualifierOwner === "pbs" ? "openQualifier" : "pbs";
+            case "pgx":
+                return pgxSeries?.event ?? null;
+            case "ess":
+                return essSeries?.event ?? null;
+            case "swc":
+                return swcSeries?.event ?? null;
+            case "ewc":
+                return ewcSeries?.event ?? null;
+            case "lotus":
+                return premierSeries?.event ?? null;
+            case "premier":
+                return Object.keys(chain.stepTypes).find((key) => chain.stepTypes[key] === currentTournamentType) ?? null;
+            default:
+                return "main";
+        }
+    };
+    const exhibitionChain = chainById(exhibitionPlan?.chain);
+    const exhibitionHasNext = exhibitionChain ? !!planNextStep(exhibitionPlan, currentExhibitionStep(exhibitionChain)) : null;
+
+    useLayoutEffect(() => {
+        const step = exhibitionJumpRef.current;
+        if (!step) return;
+        exhibitionJumpRef.current = null;
+        const plan = exhibitionPlanRef.current;
+        const chain = chainById(plan?.chain);
+        if (!chain) return;
+        const skippedNumber = { gpl: plan.steps.includes("gcc") ? null : GCC_TYPE_ID, pgx: PGX_CM_TYPE_ID, ess: ESS_LQ_TYPE_ID, swc: SWC_SC_TYPE_ID, ewc: EWC_OQ_TYPE_ID, lotus: LOTUS_CH_TYPE_ID }[chain.kind];
+        if (skippedNumber) setTypeNumber(skippedNumber, Math.max(0, getTypeNumber(skippedNumber) - 1));
+        startExhibitionStep(chain, step);
+    });
+
+    useEffect(() => {
+        if (!showIntro || !pendingExhibitionRef.current) return;
+        const plan = pendingExhibitionRef.current;
+        pendingExhibitionRef.current = null;
+        startTournament(plan);
+    });
     const pemLabel = useMemo(() => (
         <>
-            {pemConfig.label}{" "}
+            {tournamentLabelOf(pemType, pemEdition)}{" "}
             <span style={getTournamentNumberStyle(getTournamentTheme(pemEdition))}>
                 #{pemEdition}
             </span>
         </>
-    ), [pemEdition, pemConfig.label]);
+    ), [pemEdition, pemType]);
 
     const pemStatsKey = `${pemConfig.statsKeyPrefix}${pemEdition}`;
     const qualifierLabel = qualifierOwner === "gpl" ? gccLabel : qualifierOwner === "pbs" ? pbsLabel : pemLabel;
@@ -2152,7 +2407,7 @@ function SpecialModeContent() {
                         color: highlight ? "rgba(255, 215, 0, 0.9)" : "",
                     }}
                 >
-                    {config.label}{city ? ` ${city}` : ""}{qualifier ? " Qualifier" : ""}
+                    {isCityNamedType(typeId) ? tournamentLabelOf(typeId, number, city) : qualifier ? config.label : tournamentLabelOf(typeId, number)}{city && !isCityNamedType(typeId) ? ` ${city}` : ""}{qualifier ? " Qualifier" : ""}
                 </span>{" "}
                 <span style={getTournamentNumberStyle(getTournamentTheme(number))}>
                     {formatTournamentNumber(typeId, number)}
@@ -2164,8 +2419,19 @@ function SpecialModeContent() {
     const confirmRestart = () => {
         pendingSaveRef.current = null;
         localStorage.removeItem(STORAGE_KEY);
+        if (exhibitionPlanRef.current) {
+            seasonEndExhibition();
+            updateExhibitionPlan(null);
+        }
         if (!tournamentResults) {
-            if (ewcSeries?.event === "oq") {
+            seasonCancelLive();
+            if (premierSeries) {
+                const twinSeries = premierSeries.parallel && opsTwinRef.current && opsTwinRef.current.event?.phase !== "done" ? [opsTwinRef.current.series] : [];
+                [premierSeries, ...twinSeries].forEach((series) => {
+                    const types = series.event === "lotusCh" || series.event === "lotusMain" ? [LOTUS_TYPE_ID, LOTUS_CH_TYPE_ID] : [series.type];
+                    types.forEach((typeId) => setTypeNumber(typeId, Math.max(0, getTypeNumber(typeId) - 1)));
+                });
+            } else if (ewcSeries?.event === "oq") {
                 setTypeNumber(EWC_TYPE_ID, Math.max(0, getTypeNumber(EWC_TYPE_ID) - 1));
                 setTypeNumber(EWC_OQ_TYPE_ID, Math.max(0, getTypeNumber(EWC_OQ_TYPE_ID) - 1));
             } else if (!ewcSeries && swcSeries?.event === "sc") {
@@ -2382,6 +2648,11 @@ function SpecialModeContent() {
 
         setShowWinnersScreen(false);
         setTournamentResults(null);
+        setShowWinnerText(false);
+        setShowPodium(false);
+        setShowProceed(false);
+        setHasPlayedWinnerAnimation(false);
+        setWinnersText("And the Fourth Place is:");
 
         setIsRestartModalOpen(false);
         setIsTerminateModalOpen(false);
@@ -2421,28 +2692,6 @@ function SpecialModeContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [showIntro]);
 
-    const getDisplayedValue = (t) => {
-        const p = teamPlacings?.[t.id] ?? EMPTY_TEAM_PLACINGS;
-
-        if (Object.hasOwn(EMPTY_TEAM_PLACINGS, placingCategory)) return p[placingCategory] ?? 0;
-        if (placingCategory === "points") return teamRatings?.[t.id] ?? 0;
-        if (placingCategory === "") return null;
-        return teamRatings?.[t.id] ?? 0;
-    };
-
-    const getSortValue = (t) => {
-        const p = teamPlacings?.[t.id] ?? EMPTY_TEAM_PLACINGS;
-
-        if (Object.hasOwn(EMPTY_TEAM_PLACINGS, placingCategory)) return p[placingCategory] ?? 0;
-
-        switch (placingCategory) {
-            case "points":
-                return teamRatings?.[t.id] ?? 0;
-            default:
-                return teamRatings?.[t.id] ?? 0;
-        }
-    };
-
     const toggleSelectAllTeams = () => {
         setSelectedPlacingTeamIds(prev => {
             if (prev.length === allTeamIds.length) return [];
@@ -2452,26 +2701,17 @@ function SpecialModeContent() {
 
     const updateTournamentPicker = (next) => {
         setTournamentPicker(next);
-        saveTournamentPicker(next);
+        saveChainPicker(next);
     };
 
     const handlePickRandomTournament = () => {
         if (tournamentPicker.random) return;
-        updateTournamentPicker(DEFAULT_TOURNAMENT_PICKER);
+        updateTournamentPicker(DEFAULT_CHAIN_PICKER);
     };
 
-    const handleToggleTournamentType = (id) => {
-        if (tournamentPicker.random) {
-            updateTournamentPicker({ random: false, ids: [id] });
-            return;
-        }
+    const handleToggleChain = (chainId) => updateTournamentPicker(toggleChainPick(tournamentPicker, chainId));
 
-        const ids = tournamentPicker.ids.includes(id)
-            ? tournamentPicker.ids.filter((x) => x !== id)
-            : [...tournamentPicker.ids, id];
-
-        updateTournamentPicker(ids.length > 0 ? { random: false, ids } : DEFAULT_TOURNAMENT_PICKER);
-    };
+    const handleToggleStep = (chainId, stepId) => updateTournamentPicker(toggleStepPick(tournamentPicker, chainId, stepId));
 
     useEffect(() => {
         if (!isTournamentPickerOpen) return undefined;
@@ -2517,35 +2757,103 @@ function SpecialModeContent() {
         saveTournamentBans(next);
     };
 
-    const handleTournamentStart = () => {
-        const nextTournamentType = pickTournamentType(tournamentPicker, tournamentBans);
+    const currentSeasonRecords = () => {
+        const byId = new Map(hallOfFame.map((record) => [record.id, record]));
+        return (getSeason()?.slots ?? []).flatMap((slot) => (slot.recordIds || []).map((id) => byId.get(id)).filter(Boolean));
+    };
+
+    const exhibitionJumpOf = (plan) => {
+        const chain = chainById(plan?.chain);
+        if (!chain || chain.stepTypes) return null;
+        if (chain.kind === "official") return plan.steps.includes("official") ? null : "skylines";
+        return plan.steps[0] !== chain.flow[0] ? plan.steps[0] : null;
+    };
+
+    const handleTournamentStart = () => startTournament();
+
+    const startTournament = (forcedPlan = null) => {
+        if (seasonOpenSummaryThen(() => startTournament(forcedPlan))) return;
+        const plan = forcedPlan ?? (secretUnlocked ? resolveExhibitionPlan(tournamentPicker) : null);
+        const isExhibition = !!plan;
+        const officialPlan = chainById(plan?.chain)?.kind === "official" ? plan : null;
+        const withSkylines = !officialPlan || officialPlan.steps.includes("skylines");
+        const skylinesOnly = !!officialPlan && !officialPlan.steps.includes("official");
+        ensureSeasonState({ records: hallOfFame });
+        const liveRanking = buildLeaderboard(allTeams, teamRatingsRef.current).sorted;
+        const seasonSlot = isExhibition ? null : seasonStartSlot(liveRanking.map((team) => team.id));
+        if (seasonOffseasonDue(seasonSlot)) {
+            const moves = planOffseason({ number: getSeason().number, rankingIds: liveRanking.map((team) => team.id), records: hallOfFame });
+            const afterOffseason = applyOffseason(normalizeTeamStats(allTeams, teamStatsRef.current), moves);
+            setTeamStats(afterOffseason);
+            teamStatsRef.current = afterOffseason;
+            saveTeamStats(afterOffseason);
+            const pulled = pullRatingsToAverage(teamRatingsRef.current, allTeams.map((team) => team.id));
+            setTeamRatings(pulled.next);
+            teamRatingsRef.current = pulled.next;
+            saveTeamRatings(pulled.next);
+            seasonMarkOffseason(moves, { share: SEASON_RATING_PULL, average: pulled.average });
+        }
+        const resting = seasonSlotResting(seasonSlot).map((entry) => allTeams.find((team) => String(team.id) === String(entry.id))?.name).filter(Boolean);
+        if (resting.length) {
+            const names = resting.map((name) => `Team ${name}`);
+            const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
+            toast.always(`${list} ${names.length > 1 ? "take" : "takes"} a break: too tired after the last deep runs.`, { icon: "💤", duration: 6000 });
+        }
+        const rankingTeams = rankingTeamsOf(allTeams, seasonSlotRanking(seasonSlot), liveRanking);
+        const seedRatings = orderRatingsOf(rankingTeams);
+        const drawSeed = seasonSlot?.invites?.seed ?? null;
+        const nextTournamentType = seasonSlot?.typeId ?? (plan ? planStartType(plan) : pickTournamentType(tournamentBans));
+        if (isExhibition) seasonStartExhibition(nextTournamentType);
+        updateExhibitionPlan(plan);
+        exhibitionJumpRef.current = exhibitionJumpOf(plan);
+        const seasonCity = seasonSlot?.city ?? null;
+        if (seasonCity && nextTournamentType !== PGX_GM_TYPE_ID) presetHostCity(nextTournamentType, getTypeNumber(nextTournamentType) + 1, seasonCity);
         setCurrentTournamentType(nextTournamentType);
         saveCurrentTournamentType(nextTournamentType);
         setIsTournamentPickerOpen(false);
 
         const pemSeeds = isPemSeriesType(nextTournamentType)
-            ? buildPemSeeds(allTeams, teamRatingsRef.current, nextTournamentType)
+            ? buildPemSeeds(allTeams, seedRatings, nextTournamentType)
             : null;
         const gplSeeds = nextTournamentType === GPL_TYPE_ID
-            ? buildGplSeeds(allTeams, teamRatingsRef.current)
+            ? buildGplSeeds(allTeams, seedRatings)
             : null;
         const pbsSeeds = nextTournamentType === PBS_TYPE_ID
-            ? buildPbsSeeds(allTeams, teamRatingsRef.current)
+            ? buildPbsSeeds(allTeams, seedRatings)
             : null;
         const isPgxStart = nextTournamentType === PGX_GM_TYPE_ID;
         const isEssStart = nextTournamentType === ESS_TYPE_ID;
         const isSwcStart = nextTournamentType === SWC_TYPE_ID;
         const isEwcStart = nextTournamentType === EWC_TYPE_ID;
-        const officialSeeds = !pemSeeds && !gplSeeds && !pbsSeeds && !isPgxStart && !isEssStart && !isSwcStart && !isEwcStart
-            ? classifyTeamsForStages(allTeams, teamRatingsRef.current)
+        const isPmsGroupsStart = nextTournamentType === PREMIER_GROUPS_TYPE_ID;
+        const isPmsShowdownStart = nextTournamentType === PREMIER_SHOWDOWN_TYPE_ID;
+        const isPmsFinalStart = nextTournamentType === PREMIER_FINAL_TYPE_ID;
+        const isPmWorldStart = nextTournamentType === PREMIER_WORLD_TYPE_ID;
+        const opsStart = OPS_STARTS[nextTournamentType] ?? null;
+        const officialSeeds = !pemSeeds && !gplSeeds && !pbsSeeds && !isPgxStart && !isEssStart && !isSwcStart && !isEwcStart && !isPmsGroupsStart && !isPmsShowdownStart && !isPmsFinalStart && !isPmWorldStart && !opsStart
+            ? classifyTeamsForStages(allTeams, seedRatings)
             : null;
         const openQualifierOwner = gplSeeds ? "gpl" : pbsSeeds ? "pbs" : null;
-        const sortedBaseTeams = buildLeaderboard(allTeams, teamRatingsRef.current).sorted.map(toBaseTeam);
+        const sortedBaseTeams = rankingTeams.map(toBaseTeam);
         const openQualifierEntrants = openQualifierOwner ? getOpenQualifierEntrants(openQualifierOwner, sortedBaseTeams) : null;
         const pgxSeeds = isPgxStart ? buildPgxSeeds(sortedBaseTeams) : null;
         const essSeeds = isEssStart ? buildEssSeeds(sortedBaseTeams) : null;
         const swcSeeds = isSwcStart ? buildSwcSeeds(sortedBaseTeams) : null;
         const ewcSeeds = isEwcStart ? buildEwcSeeds(sortedBaseTeams) : null;
+        const pmsGroupsSeeds = isPmsGroupsStart ? withSeededRandom(drawSeed, () => premierGroupsSeeds(sortedBaseTeams)) : null;
+        const twinType = opsStart && OPS_STARTS[seasonSlot?.parallel?.typeId] ? seasonSlot.parallel.typeId : null;
+        const twinStart = twinType ? OPS_STARTS[twinType] : null;
+        const parallelSplit = twinStart ? splitParallelField(sortedBaseTeams, nextTournamentType, twinType) : null;
+        if (twinType && seasonSlot.parallel.city) presetHostCity(twinType, getTypeNumber(twinType) + 1, seasonSlot.parallel.city);
+        const opsSeedsOf = (start, teams) => ({ field: teams.slice(start.from ?? 0, (start.from ?? 0) + start.field), ...(start.keep?.(teams) ?? {}) });
+        const opsSeeds = opsStart ? opsSeedsOf(opsStart, parallelSplit ? parallelSplit.main : sortedBaseTeams) : null;
+        const twinSeeds = parallelSplit ? opsSeedsOf(twinStart, parallelSplit.twin) : null;
+        const pmsShowdownSeeds = isPmsShowdownStart ? premierShowdownField(sortedBaseTeams, currentSeasonRecords()) : null;
+        const pmsFinalsSeeds = isPmsFinalStart
+            ? withSeededRandom(drawSeed, () => premierFinalField(sortedBaseTeams, currentSeasonRecords()))
+            : isPmWorldStart
+            ? withSeededRandom(drawSeed, () => premierWorldField(sortedBaseTeams, currentSeasonRecords()))
+            : null;
         const pulledTeamIds = pemSeeds
             ? pemSeeds.qualifier.map((team) => team.id)
             : openQualifierEntrants
@@ -2558,10 +2866,19 @@ function SpecialModeContent() {
                     ? swcSeeds.chase.map((team) => team.id)
                     : ewcSeeds
                     ? [...ewcSeeds.oqGroups, ...ewcSeeds.playIn].map((team) => team.id)
+                    : pmsGroupsSeeds
+                    ? pmsGroupsSeeds.field.map((team) => team.id)
+                    : pmsShowdownSeeds
+                    ? pmsShowdownSeeds.field.map((team) => team.id)
+                    : pmsFinalsSeeds
+                    ? pmsFinalsSeeds.field.map((team) => team.id)
+                    : opsSeeds
+                    ? [...opsSeeds.field, ...(twinSeeds?.field ?? [])].map((team) => team.id)
                     : [...officialSeeds.stage3Seeds, ...officialSeeds.stage2Seeds, ...officialSeeds.stage1Seeds].map((team) => team.id);
-        const skylinesTeams = officialSeeds
+        const skylinesTeams = officialSeeds && withSkylines
             ? sortedBaseTeams.filter((team) => !pulledTeamIds.includes(team.id)).slice(0, SKYLINES_TEAM_COUNT)
             : null;
+        if (skylinesOnly) pulledTeamIds.length = 0;
         if (skylinesTeams) pulledTeamIds.push(...skylinesTeams.map((team) => team.id));
 
         const statsBeforeStart = normalizeTeamStats(allTeams, teamStatsRef.current);
@@ -2618,7 +2935,8 @@ function SpecialModeContent() {
             setTypeNumber(PGX_GM_TYPE_ID, edition);
             setTypeNumber(PGX_CM_TYPE_ID, edition);
 
-            const city = pickPgxCity();
+            const city = seasonCity ?? pickPgxCity();
+            if (seasonCity) rememberPgxCity(seasonCity);
             const builtCm = buildPgxCandidate(pgxSeeds, { edition, city });
 
             setPemSeries(null);
@@ -2700,12 +3018,87 @@ function SpecialModeContent() {
             setActivePhase("essLq");
             setViewPhase("essLq");
             setNeededPickemPoints(perkNeeded(getRandomEssNeededPickemPoints("lq")));
+        } else if (pmsGroupsSeeds || pmsShowdownSeeds || pmsFinalsSeeds || opsSeeds) {
+            const premierStartPhase = opsSeeds ? opsStart.event : pmsGroupsSeeds ? "pmsGroups" : pmsShowdownSeeds ? "pmsShowdown" : isPmsFinalStart ? "pmsFinal" : "pmWorld";
+            const premierStartType = premierOpsOf(premierStartPhase).typeId;
+            const premierStartEvent = premierOpsOf(premierStartPhase).event;
+            const editionType = opsStart?.editionType ?? premierStartType;
+            const edition = getTypeNumber(editionType) + 1;
+            setTypeNumber(editionType, edition);
+            if (editionType !== premierStartType) setTypeNumber(premierStartType, edition);
+
+            const builtGroups = opsSeeds
+                ? opsStart.build(opsSeeds.field, { edition, ...(opsStart.withRatings ? { ratings: teamRatingsRef.current } : {}) })
+                : pmsGroupsSeeds
+                ? buildPremierGroups(pmsGroupsSeeds.groups, { edition })
+                : pmsShowdownSeeds
+                ? buildPremierShowdown(pmsShowdownSeeds, { edition })
+                : buildPremierFinals(premierStartPhase, pmsFinalsSeeds, { edition });
+
+            setPemSeries(null);
+            setGplSeries(null);
+            setGcc(null);
+            gccRef.current = null;
+            setPbs(null);
+            pbsRef.current = null;
+            setQualifier(null);
+            qualifierRef.current = null;
+            setCst(null);
+            cstRef.current = null;
+            setEcl(null);
+            eclRef.current = null;
+            setPemStage1(null);
+            pemStage1Ref.current = null;
+            setPemMain(null);
+            pemMainRef.current = null;
+            setSkylines(null);
+            skylinesRef.current = null;
+            skylinesScopeRef.current = false;
+            setPlayoffs(null);
+            setPgxSeries(null);
+            setPgxCm(null);
+            pgxCmRef.current = null;
+            setPgxIm(null);
+            pgxImRef.current = null;
+            resetEssState();
+            resetSwcState();
+
+            setPremierSeries({ type: premierStartType, edition, seeds: pmsGroupsSeeds ?? pmsShowdownSeeds ?? pmsFinalsSeeds ?? opsSeeds, event: premierStartEvent, pulledTeamIds, ...(twinSeeds ? { parallel: "main" } : {}) });
+            setPremierEvent(builtGroups);
+            premierEventRef.current = builtGroups;
+            setPremierView(pmsShowdownSeeds ? "S" : "A");
+            setOpsTwinView(null);
+            opsTwinSwapDueRef.current = false;
+            if (twinSeeds) {
+                const twinOps = premierOpsOf(twinStart.event);
+                const twinEdition = getTypeNumber(twinType) + 1;
+                setTypeNumber(twinType, twinEdition);
+                if (twinOps.typeId !== twinType) setTypeNumber(twinOps.typeId, twinEdition);
+                const twinBuilt = twinStart.build(twinSeeds.field, { edition: twinEdition, ...(twinStart.withRatings ? { ratings: teamRatingsRef.current } : {}) });
+                const twin = {
+                    series: { type: twinOps.typeId, edition: twinEdition, seeds: twinSeeds, event: twinOps.event, pulledTeamIds, parallel: "twin" },
+                    event: twinBuilt,
+                    phase: twinStart.event,
+                    needed: perkNeeded(twinStart.needed(), "twin"),
+                    view: "A",
+                    started: false,
+                };
+                setOpsTwin(twin);
+                opsTwinRef.current = twin;
+            } else {
+                setOpsTwin(null);
+                opsTwinRef.current = null;
+            }
+
+            setActivePhase(premierStartPhase);
+            setViewPhase(premierStartPhase);
+            setNeededPickemPoints(perkNeeded(opsSeeds ? opsStart.needed() : getRandomPremierNeededPickemPoints(premierStartEvent)));
         } else if (ewcSeeds) {
             const edition = getTypeNumber(EWC_TYPE_ID) + 1;
             setTypeNumber(EWC_TYPE_ID, edition);
             setTypeNumber(EWC_OQ_TYPE_ID, edition);
 
-            const builtOq = buildEwcOpenQualifier(ewcSeeds.oqGroups, ewcSeeds.playIn, { edition });
+            const builtOq = withSeededRandom(drawSeed, () => buildEwcOpenQualifier(ewcSeeds.oqGroups, ewcSeeds.playIn, { edition }));
 
             setPemSeries(null);
             setGplSeries(null);
@@ -2871,14 +3264,19 @@ function SpecialModeContent() {
             tournamentSeedsRef.current = officialSeeds;
             setStage1(buildSwissStage("stage1", officialSeeds.stage1Seeds.map(toBaseTeam), OFFICIAL_SWISS_FORMAT));
 
-            const skylinesNumberNext = getTypeNumber(SKYLINES_TYPE_ID) + 1;
-            setTypeNumber(SKYLINES_TYPE_ID, skylinesNumberNext);
-            const builtSkylines = buildSkylines(skylinesTeams, {
-                number: skylinesNumberNext,
-                officialNumber: tournamentNumber + 1,
-                firstPlace: SKYLINES_FIRST_PLACE,
-                neededPickemPoints: perkNeeded(getRandomSkylinesNeededPickemPoints(), "skylines"),
-            });
+            const skylinesNumberNext = skylinesTeams ? getTypeNumber(SKYLINES_TYPE_ID) + 1 : null;
+            if (skylinesTeams) setTypeNumber(SKYLINES_TYPE_ID, skylinesNumberNext);
+            const builtSkylines = skylinesTeams
+                ? {
+                    ...buildSkylines(skylinesTeams, {
+                        number: skylinesNumberNext,
+                        officialNumber: tournamentNumber + 1,
+                        firstPlace: SKYLINES_FIRST_PLACE,
+                        neededPickemPoints: perkNeeded(getRandomSkylinesNeededPickemPoints(), "skylines"),
+                    }),
+                    ...(skylinesOnly ? { only: true } : {}),
+                }
+                : null;
             setSkylinesRoundView(0);
             skylinesAutoAdvanceRef.current = null;
             setStage2(null);
@@ -2917,16 +3315,22 @@ function SpecialModeContent() {
             setSkylines(builtSkylines);
             skylinesRef.current = builtSkylines;
 
-            setTournamentNumber((prev) => {
-                const next = prev + 1;
-                saveTournamentNumber(next);
-                return next;
-            });
+            if (!skylinesOnly) {
+                setTournamentNumber((prev) => {
+                    const next = prev + 1;
+                    saveTournamentNumber(next);
+                    return next;
+                });
+            }
         }
 
         setShowIntro(false);
         setShowTournamentIntro(true);
     };
+
+    useEffect(() => {
+        lockOfficialHosts(tournamentNumber);
+    }, [tournamentNumber]);
 
     const handleCloseTournamentIntro = () => {
         setShowTournamentIntro(false);
@@ -3027,7 +3431,9 @@ function SpecialModeContent() {
     };
 
     const playoffsBestOfMap = (match) =>
-        match.cst
+        match.nightfall
+            ? NIGHTFALL_PLAYOFFS_BEST_OF
+            : match.cst
             ? CST_PLAYOFFS_BEST_OF
             : match.gcc
                 ? GCC_KNOCKOUT_BEST_OF
@@ -3099,7 +3505,7 @@ function SpecialModeContent() {
         cstOverride = undefined,
         pemMainOverride = undefined,
         playoffsOverride = undefined,
-        { ecl: eclOverride = undefined, pemStage1: pemStage1Override = undefined, gcc: gccOverride = undefined, pgxCm: pgxCmOverride = undefined, pgxIm: pgxImOverride = undefined, essLq: essLqOverride = undefined, essCh: essChOverride = undefined, essFin: essFinOverride = undefined, swcSc: swcScOverride = undefined, swcMain: swcMainOverride = undefined, ewcOq: ewcOqOverride = undefined, ewcMain: ewcMainOverride = undefined } = {}
+        { ecl: eclOverride = undefined, pemStage1: pemStage1Override = undefined, gcc: gccOverride = undefined, pgxCm: pgxCmOverride = undefined, pgxIm: pgxImOverride = undefined, essLq: essLqOverride = undefined, essCh: essChOverride = undefined, essFin: essFinOverride = undefined, swcSc: swcScOverride = undefined, swcMain: swcMainOverride = undefined, ewcOq: ewcOqOverride = undefined, ewcMain: ewcMainOverride = undefined, premierEvent: premierEventOverride = undefined, keepStored = false } = {}
     ) => {
         if (skylinesScopeRef.current && skylinesRef.current) {
             applySkylinesPickem(skylinesRef.current);
@@ -3107,6 +3513,7 @@ function SpecialModeContent() {
         }
 
         let total = 0;
+        const perkTally = {};
         const nextCounts = {
             stage1: 0,
             stage2: 0,
@@ -3128,7 +3535,7 @@ function SpecialModeContent() {
         CST_GROUPS.forEach((group) => {
             nextCounts[`cst_${group}`] = 0;
         });
-        PEM_GROUP_PICKEM_ROUNDS.forEach(({ key }) => {
+        [...PEM_GROUP_PICKEM_ROUNDS, ...FM_PICKEM_ROUNDS].forEach(({ key }) => {
             nextCounts[key] = 0;
         });
         ECL_PICKEM_ROUNDS.forEach(({ key }) => {
@@ -3137,7 +3544,7 @@ function SpecialModeContent() {
         PEM_STAGE1_PICKEM_ROUNDS.forEach(({ key }) => {
             nextCounts[key] = 0;
         });
-        [...PGX_CM_PICKEM_ROUNDS, ...PGX_IM_PICKEM_ROUNDS, ...ESS_LQ_PICKEM_ROUNDS, ...ESS_CH_PICKEM_ROUNDS, ...ESS_FINAL_PICKEM_ROUNDS, ...SWC_SC_PICKEM_ROUNDS, ...SWC_MAIN_PICKEM_ROUNDS, ...EWC_OQ_PICKEM_ROUNDS, ...EWC_MAIN_PICKEM_ROUNDS].forEach(({ key }) => {
+        [...PGX_CM_PICKEM_ROUNDS, ...PGX_IM_PICKEM_ROUNDS, ...ESS_LQ_PICKEM_ROUNDS, ...ESS_CH_PICKEM_ROUNDS, ...ESS_FINAL_PICKEM_ROUNDS, ...SWC_SC_PICKEM_ROUNDS, ...SWC_MAIN_PICKEM_ROUNDS, ...EWC_OQ_PICKEM_ROUNDS, ...EWC_MAIN_PICKEM_ROUNDS, ...PMS_GROUPS_PICKEM_ROUNDS, ...PMS_SHOWDOWN_PICKEM_ROUNDS, ...PMS_FINAL_PICKEM_ROUNDS, ...PM_WORLD_PICKEM_ROUNDS].forEach(({ key }) => {
             nextCounts[key] = 0;
         });
 
@@ -3147,6 +3554,7 @@ function SpecialModeContent() {
                 arr.forEach((m) => {
                     if (!m.played || !m.pickTeamId) return;
                     total += swissMatchPoints(m);
+                    tallyPickPerks(m, perkTally);
                     if (m.winnerTeamId === m.pickTeamId) nextCounts[countKey] += 1;
                     if (m.winnerTeamId === m.pickTeamId) {
                         nextCounts.correct += swissMatchPoints(m);
@@ -3162,6 +3570,7 @@ function SpecialModeContent() {
                 arr.forEach((m) => {
                     if (!m.played || !m.pickTeamId) return;
                     total += playoffsMatchPoints(m);
+                    tallyPickPerks(m, perkTally);
                     if (m.winnerTeamId === m.pickTeamId) nextCounts[countKey] += 1;
                     if (m.winnerTeamId === m.pickTeamId) {
                         nextCounts.correct += playoffsMatchPoints(m);
@@ -3184,6 +3593,7 @@ function SpecialModeContent() {
                 if (!m.played || !m.pickTeamId) return;
                 const points = qualifierMatchPoints(m, q.owner);
                 total += points;
+                tallyPickPerks(m, perkTally);
                 if (m.winnerTeamId === m.pickTeamId) {
                     nextCounts[`q_${m.stage}`] += 1;
                     nextCounts.correct += points;
@@ -3196,6 +3606,7 @@ function SpecialModeContent() {
                 if (!m.played || !m.pickTeamId) return;
                 const points = cstGroupMatchPoints(m);
                 total += points;
+                tallyPickPerks(m, perkTally);
                 if (points > 0) {
                     nextCounts[`cst_${m.group}`] += 1;
                     nextCounts.correct += points;
@@ -3208,8 +3619,9 @@ function SpecialModeContent() {
                 if (!m.played || !m.pickTeamId) return;
                 const points = pemGroupMatchPoints(m);
                 total += points;
+                tallyPickPerks(m, perkTally);
                 if (m.winnerTeamId === m.pickTeamId) {
-                    nextCounts[`pem_${m.stage}`] += 1;
+                    nextCounts[`${m.group === FM_GROUP ? "fm" : "pem"}_${m.stage}`] += 1;
                     nextCounts.correct += points;
                 }
             });
@@ -3220,8 +3632,9 @@ function SpecialModeContent() {
                 if (!m.played || !m.pickTeamId) return;
                 const points = pointsOf(m);
                 total += points;
+                tallyPickPerks(m, perkTally);
                 if (m.winnerTeamId === m.pickTeamId) {
-                    nextCounts[`${countPrefix}_${m.stage}`] += 1;
+                    nextCounts[`${countPrefix}_${m.stage}`] = (nextCounts[`${countPrefix}_${m.stage}`] ?? 0) + 1;
                     nextCounts.correct += points;
                 }
             });
@@ -3232,6 +3645,7 @@ function SpecialModeContent() {
                 if (!m.played || !m.pickTeamId) return;
                 const points = gccLeagueMatchPoints(m);
                 total += points;
+                tallyPickPerks(m, perkTally);
                 if (m.winnerTeamId === m.pickTeamId) {
                     nextCounts.gcc_league += 1;
                     nextCounts.correct += points;
@@ -3244,7 +3658,10 @@ function SpecialModeContent() {
         const isEssOverride = !!(essLqOverride || essChOverride || essFinOverride);
         const isSwcOverride = !!(swcScOverride || swcMainOverride);
         const isEwcOverride = !!(ewcOqOverride || ewcMainOverride);
-        if (ewcOqOverride || (!isEwcOverride && !isSwcOverride && !isEssOverride && isEwcOqPhase)) {
+        if (premierEventOverride || (!isEwcOverride && !isSwcOverride && !isEssOverride && isPremierPhase)) {
+            const ops = premierOpsOf(premierType);
+            applyBracketMatches(ops.matches(premierEventOverride ?? premierEvent), ops.matchPoints, ops.prefix);
+        } else if (ewcOqOverride || (!isEwcOverride && !isSwcOverride && !isEssOverride && isEwcOqPhase)) {
             applyBracketMatches(getEwcOqMatches(ewcOqOverride ?? ewcOq), ewcOqMatchPoints, "ewcq");
         } else if (ewcMainOverride || (!isEwcOverride && !isSwcOverride && !isEssOverride && isEwcMainPhase)) {
             applyBracketMatches(getEwcMainMatches(ewcMainOverride ?? ewcMain), ewcMainMatchPoints, "ewcm");
@@ -3257,6 +3674,7 @@ function SpecialModeContent() {
                 if (!m.played || !m.pickTeamId) return;
                 const points = essLadderMatchPoints(m);
                 total += points;
+                tallyPickPerks(m, perkTally);
                 if (m.winnerTeamId === m.pickTeamId) {
                     nextCounts[`essl_${essLadderPickemBand(m.stage)}`] += 1;
                     nextCounts.correct += points;
@@ -3277,7 +3695,7 @@ function SpecialModeContent() {
         } else if (pemMainOverride || pemStage1Override || isPemMainPhase) {
             applyBracketMatches(getPemStage1Matches(pemStage1Override ?? pemStage1), pemStage1MatchPoints, "ps1");
             applyPemGroups(pemMainOverride ?? pemMain);
-            if (isPemPlayoffsKind(currentPlayoffs?.kind)) applyPlayoffs(currentPlayoffs);
+            if (isPemMainPlayoffsKind(currentPlayoffs?.kind)) applyPlayoffs(currentPlayoffs);
         } else if (eclOverride || isEclPhase) {
             applyBracketMatches(getEclMatches(eclOverride ?? ecl), eclMatchPoints, "ecl");
         } else if (cstOverride || isCstPhase) {
@@ -3293,8 +3711,12 @@ function SpecialModeContent() {
             applyPlayoffs(playoffs);
         }
 
+        if (keepStored && finalPickemPoints != null && total !== finalPickemPoints) {
+            setGuessedCounts((prev) => ({ ...prev, perks: prev?.perks ?? perkTally }));
+            return;
+        }
         setFinalPickemPoints(total);
-        setGuessedCounts(nextCounts);
+        setGuessedCounts({ ...nextCounts, perks: perkTally });
     };
 
     const openSwissMatchModal = (stageKey, net, matchId, readOnly = false) => {
@@ -3504,10 +3926,12 @@ function SpecialModeContent() {
     };
 
     const essContainerOf = (type) =>
-        type === "ewcOq" ? ewcOqRef.current : type === "ewcMain" ? ewcMainRef.current : type === "swcSc" ? swcScRef.current : type === "swcMain" ? swcMainRef.current : type === "essLq" ? essLqRef.current : type === "essCh" ? essChRef.current : essFinRef.current;
+        isPremierType(type) ? premierEventRef.current : type === "ewcOq" ? ewcOqRef.current : type === "ewcMain" ? ewcMainRef.current : type === "swcSc" ? swcScRef.current : type === "swcMain" ? swcMainRef.current : type === "essLq" ? essLqRef.current : type === "essCh" ? essChRef.current : essFinRef.current;
 
     const essFamilyBestOf = (type, stage) =>
-        type === "ewcOq"
+        isPremierType(type)
+            ? premierOpsOf(type).bestOf(stage)
+            : type === "ewcOq"
             ? getBestOfForEwcOq(stage)
             : type === "ewcMain"
             ? getBestOfForEwcMain(stage)
@@ -3521,7 +3945,9 @@ function SpecialModeContent() {
     const isEwcType = (type) => type === "ewcOq" || type === "ewcMain";
 
     const locateEssMatch = (type, container, matchId) =>
-        type === "ewcOq"
+        isPremierType(type)
+            ? premierOpsOf(type).locate(container, matchId)
+            : type === "ewcOq"
             ? locateEwcOqMatch(container, matchId)
             : type === "ewcMain"
             ? locateEwcMainMatch(container, matchId)
@@ -3530,6 +3956,37 @@ function SpecialModeContent() {
             : type === "swcMain"
                 ? locateSwcMainMatch(container, matchId)
                 : type === "essLq" ? locateEssLadderMatch(container, matchId) : type === "essCh" ? locateEssChallengerMatch(container, matchId) : locateEssFinalMatch(container, matchId);
+
+    const headStartSeriesOf = (match, leftTeam) => {
+        const advantaged = match?.headStart ? match[match.headStart] : null;
+        if (!advantaged || !leftTeam) return {};
+        const leftUp = String(advantaged.id) === String(leftTeam.id);
+        return {
+            headStart: leftUp ? "left" : "right",
+            playerWonSets: leftUp ? 1 : 0,
+            playerLostSets: leftUp ? 0 : 1,
+            setNumber: 2,
+            finishedSets: [{ set: 1, leftScore: leftUp ? 1 : 0, rightScore: leftUp ? 0 : 1, headStart: true }],
+        };
+    };
+
+    const headStartHistoryOf = (match, leftTeam) => {
+        const seeded = headStartSeriesOf(match, leftTeam);
+        if (!seeded.headStart) return [];
+        const leftUp = seeded.headStart === "left";
+        return [{
+            set: 1,
+            headStart: true,
+            headStartLabel: "Upper Final advantage",
+            wins: leftUp ? 1 : 0,
+            losses: leftUp ? 0 : 1,
+            won: leftUp,
+            firstHalfLeft: 0,
+            firstHalfRight: 0,
+            extendedRounds: { firstHalf: null, secondHalf: null, overtimes: [] },
+            roundLog: [],
+        }];
+    };
 
     const openEssMatchModal = (type, matchId) => {
         const spot = locateEssMatch(type, essContainerOf(type), matchId);
@@ -3654,10 +4111,10 @@ function SpecialModeContent() {
     const liveHistoryEntries = useMemo(
         () =>
             buildLiveEntries(
-                { stages: { stage1, stage2, stage3 }, playoffs, qualifier, qualifierOwner: qualifier?.owner ?? null, cst, gccMatchdays: gcc?.matchdays, pemMain, pemStage1, ecl, skylines, pgxCm, pgxIm, essLq, essCh, essFin, swcSc, swcMain, ewcOq, ewcMain },
-                { isPemBig: pemType === PEM_BIG_TYPE_ID },
+                { stages: { stage1, stage2, stage3 }, playoffs, qualifier, qualifierOwner: qualifier?.owner ?? null, cst, gccMatchdays: gcc?.matchdays, pemMain, pemStage1, ecl, skylines, pgxCm, pgxIm, essLq, essCh, essFin, swcSc, swcMain, ewcOq, ewcMain, pmsGroups: premierSeries?.event === "groups" ? premierEvent : null, pmsShowdown: premierSeries?.event === "showdown" ? premierEvent : null, pmsFinal: premierSeries?.event === "final" ? premierEvent : null, pmWorld: premierSeries?.event === "world" ? premierEvent : null },
+                { isPemBig: isPemBigSeries, pemType },
             ),
-        [stage1, stage2, stage3, playoffs, qualifier, cst, gcc, pemMain, pemStage1, ecl, skylines, pgxCm, pgxIm, essLq, essCh, essFin, swcSc, swcMain, ewcOq, ewcMain, pemType],
+        [stage1, stage2, stage3, playoffs, qualifier, cst, gcc, pemMain, pemStage1, ecl, skylines, pgxCm, pgxIm, essLq, essCh, essFin, swcSc, swcMain, ewcOq, ewcMain, premierEvent, premierSeries?.event, pemType, isPemBigSeries],
     );
 
     const getMatchPlacings = (match, teamId) => {
@@ -4108,10 +4565,7 @@ function SpecialModeContent() {
             clearRoundLog();
 
             {
-                const seededStats = {
-                    left: { ...(teamStatsRef.current?.[modalLeftTeam.id] ?? DEFAULT_TEAM_STAT_VALUES), momentum: 0 },
-                    right: { ...(teamStatsRef.current?.[modalRightTeam.id] ?? DEFAULT_TEAM_STAT_VALUES), momentum: 0 },
-                };
+                const seededStats = seedWithLimits(teamStatsRef.current, modalLeftTeam.id, modalRightTeam.id);
 
                 setSeriesState({
                     ...defaultSeriesState,
@@ -4163,10 +4617,7 @@ function SpecialModeContent() {
             clearRoundLog();
 
             {
-                const seededStats = {
-                    left: { ...(teamStatsRef.current?.[modalLeftTeam.id] ?? DEFAULT_TEAM_STAT_VALUES), momentum: 0 },
-                    right: { ...(teamStatsRef.current?.[modalRightTeam.id] ?? DEFAULT_TEAM_STAT_VALUES), momentum: 0 },
-                };
+                const seededStats = seedWithLimits(teamStatsRef.current, modalLeftTeam.id, modalRightTeam.id);
                 lastPlayedCstGroupRef.current = group;
                 const hasLostInCstGroupStage = (teamId) =>
                     getCstGroupMatches(cstRef.current).some((m) => m.played && m.loserTeamId === teamId);
@@ -4225,10 +4676,7 @@ function SpecialModeContent() {
             clearRoundLog();
 
             {
-                const seededStats = {
-                    left: { ...(teamStatsRef.current?.[modalLeftTeam.id] ?? DEFAULT_TEAM_STAT_VALUES), momentum: 0 },
-                    right: { ...(teamStatsRef.current?.[modalRightTeam.id] ?? DEFAULT_TEAM_STAT_VALUES), momentum: 0 },
-                };
+                const seededStats = seedWithLimits(teamStatsRef.current, modalLeftTeam.id, modalRightTeam.id);
                 const hasLostInGccLeague = (teamId) =>
                     getGccLeagueMatches(gccRef.current).some((m) => m.played && m.loserTeamId === teamId);
 
@@ -4286,10 +4734,7 @@ function SpecialModeContent() {
             clearRoundLog();
 
             {
-                const seededStats = {
-                    left: { ...(teamStatsRef.current?.[modalLeftTeam.id] ?? DEFAULT_TEAM_STAT_VALUES), momentum: 0 },
-                    right: { ...(teamStatsRef.current?.[modalRightTeam.id] ?? DEFAULT_TEAM_STAT_VALUES), momentum: 0 },
-                };
+                const seededStats = seedWithLimits(teamStatsRef.current, modalLeftTeam.id, modalRightTeam.id);
 
                 setSeriesState({
                     ...defaultSeriesState,
@@ -4323,7 +4768,7 @@ function SpecialModeContent() {
 
         if (modalContext.type === "pemGroup") {
             const { group, stage, matchId } = modalContext;
-            const bestOf = getBestOfForPemGroup(stage);
+            const bestOf = getBestOfForPemGroup(stage, group);
 
             const stageArr = pemMain?.[group]?.[stage] || [];
             const pemGroupMatchNumber = Math.max(1, stageArr.findIndex((m) => m.id === matchId) + 1);
@@ -4342,10 +4787,7 @@ function SpecialModeContent() {
             clearRoundLog();
 
             {
-                const seededStats = {
-                    left: { ...(teamStatsRef.current?.[modalLeftTeam.id] ?? DEFAULT_TEAM_STAT_VALUES), momentum: 0 },
-                    right: { ...(teamStatsRef.current?.[modalRightTeam.id] ?? DEFAULT_TEAM_STAT_VALUES), momentum: 0 },
-                };
+                const seededStats = seedWithLimits(teamStatsRef.current, modalLeftTeam.id, modalRightTeam.id);
 
                 setSeriesState({
                     ...defaultSeriesState,
@@ -4361,7 +4803,7 @@ function SpecialModeContent() {
                     initialStats: seededStats,
                     liveStats: seededStats,
                     matchCtx: buildMatchStatContext({
-                        kind: "pemGroup",
+                        kind: group === FM_GROUP ? "fivefoldMain" : "pemGroup",
                         playoffsStage: stage,
                         bestOf,
                         leftTeam: modalLeftTeam,
@@ -4398,10 +4840,7 @@ function SpecialModeContent() {
             clearRoundLog();
 
             {
-                const seededStats = {
-                    left: { ...(teamStatsRef.current?.[modalLeftTeam.id] ?? DEFAULT_TEAM_STAT_VALUES), momentum: 0 },
-                    right: { ...(teamStatsRef.current?.[modalRightTeam.id] ?? DEFAULT_TEAM_STAT_VALUES), momentum: 0 },
-                };
+                const seededStats = seedWithLimits(teamStatsRef.current, modalLeftTeam.id, modalRightTeam.id);
 
                 setSeriesState({
                     ...defaultSeriesState,
@@ -4444,10 +4883,7 @@ function SpecialModeContent() {
             clearRoundLog();
 
             {
-                const seededStats = {
-                    left: { ...(teamStatsRef.current?.[modalLeftTeam.id] ?? DEFAULT_TEAM_STAT_VALUES), momentum: 0 },
-                    right: { ...(teamStatsRef.current?.[modalRightTeam.id] ?? DEFAULT_TEAM_STAT_VALUES), momentum: 0 },
-                };
+                const seededStats = seedWithLimits(teamStatsRef.current, modalLeftTeam.id, modalRightTeam.id);
 
                 setSeriesState({
                     ...defaultSeriesState,
@@ -4480,7 +4916,7 @@ function SpecialModeContent() {
             return;
         }
 
-        if (modalContext.type === "essLq" || modalContext.type === "essCh" || modalContext.type === "essFin" || isSwcType(modalContext.type) || isEwcType(modalContext.type)) {
+        if (modalContext.type === "essLq" || modalContext.type === "essCh" || modalContext.type === "essFin" || isSwcType(modalContext.type) || isEwcType(modalContext.type) || isPremierType(modalContext.type)) {
             const type = modalContext.type;
             const { matchId } = modalContext;
             const container = essContainerOf(type);
@@ -4488,9 +4924,13 @@ function SpecialModeContent() {
             if (!spot) return;
 
             const bestOf = essFamilyBestOf(type, spot.stage);
-            const pickUpdate = (m) => ({ ...m, pickTeamId: pickedTeamId, perks: pickPerks, setHistory: [] });
+            const pickUpdate = (m) => ({ ...m, pickTeamId: pickedTeamId, perks: pickPerks, setHistory: headStartHistoryOf(m, modalLeftTeam) });
 
-            if (type === "ewcOq") {
+            if (isPremierType(type)) {
+                const next = premierOpsOf(type).update(container, matchId, pickUpdate);
+                setPremierEvent(next);
+                premierEventRef.current = next;
+            } else if (type === "ewcOq") {
                 const next = updateEwcOqMatch(container, matchId, pickUpdate);
                 setEwcOq(next);
                 ewcOqRef.current = next;
@@ -4523,10 +4963,8 @@ function SpecialModeContent() {
             clearRoundLog();
 
             {
-                const seededStats = {
-                    left: { ...(teamStatsRef.current?.[modalLeftTeam.id] ?? DEFAULT_TEAM_STAT_VALUES), momentum: 0 },
-                    right: { ...(teamStatsRef.current?.[modalRightTeam.id] ?? DEFAULT_TEAM_STAT_VALUES), momentum: 0 },
-                };
+                const seededStats = seedWithLimits(teamStatsRef.current, modalLeftTeam.id, modalRightTeam.id);
+                const seriesExtras = isPremierType(type) ? premierOpsOf(type).seriesExtras?.(container, spot, modalLeftTeam, modalRightTeam) ?? {} : {};
 
                 setSeriesState({
                     ...defaultSeriesState,
@@ -4536,10 +4974,13 @@ function SpecialModeContent() {
                     essStage: spot.stage,
                     essSection: spot.section,
                     essGroup: spot.group ?? null,
-                    essMatchNumber: Number(String(matchId).split("-").pop()) || 1,
+                    essMatchNumber: isPremierType(type) ? premierMatchNumberOf(type, container, matchId) : Number(String(matchId).split("-").pop()) || 1,
                     leftTeam: modalLeftTeam,
                     rightTeam: modalRightTeam,
                     setsToWin: calcSetsToWin(bestOf),
+                    ...headStartSeriesOf(spot.match, modalLeftTeam),
+                    ...seriesExtras,
+                    ...(seriesExtras.setEdge ? setStartMinis(seriesExtras.setEdge) : {}),
                     initialStats: seededStats,
                     liveStats: seededStats,
                     matchCtx: buildMatchStatContext({
@@ -4582,10 +5023,7 @@ function SpecialModeContent() {
             clearRoundLog();
 
             {
-                const seededStats = {
-                    left: { ...(teamStatsRef.current?.[modalLeftTeam.id] ?? DEFAULT_TEAM_STAT_VALUES), momentum: 0 },
-                    right: { ...(teamStatsRef.current?.[modalRightTeam.id] ?? DEFAULT_TEAM_STAT_VALUES), momentum: 0 },
-                };
+                const seededStats = seedWithLimits(teamStatsRef.current, modalLeftTeam.id, modalRightTeam.id);
 
                 setSeriesState({
                     ...defaultSeriesState,
@@ -4639,10 +5077,7 @@ function SpecialModeContent() {
             clearRoundLog();
 
             {
-                const seededStats = {
-                    left: { ...(teamStatsRef.current?.[modalLeftTeam.id] ?? DEFAULT_TEAM_STAT_VALUES), momentum: 0 },
-                    right: { ...(teamStatsRef.current?.[modalRightTeam.id] ?? DEFAULT_TEAM_STAT_VALUES), momentum: 0 },
-                };
+                const seededStats = seedWithLimits(teamStatsRef.current, modalLeftTeam.id, modalRightTeam.id);
 
                 setSeriesState({
                     ...defaultSeriesState,
@@ -4700,10 +5135,7 @@ function SpecialModeContent() {
             clearRoundLog();
 
             {
-                const seededStats = {
-                    left: { ...(teamStatsRef.current?.[modalLeftTeam.id] ?? DEFAULT_TEAM_STAT_VALUES), momentum: 0 },
-                    right: { ...(teamStatsRef.current?.[modalRightTeam.id] ?? DEFAULT_TEAM_STAT_VALUES), momentum: 0 },
-                };
+                const seededStats = seedWithLimits(teamStatsRef.current, modalLeftTeam.id, modalRightTeam.id);
 
                 setSeriesState({
                     ...defaultSeriesState,
@@ -4839,10 +5271,17 @@ function SpecialModeContent() {
             });
             return;
         }
-        if ((seriesState.phase === "essLq" || seriesState.phase === "essCh" || seriesState.phase === "essFin" || isSwcType(seriesState.phase) || isEwcType(seriesState.phase)) && seriesState.essMatchId) {
+        if ((seriesState.phase === "essLq" || seriesState.phase === "essCh" || seriesState.phase === "essFin" || isSwcType(seriesState.phase) || isEwcType(seriesState.phase) || isPremierType(seriesState.phase)) && seriesState.essMatchId) {
             const matchId = seriesState.essMatchId;
             const historyUpdate = (m) => ({ ...m, setHistory: setEntry(m.setHistory) });
-            if (seriesState.phase === "ewcOq") {
+            if (isPremierType(seriesState.phase)) {
+                const premierHistoryOps = premierOpsOf(seriesState.phase);
+                setPremierEvent((prev) => {
+                    const next = premierHistoryOps.update(prev, matchId, historyUpdate);
+                    premierEventRef.current = next;
+                    return next;
+                });
+            } else if (seriesState.phase === "ewcOq") {
                 setEwcOq((prev) => {
                     const next = updateEwcOqMatch(prev, matchId, historyUpdate);
                     ewcOqRef.current = next;
@@ -5245,8 +5684,7 @@ function SpecialModeContent() {
                         roundLosses: 0,
                         roundNumber: 1,
 
-                        miniWins: 0,
-                        miniLosses: 0,
+                        ...setStartMinis(curr.setEdge),
 
                         isOvertime: false,
                         overtimeBlock: 0,
@@ -5358,8 +5796,7 @@ function SpecialModeContent() {
                         roundLosses: 0,
                         roundNumber: 1,
 
-                        miniWins: 0,
-                        miniLosses: 0,
+                        ...setStartMinis(curr.setEdge),
 
                         isOvertime: false,
                         overtimeBlock: 0,
@@ -5614,10 +6051,11 @@ function SpecialModeContent() {
         if (seriesState.tiebreakerPhase !== "penalties") return;
         if (seriesState.penaltyResolved) return;
 
-        const { left: leftMult, right: rightMult } = rollPair();
+        const livePenaltyPair = rollPair();
         setIsCalculating(true);
 
-        setSeriesState((prev) => {
+        setSeriesState(withPhantomTape((prev) => {
+            const { left: leftMult, right: rightMult } = phantomPair(prev, () => livePenaltyPair);
             const turn = prev.penaltyTurn;
 
             let pendingAction = null;
@@ -5823,7 +6261,7 @@ function SpecialModeContent() {
                 ...extraState,
                 pendingAction: pendingAction ?? prev.pendingAction ?? null,
             };
-        });
+        }));
     };
 
     const handleSeriesGamble = ({ batch = false } = {}) => {
@@ -5834,11 +6272,24 @@ function SpecialModeContent() {
 
         setIsCalculating(true);
 
-        setSeriesState((prev) => {
+        const twistHoliday = getFestive().event?.id ?? null;
+        let twistSeen = null;
+        const tagTwist = (update) => (prev) => {
+            twistSeen = null;
+            const next = update(prev);
+            if (!next || next === prev) return next;
+            if (twistSeen) return { ...next, festiveTwist: { ...twistSeen, key: (prev.festiveTwists ?? 0) + 1 }, festiveTwists: (prev.festiveTwists ?? 0) + 1 };
+            return next.festiveTwist ? { ...next, festiveTwist: null } : next;
+        };
+
+        setSeriesState(tagTwist(withPhantomTape((prev) => {
             if (!prev.active || prev.banner) return prev;
             if (batch && (prev.pendingAction || (prev.tiebreakerPhase && prev.tiebreakerPhase !== "idle"))) return prev;
 
-            const { left: leftMult, right: rightMult } = outerRoll ?? rollPair(prev, raw);
+            const basePair = phantomPair(prev, () => outerRoll ?? rollPair(prev, raw));
+            const twisted = twistHoliday && !prev.phantom && !getCheatMiniWinner(activeCheat, prev) ? applyTwist(twistHoliday, basePair, raw, (fresh) => naturalPair(prev, fresh)) : null;
+            twistSeen = twisted?.twist ?? null;
+            const { left: leftMult, right: rightMult } = twisted ?? basePair;
 
             let pendingAction = null;
 
@@ -6576,8 +7027,116 @@ function SpecialModeContent() {
                 bounceBackArmedSide: bounceBackArmedAfterRegSet,
                 pendingAction: pendingAction ?? prev.pendingAction ?? null,
             };
+        })));
+    };
+
+    const startPhantomSeries = (request) => {
+        const state = getProgress().progress;
+        const attempt = request.replayId ? eggOf(state).attempts.find((item) => item.id === request.replayId) ?? null : null;
+        if (request.replayId && !canRewatch(attempt)) return;
+        const witnessId = attempt?.witnessId ?? request.witnessId;
+        const witness = allTeams.find((team) => String(team.id) === String(witnessId));
+        if (!witness) return;
+        const phantomTeam = PHANTOM_SERIES_TEAM;
+        const base = seedWithLimits(teamStatsRef.current, witness.id, null);
+        const seededStats = attempt?.seed
+            ? { caps: { left: base.caps.left, right: null }, left: { ...attempt.seed.left }, right: { ...attempt.seed.right } }
+            : { caps: { left: base.caps.left, right: null }, left: base.left, right: { ...base.left } };
+        const ratings = { ...teamRatingsRef.current, [phantomTeam.id]: (Number(teamRatingsRef.current?.[witness.id]) || 0) + PHANTOM_RATING_EDGE };
+        clearRoundLog();
+        setSimulation(null);
+        setIsSecretPanelOpen(false);
+        setSeriesState({
+            ...defaultSeriesState,
+            active: true,
+            phase: "phantom",
+            leftTeam: witness,
+            rightTeam: phantomTeam,
+            setsToWin: 2,
+            initialStats: seededStats,
+            liveStats: seededStats,
+            matchCtx: buildMatchStatContext({
+                kind: "playoffs",
+                playoffsStage: "gf",
+                bestOf: 3,
+                leftTeam: witness,
+                rightTeam: phantomTeam,
+                seededStats,
+                ratings,
+                teams: [...allTeams, phantomTeam],
+            }),
+            phantom: {
+                replay: !!attempt,
+                attemptId: attempt?.id ?? null,
+                at: attempt?.at ?? null,
+                tape: attempt?.tape ?? "",
+                turns: attempt?.turns ?? "",
+                cursor: 0,
+                turnCursor: 0,
+                seed: { left: seededStats.left, right: seededStats.right },
+            },
         });
     };
+
+    const finishPhantomSeries = (finished) => {
+        const ph = finished.phantom ?? {};
+        setSimulation(null);
+        setSeriesState(defaultSeriesState);
+        if (ph.replay) return;
+        const won = finished.playerWonSets > finished.playerLostSets;
+        const record = {
+            id: `ph-${Date.now().toString(36)}`,
+            at: new Date().toISOString(),
+            engine: PHANTOM_ENGINE,
+            witnessId: finished.leftTeam.id,
+            witnessName: finished.leftTeam.name,
+            setLeft: finished.playerWonSets,
+            setRight: finished.playerLostSets,
+            sets: [...(finished.finishedSets || []), getLiveSetResult(finished)]
+                .filter(Boolean)
+                .filter((item, i, list) => list.findIndex((x) => x.set === item.set) === i)
+                .map((item) => ({ left: item.leftScore ?? 0, right: item.rightScore ?? 0, ot: Math.max(item.leftScore ?? 0, item.rightScore ?? 0) > 13, er: !!item.extendedRoundsPlayed, pens: !!item.penaltiesPlayed, winner: getSetResultWinner(item) })),
+            won,
+            minis: Math.floor((ph.tape ?? "").length / 4),
+            tape: ph.tape ?? "",
+            turns: ph.turns ?? "",
+            seed: ph.seed ?? null,
+        };
+        const firstWin = won && !eggOf(getProgress().progress).won;
+        progressPhantomResult(record);
+        progressOpenArena({ mode: "result", attemptId: record.id, firstWin });
+    };
+
+    const leavePhantomSeries = () => {
+        setIsTerminateModalOpen(false);
+        setSimulation(null);
+        setSeriesState(defaultSeriesState);
+    };
+
+    const phantomStartRef = useRef(startPhantomSeries);
+    phantomStartRef.current = startPhantomSeries;
+    const seriesBusyRef = useRef(false);
+    seriesBusyRef.current = !!seriesState.active;
+
+    useEffect(() => {
+        progressSetPhantomHost(true);
+        const take = () => {
+            if (!getProgress().ui.phantomSeries) return;
+            const request = progressTakePhantomSeries();
+            if (!request) return;
+            if (seriesBusyRef.current) {
+                toast.error("Finish the current series first!");
+                return;
+            }
+            phantomStartRef.current(request);
+        };
+        take();
+        const unsubscribe = subscribeProgress(take);
+        return () => {
+            unsubscribe();
+            progressSetPhantomHost(false);
+        };
+    }, []);
 
     const seriesGambleRef = useRef(handleSeriesGamble);
     seriesGambleRef.current = handleSeriesGamble;
@@ -6595,13 +7154,15 @@ function SpecialModeContent() {
         if (message) toast.always(message, { icon: "⏸️", duration: 4000 });
     };
 
-    const buildSimulation = (setNumber) => (simulateInstant && simulateInstant !== "off"
+    const buildSimulation = (setNumber) => (quickSimActiveRef.current
+        ? { instant: true, mode: "series", speed: 1, slowDown: false, setNumber }
+        : simulateInstant && simulateInstant !== "off"
         ? { instant: true, mode: simulateInstant, speed: 1, slowDown: false, setNumber }
         : { mode: simulateMode, speed: simulateSpeed, slowDown: simulateSlowDown, setNumber });
 
     const startSimulation = () => {
         if (!simulateEnabled || !seriesState.active) return;
-        progressMarkSimulated();
+        if (seriesState.phase !== "phantom") progressMarkSimulated();
         setSimulation(buildSimulation(seriesState.setNumber));
     };
 
@@ -6625,7 +7186,7 @@ function SpecialModeContent() {
     }, [simulation, commentaryToasts]);
 
     useEffect(() => {
-        if (simulation && !simulateEnabled) setSimulation(null);
+        if (simulation && !simulateEnabled && !quickSimActiveRef.current) setSimulation(null);
     }, [simulation, simulateEnabled]);
 
     useEffect(() => {
@@ -6635,6 +7196,7 @@ function SpecialModeContent() {
             return undefined;
         }
         if (seriesState.tiebreakerPhase && seriesState.tiebreakerPhase !== "idle") {
+            if (quickSimActiveRef.current) return undefined;
             stopSimulation("Extended Rounds are coming! The simulation stops here, so you can watch the rest yourself!");
             return undefined;
         }
@@ -6751,6 +7313,7 @@ function SpecialModeContent() {
                 [leftTeam.id]: liveStatsAfter.left,
                 [rightTeam.id]: liveStatsAfter.right,
             },
+            overload: overloadMetaOf(seriesState.matchCtx, leftTeam.id, rightTeam.id),
             statActivation: seriesState.matchCtx?.active
                 ? {
                     version: STAT_ACTIVATION_VERSION,
@@ -6892,6 +7455,7 @@ function SpecialModeContent() {
                 [leftTeam.id]: liveStatsAfter.left,
                 [rightTeam.id]: liveStatsAfter.right,
             },
+            overload: overloadMetaOf(seriesState.matchCtx, leftTeam.id, rightTeam.id),
             statActivation: seriesState.matchCtx?.active
                 ? {
                     version: STAT_ACTIVATION_VERSION,
@@ -6995,7 +7559,7 @@ function SpecialModeContent() {
         if (!groupBracket?.[stage]) return;
 
         const bracket = { ...groupBracket };
-        PEM_GROUP_STAGE_ORDER.forEach((key) => {
+        pemGroupStageOrderOf(group).forEach((key) => {
             bracket[key] = [...(groupBracket[key] || [])];
         });
 
@@ -7003,7 +7567,8 @@ function SpecialModeContent() {
         if (idx < 0) return;
 
         const m = { ...bracket[stage][idx] };
-        const bestOf = getBestOfForPemGroup(stage);
+        const isFmMatch = group === FM_GROUP;
+        const bestOf = getBestOfForPemGroup(stage, group);
         const { scoreLeft, scoreRight } = getCommittedSeriesScore({
             bestOf,
             seriesState,
@@ -7023,7 +7588,7 @@ function SpecialModeContent() {
             teams: allTeams,
             winnerId: winner.id,
             loserId: loser.id,
-            phase: isPemBigSeries ? "pemBigGroup" : "pemGroup",
+            phase: isFmMatch ? "fivefoldMain" : isPemBigSeries ? "pemBigGroup" : "pemGroup",
             swissStageKey: null,
             swissNet: null,
             playoffsStage: stage,
@@ -7046,7 +7611,11 @@ function SpecialModeContent() {
                 right: { ...DEFAULT_TEAM_STAT_VALUES },
             };
 
-        if (PEM_GROUP_QUALIFYING_STAGES.includes(stage)) {
+        if (isFmMatch) {
+            const gains = FM_BIG_STAGE_GAINS[stage] ?? {};
+            if (gains.winner) liveStatsAfter = bumpStat(liveStatsAfter, winnerSideKey, "bigStage", gains.winner);
+            if (gains.loser) liveStatsAfter = bumpStat(liveStatsAfter, otherSide(winnerSideKey), "bigStage", gains.loser);
+        } else if (PEM_GROUP_QUALIFYING_STAGES.includes(stage)) {
             liveStatsAfter = bumpStat(liveStatsAfter, winnerSideKey, "bigStage", 3);
         }
 
@@ -7068,6 +7637,7 @@ function SpecialModeContent() {
                 [leftTeam.id]: liveStatsAfter.left,
                 [rightTeam.id]: liveStatsAfter.right,
             },
+            overload: overloadMetaOf(seriesState.matchCtx, leftTeam.id, rightTeam.id),
             statActivation: seriesState.matchCtx?.active
                 ? {
                     version: STAT_ACTIVATION_VERSION,
@@ -7096,6 +7666,12 @@ function SpecialModeContent() {
         setPemMain(nextPemMain);
         pemMainRef.current = nextPemMain;
 
+        if (isFmMatch && isPemGroupStageFinished(nextPemMain)) {
+            recomputePickemTotals(undefined, undefined, nextPemMain);
+            finishFivefoldMain(nextPemMain);
+            return;
+        }
+
         if (isPemGroupStageFinished(nextPemMain)) {
             const builtPlayoffs = buildPemPlayoffs(nextPemMain, pemConfig.playoffsKind);
             setPlayoffs(builtPlayoffs);
@@ -7106,6 +7682,16 @@ function SpecialModeContent() {
         }
 
         recomputePickemTotals(undefined, undefined, nextPemMain);
+    };
+
+    const finishFivefoldMain = (finishedMain) => {
+        const results = getFivefoldResults(finishedMain[FM_GROUP]);
+        setTournamentResults({ kind: "pem", ...results, tournament: { type: pemType, number: pemEdition } });
+        saveFinishedPemMainToHallOfFame(null, results, finishedMain);
+        banFinishedTournament(pemEdition);
+        awardPlacings({ winsKey: pemConfig.winsKey, secondsKey: "tier1Seconds", thirdsKey: "tier1Thirds" }, results);
+        setShowWinnersScreen(true);
+        closeTournamentSnapshots();
     };
 
     const commitBracketMatchResult = ({
@@ -7188,6 +7774,7 @@ function SpecialModeContent() {
                 [leftTeam.id]: liveStatsAfter.left,
                 [rightTeam.id]: liveStatsAfter.right,
             },
+            overload: overloadMetaOf(seriesState.matchCtx, leftTeam.id, rightTeam.id),
             statActivation: seriesState.matchCtx?.active
                 ? {
                     version: STAT_ACTIVATION_VERSION,
@@ -7509,7 +8096,7 @@ function SpecialModeContent() {
         let next = updateEwcMainMatch(current, matchId, () => m);
         next = advanceEwcMain(next, locateEwcMainMatch(next, matchId), winner, loser);
         const eliminated = getEwcEliminatedTeam(m);
-        const showPress = !!eliminated && ewcPressCeremony !== false;
+        const showPress = !!eliminated && ewcPressCeremony !== false && !quickSimActiveRef.current;
         if (eliminated && !showPress) next = { ...next, pressed: { ...(next.pressed || {}), [eliminated.id]: { by: winner?.id ?? null, matchId } } };
         if (next.phase === "groups" && isEwcGroupsFinished(next)) {
             next = { ...next, phase: "playoffs", playoffs: buildEwcPlayoffs(next.groups) };
@@ -7523,6 +8110,121 @@ function SpecialModeContent() {
         recomputePickemTotals(undefined, undefined, undefined, undefined, { ewcMain: next });
         if (next.phase === "done") finishEwcMain(next, { deferWinners: showPress });
         return showPress ? { loser: toBaseTeam(eliminated), winner: toBaseTeam(winner), stage: m.stage, matchId } : null;
+    };
+
+    const commitPremierSeries = (type, { matchId, leftTeam, rightTeam, winner, loser, seriesLeftSets, seriesRightSets, playedAtMs }) => {
+        const current = essContainerOf(type);
+        const spot = locateEssMatch(type, current, matchId);
+        if (!spot) return null;
+
+        const m = { ...spot.match };
+        commitBracketMatchResult({
+            match: m,
+            bestOf: essFamilyBestOf(type, spot.stage),
+            phase: type,
+            stage: spot.stage,
+            leftTeam,
+            rightTeam,
+            winner,
+            loser,
+            seriesLeftSets,
+            seriesRightSets,
+            playedAtMs,
+            bigStage: premierOpsOf(type).bigStageGains[spot.stage] ?? null,
+        });
+
+        const ops = premierOpsOf(type);
+        let next = ops.update(current, matchId, () => m);
+        next = ops.advance(next, spot, winner, loser);
+        const before = next.phase;
+        const beforeStep = next;
+        next = ops.progress(next);
+        const stepToast = ops.stepToast?.(current, next, beforeStep) ?? null;
+        const twinSwapDue = parallelBreakReached(current, next) && !!premierSeries?.parallel && !!opsTwinRef.current && opsTwinRef.current.event?.phase !== "done";
+        if (stepToast && !twinSwapDue) {
+            if (stepToast.view) setPremierView(stepToast.view);
+            toast(stepToast.text, { icon: stepToast.icon, duration: 4000 });
+        }
+        const phaseToast = before !== next.phase ? ops.phaseToasts?.[next.phase] : null;
+        if (twinSwapDue) {
+            if (next.phase === "playoffs") setPremierView("PO");
+        } else if (phaseToast) {
+            if (phaseToast.view) setPremierView(phaseToast.view);
+            toast(phaseToast.text, { icon: phaseToast.icon, duration: 4000 });
+        } else if (before !== next.phase && next.phase === "qualification") {
+            setPremierView("Q");
+            toast("The Groups are done. The Qualification Matches start now!", { icon: "🎟️", duration: 4000 });
+        }
+        if (!phaseToast && before !== next.phase && next.phase === "playoffs") {
+            setPremierView("PO");
+            toast("The Group Stage is done. The Playoffs start now!", { icon: "🏆", duration: 4000 });
+        }
+        setPremierEvent(next);
+        premierEventRef.current = next;
+        recomputePickemTotals(undefined, undefined, undefined, undefined, { premierEvent: next });
+        if (next.phase === "done") finishPremierEvent(type, next);
+        else if (twinSwapDue) opsTwinSwapDueRef.current = true;
+        return null;
+    };
+
+    const opsNameOf = (series) => `${tournamentLabelOf(parallelTypeOf(series.type), series.edition)} ${formatTournamentNumber(parallelTypeOf(series.type), series.edition)}`;
+
+    const swapOpsTwin = () => {
+        const parked = opsTwinRef.current;
+        opsTwinSwapDueRef.current = false;
+        if (!parked || !premierSeries || parked.event?.phase === "done") return;
+        const active = { series: premierSeries, event: premierEventRef.current, phase: activePhase, needed: neededPickemPoints, view: premierView, started: true };
+        setOpsTwin(active);
+        opsTwinRef.current = active;
+        setPremierSeries(parked.series);
+        setPremierEvent(parked.event);
+        premierEventRef.current = parked.event;
+        setPremierView(parked.view ?? "A");
+        setActivePhase(parked.phase);
+        setViewPhase(parked.phase);
+        setNeededPickemPoints(parked.needed);
+        setCurrentTournamentType(parked.series.type);
+        saveCurrentTournamentType(parked.series.type);
+        progressUseEventSlot(parked.series.parallel === "twin" ? "twin" : "main");
+        recomputePickemTotals(undefined, undefined, undefined, undefined, { premierEvent: parked.event });
+        setOpsTwinView(null);
+        setShowTournamentIntro(!parked.started);
+        if (!parked.started) toast(`${opsNameOf(parked.series)} starts now, at the same time as ${opsNameOf(premierSeries)}.`, { icon: "✈️", duration: 5000 });
+        else if (parked.event?.phase === "playoffs" && !parked.event.playoffs?.gf?.[0]?.played) toast(`Back to ${opsNameOf(parked.series)}: the Playoffs start now!`, { icon: "🏆", duration: 4000 });
+        else toast(`Back to ${opsNameOf(parked.series)}.`, { icon: "✈️", duration: 4000 });
+        window.scrollTo({ top: 0 });
+    };
+
+    useEffect(() => {
+        if (!opsTwinSwapDueRef.current || modalContext || isSeriesActive || showWinnersScreen || !isParallelOps) return;
+        swapOpsTwin();
+    });
+
+    const finishPremierEvent = (type, finished) => {
+        const ops = premierOpsOf(type);
+        const tournament = { type: ops.typeId, number: finished.edition ?? premierEdition };
+        if (ops.main) {
+            const results = ops.results(finished);
+            setTournamentResults({ kind: type, ...results, tournament });
+            saveFinishedPremierEventToHallOfFame(type, finished, results);
+            awardPlacings({ winsKey: ops.winsKey, secondsKey: "tier1Seconds", thirdsKey: "tier1Thirds" }, results);
+            banFinishedTournament(tournament.number);
+            setShowWinnersScreen(true);
+            closeTournamentSnapshots();
+            return;
+        }
+        setTournamentResults({
+            kind: type,
+            qualifiers: finished.qualified,
+            tournament,
+        });
+        if (type === "pmsShowdown" || type === "lotusCh") {
+            (finished.qualified || []).forEach((team) => awardPlacings({ winsKey: "tier15Wins", secondsKey: "tier15Seconds", thirdsKey: "tier15Thirds" }, { winner: team }));
+            (finished.bracket?.sf || []).map(getMatchLoserTeam).filter(Boolean).forEach((team) => awardPlacings({ winsKey: "tier15Wins", secondsKey: "tier15Seconds", thirdsKey: "tier15Thirds" }, { thirdPlace: team }));
+        }
+        saveFinishedPremierEventToHallOfFame(type, finished);
+        setShowWinnersScreen(true);
+        closeTournamentSnapshots();
     };
 
     const finishPressCeremony = () => {
@@ -7808,7 +8510,9 @@ function SpecialModeContent() {
 
         if (!blockDone) return;
 
-        if (next.block === 0) {
+        if (next.only && next.block < 2) {
+            enterSkylinesBlock(next.block + 1);
+        } else if (next.block === 0) {
             setStage2(buildStage2IfNeeded(stage1));
             leaveSkylinesBlock("stage2");
             toast("The first two Rounds of the Official Skylines are done. Stage II of the Official starts now!", { icon: "🏙️", duration: 5000 });
@@ -8049,6 +8753,15 @@ function SpecialModeContent() {
         setPemStage1(nextStage1);
         pemStage1Ref.current = nextStage1;
 
+        if (isPemStage1Finished(nextStage1) && isNightfallSeries) {
+            const builtPlayoffs = buildNightfallPlayoffs(nextStage1);
+            setPlayoffs(builtPlayoffs);
+            setActivePhase("playoffs");
+            setViewPhase("playoffs");
+            recomputePickemTotals(undefined, undefined, undefined, builtPlayoffs, { pemStage1: nextStage1 });
+            return;
+        }
+
         if (isPemStage1Finished(nextStage1)) {
             const builtPemMain = startPemBigStage2(nextStage1);
             recomputePickemTotals(undefined, undefined, builtPemMain, undefined, { pemStage1: nextStage1 });
@@ -8059,12 +8772,13 @@ function SpecialModeContent() {
     };
 
     const startPemBigStage2 = (finishedStage1) => {
-        const groups = splitQualifierGroups(buildPemBigStage2Teams(pemSeries, finishedStage1));
-        const builtPemMain = buildPemMainGroupStage(groups);
+        const stage2Teams = buildPemBigStage2Teams(pemSeries, finishedStage1);
+        const groups = isFivefoldSeries ? { [FM_GROUP]: stage2Teams } : splitQualifierGroups(stage2Teams);
+        const builtPemMain = isFivefoldSeries ? { [FM_GROUP]: buildFivefoldMain(stage2Teams) } : buildPemMainGroupStage(groups);
 
         setPemMain(builtPemMain);
         pemMainRef.current = builtPemMain;
-        setPemGroupView("A");
+        setPemGroupView(isFivefoldSeries ? FM_GROUP : "A");
         setPemSeries((prev) => (prev ? { ...prev, mainGroups: groups } : prev));
         setActivePhase("pemGroups");
         setViewPhase("pemGroups");
@@ -8147,7 +8861,7 @@ function SpecialModeContent() {
 
         const playedAtMs = Date.now();
 
-        seriesCommitExecuteAtRef.current = Date.now() + (skipSeriesEnd ? SERIES_COMMIT_DELAY_SKIPPED : SERIES_COMMIT_DELAY);
+        seriesCommitExecuteAtRef.current = Date.now() + (quickSimActiveRef.current ? 60 : skipSeriesEnd ? SERIES_COMMIT_DELAY_SKIPPED : SERIES_COMMIT_DELAY);
 
         const remaining = Math.max(
             0,
@@ -8156,7 +8870,14 @@ function SpecialModeContent() {
 
         const t = setTimeout(() => {
             seriesCommitExecuteAtRef.current = null;
+            if (phase === "phantom") {
+                finishPhantomSeries(seriesState);
+                return;
+            }
+            const festiveNow = getFestive();
             progressSeriesFinished({
+                festive: festiveNow.event ? { id: festiveNow.event.id, key: festiveNow.event.key, year: festiveNow.event.year, dayKey: festiveNow.dayKey } : null,
+                festiveTwists: seriesState.festiveTwists ?? 0,
                 pickedSets: seriesLeftSets,
                 otherSets: seriesRightSets,
                 tie: !!seriesState.banner?.tie,
@@ -8251,8 +8972,8 @@ function SpecialModeContent() {
                 setSeriesState(defaultSeriesState);
                 return;
             }
-            if (phase === "essLq" || phase === "essCh" || phase === "essFin" || isSwcType(phase) || isEwcType(phase)) {
-                const ewcPress = (isEwcType(phase) ? commitEwcSeries : isSwcType(phase) ? commitSwcSeries : commitEssSeries)(phase, {
+            if (phase === "essLq" || phase === "essCh" || phase === "essFin" || isSwcType(phase) || isEwcType(phase) || isPremierType(phase)) {
+                const ewcPress = (isPremierType(phase) ? commitPremierSeries : isEwcType(phase) ? commitEwcSeries : isSwcType(phase) ? commitSwcSeries : commitEssSeries)(phase, {
                     matchId: seriesState.essMatchId,
                     leftTeam,
                     rightTeam,
@@ -8352,7 +9073,8 @@ function SpecialModeContent() {
                     const isGccBracket = prev.kind === "gcc";
                     const isGplBracket = prev.kind === "gpl";
                     const isPgxBracket = prev.kind === "pgx";
-                    const isPemBracket = isPemPlayoffsKind(prev.kind);
+                    const isNightfallBracket = prev.kind === "nightfall";
+                    const isPemBracket = isPemMainPlayoffsKind(prev.kind);
                     const isPemBigBracket = prev.kind === "pemBig";
                     const bigStageScale = isCstBracket || isGccBracket ? CST_BIG_STAGE_SCALE : 1;
                     const bigStageBump = (value) => Math.round(value * bigStageScale);
@@ -8480,6 +9202,7 @@ function SpecialModeContent() {
                             [leftTeam.id]: liveStatsAfterBigStage.left,
                             [rightTeam.id]: liveStatsAfterBigStage.right,
                         },
+                        overload: overloadMetaOf(seriesState.matchCtx, leftTeam.id, rightTeam.id),
                         statActivation: seriesState.matchCtx?.active
                             ? {
                                 version: STAT_ACTIVATION_VERSION,
@@ -8518,7 +9241,7 @@ function SpecialModeContent() {
                         const pairIndex = Math.floor(idx / 2);
                         const slotKey = idx % 2 === 0 ? "slotA" : "slotB";
                         assign("qf", pairIndex, slotKey, winner);
-                    } else if (playoffsStage === "qf" && isPemBracket) {
+                    } else if (playoffsStage === "qf" && isPemBracket && !isNightfallBracket) {
                         assign("sf", idx, "slotB", winner);
                     } else if (playoffsStage === "qf") {
                         const pairIndex = Math.floor(idx / 2);
@@ -8753,6 +9476,7 @@ function SpecialModeContent() {
                         [leftTeam.id]: liveStatsAfterBigStage.left,
                         [rightTeam.id]: liveStatsAfterBigStage.right,
                     },
+                    overload: overloadMetaOf(seriesState.matchCtx, leftTeam.id, rightTeam.id),
                     statActivation: seriesState.matchCtx?.active
                         ? {
                             version: STAT_ACTIVATION_VERSION,
@@ -8988,8 +9712,7 @@ function SpecialModeContent() {
                                 roundWins: 0,
                                 roundLosses: 0,
                                 roundNumber: 1,
-                                miniWins: 0,
-                                miniLosses: 0,
+                                ...setStartMinis(s.setEdge),
                                 isOvertime: false,
                                 overtimeBlock: 0,
                                 otWins: 0,
@@ -9055,7 +9778,7 @@ function SpecialModeContent() {
                     penaltyRightResults: [],
                     penaltyLeftScore: 0,
                     penaltyRightScore: 0,
-                    penaltyTurn: Math.random() < 0.5 ? "left" : "right",
+                    ...phantomTurn(curr, Math.random() < 0.5 ? "left" : "right"),
                     penaltyResolved: false,
                     tiebreakerBigSymbol: "VS",
                 };
@@ -9068,12 +9791,44 @@ function SpecialModeContent() {
     useEffect(() => {
         if (!showWinnersScreen || !tournamentResults) return;
 
-        if (tournamentResults.kind === "essLq" || tournamentResults.kind === "essCh" || tournamentResults.kind === "swcSc" || tournamentResults.kind === "ewcOq") {
+        if (tournamentResults.kind === "pmsGroups") {
+            const number = tournamentResults.tournament?.number ?? premierEdition;
+            const finalText = `The 6 qualifiers of Premier Season Groups #${number}:`;
+            setShowProceed(false);
+            setShowPodium(true);
+            if (!hasPlayedWinnerAnimation && skipPodiumReveal) {
+                setHasPlayedWinnerAnimation(true);
+                return;
+            }
+            if (!hasPlayedWinnerAnimation) {
+                setWinnersText("Qualified via the Group Finals:");
+                const timers = [
+                    setTimeout(() => setShowWinnerText(true), 500),
+                    setTimeout(() => setWinnersText("Qualified via the Qualification Matches:"), 5000),
+                    setTimeout(() => setWinnersText(finalText), 9500),
+                    setTimeout(() => setShowProceed(true), 11500),
+                    setTimeout(() => setHasPlayedWinnerAnimation(true), 13500),
+                ];
+                return () => timers.forEach(clearTimeout);
+            }
+            setShowWinnerText(true);
+            setShowProceed(true);
+            setWinnersText(finalText);
+            return;
+        }
+
+        if (tournamentResults.kind === "essLq" || tournamentResults.kind === "essCh" || tournamentResults.kind === "swcSc" || tournamentResults.kind === "ewcOq" || tournamentResults.kind === "pmsShowdown" || tournamentResults.kind === "lotusCh") {
             const isChase = tournamentResults.kind === "swcSc";
             const isEwcOq = tournamentResults.kind === "ewcOq";
-            const number = tournamentResults.tournament?.number ?? (isEwcOq ? ewcEdition : isChase ? swcEdition : essEdition);
+            const isLotusCh = tournamentResults.kind === "lotusCh";
+            const isShowdown = tournamentResults.kind === "pmsShowdown" || isLotusCh;
+            const number = tournamentResults.tournament?.number ?? (isShowdown ? premierEdition : isEwcOq ? ewcEdition : isChase ? swcEdition : essEdition);
             const isLadder = tournamentResults.kind === "essLq";
-            const finalText = isEwcOq
+            const finalText = isLotusCh
+                ? `The 2 qualifiers of Lotus Challenger #${number}:`
+                : isShowdown
+                ? `The 2 qualifiers of Premier Season Showdown #${number}:`
+                : isEwcOq
                 ? `The 4 qualifiers of Esports World Cup Open Qualifier #${number}:`
                 : isChase
                 ? `The 2 qualifiers of Stormdraft World Championship Storm Chase #${number}:`
@@ -9142,7 +9897,7 @@ function SpecialModeContent() {
 
         if (tournamentResults.kind === "pemQualifier") {
             const edition = tournamentResults.tournament?.number ?? pemEdition;
-            const finalText = `The 4 qualifiers of ${pemConfig.label} #${edition}:`;
+            const finalText = `The 4 qualifiers of ${tournamentLabelOf(pemType, edition)} #${edition}:`;
 
             setShowProceed(false);
             setShowPodium(true);
@@ -9186,17 +9941,19 @@ function SpecialModeContent() {
                 ? `And the CHAMPION of Stormdraft World Championship #${tournamentResults.tournament?.number ?? swcEdition} is:`
                 : tournamentResults.kind === "ewc"
                 ? `And the CHAMPION of Esports World Cup #${tournamentResults.tournament?.number ?? ewcEdition} is:`
+                : tournamentResults.kind === "pmsFinal" || tournamentResults.kind === "pmWorld" || (isOpsEvent(tournamentResults.kind) && opsEventOf(tournamentResults.kind)?.main)
+                ? `And the CHAMPION of ${tournamentLabelOf(premierOpsOf(tournamentResults.kind).typeId, tournamentResults.tournament?.number ?? premierEdition)} #${tournamentResults.tournament?.number ?? premierEdition} is:`
                 : tournamentResults.kind === "pgx"
                 ? `And the CHAMPION of PGX Grandmasters ${tournamentResults.tournament?.city ?? pgxCity} #${tournamentResults.tournament?.number ?? pgxEdition} is:`
                 : tournamentResults.kind === "pem"
-                    ? `And the CHAMPION of ${pemConfig.label} #${tournamentResults.tournament?.number ?? pemEdition} is:`
+                    ? `And the CHAMPION of ${tournamentLabelOf(pemType, tournamentResults.tournament?.number ?? pemEdition)} #${tournamentResults.tournament?.number ?? pemEdition} is:`
                     : tournamentResults.kind === "gcc"
                         ? `And the WINNER of Global Challenger Cup #${tournamentResults.tournament?.number ?? gccNumber} is:`
                         : tournamentResults.kind === "gpl"
-                            ? `And the CHAMPION of Global Pro League #${tournamentResults.tournament?.number ?? gplEdition} is:`
+                            ? `And the CHAMPION of Global Pro League ${formatTournamentNumber(GPL_TYPE_ID, tournamentResults.tournament?.number ?? gplEdition)} is:`
                             : tournamentResults.kind === "pbs"
                                 ? `And the CHAMPION of Premier Bounty Series Season ${tournamentResults.tournament?.number ?? pbsEdition} is:`
-                                : `And the CHAMPION of Official #${tournamentNumber} is:`;
+                                : `And the CHAMPION of ${officialNameOf(tournamentNumber)} #${tournamentNumber} is:`;
 
         setShowProceed(false);
         setShowPodium(true);
@@ -9244,9 +10001,7 @@ function SpecialModeContent() {
         setShowPickemButtons(false);
         setPickemSentenceStep(0);
 
-        const partsCount = buildPickemSentenceParts().length;
-        const hasLossLine = (finalPickemPoints ?? 0) - (guessedCounts?.correct ?? 0) !== 0;
-        const stepsCount = partsCount + (hasLossLine ? 1 : 0);
+        const stepsCount = buildPickemSummaryItems().length + 1;
 
         for (let step = 1; step <= stepsCount; step++) {
             later(() => setPickemSentenceStep(step), 200 + (step - 1) * PICKEM_STEP_MS);
@@ -9303,71 +10058,54 @@ function SpecialModeContent() {
 
     const handleBackToHome = () => {
         if (progressOpenSummaryThen(handleBackToHome)) return;
+        if (seasonOpenSummaryThen(handleBackToHome)) return;
         resetSpecialModeState();
         navigate("/");
     };
 
     const handleBackToSpecialStart = () => {
         if (progressOpenSummaryThen(handleBackToSpecialStart)) return;
+        if (seasonOpenSummaryThen(handleBackToSpecialStart)) return;
         resetSpecialModeState();
     };
 
     const handleBackToGambling = () => {
         if (progressOpenSummaryThen(handleBackToGambling)) return;
+        if (seasonOpenSummaryThen(handleBackToGambling)) return;
         resetSpecialModeState();
         navigate("/gambling");
     };
 
-    const buildPickemSentenceParts = () => {
-        const green = "#2e7d32";
+    const buildPickemSummaryItems = () => {
+        const counted = ({ key, label, total }) => ({ key, label, value: guessedCounts?.[key] ?? 0, total });
+        const single = ({ key, label }) => ({ key, label: label.replace(/^the /, ""), value: 1, total: 1, single: true });
+        const roundItems = (rounds) => rounds
+            .filter(({ key, total }) => total > 1 || (guessedCounts?.[key] ?? 0) > 0)
+            .map((round) => (round.total > 1 ? counted(round) : single(round)));
+        const playoffItems = (defs, keys) => keys
+            .filter((key) => (guessedCounts?.[key] ?? 0) > 0)
+            .map((key) => (key === "tpd"
+                ? single({ key, label: "Third Place Decider" })
+                : key === "gf"
+                ? single({ key, label: "Grand Final" })
+                : counted({ key, ...defs[key] })));
 
         if (activePhase === "qualifier") {
-            const qualifierParts = [<>YOU guessed{" "}</>];
             const roundTotals = getQualifierRoundTotals(qualifier);
-            const qualifierRounds = [
+            return [
                 ...(roundTotals[PLAY_IN_STAGE] ? [{ key: `q_${PLAY_IN_STAGE}`, label: "Play-ins", stage: PLAY_IN_STAGE }] : []),
                 ...QUALIFIER_PICKEM_ROUNDS,
             ]
                 .map((round) => ({ ...round, total: roundTotals[round.stage] ?? 0 }))
-                .filter((round) => round.total > 0);
-
-            qualifierRounds.forEach(({ key, label, total }, idx) => {
-                const value = guessedCounts?.[key] ?? 0;
-                const isLast = idx === qualifierRounds.length - 1;
-                const isSecondLast = idx === qualifierRounds.length - 2;
-                const isPerfect = value === total;
-                const isAwful = total >= 4 ? value <= Math.floor(total / 4) : value === 0;
-
-                qualifierParts.push(
-                    <>
-                        {isLast ? "and " : ""}
-                        <span style={{ fontWeight: 900, color: isPerfect ? green : isAwful ? "red" : undefined }}>
-                            {value}/{total}
-                        </span>{" "}
-                        {label}{isLast || isSecondLast ? "" : ","}{" "}
-                    </>
-                );
-            });
-
-            return qualifierParts;
+                .filter((round) => round.total > 0)
+                .map(counted);
         }
-        const countItem = ({ key, label, total }) => {
-            const value = guessedCounts?.[key] ?? 0;
-            const isAwful = total >= 4 ? value <= Math.floor(total / 4) : value === 0;
 
-            return (
-                <>
-                    <span style={{ fontWeight: 900, color: value === total ? green : isAwful ? "red" : undefined }}>
-                        {value}/{total}
-                    </span>{" "}
-                    {label}
-                </>
-            );
-        };
-
-        if (isEssLqPhase || isEssChPhase || isEssMainPhase || isSwcScPhase || isSwcMainPhase || isEwcOqPhase || isEwcMainPhase) {
+        if (isEssLqPhase || isEssChPhase || isEssMainPhase || isSwcScPhase || isSwcMainPhase || isEwcOqPhase || isEwcMainPhase || isPremierPhase) {
             const ladderTotals = isEssLqPhase ? getEssLadderPickemTotals(essLq) : null;
-            const rounds = isEwcOqPhase
+            const rounds = isPremierPhase
+                ? premierOpsOf(premierType).pickemRoundsOf?.(premierEvent) ?? premierOpsOf(premierType).pickemRounds
+                : isEwcOqPhase
                 ? EWC_OQ_PICKEM_ROUNDS
                 : isEwcMainPhase
                 ? EWC_MAIN_PICKEM_ROUNDS
@@ -9378,317 +10116,77 @@ function SpecialModeContent() {
                 : isEssLqPhase
                 ? ESS_LQ_PICKEM_ROUNDS.map((round) => ({ ...round, total: ladderTotals[round.band] ?? 0 })).filter((round) => round.total > 0)
                 : isEssChPhase ? ESS_CH_PICKEM_ROUNDS : ESS_FINAL_PICKEM_ROUNDS;
-            const items = rounds
-                .filter(({ key, total }) => total > 1 || (guessedCounts?.[key] ?? 0) > 0)
-                .map((round) => (round.total > 1
-                    ? countItem(round)
-                    : <span style={{ fontWeight: 900, color: green }}>{round.label}</span>));
-
-            return [
-                <>YOU guessed{" "}</>,
-                ...items.map((node, idx) => (
-                    <>
-                        {idx === items.length - 1 && items.length > 1 ? "and " : ""}
-                        {node}
-                        {idx < items.length - 2 ? ", " : " "}
-                    </>
-                )),
-            ];
+            return roundItems(rounds);
         }
 
-        if (isPgxCmPhase || isPgxImPhase) {
-            const items = (isPgxCmPhase ? PGX_CM_PICKEM_ROUNDS : PGX_IM_PICKEM_ROUNDS)
-                .filter(({ key, total }) => total > 1 || (guessedCounts?.[key] ?? 0) > 0)
-                .map((round) => (round.total > 1
-                    ? countItem(round)
-                    : <span style={{ fontWeight: 900, color: green }}>{round.label}</span>));
+        if (isPgxCmPhase || isPgxImPhase) return roundItems(isPgxCmPhase ? PGX_CM_PICKEM_ROUNDS : PGX_IM_PICKEM_ROUNDS);
+        if (activePhase === "skylines") return SKYLINES_PICKEM_ROUNDS.map(counted);
+        if (isEclPhase) return roundItems(ECL_PICKEM_ROUNDS);
 
-            return [
-                <>YOU guessed{" "}</>,
-                ...items.map((node, idx) => (
-                    <>
-                        {idx === items.length - 1 && items.length > 1 ? "and " : ""}
-                        {node}
-                        {idx < items.length - 2 ? ", " : " "}
-                    </>
-                )),
-            ];
-        }
-        if (activePhase === "skylines") {
-            const items = SKYLINES_PICKEM_ROUNDS.map(countItem);
-
-            return [
-                <>YOU guessed{" "}</>,
-                ...items.map((node, idx) => (
-                    <>
-                        {idx === items.length - 1 && items.length > 1 ? "and " : ""}
-                        {node}
-                        {idx < items.length - 2 ? ", " : " "}
-                    </>
-                )),
-            ];
-        }
-        if (isEclPhase) {
-            const items = ECL_PICKEM_ROUNDS
-                .filter(({ key, total }) => total > 1 || (guessedCounts?.[key] ?? 0) > 0)
-                .map((round) => (round.total > 1
-                    ? countItem(round)
-                    : <span style={{ fontWeight: 900, color: green }}>{round.label}</span>));
-
-            return [
-                <>YOU guessed{" "}</>,
-                ...items.map((node, idx) => (
-                    <>
-                        {idx === items.length - 1 && items.length > 1 ? "and " : ""}
-                        {node}
-                        {idx < items.length - 2 ? ", " : " "}
-                    </>
-                )),
-            ];
-        }
         if (isPemMainPhase) {
-            const items = [
-                ...(isPemBigSeries ? PEM_STAGE1_PICKEM_ROUNDS.map(countItem) : []),
-                ...PEM_GROUP_PICKEM_ROUNDS.map((round) =>
-                    countItem(isPemBigSeries ? { ...round, label: `${round.label} of Stage II` } : round)
-                ),
-            ];
-
-            const pemRoundDefs = {
-                qf: { total: 2, label: "Quarterfinals", awfulMax: 0 },
-                sf: { total: 2, label: "Semifinals", awfulMax: 0 },
-            };
-
-            ["qf", "sf", "tpd", "gf"]
-                .filter((key) => (guessedCounts?.[key] ?? 0) > 0)
-                .forEach((key) => {
-                    const value = guessedCounts[key];
-
-                    if (key === "tpd") {
-                        items.push(<span style={{ fontWeight: 900, color: green }}>the Third Place Decider</span>);
-                    } else if (key === "gf") {
-                        items.push(<span style={{ fontWeight: 900, color: green }}>the Grand Final</span>);
-                    } else {
-                        const { total, label, awfulMax } = pemRoundDefs[key];
-                        items.push(
-                            <>
-                                <span style={{ fontWeight: 900, color: value === total ? green : value <= awfulMax ? "red" : undefined }}>
-                                    {value}/{total}
-                                </span>{" "}
-                                {label}
-                            </>
-                        );
-                    }
-                });
-
+            const groupItems = isFivefoldSeries
+                ? [...PEM_STAGE1_PICKEM_ROUNDS.map(counted), ...roundItems(FM_PICKEM_ROUNDS)]
+                : isNightfallSeries
+                ? NIGHTFALL_GROUP_PICKEM_ROUNDS.map(counted)
+                : [
+                    ...(isPemBigSeries ? PEM_STAGE1_PICKEM_ROUNDS.map(counted) : []),
+                    ...PEM_GROUP_PICKEM_ROUNDS.map((round) => counted(isPemBigSeries ? { ...round, label: `${round.label} of Stage II` } : round)),
+                ];
             return [
-                <>YOU guessed{" "}</>,
-                ...items.map((node, idx) => (
-                    <>
-                        {idx === items.length - 1 && items.length > 1 ? "and " : ""}
-                        {node}
-                        {idx < items.length - 2 ? ", " : " "}
-                    </>
-                )),
+                ...groupItems,
+                ...playoffItems({ qf: { total: isNightfallSeries ? 4 : 2, label: "Quarterfinals" }, sf: { total: 2, label: "Semifinals" } }, ["qf", "sf", "tpd", "gf"]),
             ];
         }
+
         if (isCstPhase) {
-            const items = CST_GROUPS.map((group) => {
-                const value = guessedCounts?.[`cst_${group}`] ?? 0;
-                const total = cst?.[group]?.matches?.length ?? 10;
-
-                return (
-                    <>
-                        <span style={{ fontWeight: 900, color: value === total ? green : value <= Math.floor(total / 4) ? "red" : undefined }}>
-                            {value}/{total}
-                        </span>{" "}
-                        matches from Group {group}
-                    </>
-                );
-            });
-
-            const cstRoundDefs = {
-                qf: { total: 4, label: "Quarterfinals", awfulMax: 1 },
-                sf: { total: 2, label: "Semifinals" },
-            };
-
-            ["qf", "sf", "tpd", "gf"]
-                .filter((key) => (guessedCounts?.[key] ?? 0) > 0)
-                .forEach((key) => {
-                    const value = guessedCounts[key];
-
-                    if (key === "tpd") {
-                        items.push(<span style={{ fontWeight: 900, color: green }}>the Third Place Decider</span>);
-                    } else if (key === "gf") {
-                        items.push(<span style={{ fontWeight: 900, color: green }}>the Grand Final</span>);
-                    } else {
-                        const { total, label, awfulMax } = cstRoundDefs[key];
-                        items.push(
-                            <>
-                                <span style={{ fontWeight: 900, color: value === total ? green : awfulMax !== undefined && value <= awfulMax ? "red" : undefined }}>
-                                    {value}/{total}
-                                </span>{" "}
-                                {label}
-                            </>
-                        );
-                    }
-                });
-
             return [
-                <>YOU guessed{" "}</>,
-                ...items.map((node, idx) => (
-                    <>
-                        {idx === items.length - 1 && items.length > 1 ? "and " : ""}
-                        {node}
-                        {idx < items.length - 2 ? ", " : " "}
-                    </>
-                )),
+                ...CST_GROUPS.map((group) => counted({ key: `cst_${group}`, label: `Group ${group}`, total: cst?.[group]?.matches?.length ?? 10 })),
+                ...playoffItems({ qf: { total: 4, label: "Quarterfinals" }, sf: { total: 2, label: "Semifinals" } }, ["qf", "sf", "tpd", "gf"]),
             ];
         }
-
-        const joinItems = (items) => [
-            <>YOU guessed{" "}</>,
-            ...items.map((node, idx) => (
-                <>
-                    {idx === items.length - 1 && items.length > 1 ? "and " : ""}
-                    {node}
-                    {idx < items.length - 2 ? ", " : " "}
-                </>
-            )),
-        ];
-
-        const playoffItems = (roundDefs, keys) => keys
-            .filter((key) => (guessedCounts?.[key] ?? 0) > 0)
-            .map((key) => {
-                if (key === "tpd") return <span style={{ fontWeight: 900, color: green }}>the Third Place Decider</span>;
-                if (key === "gf") return <span style={{ fontWeight: 900, color: green }}>the Grand Final</span>;
-                return countItem({ key, ...roundDefs[key] });
-            });
 
         if (isPbsPhase) {
-            return joinItems([
-                countItem({ key: "ro32", label: "Rounds of 32", total: 16 }),
-                countItem({ key: "ro16", label: "Rounds of 16", total: 8 }),
-                countItem({ key: "qf", label: "Quarterfinals", total: 4 }),
-                countItem({ key: "sf", label: "Semifinals", total: 2 }),
+            return [
+                counted({ key: "ro32", label: "Rounds of 32", total: 16 }),
+                counted({ key: "ro16", label: "Rounds of 16", total: 8 }),
+                counted({ key: "qf", label: "Quarterfinals", total: 4 }),
+                counted({ key: "sf", label: "Semifinals", total: 2 }),
                 ...playoffItems({}, ["tpd", "gf"]),
-            ]);
+            ];
         }
 
         if (isGccPhase) {
-            return joinItems([
-                countItem({ key: "gcc_league", label: "League Phase matches", total: GCC_LEAGUE_MATCH_COUNT }),
+            return [
+                counted({ key: "gcc_league", label: "League Phase", total: GCC_LEAGUE_MATCH_COUNT }),
                 ...playoffItems(
-                    {
-                        po: { total: 4, label: "Knockout Play-offs" },
-                        qf: { total: 4, label: "Quarterfinals" },
-                        sf: { total: 2, label: "Semifinals" },
-                    },
+                    { po: { total: 4, label: "Knockout Play-offs" }, qf: { total: 4, label: "Quarterfinals" }, sf: { total: 2, label: "Semifinals" } },
                     ["po", "qf", "sf", "tpd", "gf"]
                 ),
-            ]);
+            ];
         }
 
+        const bracketDefs = { qf: { total: 4, label: "Quarterfinals" }, sf: { total: 2, label: "Semifinals" } };
+
         if (isPgxMainPhase) {
-            return joinItems([
-                countItem({ key: "stage1", label: "matches in the Swiss Stage", total: GPL_SWISS_MATCH_COUNT }),
-                ...playoffItems(
-                    {
-                        qf: { total: 4, label: "Quarterfinals" },
-                        sf: { total: 2, label: "Semifinals" },
-                    },
-                    ["qf", "sf", "tpd", "gf"]
-                ),
-            ]);
+            return [counted({ key: "stage1", label: "Swiss Stage", total: GPL_SWISS_MATCH_COUNT }), ...playoffItems(bracketDefs, ["qf", "sf", "tpd", "gf"])];
         }
 
         if (isGplMainPhase) {
-            return joinItems([
-                countItem({ key: "stage1", label: "matches in Stage I", total: GPL_SWISS_MATCH_COUNT }),
-                countItem({ key: "stage2", label: "matches in Stage II", total: GPL_SWISS_MATCH_COUNT }),
-                ...playoffItems(
-                    {
-                        qf: { total: 4, label: "Quarterfinals" },
-                        sf: { total: 2, label: "Semifinals" },
-                    },
-                    ["qf", "sf", "tpd", "gf"]
-                ),
-            ]);
+            return [
+                counted({ key: "stage1", label: "Stage I", total: GPL_SWISS_MATCH_COUNT }),
+                counted({ key: "stage2", label: "Stage II", total: GPL_SWISS_MATCH_COUNT }),
+                ...playoffItems(bracketDefs, ["qf", "sf", "tpd", "gf"]),
+            ];
         }
 
-        const playoffKeys = PICKEM_PLAYOFF_KEYS.filter((key) => (guessedCounts?.[key] ?? 0) > 0);
         const stageMatchCount = stage1?.format === OFFICIAL_SWISS_FORMAT ? OFFICIAL_SWISS_MATCH_COUNT : 66;
-        const roundDefs = {
-            ro16: { total: 8, label: "Rounds of 16", awfulMax: 2 },
-            qf: { total: 4, label: "Quarterfinals", awfulMax: 1 },
-            sf: { total: 2, label: "Semifinals" },
-        };
-        const stageDefs = [
-            ["stage1", "Stage I"],
-            ["stage2", "Stage II"],
-            ["stage3", "Stage III"],
+        return [
+            counted({ key: "stage1", label: "Stage I", total: stageMatchCount }),
+            counted({ key: "stage2", label: "Stage II", total: stageMatchCount }),
+            counted({ key: "stage3", label: "Stage III", total: stageMatchCount }),
+            ...playoffItems({ ro16: { total: 8, label: "Rounds of 16" }, ...bracketDefs }, PICKEM_PLAYOFF_KEYS),
         ];
-
-        const parts = [<>YOU guessed{" "}</>];
-
-        stageDefs.forEach(([key, label], idx) => {
-            const value = guessedCounts[key];
-            const isPerfect = value === stageMatchCount;
-            const isAwful = value <= Math.floor(stageMatchCount / 5);
-            const needsComma = idx < stageDefs.length - 1 || playoffKeys.length > 0;
-            parts.push(
-                <>
-                    <span style={{ fontWeight: 900, color: isPerfect ? green : isAwful ? "red" : undefined }}>
-                        {value}/{stageMatchCount}
-                    </span>{" "}
-                    matches in {label}{needsComma ? "," : ""}{" "}
-                </>
-            );
-        });
-
-        playoffKeys.forEach((key, idx) => {
-            const isLast = idx === playoffKeys.length - 1;
-            const isSecondLast = idx === playoffKeys.length - 2;
-            const value = guessedCounts[key];
-
-            let node;
-            if (key === "tpd") {
-                node = <span style={{ fontWeight: 900, color: green }}>the Third Place Decider</span>;
-            } else if (key === "gf") {
-                node = <span style={{ fontWeight: 900, color: green }}>the Grand Final</span>;
-            } else {
-                const { total, label, awfulMax } = roundDefs[key];
-                node = (
-                    <>
-                        <span style={{ fontWeight: 900, color: value === total ? green : awfulMax !== undefined && value <= awfulMax ? "red" : undefined }}>
-                            {value}/{total}
-                        </span>{" "}
-                        {label}
-                    </>
-                );
-            }
-
-            parts.push(
-                <>
-                    {isLast && playoffKeys.length > 1 ? "and " : ""}
-                    {node}
-                    {!isLast && !isSecondLast ? ", " : " "}
-                </>
-            );
-        });
-
-        return parts;
     };
-    
-    const buildPickemSentence = () =>
-        buildPickemSentenceParts().map((part, idx) => (
-            <span
-                key={idx}
-                style={{ opacity: pickemSummarySeen || pickemSentenceStep > idx ? 1 : 0, transition: "opacity 0.8s ease-in-out" }}
-            >
-                {part}
-            </span>
-        ));
 
     const resetBattleExperienceForNextEvent = () => {
         const statsWithFreshExperience = resetBattleExperience(teamStatsRef.current);
@@ -9779,28 +10277,30 @@ function SpecialModeContent() {
 
     const startPemMainEvent = () => {
         resetBattleExperienceForNextEvent();
-        const pulledTeamIds = pullPemEventTeams([...(pemSeries?.seeds?.mainEvent || []), ...(pemSeries?.qualified || [])]);
+        const qualified = exhibitionFill(pemSeries?.qualified, QUALIFIER_GROUPS.length * 2, pemSeries?.seeds?.mainEvent);
+        const series = { ...pemSeries, qualified };
+        const pulledTeamIds = pullPemEventTeams([...(pemSeries?.seeds?.mainEvent || []), ...qualified]);
         setPemGroupView("A");
         setPlayoffs(null);
 
-        if (isPemBigSeries) {
-            const groups = splitQualifierGroups(buildPemStage1Teams(pemSeries));
+        if (isPemBigSeries || isNightfallSeries) {
+            const groups = isNightfallSeries ? splitNightfallGroups(buildPemMainEventTeams(series)) : splitQualifierGroups(buildPemStage1Teams(series));
             const builtStage1 = buildPemStage1(groups);
 
             setPemStage1(builtStage1);
             pemStage1Ref.current = builtStage1;
             setPemMain(null);
             pemMainRef.current = null;
-            setPemSeries((prev) => (prev ? { ...prev, event: "main", stage1Groups: groups, pulledTeamIds } : prev));
+            setPemSeries((prev) => (prev ? { ...prev, qualified, event: "main", stage1Groups: groups, pulledTeamIds } : prev));
             setActivePhase("pemStage1");
             setViewPhase("pemStage1");
         } else {
-            const groups = splitQualifierGroups(buildPemMainEventTeams(pemSeries));
+            const groups = splitQualifierGroups(buildPemMainEventTeams(series));
             const builtPemMain = buildPemMainGroupStage(groups);
 
             setPemMain(builtPemMain);
             pemMainRef.current = builtPemMain;
-            setPemSeries((prev) => (prev ? { ...prev, event: "main", mainGroups: groups, pulledTeamIds } : prev));
+            setPemSeries((prev) => (prev ? { ...prev, qualified, event: "main", mainGroups: groups, pulledTeamIds } : prev));
             setActivePhase("pemGroups");
             setViewPhase("pemGroups");
         }
@@ -9820,6 +10320,8 @@ function SpecialModeContent() {
         const pulledTeamIds = pullSeriesEventTeams(gplSeries?.pulledTeamIds, [...stage2Seeds, ...stage1Seeds]);
 
         tournamentSeedsRef.current = { stage1Seeds, stage2Seeds, stage3Seeds: [] };
+        setQualifier(null);
+        qualifierRef.current = null;
         const s1 = buildSwissStage("stage1", stage1Seeds, GPL_SWISS_FORMAT);
         setStage1(s1);
         setStage2(null);
@@ -9837,6 +10339,17 @@ function SpecialModeContent() {
         return [...(teams || [])].sort((a, b) => (rank.get(String(a.id)) ?? 99) - (rank.get(String(b.id)) ?? 99)).map(toBaseTeam);
     };
 
+    const exhibitionFill = (have, count, field = []) => {
+        const list = have || [];
+        if (!exhibitionPlanRef.current || list.length >= count) return list;
+        const sorted = buildLeaderboard(allTeams, teamRatingsRef.current).sorted;
+        const taken = new Set([...(field || []), ...list].map((team) => String(team.id)));
+        const ranks = (field || []).map((team) => sorted.findIndex((item) => String(item.id) === String(team.id))).filter((index) => index >= 0);
+        const from = ranks.length > 0 ? Math.max(...ranks) + 1 : 0;
+        const pool = [...sorted.slice(from), ...sorted.slice(0, from)].filter((team) => !taken.has(String(team.id)));
+        return [...list, ...pool.slice(0, count - list.length).map(toBaseTeam)];
+    };
+
     const rankIndexOf = () => {
         const rank = new Map(buildLeaderboard(allTeams, teamRatingsRef.current).sorted.map((team, i) => [String(team.id), i]));
         return (team) => rank.get(String(team?.id)) ?? 99;
@@ -9846,7 +10359,7 @@ function SpecialModeContent() {
         const edition = essSeries?.edition ?? getTypeNumber(ESS_TYPE_ID);
         setTypeNumber(ESS_CH_TYPE_ID, edition);
 
-        const qualified = sortByCurrentRank(essLqRef.current?.qualified);
+        const qualified = exhibitionFill(sortByCurrentRank(essLqRef.current?.qualified), ESS_LQ_QUALIFIER_COUNT, essSeries?.seeds?.challenger);
         const direct = (essSeries?.seeds?.challenger || []).map(toBaseTeam);
         const builtCh = buildEssChallenger(direct, qualified, { edition });
 
@@ -9866,7 +10379,7 @@ function SpecialModeContent() {
     };
 
     const startEssFinals = () => {
-        const qualified = sortByCurrentRank(essChRef.current?.qualified);
+        const qualified = exhibitionFill(sortByCurrentRank(essChRef.current?.qualified), ESS_CH_QUALIFIER_COUNT, essSeries?.seeds?.finals);
         const finalsTeams = [...(essSeries?.seeds?.finals || []).map(toBaseTeam), ...qualified];
         const builtFin = buildEssFinals(finalsTeams, { edition: essSeries?.edition ?? essEdition });
 
@@ -9877,6 +10390,8 @@ function SpecialModeContent() {
         essFinRef.current = builtFin;
         setEssCh(null);
         essChRef.current = null;
+        setEssLq(null);
+        essLqRef.current = null;
         setEssView("F");
         setEssSeries((prev) => (prev ? { ...prev, event: "main", chQualified: qualified, pulledTeamIds } : prev));
         setActivePhase("essFin");
@@ -9885,9 +10400,27 @@ function SpecialModeContent() {
         openNextPemEvent(perkNeeded(getRandomEssNeededPickemPoints("main")));
     };
 
+    const startLotusMain = () => {
+        const qualified = exhibitionFill(sortByCurrentRank(premierEventRef.current?.qualified), LOTUS_GROUPS.length * LOTUS_GROUP_SIZE - LOTUS_DIRECT, premierSeries?.seeds?.main);
+        const direct = (premierSeries?.seeds?.main || []).map(toBaseTeam);
+        const built = buildLotusMain(direct, qualified, { edition: premierSeries?.edition ?? premierEdition });
+
+        resetBattleExperienceForNextEvent();
+        const pulledTeamIds = pullSeriesEventTeams(premierSeries?.pulledTeamIds, [...direct, ...qualified]);
+
+        setPremierEvent(built);
+        premierEventRef.current = built;
+        setPremierView("G");
+        setPremierSeries((prev) => (prev ? { ...prev, type: LOTUS_TYPE_ID, event: "lotusMain", chQualified: qualified, pulledTeamIds } : prev));
+        setActivePhase("lotusMain");
+        setViewPhase("lotusMain");
+
+        openNextPemEvent(perkNeeded(getRandomLotusNeededPickemPoints()));
+    };
+
     const startSwcMain = () => {
         if (!swcScRef.current || swcMainRef.current) return;
-        const qualified = sortByCurrentRank(swcScRef.current?.qualified);
+        const qualified = exhibitionFill(sortByCurrentRank(swcScRef.current?.qualified), SWC_SC_QUALIFIER_COUNT, swcSeries?.seeds?.direct);
         const direct = sortByCurrentRank(swcSeries?.seeds?.direct);
         const builtMain = buildSwcMain(direct, qualified, { edition: swcSeries?.edition ?? swcEdition });
 
@@ -9908,7 +10441,7 @@ function SpecialModeContent() {
 
     const startEwcMain = () => {
         if (!ewcOqRef.current || ewcMainRef.current) return;
-        const qualified = sortByCurrentRank(ewcOqRef.current?.qualified);
+        const qualified = exhibitionFill(sortByCurrentRank(ewcOqRef.current?.qualified), EWC_GROUPS.length, ewcSeries?.seeds?.direct);
         const direct = sortByCurrentRank(ewcSeries?.seeds?.direct);
         const edition = ewcSeries?.edition ?? ewcEdition;
         const defender = latestEwcRecordBefore(hallOfFame, edition)?.results?.winner ?? null;
@@ -9934,7 +10467,7 @@ function SpecialModeContent() {
         const edition = pgxSeries?.edition ?? getTypeNumber(PGX_GM_TYPE_ID);
         setTypeNumber(PGX_IM_TYPE_ID, edition);
 
-        const qualified = sortByCurrentRank(pgxCmRef.current?.qualified);
+        const qualified = exhibitionFill(sortByCurrentRank(pgxCmRef.current?.qualified), PGX_CM_QUALIFIER_COUNT, pgxSeries?.seeds?.im);
         const imTeams = [...(pgxSeries?.seeds?.im || []).map(toBaseTeam), ...qualified];
         const builtIm = buildPgxInternational(imTeams, { edition, city: pgxSeries?.city });
 
@@ -9954,8 +10487,8 @@ function SpecialModeContent() {
     };
 
     const startPgxGrandmasters = () => {
-        const champion = getPgxInternationalResults(pgxImRef.current).winner;
-        const gmTeams = sortByCurrentRank([...(pgxSeries?.seeds?.gm || []), ...(champion ? [champion] : [])]);
+        const champion = pgxImRef.current ? getPgxInternationalResults(pgxImRef.current).winner : null;
+        const gmTeams = sortByCurrentRank([...(pgxSeries?.seeds?.gm || []), ...(champion ? [champion] : exhibitionFill([], 1, pgxSeries?.seeds?.gm))]);
 
         resetBattleExperienceForNextEvent();
         const pulledTeamIds = pullSeriesEventTeams(pgxSeries?.pulledTeamIds, gmTeams);
@@ -9967,6 +10500,8 @@ function SpecialModeContent() {
         setPlayoffs(null);
         setPgxIm(null);
         pgxImRef.current = null;
+        setPgxCm(null);
+        pgxCmRef.current = null;
         resetEssState();
         resetSwcState();
         setPgxSeries((prev) => (prev ? { ...prev, event: "gm", imChampion: champion ? toBaseTeam(champion) : null, pulledTeamIds } : prev));
@@ -9977,7 +10512,7 @@ function SpecialModeContent() {
     };
 
     const startGccAfterOpenQualifier = () => {
-        const qualified = sortByCurrentRank(qualifierRef.current?.qualified);
+        const qualified = exhibitionFill(sortByCurrentRank(qualifierRef.current?.qualified), OPEN_QUALIFIER_SPOTS, gplSeries?.seeds?.gcc);
         const gccTeams = [...(gplSeries?.seeds?.gcc || []).map(toBaseTeam), ...qualified];
         const builtGcc = buildGccLeague(gccTeams);
 
@@ -9998,7 +10533,7 @@ function SpecialModeContent() {
 
     const startPbsAfterOpenQualifier = () => {
         const current = qualifierRef.current;
-        const qualified = sortByCurrentRank(current?.qualified);
+        const qualified = exhibitionFill(sortByCurrentRank(current?.qualified), OPEN_QUALIFIER_SPOTS, current?.directSeeds);
         const seeds = buildPbsSeedsFromTeams([...(current?.directSeeds || []), ...qualified]);
         const edition = current?.edition ?? getTypeNumber(PBS_TYPE_ID);
 
@@ -10028,10 +10563,49 @@ function SpecialModeContent() {
         openNextPemEvent(perkNeeded(getRandomPbsNeededPickemPoints()));
     };
 
+    const continueExhibitionWith = (step) => {
+        const plan = exhibitionPlanRef.current;
+        if (!plan) return;
+        pendingExhibitionRef.current = { chain: plan.chain, steps: plan.steps.slice(plan.steps.indexOf(step)) };
+        handleBackToSpecialStart();
+    };
+
+    const startExhibitionStep = (chain, step) => {
+        if (chain.kind === "premier") {
+            continueExhibitionWith(step);
+            return;
+        }
+        const starters = {
+            official: { official: proceedFromSkylines, skylines: () => enterSkylinesBlock(0) },
+            pem: { cst: startChampionsSeriesTour, ecl: startEliteCompetitionLeague, main: startPemMainEvent },
+            gpl: { gcc: startGccAfterOpenQualifier, gpl: startGplMainEvent },
+            pbs: { pbs: startPbsAfterOpenQualifier },
+            pgx: { im: startPgxInternational, gm: startPgxGrandmasters },
+            ess: { ch: startEssChallenger, main: startEssFinals },
+            swc: { main: startSwcMain },
+            ewc: { main: startEwcMain },
+            lotus: { lotusMain: startLotusMain },
+        };
+        starters[chain.kind]?.[step]?.();
+    };
+
     const handlePemProceedToNextEvent = () => {
         if (progressOpenSummaryThen(handlePemProceedToNextEvent)) return;
         setShowPickemSummary(false);
         setShowWinnersScreen(false);
+
+        if (opsTwinPending && opsTwinRef.current && opsTwinRef.current.event?.phase !== "done" && premierSeries?.event !== "lotusCh") {
+            const parked = opsTwinRef.current;
+            openNextPemEvent(parked.needed);
+            swapOpsTwin({ afterFinish: true });
+            return;
+        }
+
+        if (exhibitionChain) {
+            const next = planNextStep(exhibitionPlanRef.current, currentExhibitionStep(exhibitionChain));
+            if (next) startExhibitionStep(exhibitionChain, next);
+            return;
+        }
 
         if (ewcSeries?.event === "oq") {
             startEwcMain();
@@ -10045,6 +10619,11 @@ function SpecialModeContent() {
 
         if (essSeries?.event === "lq") {
             startEssChallenger();
+            return;
+        }
+
+        if (premierSeries?.event === "lotusCh") {
+            startLotusMain();
             return;
         }
 
@@ -10100,8 +10679,8 @@ function SpecialModeContent() {
         openPickemSummary();
     };
 
-    const openPickemSummary = () => {
-        recomputePickemTotals();
+    const openPickemSummary = (keepStored = false) => {
+        recomputePickemTotals(undefined, undefined, undefined, undefined, { keepStored: keepStored === true });
         if (!pickemSummarySeen) {
             setPickemSentenceStep(0);
             setShowPickemAchieved(false);
@@ -10196,6 +10775,7 @@ function SpecialModeContent() {
         const record = {
             id: `cst-${cstNumber}-${Date.now()}`,
             type: CST_TYPE_ID,
+            seriesType: pemType,
             event: "cst",
             number: cstNumber,
             pemSmallEdition: pemEdition,
@@ -10372,6 +10952,48 @@ function SpecialModeContent() {
         };
     };
 
+    const saveFinishedPremierEventToHallOfFame = (type, finished, finishedResults = null) => {
+        const ops = premierOpsOf(type);
+        const matches = ops.matches(finished);
+        const achievedPickemPoints = matches.reduce((sum, match) => sum + ops.matchPoints(match), 0);
+        setFinalPickemPoints(achievedPickemPoints);
+        const number = finished.edition ?? premierEdition;
+        const record = {
+            id: `${type}-${number}-${Date.now()}`,
+            type: ops.typeId,
+            event: type,
+            number,
+            finishedAt: new Date().toISOString(),
+            neededPickemPoints,
+            achievedPickemPoints,
+            pickemWon: achievedPickemPoints >= neededPickemPoints,
+            qualifiers: (finished.qualified || []).map(toBaseTeam),
+            eliminated: (finished.eliminated || []).map(toBaseTeam),
+            places: ops.places(finished).map((team, index) => ({ place: index + 1, team: toBaseTeam(team) })),
+            teams: (finished.teams || []).map(toBaseTeam),
+            ...(premierSeries?.parallel && opsTwinRef.current ? { parallel: { role: premierSeries.parallel, with: parallelTypeOf(opsTwinRef.current.series.type), withNumber: opsTwinRef.current.series.edition } } : {}),
+            ...(isOpsEvent(type)
+                ? { ...(finishedResults ? { results: finishedResults } : {}), eventState: finished }
+                : finishedResults
+                ? {
+                    results: finishedResults,
+                    finalsEvent: finished,
+                    ...(type === "pmWorld"
+                        ? { spots: finished.spots || [], qualified: (finished.qualified || []).map(toBaseTeam), fill: (finished.fill || []).map(toBaseTeam) }
+                        : { fromGroups: (finished.fromGroups || []).map(toBaseTeam), fromShowdown: (finished.fromShowdown || []).map(toBaseTeam) }),
+                }
+                : type === "pmsShowdown"
+                ? {
+                    showdownEvent: finished,
+                    fromGroups: (finished.fromGroups || []).map(toBaseTeam),
+                    direct: (finished.direct || []).map(toBaseTeam),
+                    bronze: (finished.bracket?.sf || []).map(getMatchLoserTeam).filter(Boolean).map(toBaseTeam),
+                }
+                : { groupsEvent: finished }),
+        };
+        saveHallRecord(record, ops.typeId);
+    };
+
     const saveFinishedEwcOpenQualifierToHallOfFame = (finished) => {
         const record = {
             ...ewcRecordBase("ewcOq", EWC_OQ_TYPE_ID, finished, getEwcOqMatches(finished), ewcOqMatchPoints),
@@ -10481,6 +11103,7 @@ function SpecialModeContent() {
         const record = {
             id: `ecl-${eclNumber}-${Date.now()}`,
             type: ECL_TYPE_ID,
+            seriesType: pemType,
             event: "ecl",
             number: eclNumber,
             pemBigEdition: pemEdition,
@@ -10499,9 +11122,9 @@ function SpecialModeContent() {
             .catch((error) => console.error("Couldn't save the Elite Competition League to Hall of Fame:", error));
     };
 
-    const saveFinishedPemMainToHallOfFame = (finishedPlayoffs, finishedResults) => {
-        const groupStage = pemMainRef.current;
-        const stage1 = isPemBigSeries ? pemStage1Ref.current : null;
+    const saveFinishedPemMainToHallOfFame = (finishedPlayoffs, finishedResults, groupStageOverride = null) => {
+        const groupStage = groupStageOverride ?? pemMainRef.current;
+        const stage1 = isPemBigSeries || isNightfallSeries ? pemStage1Ref.current : null;
         const achievedPickemPoints =
             getPemStage1Matches(stage1).reduce((sum, match) => sum + pemStage1MatchPoints(match), 0) +
             getPemGroupMatches(groupStage).reduce((sum, match) => sum + pemGroupMatchPoints(match), 0) +
@@ -10511,14 +11134,16 @@ function SpecialModeContent() {
                 .reduce((sum, match) => sum + playoffsMatchPoints(match), 0);
         setFinalPickemPoints(achievedPickemPoints);
 
-        const quarterLosers = (finishedPlayoffs.qf || []).map(getMatchLoserTeam).filter(Boolean);
-        const orderedPlaces = [
-            finishedResults.winner,
-            finishedResults.runnerUp,
-            finishedResults.thirdPlace,
-            finishedResults.fourthPlace,
-            ...quarterLosers,
-        ].filter(Boolean);
+        const quarterLosers = (finishedPlayoffs?.qf || []).map(getMatchLoserTeam).filter(Boolean);
+        const orderedPlaces = isFivefoldSeries
+            ? getFivefoldPlaces(groupStage?.[FM_GROUP])
+            : [
+                finishedResults.winner,
+                finishedResults.runnerUp,
+                finishedResults.thirdPlace,
+                finishedResults.fourthPlace,
+                ...quarterLosers,
+            ].filter(Boolean);
 
         const record = {
             id: `${pemConfig.hallIdPrefix}-${pemEdition}-${Date.now()}`,
@@ -10533,15 +11158,15 @@ function SpecialModeContent() {
             places: orderedPlaces.map((team, index) => ({ place: index + 1, team })),
             teams: buildPemMainEventTeams(pemSeries),
             qualifiedTeamIds: (pemSeries?.qualified || []).map((team) => team.id),
-            groups: Object.fromEntries(
-                PEM_MAIN_GROUPS.map((group) => [group, (groupStage?.[group]?.teams || []).map(toBaseTeam)])
-            ),
+            groups: groupStage
+                ? Object.fromEntries(pemMainGroupsOf(groupStage).map((group) => [group, (groupStage?.[group]?.teams || []).map(toBaseTeam)]))
+                : {},
             groupStage,
             ...(stage1
                 ? {
-                    stage1Teams: buildPemStage1Teams(pemSeries),
+                    stage1Teams: isNightfallSeries ? buildPemMainEventTeams(pemSeries) : buildPemStage1Teams(pemSeries),
                     stage1Groups: Object.fromEntries(
-                        PEM_MAIN_GROUPS.map((group) => [group, (stage1?.[group]?.teams || []).map(toBaseTeam)])
+                        pemStage1GroupsOf(stage1).map((group) => [group, (stage1?.[group]?.teams || []).map(toBaseTeam)])
                     ),
                     stage1,
                 }
@@ -10674,7 +11299,13 @@ function SpecialModeContent() {
         const qualifiers = results?.qualifiers ?? results ?? [];
         return renderQualifierWinnersBlock(qualifiers, {
             ...options,
-            columns: options.kind === "ewcOq"
+            columns: options.kind === "pmsGroups"
+                ? [
+                    { key: "pmsgAB", title: "Groups A and B", teams: qualifiers.slice(0, 2), via: ["via the Group A Final", "via the Group B Final"] },
+                    { key: "pmsgCD", title: "Groups C and D", teams: qualifiers.slice(2, 4), via: ["via the Group C Final", "via the Group D Final"], late: false },
+                    { key: "pmsgQ", title: "Qualification Matches", teams: qualifiers.slice(4, 6), via: ["via Qualification Match #1", "via Qualification Match #2"] },
+                ]
+                : options.kind === "ewcOq"
                 ? [0, 1].map((half) => ({
                     key: `ewcq${half}`,
                     title: half === 0 ? "Quarterfinals 1 and 2" : "Quarterfinals 3 and 4",
@@ -10725,7 +11356,7 @@ function SpecialModeContent() {
                     <motion.h3
                         initial={animated ? { opacity: 0, y: -20 } : false}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={animated ? { duration: 0.6, delay: groupIndex === 0 ? 0.8 : 5.3 } : { duration: 0 }}
+                        transition={animated ? { duration: 0.6, delay: (column.late ?? groupIndex !== 0) ? 5.3 : 0.8 } : { duration: 0 }}
                         className={css.game_title}
                         style={{ fontSize: 34, textTransform: "none" }}
                     >
@@ -10737,7 +11368,7 @@ function SpecialModeContent() {
                                 key={team.id}
                                 initial={animated ? { opacity: 0, y: 80 } : false}
                                 animate={{ opacity: 1, y: 0 }}
-                                transition={animated ? { duration: 1.2, delay: (groupIndex === 0 ? 1.2 : 5.7) + i * 1.2 } : { duration: 0 }}
+                                transition={animated ? { duration: 1.2, delay: ((column.late ?? groupIndex !== 0) ? 5.7 : 1.2) + i * 1.2 } : { duration: 0 }}
                                 className={css.qualifier_winner_card}
                             >
                                 {column.medal ? (
@@ -10750,7 +11381,7 @@ function SpecialModeContent() {
                                             className={css.qualifier_winner_medal}
                                             initial={animated ? { scale: 0, rotate: -160, opacity: 0 } : false}
                                             animate={{ scale: 1, rotate: 0, opacity: 1 }}
-                                            transition={animated ? { type: "spring", stiffness: 260, damping: 15, delay: (groupIndex === 0 ? 1.2 : 5.7) + i * 1.2 + 1 } : { duration: 0 }}
+                                            transition={animated ? { type: "spring", stiffness: 260, damping: 15, delay: ((column.late ?? groupIndex !== 0) ? 5.7 : 1.2) + i * 1.2 + 1 } : { duration: 0 }}
                                         >
                                             {typeof column.medal === "function" ? column.medal(team) : column.medal}
                                         </motion.span>
@@ -10835,7 +11466,7 @@ function SpecialModeContent() {
         hallRecordId: selectedHallMatch?.record?.id,
         tournamentNumber: modalContext?.type === "qualifier"
             ? qualifierStatsKey
-            : modalContext?.type === "pemGroup" || modalContext?.type === "pemStage1" || isPemPlayoffsKind(modalContext?.kind)
+            : modalContext?.type === "pemGroup" || modalContext?.type === "pemStage1" || isPemMainPlayoffsKind(modalContext?.kind)
                 ? `${pemConfig.statsKeyPrefix}Main${pemEdition}`
                 : modalContext?.type === "cstGroup" || modalContext?.kind === "cst"
                     ? `cst${cstNumber}`
@@ -10849,6 +11480,8 @@ function SpecialModeContent() {
                         ? `${modalContext.type}${swcEdition}`
                         : isEwcType(modalContext?.type)
                         ? `${modalContext.type}${ewcEdition}`
+                        : isPremierType(modalContext?.type)
+                        ? `${modalContext.type}${premierEdition}`
                         : modalContext?.type === "pgxCm"
                         ? `pgxCm${pgxEdition}`
                         : modalContext?.type === "pgxIm"
@@ -10868,7 +11501,7 @@ function SpecialModeContent() {
     const modalPemType = modalContext?.isArchivedHallOfFame
         ? (modalContext.pemType ?? selectedHallMatch?.record?.type ?? PEM_SMALL_TYPE_ID)
         : pemType;
-    const isPemBigModal = modalPemType === PEM_BIG_TYPE_ID;
+    const isPemBigModal = !!getPemSeriesConfig(modalPemType).stage1;
 
     const modalPbs = modalContext?.kind === "pbs"
         ? {
@@ -10897,12 +11530,21 @@ function SpecialModeContent() {
         modalContext?.type === "essFin" ||
         isSwcType(modalContext?.type) ||
         isEwcType(modalContext?.type) ||
+        isPremierType(modalContext?.type) ||
         modalContext?.type === "pemStage1";
+
+    const modalOpsNumber = useMemo(() => {
+        if (!modalContext || !isPremierType(modalContext.type)) return undefined;
+        const ev = modalContext.isArchivedHallOfFame
+            ? selectedHallMatch?.record?.eventState ?? selectedHallMatch?.record?.finalsEvent ?? selectedHallMatch?.record?.groupsEvent ?? selectedHallMatch?.record?.showdownEvent
+            : premierEvent;
+        return premierMatchNumberOf(modalContext.type, ev, modalContext.matchId);
+    }, [modalContext, selectedHallMatch, premierEvent]);
 
     const showModalMatchNumber = modalContext?.type === "qualifier"
         ? !isSingleQualifierStage(modalContext.stage)
         : modalContext?.type === "pemGroup"
-            ? !isSinglePemGroupStage(modalContext.stage)
+            ? !isSinglePemGroupStage(modalContext.stage, modalContext.group)
             : modalContext?.type === "ecl"
                 ? !isSingleEclStage(modalContext.stage)
                 : modalContext?.type === "skyline"
@@ -10913,6 +11555,8 @@ function SpecialModeContent() {
                 ? !isSingleSwcStage(modalContext.type, modalContext.stage)
                 : isEwcType(modalContext?.type)
                 ? !isSingleEwcStage(modalContext.type, modalContext.stage)
+                : isPremierType(modalContext?.type)
+                ? modalOpsNumber != null
                 : modalContext?.type === "essCh"
                 ? ["uo", "qf", "sf"].includes(modalContext.stage)
                 : modalContext?.type === "essFin"
@@ -10990,6 +11634,8 @@ function SpecialModeContent() {
             wonPickemPoints = swcScMatchPoints(currentModalMatch);
         } else if (modalContext?.type === "swcMain") {
             wonPickemPoints = swcMainMatchPoints(currentModalMatch);
+        } else if (isPremierType(modalContext?.type)) {
+            wonPickemPoints = premierOpsOf(modalContext.type).matchPoints(currentModalMatch);
         } else if (modalContext?.type === "ewcOq") {
             wonPickemPoints = ewcOqMatchPoints(currentModalMatch);
         } else if (modalContext?.type === "ewcMain") {
@@ -11043,6 +11689,7 @@ function SpecialModeContent() {
         : null;
 
     const {
+        renderEndRow,
         renderPbsPage,
         renderPemMainPage,
         renderQualifierPage,
@@ -11078,7 +11725,16 @@ function SpecialModeContent() {
         renderEwcPage,
         renderEwcOqSection,
         renderEwcMainSection,
+        renderPremierGroupsPage,
+        renderPremierGroupsSection,
+        renderPremierShowdownPage,
+        renderOpsEventPage,
+        renderOpsEventSection,
+        renderPremierShowdownSection,
+        renderPremierFinalsPage,
+        renderPremierFinalsSection,
     } = createTournamentRenderers({
+        exhibitionHasNext,
         pemLabel,
         qualifierLabel: qualifierOwner ? qualifierLabel : null,
         navRef,
@@ -11105,6 +11761,8 @@ function SpecialModeContent() {
         openArchivedPemStage1MatchModal,
         isPemPlayoffs,
         isPemBigSeries,
+        isFivefoldSeries,
+        isNightfallSeries,
         pemMain,
         tournamentResults,
         showPickemLine2,
@@ -11117,6 +11775,7 @@ function SpecialModeContent() {
         setPemGroupView,
         pemStage1,
         setShowPickemSummary,
+        openPickemSummary,
         setHover,
         setShowWinnersScreen,
         eclLabel,
@@ -11186,6 +11845,11 @@ function SpecialModeContent() {
         setEwcView,
         ewcOqLabel,
         ewcLabel,
+        premierEvent,
+        premierView,
+        setPremierView,
+        premierLabel,
+        parallelOps: isParallelOps ? { twin: opsTwin, role: premierSeries.parallel, labelOf: opsLabelOf, activeLabel: opsLabelOf(premierSeries), view: opsTwinView, setView: setOpsTwinView, pending: opsTwinPending } : null,
     });
 
 
@@ -11254,18 +11918,30 @@ function SpecialModeContent() {
         }
 
         if (type === "qualifier" || type === "pemGroup" || type === "ecl" || type === "pemStage1") {
+            const stage1TypeId = modalContext?.isArchivedHallOfFame ? selectedHallMatch?.record?.type : pemType;
             const texts = type === "pemGroup"
-                ? getPemGroupStakeTexts(playoffsStage)
+                ? getPemGroupStakeTexts(playoffsStage, modalContext?.group)
                 : type === "ecl"
                     ? getEclStakeTexts(playoffsStage)
                     : type === "pemStage1"
-                        ? getPemStage1StakeTexts(playoffsStage)
+                        ? (stage1TypeId === NIGHTFALL_MASTERS_TYPE_ID ? getNightfallStage1StakeTexts(playoffsStage) : getPemStage1StakeTexts(playoffsStage))
                         : getQualifierStakeTexts(playoffsStage, qualifierEventName, {
                             skipLowerRound1: isByeOpeningBracket(modalContext?.isArchivedHallOfFame
                                 ? selectedHallMatch?.record?.qualifier?.[modalContext.group]
                                 : qualifier?.[modalContext?.group]),
                         });
 
+            if (winnerIsLeft) {
+                leftText = texts.winner;
+                rightText = texts.loser;
+            } else if (winnerIsRight) {
+                rightText = texts.winner;
+                leftText = texts.loser;
+            }
+        }
+
+        if (isPremierType(type)) {
+            const texts = premierOpsOf(type).stakeTexts(playoffsStage, currentModalMatch);
             if (winnerIsLeft) {
                 leftText = texts.winner;
                 rightText = texts.loser;
@@ -11443,6 +12119,7 @@ function SpecialModeContent() {
 
     const modalMatchNumber = useMemo(() => {
         if (!modalContext) return 1;
+        if (modalOpsNumber !== undefined) return modalOpsNumber ?? 1;
 
         if (modalContext.type === "swiss") {
             return currentModalMatch?.matchNoInNet ?? 1;
@@ -11472,7 +12149,7 @@ function SpecialModeContent() {
             : matches.findIndex((m) => m.id === modalContext.matchId);
 
         return index >= 0 ? index + 1 : 1;
-    }, [modalContext, currentModalMatch, playoffs, qualifier, cst, ecl, pemStage1, pemMain, gcc, skylines, selectedHallMatch]);
+    }, [modalContext, modalOpsNumber, currentModalMatch, playoffs, qualifier, cst, ecl, pemStage1, pemMain, gcc, skylines, selectedHallMatch]);
 
     const breakdownPointLabel = useMemo(() => {
         if (!modalContext) return "MATCH POINT!!!";
@@ -11486,6 +12163,28 @@ function SpecialModeContent() {
         }
         if (modalContext.type === "ecl") {
             return modalContext.stage === "uf" || modalContext.stage === "cf" ? "GRAND FINAL POINT!!!" : "MATCH POINT!!!";
+        }
+        if (modalContext.type === "pmsShowdown") {
+            return modalContext.stage === "sf" ? "SEASON FINAL POINT!!!" : "MATCH POINT!!!";
+        }
+        if (modalContext.type === "lotusCh") {
+            return modalContext.stage === "sf" ? "QUALIFICATION POINT!!!" : "MATCH POINT!!!";
+        }
+        const opsPoint = opsPointLabelOf(modalContext.type, modalContext.stage);
+        if (opsPoint) return opsPoint;
+        if (modalContext.type === "sdClash" || modalContext.type === "nlMain" || modalContext.type === "lotusMain") {
+            if (modalContext.stage === "gf") return "CHAMPIONSHIP POINT!!!";
+            if (modalContext.stage === "uf" || modalContext.stage === "cf" || modalContext.stage === "sf") return "GRAND FINAL POINT!!!";
+            return "MATCH POINT!!!";
+        }
+        if (modalContext.type === "pmsFinal" || modalContext.type === "pmWorld") {
+            if (modalContext.stage === "gf") return "CHAMPIONSHIP POINT!!!";
+            if (modalContext.stage === "sf") return "GRAND FINAL POINT!!!";
+            return modalContext.stage === "uf" || modalContext.stage === "qf" ? "SEMIFINAL POINT!!!" : "MATCH POINT!!!";
+        }
+        if (modalContext.type === "pmsGroups") {
+            if (modalContext.stage === "gf" || modalContext.stage === "qm") return "SEASON FINAL POINT!!!";
+            return modalContext.stage === "uf" || modalContext.stage === "cf" ? "GROUP FINAL POINT!!!" : "MATCH POINT!!!";
         }
         if (modalContext.type === "ewcOq") {
             if (modalContext.stage === "uf" || modalContext.stage === "lr2") return "KNOCKOUT STAGE POINT!!!";
@@ -11546,7 +12245,7 @@ function SpecialModeContent() {
         return "MATCH POINT!!!";
     }, [modalContext, qualifierOwner]);
 
-    const modalStageSmallLabel = useMemo(() => matchSmallLabelOf(modalContext, isPemBigModal), [modalContext, isPemBigModal]);
+    const modalStageSmallLabel = useMemo(() => matchSmallLabelOf(modalContext, isPemBigModal, modalPemType), [modalContext, isPemBigModal, modalPemType]);
 
     const displayedMiniSquares =
         seriesState.roundNumber === 1 ||
@@ -11568,6 +12267,7 @@ function SpecialModeContent() {
         const archivedEvent = context.isArchivedHallOfFame ? record?.event ?? null : null;
         if (context.type === "swcSc" || context.type === "swcMain") return "swc";
         if (context.type === "ewcOq" || context.type === "ewcMain") return "ewc";
+        if (isPremierType(context.type)) return premierOpsOf(context.type).hud ?? "pbs";
         const isPgxMatch =
             context.type === "pgxCm" ||
             context.type === "pgxIm" ||
@@ -11596,8 +12296,19 @@ function SpecialModeContent() {
             (context.type === "qualifier" && !context.owner) ||
             context.type === "pemGroup" ||
             context.type === "pemStage1" ||
-            (context.type === "playoffs" && (isPemPlayoffsKind(context.kind) || archivedEvent === "main"));
-        return isPemMatch ? "pem" : "official";
+            (context.type === "playoffs" && (isPemMainPlayoffsKind(context.kind) || archivedEvent === "main"));
+        if (isPemMatch) return pemHudOf(context.isArchivedHallOfFame ? record?.type : pemType);
+        const officialNumber = context.isArchivedHallOfFame ? (record && !record.event ? record.number : null) : isOfficialPhase ? tournamentNumber : null;
+        if (officialNumber == null || (context.type !== "swiss" && context.type !== "playoffs")) return "official";
+        const edition = officialHostOf(officialNumber);
+        return edition.creator ? "official" : edition.host.hud;
+    };
+    const breakdownOfficialFor = (context, record) => {
+        if (!context || (context.type !== "swiss" && context.type !== "playoffs")) return null;
+        const officialNumber = context.isArchivedHallOfFame ? (record && !record.event ? record.number : null) : isOfficialPhase ? tournamentNumber : null;
+        if (officialNumber == null) return null;
+        const edition = officialHostOf(officialNumber);
+        return edition.creator || breakdownHudFor(context, record) !== edition.host.hud ? null : edition.host.id;
     };
 
     const isGplHudSeries = isGplMainPhase && ["stage1", "stage2", "playoffs"].includes(seriesState.phase);
@@ -11608,110 +12319,101 @@ function SpecialModeContent() {
     const isGccHudSeries = (isGccPhase && (seriesState.phase === "gccLeague" || seriesState.phase === "playoffs")) || (seriesState.phase === "qualifier" && qualifierOwner === "gpl");
     const isSwcHudSeries = seriesState.phase === "swcSc" || seriesState.phase === "swcMain";
     const isEwcHudSeries = seriesState.phase === "ewcOq" || seriesState.phase === "ewcMain";
-    const seriesHud = isEwcHudSeries ? "ewc" : isSwcHudSeries ? "swc" : isEclHudSeries ? "ess" : isGccHudSeries ? "gcc" : isCstHudSeries ? "cst" : isPgxHudSeries ? "pgx" : isPemHudSeries ? "pem" : isGplHudSeries ? "gpl" : isPbsHudSeries ? "pbs" : "official";
+    const isPremierHudSeries = isPremierType(seriesState.phase);
+    const officialSeriesEdition = isOfficialPhase && ["stage1", "stage2", "stage3", "playoffs"].includes(seriesState.phase) ? officialHostOf(tournamentNumber) : null;
+    const officialHudHost = officialSeriesEdition && !officialSeriesEdition.creator ? officialSeriesEdition.host : null;
+    const seriesHud = officialHudHost ? officialHudHost.hud : isPremierHudSeries ? premierOpsOf(seriesState.phase).hud ?? "pbs" : isEwcHudSeries ? "ewc" : isSwcHudSeries ? "swc" : isEclHudSeries ? "ess" : isGccHudSeries ? "gcc" : isCstHudSeries ? "cst" : isPgxHudSeries ? "pgx" : isPemHudSeries ? pemHudOf(pemType) : isGplHudSeries ? "gpl" : isPbsHudSeries ? "pbs" : "official";
     const pgxHudName = seriesState.phase === "pgxCm" ? "PGX Candidate Masters" : seriesState.phase === "pgxIm" ? "PGX International Masters" : "PGX Grandmasters";
-    if (showPickemSummary) {
-        return (
-            <PickemSummary
-                pickem={{
-                    finalPickemPoints,
-                    guessedCounts,
-                    pickemSummarySeen,
-                    showPickemLine2,
-                    showPickemAchieved,
-                    pickemCountSettled,
-                    showPickemResult,
-                    showPickemButtons,
-                    pickemSentenceStep,
-                    buildPickemSentenceParts,
-                    buildPickemSentence,
-                    neededPickemPoints,
-                    isPickemWin,
-                    setPickemCountSettled,
-                }}
-                phase={{ activePhase, isCstPhase, isEclPhase, isGccPhase, isSkylinesPhase, isPgxEventPhase: isPgxCmPhase || isPgxImPhase || isEssLqPhase || isEssChPhase || isSwcScPhase || isEwcOqPhase }}
-                actions={{
-                    handlePemProceedToNextEvent,
-                    resetSpecialModeState,
-                    handleBackToHome,
-                    handleBackToSpecialStart,
-                    handleBackToGambling,
-                    setShowPickemSummary,
-                    setShowWinnersScreen,
-                    navigate,
-                }}
-            />
-        );
-    }
+    quickSimApiRef.current = {
+        stageSig: [
+            activePhase,
+            isSkylinesPhase ? `sky${skylines?.block ?? ""}` : "",
+            ...[ewcOq, ewcMain, swcSc, swcMain, essLq, essCh, essFin, pgxCm, pgxIm, premierEvent].map((container) => container?.phase ?? ""),
+            essCh?.playoffs ? "essChPo" : "",
+            isParallelOps && parallelBreakPassed(premierEvent) ? "parallelBreak" : "",
+            swcMain?.playoffs ? "swcPo" : "",
+            ewcMain?.playoffs ? "ewcPo" : "",
+        ].join("|"),
+        paused: isHallOfFameOpen || isLeaderboardOpen || isRestartModalOpen || isTerminateModalOpen,
+        get progressSummaryOpen() {
+            return !!getProgress().ui?.summary;
+        },
+        closeProgressSummary: progressCloseSummary,
+        series: seriesState,
+        introPlaying: isSeriesIntroPlaying,
+        buttonLocked: isButtonLocked,
+        simulationRunning: !!simulation,
+        penaltyShot: handlePenaltyShot,
+        gamble: () => seriesGambleRef.current(),
+        startSimulation: () => {
+            progressMarkSimulated();
+            setSimulation({ instant: true, mode: "series", speed: 1, slowDown: false, setNumber: seriesState.setNumber });
+        },
+        matchModalOpen: isMatchModalOpen && !modalContext?.readOnly,
+        hasChosen,
+        chooseLeft: handleChooseLeft,
+        chooseRight: handleChooseRight,
+        startMatch: () => {
+            progressMarkSimulated();
+            simulationRequestRef.current = true;
+            handleStartMatch();
+        },
+        hostReveal: !!hostReveal,
+        finishHostReveal,
+        tournamentIntro: showTournamentIntro,
+        closeTournamentIntro: handleCloseTournamentIntro,
+        winnersScreen: showWinnersScreen && !showPickemSummary,
+        pickemSummary: showPickemSummary,
+        hasNextEvent: exhibitionHasNext ?? (activePhase === "qualifier" || isCstPhase || isEclPhase || isGccPhase || isSkylinesPhase || isPgxCmPhase || isPgxImPhase || isEssLqPhase || isEssChPhase || isSwcScPhase || isEwcOqPhase || isLotusChPhase || opsTwinPending),
+        proceedFromWinners: handleProceed,
+        proceedToNextEvent: handlePemProceedToNextEvent,
+        bracketVisible: isBracketPageVisible,
+        pbsDraftId: pbsDraft ? pbsDraft.id : null,
+        pbsDraftLive: isPbsDraftLive,
+        skipPbsDraft: () => {
+            skipPbsDraftShow();
+            setPbsDraftSpeed(4);
+        },
+        alignView: () => {
+            if (pbs) {
+                const draftView = pbsDraft ? getPbsDraftRoundView(pbsDraft.round) : null;
+                if (draftView && viewPhase !== draftView) {
+                    setViewPhase(draftView);
+                    return true;
+                }
+                return false;
+            }
+            if (isSkylinesPhase && viewPhase !== "skylines") {
+                setViewPhase("skylines");
+                return true;
+            }
+            if (!isSkylinesPhase && activePhase && viewPhase !== activePhase) {
+                setViewPhase(activePhase);
+                return true;
+            }
+            return false;
+        },
+        currentMatchSelector: `.${css.match_current}`,
+        onStart: () => {
+            quickSimActiveRef.current = true;
+            setCommentaryMuted(true);
+        },
+        onStop: () => {
+            quickSimActiveRef.current = false;
+            setSimulation(null);
+            setCommentaryMuted(!commentaryToasts);
+        },
+    };
 
-    if (showWinnersScreen && (tournamentResults?.kind === "essLq" || tournamentResults?.kind === "essCh" || tournamentResults?.kind === "swcSc" || tournamentResults?.kind === "ewcOq")) {
-        const isLadder = tournamentResults.kind === "essLq" || tournamentResults.kind === "ewcOq";
-        const isChase = tournamentResults.kind === "swcSc";
-        const isEwcOq = tournamentResults.kind === "ewcOq";
-        return (
-            <QualifierWinnersScreen
-                winners={{ showWinnerText, hasPlayedWinnerAnimation, winnersText, tournamentResults, showProceed }}
-                labels={{
-                    pemLabel: isEwcOq ? ewcOqLabel : isChase ? swcScLabel : isLadder ? essLqLabel : essChLabel,
-                    count: isLadder ? 4 : 2,
-                    badge: isLadder || isChase ? undefined : null,
-                    renderQualifierWinnersBlock: (qualifiers, options) => renderEssQualifierWinnersBlock(qualifiers, { ...options, kind: tournamentResults.kind, number: tournamentResults.tournament?.number }),
-                }}
-                actions={{ handleProceed }}
-            />
-        );
-    }
-
-    if (showWinnersScreen && tournamentResults?.kind === "pgxCm") {
-        return (
-            <QualifierWinnersScreen
-                winners={{ showWinnerText, hasPlayedWinnerAnimation, winnersText, tournamentResults, showProceed }}
-                labels={{ pemLabel: pgxCmLabel, renderQualifierWinnersBlock: renderPgxQualifierWinnersBlock }}
-                actions={{ handleProceed }}
-            />
-        );
-    }
-
-    if (showEwcKeyPick && tournamentResults?.kind === "ewc") {
-        const champion = tournamentResults.winner;
-        return (
-            <EwcKeyPickScreen
-                champion={champion}
-                candidates={getEwcDefeatedBy(ewcMainRef.current ?? ewcMain, champion?.id)}
-                title={`Esports World Cup #${tournamentResults.tournament?.number ?? ewcEdition}`}
-                motto={tournamentResults.motto}
-                onConfirm={confirmEwcKeyPick}
-            />
-        );
-    }
-
-    if (showWinnersScreen && tournamentResults?.kind === "pemQualifier") {
-        return (
-            <QualifierWinnersScreen
-                winners={{ showWinnerText, hasPlayedWinnerAnimation, winnersText, tournamentResults, showProceed }}
-                labels={{ pemLabel: qualifierLabel, renderQualifierWinnersBlock }}
-                actions={{ handleProceed }}
-            />
-        );
-    }
-
-    if (showWinnersScreen && tournamentResults) {
-        return (
-            <WinnersScreen
-                winners={{
-                    tournamentNumber,
-                    tournamentResults,
-                    showWinnerText,
-                    hasPlayedWinnerAnimation,
-                    winnersText,
-                    showPodium,
-                    showProceed,
-                }}
-                labels={{ cstLabel, eclLabel, pemLabel, gccLabel, pbsLabel, skylinesLabel, pgxImLabel, pgxGmLabel, essLabel, swcLabel, ewcLabel, tournamentLabel, pemType }}
-                actions={{ handleProceed }}
-            />
-        );
-    }
+    const quickSimNode = quickSimEnabled !== false || quickSim.running ? (
+        <QuickSimControl
+            running={!!quickSim.running}
+            runningLabel={quickSim.runningLabel}
+            canStart={quickSimEnabled !== false && isBracketPageVisible && !tournamentResults && !!activePhase}
+            onStart={quickSim.start}
+            onStop={() => quickSim.stop("The quick simulation is stopped.")}
+        />
+    ) : null;
 
     const pressCeremonyPortal = createPortal(
         <AnimatePresence>
@@ -11729,10 +12431,10 @@ function SpecialModeContent() {
         document.body,
     );
 
-    if (isSeriesActive) {
-        return (
+    const renderSeriesScreen = () => (
             <>
             {pressCeremonyPortal}
+            {quickSimNode}
             <SeriesScreen
                 header={{
                     isLeaderboardButtonShown,
@@ -11742,7 +12444,6 @@ function SpecialModeContent() {
                     isScoreBoardResetButtonLocked,
                     handleAddPlacingsClick,
                     handleRemovePlacingsClick,
-                    arePlacingButtonsArmed,
                     hasAnyPlacings,
                     handleSecretButtonContextMenu,
                     secret: {
@@ -11764,17 +12465,16 @@ function SpecialModeContent() {
                     isRestartModalOpen,
                     confirmRestart,
                     isTerminateModalOpen,
-                    confirmTerminate,
+                    confirmTerminate: seriesState.phase === "phantom" ? leavePhantomSeries : confirmTerminate,
                     setIsRestartModalOpen,
                     setIsTerminateModalOpen,
                     setIsLeaderboardOpen,
-                    setIsTournamentNumberButtonArmed,
                     setIsScoreBoardResetModalOpen,
                     navigate,
                 }}
                 series={{
                     seriesState,
-                    activePhase,
+                    activePhase: seriesState.phase === "phantom" ? "phantom" : activePhase,
                     setsToWin,
                     loserOpacity,
                     extendedRoundDetails,
@@ -11803,10 +12503,13 @@ function SpecialModeContent() {
                     swcLabel,
                     ewcOqLabel,
                     ewcLabel,
+                    premierLabel,
                     isPgxMainPhase,
                     isCstPhase,
                     isPemMainPhase,
                     isPemBigSeries,
+        isFivefoldSeries,
+        isNightfallSeries,
                     pemType,
                     gccLabel,
                     isGccPhase,
@@ -11818,34 +12521,148 @@ function SpecialModeContent() {
                     getMultiplierClass,
                     renderTeamLabel,
                     seriesHud,
-                    host: currentHost,
-                    hostTitle,
-                    hudEventName: seriesHud === "ess" ? (seriesState.phase === "essLq" ? "Elite Star Series Ladder Qualifier" : seriesState.phase === "essCh" ? "Elite Star Series Challenger" : seriesState.phase === "essFin" ? "Elite Star Series" : "Elite Competition League") : seriesHud === "gcc" ? "Global Challenger Cup" : seriesHud === "cst" ? "Champions Series Tour" : seriesHud === "pgx" ? `${pgxHudName} ${pgxCity}`.trim() : seriesHud === "gpl" ? "Global Pro League" : seriesHud === "pbs" ? "Premier Bounty Series" : seriesHud === "swc" ? (seriesState.phase === "swcSc" ? "Stormdraft World Championship Storm Chase" : "Stormdraft World Championship") : seriesHud === "ewc" ? (seriesState.phase === "ewcOq" ? "Esports World Cup Open Qualifier" : "Esports World Cup") : `PEM ${pemConfig.sizeWord}`,
-                    hudEventNumber: (
-                        <span style={getTournamentNumberStyle(getTournamentTheme(seriesHud === "ess" ? (seriesState.phase.startsWith("ess") ? essEdition : eclNumber) : seriesHud === "gcc" ? gccNumber : seriesHud === "cst" ? cstNumber : seriesHud === "pgx" ? pgxEdition : seriesHud === "gpl" ? gplEdition : seriesHud === "pbs" ? pbsEdition : seriesHud === "swc" ? swcEdition : seriesHud === "ewc" ? ewcEdition : pemEdition))}>
-                            {seriesHud === "pbs" ? `S${pbsEdition}` : `#${seriesHud === "ess" ? (seriesState.phase.startsWith("ess") ? essEdition : eclNumber) : seriesHud === "gcc" ? gccNumber : seriesHud === "cst" ? cstNumber : seriesHud === "pgx" ? pgxEdition : seriesHud === "gpl" ? gplEdition : seriesHud === "swc" ? swcEdition : seriesHud === "ewc" ? ewcEdition : pemEdition}`}
+                    officialHost: officialHudHost,
+                    host: seriesState.phase === "phantom" ? null : currentHost,
+                    hostTitle: seriesState.phase === "phantom" ? null : hostTitle,
+                    hudEventName: officialHudHost ? officialNameOf(tournamentNumber) : isPremierHudSeries ? tournamentLabelOf(premierEventType, premierEdition) : seriesHud === "ess" ? (seriesState.phase === "essLq" ? "Elite Star Series Ladder Qualifier" : seriesState.phase === "essCh" ? "Elite Star Series Challenger" : seriesState.phase === "essFin" ? "Elite Star Series" : "Elite Competition League") : seriesHud === "gcc" ? "Global Challenger Cup" : seriesHud === "cst" ? "Champions Series Tour" : seriesHud === "pgx" ? `${pgxHudName} ${pgxCity}`.trim() : seriesHud === "gpl" ? "Global Pro League" : seriesHud === "pbs" ? "Premier Bounty Series" : seriesHud === "swc" ? (seriesState.phase === "swcSc" ? "Stormdraft World Championship Storm Chase" : "Stormdraft World Championship") : seriesHud === "ewc" ? (seriesState.phase === "ewcOq" ? "Esports World Cup Open Qualifier" : "Esports World Cup") : tournamentLabelOf(pemType, pemEdition),
+                    hudEventNumber: officialHudHost ? (
+                        <span style={getTournamentNumberStyle(getTournamentTheme(tournamentNumber))}>#{tournamentNumber}</span>
+                    ) : (
+                        <span style={getTournamentNumberStyle(getTournamentTheme(isPremierHudSeries ? premierEdition : seriesHud === "ess" ? (seriesState.phase.startsWith("ess") ? essEdition : eclNumber) : seriesHud === "gcc" ? gccNumber : seriesHud === "cst" ? cstNumber : seriesHud === "pgx" ? pgxEdition : seriesHud === "gpl" ? gplEdition : seriesHud === "pbs" ? pbsEdition : seriesHud === "swc" ? swcEdition : seriesHud === "ewc" ? ewcEdition : pemEdition))}>
+                            {isPremierHudSeries ? `#${premierEdition}` : seriesHud === "pbs" ? `S${pbsEdition}` : seriesHud === "gpl" ? formatTournamentNumber(GPL_TYPE_ID, gplEdition) : `#${seriesHud === "ess" ? (seriesState.phase.startsWith("ess") ? essEdition : eclNumber) : seriesHud === "gcc" ? gccNumber : seriesHud === "cst" ? cstNumber : seriesHud === "pgx" ? pgxEdition : seriesHud === "gpl" ? gplEdition : seriesHud === "swc" ? swcEdition : seriesHud === "ewc" ? ewcEdition : pemEdition}`}
                         </span>
                     ),
                 }}
-                actions={{ handlePenaltyShot, handleSeriesGamble, setIntroPlaying: setIsSeriesIntroPlaying, simulation: { enabled: simulateEnabled, inSeries: simulateInSeries, running: !!simulation, start: startSimulation, stop: () => stopSimulation() } }}
+                actions={{ handlePenaltyShot, handleSeriesGamble, setIntroPlaying: setIsSeriesIntroPlaying, quick: quickSimActiveRef.current, simulation: { enabled: simulateEnabled, inSeries: simulateInSeries, running: !!simulation, start: startSimulation, stop: () => stopSimulation() } }}
+            />
+            </>
+    );
+
+    if (isSeriesActive && seriesState.phase === "phantom") return renderSeriesScreen();
+
+    if (showPickemSummary) {
+        return (
+            <>
+            {quickSimNode}
+            <PickemSummary
+                pickem={{
+                    finalPickemPoints,
+                    guessedCounts,
+                    pickemSummarySeen,
+                    showPickemLine2,
+                    showPickemAchieved,
+                    pickemCountSettled,
+                    showPickemResult,
+                    showPickemButtons,
+                    pickemSentenceStep,
+                    buildPickemSummaryItems,
+                    neededPickemPoints,
+                    isPickemWin,
+                    setPickemCountSettled,
+                }}
+                phase={{ activePhase, isCstPhase, isEclPhase, isGccPhase, isSkylinesPhase, isPgxEventPhase: isPgxCmPhase || isPgxImPhase || isEssLqPhase || isEssChPhase || isSwcScPhase || isEwcOqPhase || isLotusChPhase || opsTwinPending, exhibitionHasNext }}
+                actions={{
+                    handlePemProceedToNextEvent,
+                    resetSpecialModeState,
+                    handleBackToHome,
+                    handleBackToSpecialStart,
+                    handleBackToGambling,
+                    setShowPickemSummary,
+                    setShowWinnersScreen,
+                    navigate,
+                }}
             />
             </>
         );
     }
 
-    const placementColors = {
-        1: "gold",
-        2: "silver",
-        3: "#cd7f32",
+    if (showWinnersScreen && (tournamentResults?.kind === "essLq" || tournamentResults?.kind === "essCh" || tournamentResults?.kind === "swcSc" || tournamentResults?.kind === "ewcOq" || (isPremierType(tournamentResults?.kind) && !premierOpsOf(tournamentResults.kind).main))) {
+        const isLadder = tournamentResults.kind === "essLq" || tournamentResults.kind === "ewcOq" || tournamentResults.kind === "pmsGroups";
+        const isChase = tournamentResults.kind === "swcSc";
+        const isEwcOq = tournamentResults.kind === "ewcOq";
+        return (
+            <>
+            {quickSimNode}
+            <QualifierWinnersScreen
+                winners={{ showWinnerText, hasPlayedWinnerAnimation, winnersText, tournamentResults, showProceed }}
+                labels={{
+                    pemLabel: isPremierType(tournamentResults.kind) ? premierLabel : isEwcOq ? ewcOqLabel : isChase ? swcScLabel : isLadder ? essLqLabel : essChLabel,
+                    count: isPremierType(tournamentResults.kind) ? premierOpsOf(tournamentResults.kind).qualifiedCount : isLadder ? 4 : 2,
+                    badge: isLadder || isChase ? undefined : null,
+                    renderQualifierWinnersBlock: (qualifiers, options) => renderEssQualifierWinnersBlock(qualifiers, { ...options, kind: tournamentResults.kind, number: tournamentResults.tournament?.number }),
+                }}
+                actions={{ handleProceed }}
+            />
+            </>
+        );
+    }
 
-        4: "#4fc3f7",
-        5: "#40e0d0",
-        6: "#ba68c8",
-        7: "#ff5e2d",
-        8: "#81c784",
-        9: "#f9e4a1",
-        10: "#b0bec5",
-    };
+    if (showWinnersScreen && tournamentResults?.kind === "pgxCm") {
+        return (
+            <>
+            {quickSimNode}
+            <QualifierWinnersScreen
+                winners={{ showWinnerText, hasPlayedWinnerAnimation, winnersText, tournamentResults, showProceed }}
+                labels={{ pemLabel: pgxCmLabel, renderQualifierWinnersBlock: renderPgxQualifierWinnersBlock }}
+                actions={{ handleProceed }}
+            />
+            </>
+        );
+    }
+
+    if (showEwcKeyPick && tournamentResults?.kind === "ewc") {
+        const champion = tournamentResults.winner;
+        return (
+            <>
+            {quickSimNode}
+            <EwcKeyPickScreen
+                champion={champion}
+                candidates={getEwcDefeatedBy(ewcMainRef.current ?? ewcMain, champion?.id)}
+                title={`Esports World Cup #${tournamentResults.tournament?.number ?? ewcEdition}`}
+                motto={tournamentResults.motto}
+                onConfirm={confirmEwcKeyPick}
+            />
+            </>
+        );
+    }
+
+    if (showWinnersScreen && tournamentResults?.kind === "pemQualifier") {
+        return (
+            <>
+            {quickSimNode}
+            <QualifierWinnersScreen
+                winners={{ showWinnerText, hasPlayedWinnerAnimation, winnersText, tournamentResults, showProceed }}
+                labels={{ pemLabel: qualifierLabel, renderQualifierWinnersBlock }}
+                actions={{ handleProceed }}
+            />
+            </>
+        );
+    }
+
+    if (showWinnersScreen && tournamentResults) {
+        return (
+            <>
+            {quickSimNode}
+            <WinnersScreen
+                winners={{
+                    tournamentNumber,
+                    tournamentResults,
+                    showWinnerText,
+                    hasPlayedWinnerAnimation,
+                    winnersText,
+                    showPodium,
+                    showProceed,
+                }}
+                labels={{ cstLabel, eclLabel, pemLabel, gccLabel, pbsLabel, skylinesLabel, pgxImLabel, pgxGmLabel, essLabel, swcLabel, ewcLabel, premierLabel, tournamentLabel, pemType }}
+                actions={{ handleProceed }}
+            />
+            </>
+        );
+    }
+
+    if (isSeriesActive) return renderSeriesScreen();
+
+    const placementColors = PLACEMENT_COLORS;
 
     const profileFloodNode = profileFlood ? createPortal(<ProfileFloodOverlay team={profileFlood.team} origin={profileFlood.origin} onDone={finishProfileFlood} />, document.body) : null;
 
@@ -11868,6 +12685,8 @@ function SpecialModeContent() {
                 modalMatchNumber,
                 modalBestOf,
                 breakdownHud: breakdownHudFor(modalContext, modalContext?.isArchivedHallOfFame ? selectedHallMatch?.record : null),
+                officialNumber: modalContext?.isArchivedHallOfFame ? (selectedHallMatch?.record && !selectedHallMatch.record.event ? selectedHallMatch.record.number : null) : isOfficialPhase ? tournamentNumber : null,
+                breakdownOfficial: breakdownOfficialFor(modalContext, modalContext?.isArchivedHallOfFame ? selectedHallMatch?.record : null),
                 pickemLabelText,
                 pickemPointsWon: basePickemPoints,
                 pickemBonuses,
@@ -11930,6 +12749,10 @@ function SpecialModeContent() {
                         renderSwcMainSection,
                         renderEwcOqSection,
                         renderEwcMainSection,
+                        renderPremierGroupsSection,
+                        renderPremierShowdownSection,
+                        renderOpsEventSection,
+                        renderPremierFinalsSection,
                         renderEssFinalsBracket,
                         renderEssQualifierWinnersBlock,
                         hallManagerScrollRef,
@@ -11951,7 +12774,6 @@ function SpecialModeContent() {
                     setIsScoreBoardOpen={() => {
                         setIsLeaderboardOpen(false);
                         setIsWorldMapOpen(false);
-                        setIsTournamentNumberButtonArmed(false);
                     }}
                     setIsScoreBoard={() => setIsLeaderboardOpen(true)}
                     isIntroClosed={isLeaderboardButtonShown}
@@ -11962,7 +12784,7 @@ function SpecialModeContent() {
                     setIsScoreBoardResetModalOpen={() => setIsScoreBoardResetModalOpen(true)}
                     setIsAddTournamentPlacingsModalOpen={handleAddPlacingsClick}
                     setIsRemoveTournamentPlacingsModalOpen={handleRemovePlacingsClick}
-                    arePlacingButtonsArmed={arePlacingButtonsArmed}
+                    showSecretButtons={secretUnlocked}
                     hasAnyPlacings={hasAnyPlacings}
                     onInfoPage={() => navigate("/special-mode-info")}
                     onHallOfFame={() => setIsHallOfFameOpen(true)}
@@ -12011,8 +12833,6 @@ function SpecialModeContent() {
                         toggleSelectAllTeams,
                         rankById,
                         teamRatings,
-                        getSortValue,
-                        getDisplayedValue,
                     }} />
             </>
         );
@@ -12025,7 +12845,6 @@ function SpecialModeContent() {
                 setIsTerminateModalOpen={() => setIsTerminateModalOpen(true)}
                 setIsScoreBoardOpen={() => {
                     setIsLeaderboardOpen(false);
-                    setIsTournamentNumberButtonArmed(false);
                 }}
                 setIsScoreBoard={() => setIsLeaderboardOpen(true)}
                 isIntroClosed={isLeaderboardButtonShown}
@@ -12036,7 +12855,7 @@ function SpecialModeContent() {
                 setIsScoreBoardResetModalOpen={() => setIsScoreBoardResetModalOpen(true)}
                 setIsAddTournamentPlacingsModalOpen={handleAddPlacingsClick}
                 setIsRemoveTournamentPlacingsModalOpen={handleRemovePlacingsClick}
-                arePlacingButtonsArmed={arePlacingButtonsArmed}
+                showSecretButtons={secretUnlocked}
                 hasAnyPlacings={hasAnyPlacings}
                 onInfoPage={() => navigate("/special-mode-info")}
                 onHallOfFame={() => setIsHallOfFameOpen(true)}
@@ -12053,7 +12872,10 @@ function SpecialModeContent() {
                                 tournamentBans,
                                 handlePickRandomTournament,
                                 setIsTournamentPickerOpen,
-                                handleToggleTournamentType,
+                                handleToggleChain,
+                                handleToggleStep,
+                                adminPick: secretUnlocked,
+                                officialNext: tournamentNumber + 1,
                             }}
                             actions={{ handleTournamentStart, navigate, setIsHallOfFameOpen }}
                         />
@@ -12070,6 +12892,14 @@ function SpecialModeContent() {
                     renderGccPage()
                 ) : isPbsPhase ? (
                     renderPbsPage()
+                ) : isOpsEventPhase ? (
+                    renderOpsEventPage(premierType)
+                ) : isPmsGroupsPhase ? (
+                    renderPremierGroupsPage()
+                ) : isPmsShowdownPhase ? (
+                    renderPremierShowdownPage()
+                ) : isPmsFinalPhase || isPmWorldPhase ? (
+                    renderPremierFinalsPage()
                 ) : isEwcOqPhase || isEwcMainPhase ? (
                     renderEwcPage(isEwcOqPhase ? "ewcOq" : "ewcMain")
                 ) : isSwcScPhase || isSwcMainPhase ? (
@@ -12088,23 +12918,14 @@ function SpecialModeContent() {
                         <SwissTournamentView
                             view={{
                                 showPickemLine2: showPickemLine2 && tournamentResults?.kind !== "skylines",
-                                hover,
                                 tournamentResults,
                                 activePhase,
                                 neededPickemPoints: isSkylinesPhase ? skylines.officialNeededPickemPoints ?? neededPickemPoints : neededPickemPoints,
                                 viewPhase,
                                 swissToRender,
-                                setHover,
                                 hasSkylinesSwitch: !!skylines && !isGplMainPhase,
                             }}
-                            renderers={{ renderResultsNav, getStageTitleForView, renderPlayoffsBracket, renderSwissBracket }}
-                            actions={{
-                                handleBackToHome,
-                                handleBackToSpecialStart,
-                                handleBackToGambling,
-                                setShowPickemSummary,
-                                setShowWinnersScreen,
-                            }}
+                            renderers={{ renderResultsNav, getStageTitleForView, renderPlayoffsBracket, renderSwissBracket, renderEndRow }}
                         />
                     </>
                 )}
@@ -12126,19 +12947,18 @@ function SpecialModeContent() {
                         toggleSelectAllTeams,
                         rankById,
                         teamRatings,
-                        getSortValue,
-                        getDisplayedValue,
                     }} />
                 {pressCeremonyPortal}
                 {hostReveal ? <HostReveal key={hostReveal.key} reveal={hostReveal} onDone={finishHostReveal} /> : null}
+                {quickSimNode}
                 {currentHost && !showIntro && !showTournamentIntro && !hostReveal && !showWinnersScreen && !showPickemSummary && !isLeaderboardOpen && !isHallOfFameOpen ? (
                     <HostBadge host={currentHost} title={hostTitle} className={css.host_corner} />
                 ) : null}
                 <TournamentIntros
                     intro={{ showTournamentIntro, handleCloseTournamentIntro }}
-                    phase={{ isQualifierPhase, isCstPhase, isEclPhase, isPemMainPhase, isPemBigSeries, isGccPhase, isGplMainPhase, isPbsPhase, isSkylinesPhase, isPgxCmPhase, isPgxImPhase, isPgxMainPhase, isEssLqPhase, isEssChPhase, isEssMainPhase, isSwcScPhase, isSwcMainPhase, isEwcOqPhase, isEwcMainPhase }}
-                    labels={{ renderQualifierTitle, renderCstTitle, eclLabel, pemLabel, gccLabel, pbsLabel, skylinesLabel, pgxCmLabel, pgxImLabel, pgxGmLabel, essLqLabel, essChLabel, essLabel, swcScLabel, swcLabel, ewcOqLabel, ewcLabel, tournamentLabel }}
-                    tournament={{ ecl, pemSeries, leaderboard, qualifier, teamRatings, cst, pemStage1, pemMain, gcc, gplSeries, pbs, pbsTeamsById, skylines, pgxSeries, pgxCm, pgxIm, essSeries, essLq, essCh, essFin, swcSc, swcMain, ewcOq, ewcMain }}
+                    phase={{ isQualifierPhase, isCstPhase, isEclPhase, isPemMainPhase, isPemBigSeries, isGccPhase, isGplMainPhase, isPbsPhase, isSkylinesPhase, isPgxCmPhase, isPgxImPhase, isPgxMainPhase, isEssLqPhase, isEssChPhase, isEssMainPhase, isSwcScPhase, isSwcMainPhase, isEwcOqPhase, isEwcMainPhase, isPmsGroupsPhase, isPmsShowdownPhase, isPmsFinalPhase, isPmWorldPhase, isOpsEventPhase }}
+                    labels={{ renderQualifierTitle, renderCstTitle, eclLabel, pemLabel, gccLabel, pbsLabel, skylinesLabel, pgxCmLabel, pgxImLabel, pgxGmLabel, essLqLabel, essChLabel, essLabel, swcScLabel, swcLabel, ewcOqLabel, ewcLabel, premierLabel, tournamentLabel }}
+                    tournament={{ ecl, pemSeries, leaderboard, qualifier, teamRatings, cst, pemStage1, pemMain, gcc, gplSeries, pbs, pbsTeamsById, skylines, pgxSeries, pgxCm, pgxIm, essSeries, essLq, essCh, essFin, swcSc, swcMain, ewcOq, ewcMain, premierEvent }}
                 />
             </div>
             <AnimatePresence key={modalPresenceKey}>{matchModalNode}</AnimatePresence>

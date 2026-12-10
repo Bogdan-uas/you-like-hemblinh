@@ -2,22 +2,22 @@ import { useEffect, useLayoutEffect, useRef, useState, cloneElement } from "reac
 import IntroHome from "../../worldMap/IntroHome.jsx";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence, useInView } from "framer-motion";
-import { FaCaretLeft, FaCaretRight, FaCrown } from "react-icons/fa";
+import { FaCaretLeft, FaCaretRight, FaCrosshairs, FaFlagCheckered, FaTrophy } from "react-icons/fa";
 import { FaCheck, FaXmark } from "react-icons/fa6";
 import css from "./Pbs.module.css";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
 import { useHudPerksShown } from "../../progress/progressStore.js";
-import pem from "./PemHud.module.css";
 import base from "../../SpecialModePage.module.css";
 import { isCheatTargeting } from "../../logic/secretCheats.js";
-import { PemCircle, PemTrophy, FinaleCircleEffects } from "./PemParts.jsx";
+import { readableOnDark } from "../../logic/colors.js";
+import { PemCircle, PemTrophy } from "./PemParts.jsx";
+import { BlastFluid, BlastCoins } from "./BlastFluid.jsx";
 import {
     STINGER_MIN_MS,
     buildPemSetChips,
-    getPemHalfIndex,
+    getErStatus,
     getPemPenaltyWindow,
     isFreshPemSeries,
-    isPemExtendedRoundNow,
     otPreviewRound,
     otPreviewState,
     pemOvertimeName,
@@ -30,13 +30,18 @@ import {
 
 const REGULATION_ROUNDS = 24;
 const OT_ROUNDS = 6;
-const FLIP_STAGGER = 0.08;
+const ER_TO_WIN = 4;
 const MORPH_MS = 480;
-const TAG_OFFSET = 79;
-const TAG_HEIGHT = 44;
-const INTRO_MS = 3300;
-const ROLL_MS = 2600;
-const ROLL_W = 200;
+const INTRO_MS = 3400;
+const WON_MS = 1500;
+const NAMES_MS = 3400;
+const SET_WIN_HOLD_MS = 30000;
+const STING_SET_MS = 3000;
+const STING_SERIES_MS = 3800;
+const STING_OUT_MS = 460;
+const EASE = [0.22, 1, 0.36, 1];
+const HEX = /^#[0-9a-f]{6}$/i;
+const SET_ACTIONS = ["NEXT_SET", "NEXT_SET_AFTER_PENALTIES"];
 
 export const Fit = ({ children }) => {
     const ref = useRef(null);
@@ -47,7 +52,9 @@ export const Fit = ({ children }) => {
         if (!node) return undefined;
         const fit = () => {
             node.style.fontSize = "";
-            const room = node.parentElement?.clientWidth ?? 0;
+            const parent = node.parentElement;
+            const pad = parent ? parseFloat(getComputedStyle(parent).paddingLeft) + parseFloat(getComputedStyle(parent).paddingRight) : 0;
+            const room = Math.max(0, (parent?.clientWidth ?? 0) - pad);
             let scale = 100;
             for (let i = 0; i < 4 && room > 0 && node.scrollWidth > room; i++) {
                 scale = Math.floor(scale * (room / node.scrollWidth) * 10) / 10;
@@ -71,17 +78,24 @@ export const Fit = ({ children }) => {
     );
 };
 
+const teamVars = (team) => {
+    const color = team?.color ?? "#8b909e";
+    return {
+        "--team": color,
+        "--team-gradient": team?.gradient ?? color,
+        "--team-ink": HEX.test(color) ? readableOnDark(color) : color,
+        "--team-text": pemTextOn(color),
+    };
+};
+
 const roundTotal = (s) => REGULATION_ROUNDS + (s.isOvertime ? Math.max(1, s.overtimeBlock ?? 1) * OT_ROUNDS : 0);
 
 const Segments = ({ kind, team, total, lit = 0, results = [], nextIndex = null, side }) => {
     if (kind === "pens") {
         return (
-            <span className={`${css.segments} ${css.segments_pens} ${side === "right" ? css.segments_right : ""}`}>
+            <span className={css.segments} data-kind="pens" data-side={side}>
                 {getPemPenaltyWindow(results, total).map(({ index, result }) => (
-                    <span
-                        key={index}
-                        className={`${css.segment} ${css.pen} ${result === "success" ? css.pen_goal : result === "fail" ? css.pen_miss : ""} ${index === nextIndex ? css.pen_next : ""}`}
-                    >
+                    <span key={index} className={css.pen} data-result={result ?? "none"} data-next={index === nextIndex ? "true" : "false"}>
                         {result === "success" ? <FaCheck aria-hidden="true" /> : result === "fail" ? <FaXmark aria-hidden="true" /> : null}
                     </span>
                 ))}
@@ -89,13 +103,9 @@ const Segments = ({ kind, team, total, lit = 0, results = [], nextIndex = null, 
         );
     }
     return (
-        <span className={`${css.segments} ${side === "right" ? css.segments_right : ""}`}>
+        <span className={css.segments} data-side={side} style={teamVars(team)}>
             {Array.from({ length: total }, (_, i) => (
-                <span
-                    key={i}
-                    className={`${css.segment} ${i < lit ? css.segment_lit : ""}`}
-                    style={{ "--seg-i": i, "--seg-fill": team?.gradient ?? team?.color, "--team-color": team?.color }}
-                />
+                <span key={i} className={css.segment} data-lit={i < lit ? "true" : "false"} />
             ))}
         </span>
     );
@@ -108,11 +118,10 @@ const PbsStreak = ({ value = 0, animated = true }) => (
                 key="streak"
                 className={css.streak_tile}
                 data-tier={streakTier(value)}
-                initial={animated ? { rotateX: -90, opacity: 0 } : false}
-                animate={{ rotateX: 0, opacity: 1 }}
-                exit={{ rotateX: 90, opacity: 0, transition: { duration: 0.3, ease: "easeIn" } }}
-                transition={{ duration: 0.42, ease: [0.3, 1.35, 0.5, 1] }}
-                style={{ transformPerspective: 320, transformOrigin: "50% 0%" }}
+                initial={animated ? { y: -18, opacity: 0 } : false}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -18, opacity: 0, transition: { duration: 0.26, ease: "easeIn" } }}
+                transition={{ duration: 0.36, ease: EASE }}
             >
                 <span className={css.streak_small}>Streak</span>
                 <span className={css.streak_digits}>
@@ -120,85 +129,113 @@ const PbsStreak = ({ value = 0, animated = true }) => (
                         <motion.span
                             key={value}
                             className={css.streak_big}
-                            initial={animated ? { rotateX: -100, opacity: 0 } : false}
-                            animate={{ rotateX: 0, opacity: 1 }}
-                            exit={animated ? { rotateX: 100, opacity: 0 } : undefined}
-                            transition={{ duration: 0.34, ease: [0.3, 1.35, 0.5, 1] }}
-                            style={{ transformPerspective: 220 }}
+                            initial={animated ? { y: 12, opacity: 0 } : false}
+                            animate={{ y: 0, opacity: 1 }}
+                            exit={animated ? { y: -12, opacity: 0 } : undefined}
+                            transition={{ duration: 0.24, ease: EASE }}
                         >
                             {value}
                         </motion.span>
                     </AnimatePresence>
                 </span>
-                <span className={css.streak_gem} aria-hidden="true" />
             </motion.span>
         ) : null}
     </AnimatePresence>
 );
 
-const NameRail = ({ side, team, rollKey, fresh = false, won = false, cheat = false, hot = false }) => {
-    const [rolling, setRolling] = useState(false);
-    const lastRef = useRef(fresh ? null : rollKey);
+const EDGE_RUN = { open: { peak: 4.6, ms: 520 }, closed: { peak: 3.4, ms: 420 }, fast: { peak: 2.2, ms: 240 } };
 
-    useEffect(() => {
-        if (rollKey == null || rollKey === lastRef.current) return undefined;
-        lastRef.current = rollKey;
-        setRolling(true);
-        const timer = setTimeout(() => setRolling(false), ROLL_MS);
-        return () => clearTimeout(timer);
-    }, [rollKey]);
+const POINT_ICONS = { set: FaFlagCheckered, match: FaTrophy, shoot: FaCrosshairs };
+
+const Wing = ({ side, team, pane = null, wonLabel = "Round win", pointLabel = "", pointIcon = "set", fast = false, animated = true }) => {
+    const [track, setTrack] = useState({ pane, last: pane, opened: !!pane, wipes: 0, won: wonLabel, point: pointLabel, icon: pointIcon, roll: "none" });
+    if (track.pane !== pane || (pane === "won" && track.won !== wonLabel) || (pane === "point" && (track.point !== pointLabel || track.icon !== pointIcon))) {
+        const roll = !animated
+            ? "none"
+            : track.pane === "point" && pane === "won"
+            ? "out"
+            : track.pane === "won" && pane === "name" && track.roll === "out"
+            ? "back"
+            : track.pane === pane
+            ? track.roll
+            : "none";
+        setTrack({
+            pane,
+            last: pane ?? track.last,
+            opened: track.opened || !!pane,
+            roll,
+            wipes: track.pane && pane && track.pane !== pane && roll === "none" ? track.wipes + 1 : track.wipes,
+            won: pane === "won" ? wonLabel : track.won,
+            point: pane === "point" ? pointLabel : track.point,
+            icon: pane === "point" ? pointIcon : track.icon,
+        });
+    }
+    const state = pane ? "open" : track.opened ? "closed" : "idle";
+    const quick = fast && state === "closed";
+    const edgeRef = useRef(null);
+    const edgeRunRef = useRef(null);
+    const stateRef = useRef(state);
+    const Icon = POINT_ICONS[track.icon] ?? FaFlagCheckered;
+
+    useLayoutEffect(() => {
+        if (stateRef.current === state) return;
+        stateRef.current = state;
+        const el = edgeRef.current;
+        if (!el || !animated) return;
+        const from = getComputedStyle(el).transform;
+        edgeRunRef.current?.cancel();
+        const run = quick ? EDGE_RUN.fast : EDGE_RUN[state === "open" ? "open" : "closed"];
+        edgeRunRef.current = el.animate(
+            [{ transform: from === "none" ? "scaleX(1)" : from }, { transform: `scaleX(${run.peak})`, offset: 0.42 }, { transform: "scaleX(1)" }],
+            { duration: run.ms, easing: "cubic-bezier(0.3, 0, 0.2, 1)" },
+        );
+    }, [state, animated, quick]);
 
     return (
-        <span className={`${css.rail} ${side === "right" ? css.rail_right : ""} ${rolling ? css.rail_rolling : ""}`}>
-            <AnimatePresence initial={false}>
-                {hot ? (
-                    <motion.span key="heat" className={css.rail_heat} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }} aria-hidden="true">
-                        <span className={css.rail_heat_run} />
-                    </motion.span>
-                ) : null}
-            </AnimatePresence>
-            {won ? <FaCrown className={css.rail_crown} aria-hidden="true" /> : null}
-            <span className={css.rail_text}>{team?.name}</span>
-            {cheat ? <span className={`${base.cheat_indicator} ${side === "left" ? base.cheat_indicator_left : base.cheat_indicator_right}`} aria-hidden="true" /> : null}
-            <AnimatePresence>
-                {rolling ? (
-                    <motion.span
-                        key="roll"
-                        className={`${css.roll} ${side === "right" ? css.roll_right : ""}`}
-                        initial={{ width: 0 }}
-                        animate={{ width: ROLL_W }}
-                        exit={{ width: 0 }}
-                        transition={{ duration: 0.55, ease: [0.7, 0, 0.3, 1] }}
-                    >
-                        <span className={css.roll_inner}>
-                            <span className={css.roll_prefix}>Team</span>
-                            <span className={css.roll_name}><Fit>{team?.name}</Fit></span>
-                        </span>
-                    </motion.span>
-                ) : null}
-            </AnimatePresence>
+        <span className={css.wing} data-side={side} data-state={state} data-fast={quick ? "true" : "false"} data-pane={pane ?? track.last ?? "none"} data-roll={track.roll} data-still={animated ? "false" : "true"} style={teamVars(team)} aria-hidden="true">
+            <span className={css.wing_run}>
+                <span className={css.pane} data-kind="name">
+                    <span className={css.pane_text}><Fit>{team?.name}</Fit></span>
+                </span>
+                <span className={css.pane} data-kind="won">
+                    <span className={css.pane_shine} />
+                    <span className={css.pane_text}><Fit>{track.won}</Fit></span>
+                </span>
+                <span className={css.pane} data-kind="point">
+                    <span className={css.pane_text}><Fit>{track.point}</Fit></span>
+                    <span className={css.point_block}>
+                        <span className={css.point_pulse} />
+                        <Icon aria-hidden="true" />
+                    </span>
+                </span>
+                <span className={css.roll}>
+                    <span className={css.roll_inner}>
+                        <span className={css.pane_shine} />
+                        <span className={`${css.pane_text} ${css.roll_text}`}><Fit>{track.won}</Fit></span>
+                    </span>
+                </span>
+                {track.wipes > 0 ? <span key={track.wipes} className={css.wing_wipe} /> : null}
+                <span ref={edgeRef} className={css.wing_edge} />
+            </span>
         </span>
     );
 };
-
-const Side = ({ side, team, score, setsTotal, setsLit, finale, celebrate, result, glow, rollKey = null, fresh = false, cheat = false, streak = 0, animated = true }) => (
-    <div
-        className={`${css.side} ${side === "right" ? css.side_right : ""} ${finale ? css[`side_${finale}`] : ""} ${finale ? (celebrate ? `${css.play} ${pem.fin_play}` : `${css.still} ${pem.fin_static}`) : ""} ${glow ? css[`glow_${glow}`] : ""}`}
-        style={{ "--team-color": team?.color ?? "#8b909e", "--team-gradient": team?.gradient ?? team?.color ?? "#8b909e" }}
-    >
-        <NameRail side={side} team={team} rollKey={rollKey} fresh={fresh} won={finale === "won"} cheat={cheat} hot={streak >= 10} />
-        <span className={`${css.tile} ${css.logo}`}>
-            {finale === "won" ? <FinaleCircleEffects /> : null}
+const Side = ({ side, team, score, setsTotal, setsLit, finale, celebrate, result, glow, cheat = false, animated = true }) => (
+    <div className={css.side} data-side={side} data-finale={finale ?? "none"} data-play={finale && celebrate ? "true" : "false"} data-glow={glow ?? "none"} style={teamVars(team)}>
+        <span className={css.fill} aria-hidden="true" />
+        <span className={css.logo}>
             <PemCircle team={team} className={css.circle} />
-            {result ? (
-                <span className={`${css.result} ${css[`result_${result}`]}`}>{result === "won" ? <FaCheck aria-hidden="true" /> : <FaXmark aria-hidden="true" />}</span>
+            {result ? <span className={css.result} data-result={result}>{result === "won" ? <FaCheck aria-hidden="true" /> : <FaXmark aria-hidden="true" />}</span> : null}
+            {cheat ? (
+                <span className={css.cheat_anchor}>
+                    <span className={`${base.cheat_indicator} ${side === "left" ? base.cheat_indicator_left : base.cheat_indicator_right}`} aria-hidden="true" />
+                </span>
             ) : null}
-            {finale === "lost" ? <span className={css.shutter} aria-hidden="true" /> : null}
         </span>
-        <span className={`${css.tile} ${css.score_tile}`}>
+        <span className={css.score_cell}>
             <span className={css.pips}>
                 {Array.from({ length: setsTotal }, (_, i) => (
-                    <span key={i} className={`${css.pip} ${setsLit > i ? css.pip_won : ""}`} />
+                    <span key={i} className={css.pip} data-won={setsLit > i ? "true" : "false"} />
                 ))}
             </span>
             <span className={css.score_box}>
@@ -206,63 +243,50 @@ const Side = ({ side, team, score, setsTotal, setsLit, finale, celebrate, result
                     <motion.span
                         key={score}
                         className={css.score}
-                        initial={animated ? { rotateX: -100, opacity: 0 } : false}
-                        animate={{ rotateX: 0, opacity: 1 }}
-                        exit={animated ? { rotateX: 100, opacity: 0 } : undefined}
-                        transition={{ duration: 0.34, ease: [0.3, 1.35, 0.5, 1] }}
-                        style={{ transformPerspective: 260 }}
+                        initial={animated ? { y: "62%", opacity: 0 } : false}
+                        animate={{ y: 0, opacity: 1 }}
+                        exit={animated ? { y: "-62%", opacity: 0 } : undefined}
+                        transition={{ duration: 0.26, ease: EASE }}
                     >
                         {score}
                     </motion.span>
                 </AnimatePresence>
             </span>
-            {finale === "lost" ? <span className={css.shutter} aria-hidden="true" /> : null}
         </span>
     </div>
 );
 
 const Centre = ({ tone, top, big, sub, team, onSubClick = null }) => (
-    <div
-        className={`${css.tile} ${css.centre} ${css[`centre_${tone}`] ?? ""}`}
-        style={tone === "gg" ? { background: team?.gradient, color: pemTextOn(team?.color) } : undefined}
-    >
-        {top ? (
-            <motion.span key={`t-${top}`} className={css.centre_top} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }}>
-                {top}
-            </motion.span>
-        ) : null}
-        {big != null ? (
-            <motion.span
-                key={`b-${tone}-${big}`}
-                className={css.centre_big}
-                initial={tone === "gg" ? { opacity: 0, scale: 1.9 } : { opacity: 0.4 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: tone === "gg" ? 0.45 : 0.16, ease: [0.22, 1, 0.36, 1] }}
-            >
-                <Fit>{big}</Fit>
-            </motion.span>
-        ) : null}
-        {sub ? (
-            onSubClick ? (
-                <button type="button" className={`${css.centre_sub} ${css.centre_link}`} onClick={onSubClick} title="Show this round in the Extended Rounds">
-                    {sub}
-                </button>
-            ) : (
-                <span className={css.centre_sub}>{sub}</span>
-            )
-        ) : null}
-        {tone === "gg" ? <span className={pem.gg_shine} aria-hidden="true" /> : null}
+    <div className={css.centre} data-tone={tone} style={tone === "gg" ? teamVars(team) : undefined}>
+        <span className={css.centre_top}>{top ? <Fit>{top}</Fit> : null}</span>
+        <span className={css.centre_main}>
+            {big != null && big !== "" ? (
+                <span key={`${tone}-${typeof big === "string" || typeof big === "number" ? big : "node"}`} className={css.centre_big}>
+                    <Fit>{big}</Fit>
+                </span>
+            ) : null}
+            {sub ? (
+                onSubClick ? (
+                    <button type="button" className={`${css.centre_sub} ${css.centre_link}`} onClick={onSubClick} title="Show this round in the Extended Rounds">
+                        {sub}
+                    </button>
+                ) : (
+                    <span className={css.centre_sub}>{sub}</span>
+                )
+            ) : null}
+        </span>
     </div>
 );
 
-const underStyle = (team) => ({ "--team-gradient": team?.gradient ?? team?.color, "--team-color": team?.color });
-
-export const PbsBar = ({ left, right, centre, alert = false, overlay = null, className = "" }) => (
-    <div className={`${css.bar} ${alert ? css.bar_alert : ""} ${className}`}>
-        <Side side="left" {...left} />
-        <Centre {...centre} />
-        <Side side="right" {...right} />
-        {overlay}
+export const PbsBar = ({ left, right, centre, wings = null, className = "" }) => (
+    <div className={`${css.bar} ${className}`}>
+        {wings?.left ?? <Wing side="left" team={left.team} animated={false} />}
+        {wings?.right ?? <Wing side="right" team={right.team} animated={false} />}
+        <div className={css.plate}>
+            <Side side="left" {...left} />
+            <Centre {...centre} />
+            <Side side="right" {...right} />
+        </div>
     </div>
 );
 
@@ -274,196 +298,358 @@ const pbsCue = (s, setsToWin) => {
     const block = s.isOvertime ? Math.max(0, s.overtimeBlock ?? 0) : 0;
 
     if (s.tiebreakerPhase === "extended" || s.pendingAction?.type === "START_EXTENDED") {
-        return {
-            key: `er-${set}`,
-            left: { small: "Still tied", big: `${rw}-${rl}` },
-            centre: { small: "Tiebreaker", big: "Extended Rounds" },
-            right: { small: "First to", big: 4 },
-        };
+        return { key: `er-${set}`, tag: "Extended Rounds", score: `${rw}-${rl}` };
     }
 
     const action = s.pendingAction;
     if (!action) return null;
 
-    if (action.type === "NEXT_SET" || action.type === "NEXT_SET_AFTER_PENALTIES") {
-        const pens = action.type === "NEXT_SET_AFTER_PENALTIES";
-        const leftWon = pens ? (s.penaltyLeftScore ?? 0) > (s.penaltyRightScore ?? 0) : rw >= rl;
-        const winner = leftWon ? s.leftTeam : s.rightTeam;
-        return {
-            key: action.executeAt,
-            left: pens
-                ? { small: `${pemSetLabel(set, total)} · Penalties`, big: `${s.penaltyLeftScore ?? 0}-${s.penaltyRightScore ?? 0}` }
-                : { small: pemSetLabel(set, total), big: `${rw}-${rl}` },
-            centre: { small: "Next up", big: pemSetLabel(set + 1, total) },
-            right: { small: "Set winner", big: winner?.name, team: winner },
-        };
+    if (SET_ACTIONS.includes(action.type)) {
+        if (Math.max(s.playerWonSets ?? 0, s.playerLostSets ?? 0) >= setsToWin) return null;
+        return { key: action.executeAt, tag: pemSetLabel(set + 1, total), score: `${s.playerWonSets ?? 0}-${s.playerLostSets ?? 0}`, at: action.executeAt };
     }
 
     if (action.type === "NEXT_OT") {
-        return {
-            key: action.executeAt,
-            ot: true,
-            left: { small: "Tied", big: `${rw}-${rl}` },
-            centre: { small: "Next up", big: pemOvertimeName(block + 1), tagTop: pemOvertimeName(block + 1), tagBottom: `First to ${16 + block * 3}` },
-            right: { small: "First to", big: 16 + block * 3 },
-        };
+        return { key: action.executeAt, tag: pemOvertimeName(block + 1), score: `${rw}-${rl}`, at: action.executeAt };
     }
 
     return null;
 };
 
-const CENTRE_EDGES = centreEdges(-3);
+const Countdown = ({ at }) => {
+    const [now, setNow] = useState(() => Date.now());
 
-function centreEdges(bottom) {
-    return { boxShadow: `inset 0 3px 0 #12b36a, inset 0 ${bottom}px 0 #12b36a` };
-}
+    useEffect(() => {
+        const timer = setInterval(() => setNow(Date.now()), 200);
+        return () => clearInterval(timer);
+    }, []);
 
-const flipVariants = (index, centre) => ({
-    hidden: { rotateX: -90, opacity: 0, ...(centre ? CENTRE_EDGES : null), transition: { duration: 0.22, ease: "easeIn", delay: (2 - index) * FLIP_STAGGER } },
-    shown: { rotateX: 0, opacity: 1, ...(centre ? CENTRE_EDGES : null), transition: { duration: 0.32, ease: [0.3, 1.3, 0.5, 1], delay: index * FLIP_STAGGER } },
-    morph: centre
-        ? {
-            rotateX: 0,
-            opacity: 1,
-            y: TAG_OFFSET,
-            height: TAG_HEIGHT,
-            backgroundColor: "#1f2126",
-            ...centreEdges(0),
-            transition: { duration: MORPH_MS / 1000, ease: [0.7, 0, 0.3, 1] },
-        }
-        : { rotateX: 90, opacity: 0, transition: { duration: 0.24, ease: "easeIn" } },
-    gone: (instant) =>
-        instant
-            ? { opacity: 0, transition: { duration: 0 } }
-            : { rotateX: -90, opacity: 0, transition: { duration: 0.22, ease: "easeIn", delay: (2 - index) * FLIP_STAGGER } },
-});
+    const left = Math.max(0, Math.ceil((at - now) / 1000));
+    return <span className={css.next_timer}>{`${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`}</span>;
+};
 
-const layerVariants = (visibleIn) => ({
-    hidden: { opacity: visibleIn === "shown" ? 1 : 0 },
-    shown: { opacity: visibleIn === "shown" ? 1 : 0 },
-    morph: { opacity: visibleIn === "morph" ? 1 : 0, transition: { duration: 0.2, delay: visibleIn === "morph" ? 0.18 : 0 } },
-    gone: { opacity: visibleIn === "morph" ? 1 : 0 },
-});
-
-const FlipTile = ({ index, part, accent = "gem", wide = false }) => (
-    <motion.span
-        className={`${css.flip} ${wide ? css.flip_centre : ""} ${css[`flip_${accent}`] ?? ""}`}
-        style={part.team ? { "--team-color": part.team.color, "--team-gradient": part.team.gradient ?? part.team.color } : { height: "var(--b-h)" }}
-        variants={flipVariants(index, wide)}
-    >
-        <motion.span className={css.flip_layer} variants={layerVariants("shown")}>
-            <span className={css.flip_small}>{part.small}</span>
-            <span className={css.flip_big}><Fit>{part.big}</Fit></span>
-        </motion.span>
-        {part.tagTop ? (
-            <motion.span className={`${css.flip_layer} ${css.flip_tag}`} variants={layerVariants("morph")}>
-                <span className={css.tag_top}><Fit>{part.tagTop}</Fit></span>
-                <span className={css.tag_bottom}><Fit>{part.tagBottom}</Fit></span>
-            </motion.span>
-        ) : null}
-    </motion.span>
-);
-
-const Flips = ({ seriesState, setsToWin }) => {
-    const action = seriesState.pendingAction;
+const NextUp = ({ seriesState: s, setsToWin }) => {
+    const action = s.pendingAction;
     const [timed, setTimed] = useState(null);
-    const [morphAt, setMorphAt] = useState(null);
-    const lastOtRef = useRef(false);
 
     useEffect(() => {
         if (!action?.executeAt) return undefined;
         const remaining = action.executeAt - Date.now();
-        const cue = pbsCue(seriesState, setsToWin);
+        const cue = pbsCue(s, setsToWin);
         if (!cue || remaining < STINGER_MIN_MS) return undefined;
         const at = action.executeAt;
         setTimed({ ...cue, at });
         const timer = setTimeout(() => setTimed(null), remaining);
-        const morphTimer = cue.ot ? setTimeout(() => setMorphAt(at), Math.max(0, remaining - MORPH_MS)) : null;
-        return () => {
-            clearTimeout(timer);
-            clearTimeout(morphTimer);
-        };
+        return () => clearTimeout(timer);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [action?.executeAt]);
 
-    const extended = seriesState.tiebreakerPhase === "extended" ? pbsCue(seriesState, setsToWin) : null;
+    const extended = s.tiebreakerPhase === "extended" ? pbsCue(s, setsToWin) : null;
     const shown = (timed && action?.executeAt === timed.at ? timed : null) ?? extended;
-    if (shown) lastOtRef.current = !!shown.ot;
-    const morphing = !!shown?.ot && morphAt === shown.at;
 
     return (
-        <AnimatePresence custom={lastOtRef.current}>
+        <AnimatePresence>
             {shown ? (
-                <motion.div key={shown.key} className={css.flips} aria-hidden="true" initial="hidden" animate={morphing ? "morph" : "shown"} exit="gone">
-                    <FlipTile index={0} part={shown.left} />
-                    <FlipTile index={1} part={shown.centre} wide />
-                    <FlipTile index={2} part={shown.right} accent={shown.right.team ? "team" : "gem"} />
+                <motion.div
+                    key={shown.key}
+                    className={css.next}
+                    aria-hidden="true"
+                    initial={{ x: 44, opacity: 0 }}
+                    animate={{ x: 0, opacity: 1 }}
+                    exit={{ x: 44, opacity: 0, transition: { duration: 0.24, ease: "easeIn" } }}
+                    transition={{ duration: 0.42, ease: EASE, opacity: { duration: 0.09 } }}
+                >
+                    <span className={css.next_head}>
+                        <span className={css.next_label}>Next up</span>
+                        <motion.span className={css.next_tag} initial={{ x: -18, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.34, delay: 0.14, ease: EASE }}>
+                            <Fit>{shown.tag}</Fit>
+                        </motion.span>
+                    </span>
+                    <span className={css.next_row}>
+                        <span className={css.next_block} style={teamVars(s.leftTeam)}>
+                            <PemCircle team={s.leftTeam} className={css.next_circle} />
+                        </span>
+                        <span className={css.next_score}>{shown.score}</span>
+                        <span className={css.next_block} style={teamVars(s.rightTeam)}>
+                            <PemCircle team={s.rightTeam} className={css.next_circle} />
+                        </span>
+                    </span>
+                    {shown.at ? <Countdown at={shown.at} /> : null}
                 </motion.div>
             ) : null}
         </AnimatePresence>
     );
 };
 
-const liveCentre = ({ s, setsToWin, displayedRound, point, penaltyAttempt, suddenDeath, winnerTeam }) => {
+const liveCentre = ({ s, setsToWin, displayedRound, leftMinis, rightMinis, penaltyAttempt, suddenDeath, winnerTeam, setOver }) => {
     const total = roundTotal(s);
     if (s.banner) {
-        if (s.banner.tie) return { tone: "final", top: "Final", big: "Draw", sub: `Best of ${setsToWin * 2 - 1}` };
+        if (s.banner.tie) return { tone: "final", top: "Final", big: "Draw" };
         const won = Math.max(s.playerWonSets ?? 0, s.playerLostSets ?? 0);
         const lost = Math.min(s.playerWonSets ?? 0, s.playerLostSets ?? 0);
-        return { tone: "gg", top: setsToWin > 1 ? `${won} - ${lost}` : `${s.roundWins} - ${s.roundLosses}`, big: "GG", sub: `Team ${winnerTeam?.name}`, team: winnerTeam };
+        return { tone: "gg", top: setsToWin > 1 ? `Series ${won} - ${lost}` : `${s.roundWins} - ${s.roundLosses}`, big: "GG", team: winnerTeam };
     }
-    if (s.tiebreakerPhase === "penalties") return { tone: "tiebreak", top: "Penalties", big: `Attempt ${penaltyAttempt}`, sub: suddenDeath ? "Sudden death" : null };
-    if (s.tiebreakerPhase === "extended") return { tone: "tiebreak", top: "Tiebreaker", big: "Extended Rounds" };
-    if (point) return { tone: "alert", top: point.label, big: `Round ${displayedRound}` };
-    const extended = isPemExtendedRoundNow(s);
-    return {
-        tone: extended ? "extended" : "normal",
-        top: extended ? "Extended Round" : getPemHalfIndex(s) === 0 ? "1st Half" : "2nd Half",
-        big: `Round ${displayedRound}`,
-        sub: `of ${total}`,
-    };
+    if (s.tiebreakerPhase === "penalties") return { tone: "tiebreak", top: suddenDeath ? "Sudden death" : "Penalties", big: `Attempt ${penaltyAttempt}` };
+    if (s.tiebreakerPhase === "extended") return { tone: "tiebreak", top: "Tiebreaker", big: "ER" };
+    return { tone: "normal", top: `Round ${displayedRound} / ${total}`, big: setOver ? "-" : `${leftMinis}:${rightMinis}` };
 };
 
-export const PbsSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, extra = null }) => (
-    <div className={`${css.hud} ${css.sets}`}>
+const SetChip = ({ chip, index, selected, onSelect, animated }) => {
+    const Tag = onSelect ? "button" : "span";
+    const done = !!chip.result;
+    const [track, setTrack] = useState({ done, fresh: false });
+    if (track.done !== done) setTrack({ done, fresh: done && animated });
+    const extra = chip.result?.extra ?? null;
+
+    return (
+        <Tag
+            type={onSelect ? "button" : undefined}
+            disabled={onSelect ? selected : undefined}
+            onClick={onSelect ? () => onSelect(index) : undefined}
+            className={`${css.set} ${selected ? css.set_selected : ""}`}
+            data-status={chip.status}
+            data-extra={extra ? "true" : "false"}
+            data-fresh={track.fresh ? "true" : "false"}
+            style={teamVars(chip.winnerTeam)}
+            title={chip.winnerTeam ? `${chip.label === "DEC" ? "Decider" : `Set ${chip.set}`}: Team ${chip.winnerTeam.name}` : undefined}
+        >
+            <span className={css.set_label}>{chip.label === "DEC" ? "Decider" : `Set ${chip.set}`}</span>
+            {chip.result ? (
+                <span className={css.set_body}>
+                    {chip.winnerTeam ? <PemCircle team={chip.winnerTeam} className={css.set_circle} /> : null}
+                    <span className={css.set_score}>
+                        {chip.result.leftScore}-{chip.result.rightScore}
+                    </span>
+                </span>
+            ) : chip.status === "current" ? (
+                <span className={css.set_body}>
+                    <span className={css.set_live}>
+                        <span className={css.set_dot} />
+                        Live
+                    </span>
+                </span>
+            ) : (
+                <span className={css.set_body}>
+                    <span className={css.set_dash}>-</span>
+                </span>
+            )}
+            {extra ? <span className={css.set_extra}>{extra.label} {extra.left}-{extra.right}</span> : null}
+            <span className={css.set_sweep} aria-hidden="true" />
+        </Tag>
+    );
+};
+
+export const PbsSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, extra = null, animated = false }) => (
+    <div className={`${css.hud} ${css.sets}`} data-count={chips.length > 7 ? "many" : chips.length > 5 ? "more" : "few"}>
         {extra}
-        <span className={`${css.set} ${css.set_bo}`}>
-            <span className={css.set_label}>Best of</span>
-            <span className={css.set_value}>{bestOf}</span>
+        <span className={css.strip}>
+            <span className={`${css.set} ${css.set_bo}`}>
+                <span className={css.set_label}>Best of</span>
+                <span className={css.set_value}>{bestOf}</span>
+            </span>
+            {chips.map((chip, i) => (
+                <SetChip key={chip.set} chip={chip} index={i} selected={selectedIndex === i} onSelect={onSelect} animated={animated} />
+            ))}
         </span>
-        {chips.map((chip, i) => {
-            const Tag = onSelect ? "button" : "span";
-            const selected = selectedIndex === i;
-            return (
-                <Tag
-                    key={chip.set}
-                    type={onSelect ? "button" : undefined}
-                    disabled={onSelect ? selected : undefined}
-                    onClick={onSelect ? () => onSelect(i) : undefined}
-                    className={`${css.set} ${css[`set_${chip.status}`] ?? ""} ${selected ? css.set_selected : ""}`}
-                    style={{ "--set-color": chip.winnerTeam?.color ?? "transparent" }}
-                >
-                    <span className={css.set_label}>{chip.label === "DEC" ? "Decider" : `Set ${chip.set}`}</span>
-                    {chip.result ? (
-                        <span className={css.set_value}>
-                            {chip.result.leftScore}-{chip.result.rightScore}
-                            {chip.result.extra ? <span className={css.set_extra}>{chip.result.extra.label} {chip.result.extra.left}-{chip.result.extra.right}</span> : null}
-                        </span>
-                    ) : chip.status === "current" ? (
-                        <span className={`${css.set_value} ${css.set_live}`}>
-                            <span className={css.set_dot} />
-                            Live
-                        </span>
-                    ) : (
-                        <span className={css.set_value}>-</span>
-                    )}
-                </Tag>
-            );
-        })}
         {extra ? cloneElement(extra, { ghost: true }) : null}
     </div>
 );
+const useFace = (holdA, holdB, enabled) => {
+    const [face, setFace] = useState("a");
 
+    useEffect(() => {
+        if (!enabled) {
+            setFace("a");
+            return undefined;
+        }
+        const timer = setTimeout(() => setFace((now) => (now === "a" ? "b" : "a")), face === "a" ? holdA : holdB);
+        return () => clearTimeout(timer);
+    }, [face, holdA, holdB, enabled]);
+
+    return enabled ? face : "a";
+};
+
+const Rotor = ({ face = "a", a, b = null, className = "" }) => (
+    <span className={`${css.rotor} ${className}`} data-face={face}>
+        <span className={css.rotor_a}>{a}</span>
+        {b ? <span className={css.rotor_b}>{b}</span> : null}
+    </span>
+);
+
+const setResultOf = (s) => {
+    const chip = buildPemSetChips(s).find((item) => item.set === (s.setNumber ?? 1));
+    const leftScore = chip?.result?.leftScore ?? s.roundWins ?? 0;
+    const rightScore = chip?.result?.rightScore ?? s.roundLosses ?? 0;
+    const side = chip?.winnerTeam ? (chip.winnerTeam.id === s.leftTeam?.id ? "left" : "right") : leftScore >= rightScore ? "left" : "right";
+    return { side, team: side === "left" ? s.leftTeam : s.rightTeam, leftScore, rightScore, extra: chip?.result?.extra ?? null };
+};
+
+const setWinLabel = (set, setsToWin) => {
+    const name = pemSetLabel(set, setsToWin * 2 - 1);
+    return name === "Decider" ? "Decider win" : `${name} win`;
+};
+
+const useWingPhase = (s, ready, setsToWin) => {
+    const [phase, setPhase] = useState(null);
+    const [fast, setFast] = useState(false);
+    const timerRef = useRef(null);
+    const phaseRef = useRef(null);
+    const rw = s.roundWins ?? 0;
+    const rl = s.roundLosses ?? 0;
+    const action = s.pendingAction;
+    const prevRef = useRef([rw, rl]);
+    const set = s.setNumber ?? 1;
+    const block = s.isOvertime ? Math.max(1, s.overtimeBlock ?? 1) : 0;
+    const startKey = s.banner || action ? null : s.tiebreakerPhase === "penalties" ? `pens-${set}` : s.tiebreakerPhase === "idle" ? `set-${set}-${block}` : null;
+    const startRef = useRef(isFreshPemSeries(s) ? null : startKey);
+    const taken = (s.miniWins ?? 0) + (s.miniLosses ?? 0) + (s.penaltyLeftResults?.length ?? 0) + (s.penaltyRightResults?.length ?? 0);
+    const takenRef = useRef(taken);
+
+    const show = (value, ms) => {
+        clearTimeout(timerRef.current);
+        phaseRef.current = value;
+        setFast(false);
+        setPhase(value);
+        timerRef.current = setTimeout(() => {
+            phaseRef.current = null;
+            setPhase(null);
+        }, ms);
+    };
+
+    useEffect(() => {
+        const [pw, pl] = prevRef.current;
+        prevRef.current = [rw, rl];
+        const side = rw === pw + 1 && rl === pl ? "left" : rl === pl + 1 && rw === pw ? "right" : null;
+        if (!side || s.banner || s.tiebreakerPhase !== "idle") return;
+        if (s.pendingAction && s.pendingAction.type !== "NEXT_OT") return;
+        show({ kind: "won", side, label: "Round win" }, WON_MS);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [rw, rl]);
+
+    useEffect(() => {
+        if (!action?.executeAt || s.banner || !SET_ACTIONS.includes(action.type)) return;
+        const remaining = action.executeAt - Date.now();
+        if (remaining < STINGER_MIN_MS) return;
+        show({ kind: "won", side: setResultOf(s).side, label: setWinLabel(set, setsToWin), held: true }, remaining + SET_WIN_HOLD_MS);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [action?.executeAt]);
+
+    useEffect(() => {
+        if (!ready || startKey == null || startKey === startRef.current) return;
+        startRef.current = startKey;
+        show({ kind: "names" }, NAMES_MS);
+    }, [ready, startKey]);
+
+    useEffect(() => {
+        const before = takenRef.current;
+        takenRef.current = taken;
+        if (taken <= before || s.pendingAction || s.banner) return;
+        const kind = phaseRef.current?.kind;
+        if (kind !== "won" && kind !== "names") return;
+        clearTimeout(timerRef.current);
+        phaseRef.current = null;
+        setFast(true);
+        setPhase(null);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [taken]);
+
+    useEffect(() => () => clearTimeout(timerRef.current), []);
+
+    return { phase, fast };
+};
+
+const useStingCue = (s, setsToWin, winnerTeam, celebrate) => {
+    const [cue, setCue] = useState(null);
+    const timersRef = useRef([]);
+    const action = s.pendingAction;
+    const finalKey = winnerTeam && celebrate ? `gg-${winnerTeam.id}` : null;
+
+    const play = (next, ms) => {
+        timersRef.current.forEach(clearTimeout);
+        setCue({ ...next, out: false });
+        timersRef.current = [
+            setTimeout(() => setCue((now) => (now ? { ...now, out: true } : now)), Math.max(0, ms - STING_OUT_MS)),
+            setTimeout(() => setCue(null), ms),
+        ];
+    };
+
+    useEffect(() => {
+        if (!action?.executeAt || s.banner || !SET_ACTIONS.includes(action.type)) return;
+        const remaining = action.executeAt - Date.now();
+        if (remaining < 2200) return;
+        const result = setResultOf(s);
+        const name = pemSetLabel(s.setNumber ?? 1, setsToWin * 2 - 1);
+        play(
+            {
+                key: action.executeAt,
+                team: result.team,
+                small: `${name} winner`,
+                score: `${result.leftScore} - ${result.rightScore}`,
+                extra: result.extra ? `${result.extra.label} ${result.extra.left}-${result.extra.right}` : null,
+            },
+            Math.min(STING_SET_MS, remaining - 150),
+        );
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [action?.executeAt]);
+
+    useEffect(() => {
+        if (!finalKey) return;
+        const won = Math.max(s.playerWonSets ?? 0, s.playerLostSets ?? 0);
+        const lost = Math.min(s.playerWonSets ?? 0, s.playerLostSets ?? 0);
+        play({ key: finalKey, team: winnerTeam, small: "Series winner", score: setsToWin > 1 ? `${won} - ${lost}` : `${s.roundWins ?? 0} - ${s.roundLosses ?? 0}`, series: true }, STING_SERIES_MS);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [finalKey]);
+
+    useEffect(() => () => timersRef.current.forEach(clearTimeout), []);
+
+    return cue;
+};
+
+const Sting = ({ cue, coins = false }) => (
+    <div className={css.sting} data-on={cue ? "true" : "false"} data-series={cue?.series ? "true" : "false"} data-out={cue?.out ? "true" : "false"} style={teamVars(cue?.team)} aria-hidden="true">
+        <BlastFluid
+            panel
+            active={!!cue}
+            leaving={!!cue?.out}
+            fallback={
+                cue ? (
+                    <span key={cue.key}>
+                        <span className={css.sting_block} data-row="0" />
+                        <span className={css.sting_block} data-row="1" />
+                        <span className={css.sting_block} data-row="2" />
+                        <span className={css.sting_flash} />
+                    </span>
+                ) : null
+            }
+        />
+        {cue ? (
+            <div key={cue.key} className={css.sting_inner}>
+                {coins ? <BlastCoins leaving={!!cue.out} /> : null}
+                <span className={css.sting_dash} />
+                <span className={css.sting_cross} />
+                <span className={css.sting_box}>
+                    <span className={css.sting_coin}>
+                        <PemCircle team={cue.team} className={css.sting_circle} />
+                    </span>
+                </span>
+                <span className={css.sting_text}>
+                    <span className={css.sting_line}>
+                        <span className={css.sting_small}>{cue.small}</span>
+                    </span>
+                    <span className={css.sting_line}>
+                        <span className={css.sting_name}><Fit>Team {cue.team?.name}</Fit></span>
+                    </span>
+                    <span className={css.sting_line}>
+                        <span className={css.sting_score}>
+                            {cue.score}
+                            {cue.extra ? <span className={css.sting_extra}>{cue.extra}</span> : null}
+                        </span>
+                    </span>
+                </span>
+            </div>
+        ) : null}
+    </div>
+);
 export function PbsScorebug({
     seriesState,
     setsToWin,
@@ -489,7 +675,6 @@ export function PbsScorebug({
     const view = preview ? otPreviewState(s) : s;
     const roundShown = preview ? otPreviewRound(s) : displayedRound;
     const squaresShown = preview ? 10 : displayedMiniSquares;
-    const freshRef = useRef(isFreshPemSeries(seriesState));
     const bannerAtMountRef = useRef(!!s.banner);
     const celebrate = !bannerAtMountRef.current;
     const isPens = s.tiebreakerPhase === "penalties";
@@ -497,26 +682,49 @@ export function PbsScorebug({
     const winnerTeam = winnerSide === "left" ? s.leftTeam : winnerSide === "right" ? s.rightTeam : null;
     const finaleFor = (side) => (winnerSide ? (winnerSide === side ? "won" : "lost") : null);
     const attempts = Math.max(penaltyAttempts ?? 0, s.penaltyLeftResults?.length ?? 0, s.penaltyRightResults?.length ?? 0);
+    const setOver = !!s.pendingAction && SET_ACTIONS.includes(s.pendingAction.type);
+    const { phase, fast } = useWingPhase(s, ready, setsToWin);
+    const stingCue = useStingCue(s, setsToWin, winnerTeam, celebrate);
+    const hasStrip = setsToWin > 1;
+    const leftFace = useFace(9000, 3400, hasStrip && !!stageText && !setOver && !s.banner);
 
-    const rollKey = ready && s.tiebreakerPhase === "idle" && !s.banner && !s.pendingAction ? `set-${s.setNumber ?? 1}` : null;
+    const live = s.tiebreakerPhase === "idle" && !s.banner && !preview && !s.pendingAction;
+    const streakOf = (side) => (s.tiebreakerPhase === "idle" && !s.banner && !preview && !setOver ? s.liveStats?.[side]?.momentum ?? 0 : 0);
+    const leftMinis = finalRoundMinis && !preview ? finalRoundMinis.left : view.miniWins ?? 0;
+    const rightMinis = finalRoundMinis && !preview ? finalRoundMinis.right : view.miniLosses ?? 0;
 
-    const streakOf = (side) => (s.tiebreakerPhase === "idle" && !s.banner && !preview ? s.liveStats?.[side]?.momentum ?? 0 : 0);
-
-    const sideProps = (side) => {
-        const team = side === "left" ? s.leftTeam : s.rightTeam;
-        return {
-            rollKey,
-            fresh: freshRef.current,
-            cheat: isCheatTargeting(activeCheat, side),
-            team,
-            score: side === "left" ? s.roundWins ?? 0 : s.roundLosses ?? 0,
-            setsTotal: setsToWin,
-            setsLit: side === "left" ? s.playerWonSets ?? 0 : s.playerLostSets ?? 0,
-            finale: finaleFor(side),
-            celebrate,
-            streak: streakOf(side),
-        };
+    const paneFor = (side) => {
+        if (s.banner) return s.banner.tie ? "name" : side === winnerSide ? "won" : "name";
+        if (phase?.kind === "won") return phase.side === side ? "won" : null;
+        if (setOver) return setResultOf(s).side === side ? "won" : null;
+        if (phase?.kind === "names") return "name";
+        if (isPens && !s.penaltyResolved && s.penaltyTurn === side) return "point";
+        if (live && (point?.side === side || point?.side === "both")) return "point";
+        return null;
     };
+
+    const wingFor = (side) => (
+        <Wing
+            side={side}
+            team={side === "left" ? s.leftTeam : s.rightTeam}
+            pane={paneFor(side)}
+            wonLabel={s.banner ? "Winner" : phase?.kind === "won" ? phase.label : setOver ? setWinLabel(s.setNumber ?? 1, setsToWin) : "Round win"}
+            pointLabel={isPens ? "Shoots" : point?.label ?? ""}
+            pointIcon={isPens ? "shoot" : /set/i.test(point?.label ?? "") ? "set" : "match"}
+            fast={fast}
+            animated={celebrate || !s.banner}
+        />
+    );
+
+    const sideProps = (side) => ({
+        cheat: isCheatTargeting(activeCheat, side),
+        team: side === "left" ? s.leftTeam : s.rightTeam,
+        score: side === "left" ? view.roundWins ?? 0 : view.roundLosses ?? 0,
+        setsTotal: setsToWin,
+        setsLit: side === "left" ? s.playerWonSets ?? 0 : s.playerLostSets ?? 0,
+        finale: finaleFor(side),
+        celebrate,
+    });
 
     const segmentsFor = (side) => {
         const team = side === "left" ? s.leftTeam : s.rightTeam;
@@ -524,81 +732,82 @@ export function PbsScorebug({
             const results = side === "left" ? s.penaltyLeftResults : s.penaltyRightResults;
             return <Segments kind="pens" side={side} total={attempts} results={results} nextIndex={!s.penaltyResolved && s.penaltyTurn === side ? results.length : null} />;
         }
-        const lit = finalRoundMinis && !preview ? finalRoundMinis[side] : side === "left" ? view.miniWins ?? 0 : view.miniLosses ?? 0;
-        return <Segments side={side} team={team} total={squaresShown} lit={lit} />;
+        return <Segments side={side} team={team} total={squaresShown} lit={side === "left" ? leftMinis : rightMinis} />;
     };
 
-    const prevActionRef = useRef(s.pendingAction?.type ?? null);
-    const nextTagKey = s.isOvertime && s.tiebreakerPhase === "idle" && !s.banner ? `ot-${Math.max(1, s.overtimeBlock ?? 1)}` : null;
-    const fromMorph = prevActionRef.current === "NEXT_OT" && !s.pendingAction;
-    const morphTagRef = useRef(null);
-    if (fromMorph && nextTagKey) morphTagRef.current = nextTagKey;
-
-    useEffect(() => {
-        prevActionRef.current = s.pendingAction?.type ?? null;
-    });
-
     let tag = null;
-    if (s.banner && !s.banner.tie) {
-        tag = { key: "gg", top: "Wins the series", bottom: `Team ${winnerTeam?.name}`, team: winnerTeam };
-    } else if (isPens && !s.penaltyResolved) {
+    if (isPens && !s.penaltyResolved) {
         const side = s.penaltyTurn;
-        tag = { key: `shoot-${side}`, top: side === "left" ? "◀ Shoots" : "Shoots ▶", bottom: `Team ${(side === "left" ? s.leftTeam : s.rightTeam)?.name}` };
-    } else if (s.isOvertime && s.tiebreakerPhase === "idle" && !s.banner && s.pendingAction?.type !== "NEXT_OT") {
+        tag = { key: `shoot-${side}`, text: `Team ${(side === "left" ? s.leftTeam : s.rightTeam)?.name} shoots` };
+    } else if (s.isOvertime && s.tiebreakerPhase === "idle" && !s.banner && !s.pendingAction) {
         const block = Math.max(1, s.overtimeBlock ?? 1);
-        tag = { key: `ot-${block}`, top: pemOvertimeName(block), bottom: `First to ${overtimeToWin}` };
+        tag = { key: `ot-${block}`, text: `${pemOvertimeName(block)} - First to ${overtimeToWin}` };
     }
 
+    const stageSlab = (
+        <span className={css.stage_slab}>
+            <Fit>{stageText}</Fit>
+        </span>
+    );
+
     return (
-        <div className={`${css.hud} ${entrance ? css.entrance : ""}`}>
-            {setsToWin > 1 || perksShown ? <PbsSets chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="pbs" hud={css} seriesState={s} />} /> : null}
-            <div className={css.header}>
-                <span className={`${css.tile} ${css.header_event}`}>
-                    {eventName}
-                    <span className={css.header_number}>{eventNumber}</span>
-                </span>
-                <span className={`${css.tile} ${css.header_trophy}`}>
-                    <PemTrophy type={pemType} size={30} />
-                </span>
-                <span className={`${css.tile} ${css.header_stage}`} title={stageText}>{stageText}</span>
+        <div className={`${css.hud} ${css.scorebug} ${entrance ? css.entrance : ""}`} data-bo1={hasStrip ? "false" : "true"}>
+            <div className={css.top}>
+                <div className={css.corner_left}>
+                    {hasStrip ? (
+                        <Rotor face={leftFace} a={<PbsSets chips={buildPemSetChips(s)} bestOf={setsToWin * 2 - 1} animated />} b={stageText ? stageSlab : null} />
+                    ) : (
+                        <Rotor a={stageSlab} className={css.rotor_single} />
+                    )}
+                    {perksShown ? (
+                        <span className={css.perks}>
+                            <HudInsurance variant="pbs" hud={css} seriesState={s} />
+                        </span>
+                    ) : null}
+                </div>
+                <PbsBar
+                    left={sideProps("left")}
+                    right={sideProps("right")}
+                    centre={liveCentre({ s: view, setsToWin, displayedRound: roundShown, leftMinis, rightMinis, penaltyAttempt, suddenDeath, winnerTeam, setOver })}
+                    wings={{ left: wingFor("left"), right: wingFor("right") }}
+                />
+                <div className={css.corner_right}>
+                    <div className={css.brand}>
+                        {pemType === "none" ? null : (
+                            <span className={css.brand_mark}>
+                                <PemTrophy type={pemType} size={40} />
+                            </span>
+                        )}
+                        <span className={css.brand_name}>
+                            <span className={css.brand_text}>
+                                <Fit>
+                                    {eventName}
+                                    <span className={css.brand_number}>{eventNumber}</span>
+                                </Fit>
+                            </span>
+                        </span>
+                    </div>
+                    <NextUp seriesState={s} setsToWin={setsToWin} />
+                </div>
+                <Sting cue={stingCue} coins={pemType === "pbs"} />
             </div>
-            <PbsBar
-                left={sideProps("left")}
-                right={sideProps("right")}
-                centre={liveCentre({ s: view, setsToWin, displayedRound: roundShown, point, penaltyAttempt, suddenDeath, winnerTeam })}
-                alert={!!point}
-                overlay={<Flips seriesState={s} setsToWin={setsToWin} />}
-            />
             <div className={css.under}>
-                <div className={`${css.under_side} ${winnerSide === "left" ? css.under_won : ""}`} style={underStyle(s.leftTeam)}>
+                <div className={css.under_side} data-side="left">
                     {segmentsFor("left")}
                     <span className={css.streak}>
                         <PbsStreak value={streakOf("left")} />
                     </span>
                 </div>
-                <div className={`${css.under_centre} ${css.tag_slot}`}>
-                    <AnimatePresence initial={false} custom={fromMorph}>
+                <div className={css.tag_slot}>
+                    <AnimatePresence initial={false}>
                         {tag ? (
-                            <motion.span
-                                key={tag.key}
-                                className={`${css.tag} ${tag.team ? css.tag_gg : ""}`}
-                                style={tag.team ? { background: tag.team.gradient, color: pemTextOn(tag.team.color) } : undefined}
-                                variants={{
-                                    hidden: { clipPath: "inset(0 0 100% 0)" },
-                                    shown: { clipPath: "inset(0 0 0% 0)", transition: { duration: 0.3, ease: [0.7, 0, 0.3, 1] } },
-                                    gone: (instant) => (instant ? { opacity: 0, transition: { duration: 0 } } : { clipPath: "inset(100% 0 0 0)", transition: { duration: 0.3, ease: [0.7, 0, 0.3, 1] } }),
-                                }}
-                                initial={morphTagRef.current === tag.key ? false : "hidden"}
-                                animate="shown"
-                                exit="gone"
-                            >
-                                <span className={css.tag_top}><Fit>{tag.top}</Fit></span>
-                                <span className={css.tag_bottom}><Fit>{tag.bottom}</Fit></span>
+                            <motion.span key={tag.key} className={css.tag} initial={{ y: "-100%" }} animate={{ y: 0 }} exit={{ y: "-100%" }} transition={{ duration: 0.3, ease: [0.7, 0, 0.2, 1] }}>
+                                <Fit>{tag.text}</Fit>
                             </motion.span>
                         ) : null}
                     </AnimatePresence>
                 </div>
-                <div className={`${css.under_side} ${css.under_side_right} ${winnerSide === "right" ? css.under_won : ""}`} style={underStyle(s.rightTeam)}>
+                <div className={css.under_side} data-side="right">
                     {segmentsFor("right")}
                     <span className={css.streak}>
                         <PbsStreak value={streakOf("right")} />
@@ -646,9 +855,9 @@ export const PbsRow = ({
     const centre = ggBanner
         ? ggBanner.tie
             ? { tone: "final", top: "Final", big: "Draw" }
-            : { tone: "gg", top: `Round ${roundNumber ?? ""}`.trim(), big: "GG", sub: `Team ${ggTeam?.name}`, team: ggTeam }
+            : { tone: "gg", top: `Round ${roundNumber ?? ""}`.trim(), big: "GG", team: ggTeam }
         : penalties
-            ? { tone: "tiebreak", big: `${attempts} ${attempts === 1 ? "Attempt" : "Attempts"}` }
+            ? { tone: "tiebreak", top: "Penalties", big: `${attempts} ${attempts === 1 ? "Attempt" : "Attempts"}` }
             : label
                 ? { tone: "alert", top: label, big: `Round ${roundNumber}` }
                 : {
@@ -680,7 +889,6 @@ export const PbsRow = ({
         celebrate: inView,
         result: (side === "left" ? leftGlow : rightGlow) ? "won" : (side === "left" ? rightGlow : leftGlow) ? "lost" : null,
         glow: glowFor(side),
-        streak: (side === "left" ? leftMomentumStreak : rightMomentumStreak) ?? 0,
         animated: false,
     });
 
@@ -695,9 +903,17 @@ export const PbsRow = ({
     return (
         <div ref={ref} className={css.row_wrap}>
             <div className={`${css.hud} ${css.row}`}>
-                <PbsBar left={sideProps("left")} right={sideProps("right")} centre={centre} alert={!!label} />
+                <PbsBar
+                    left={sideProps("left")}
+                    right={sideProps("right")}
+                    centre={centre}
+                    wings={{
+                        left: <Wing side="left" team={leftTeam} pane="name" animated={false} />,
+                        right: <Wing side="right" team={rightTeam} pane="name" animated={false} />,
+                    }}
+                />
                 <div className={css.under}>
-                    <div className={css.under_side} style={{ opacity: leftOpacity }}>
+                    <div className={css.under_side} data-side="left" style={{ opacity: leftOpacity }}>
                         {segmentsFor("left")}
                         {leftMomentumStreak ? (
                             <span className={css.streak}>
@@ -705,8 +921,8 @@ export const PbsRow = ({
                             </span>
                         ) : null}
                     </div>
-                    <div className={css.under_centre} />
-                    <div className={`${css.under_side} ${css.under_side_right}`} style={{ opacity: rightOpacity }}>
+                    <div className={css.tag_slot} />
+                    <div className={css.under_side} data-side="right" style={{ opacity: rightOpacity }}>
                         {segmentsFor("right")}
                         {rightMomentumStreak ? (
                             <span className={css.streak}>
@@ -736,10 +952,10 @@ export const PbsBoard = ({
 }) => {
     const ggTeam = ggBanner?.team ?? null;
     const centre = ggBanner
-        ? { tone: "gg", big: "GG", sub: `Team ${ggTeam?.name}`, team: ggTeam }
+        ? { tone: "gg", top: `Team ${ggTeam?.name}`, big: "GG", team: ggTeam }
         : roundsPlayed != null
-            ? { tone: "normal", top: roundsLabel, big: roundsPlayed, sub: "Played" }
-            : { tone: "tiebreak", top: "Tiebreaker", big: "ER", sub: "Extended Rounds" };
+            ? { tone: "normal", top: `${roundsLabel} played`, big: roundsPlayed }
+            : { tone: "tiebreak", top: "Extended Rounds", big: "ER" };
     const sideProps = (side) => ({
         team: side === "left" ? leftTeam : rightTeam,
         score: side === "left" ? leftScore : rightScore,
@@ -747,18 +963,219 @@ export const PbsBoard = ({
         setsLit: side === "left" ? leftSets : rightSets,
         result: (side === "left" ? leftGlow : rightGlow) ? "won" : (side === "left" ? rightGlow : leftGlow) ? "lost" : null,
         glow: (side === "left" ? leftGlow : rightGlow) ? "won" : null,
+        animated: false,
     });
 
     return (
         <div className={`${css.hud} ${css.board}`}>
-            <PbsBar left={sideProps("left")} right={sideProps("right")} centre={centre} />
+            <PbsBar
+                left={sideProps("left")}
+                right={sideProps("right")}
+                centre={centre}
+                wings={{
+                    left: <Wing side="left" team={leftTeam} pane="name" animated={false} />,
+                    right: <Wing side="right" team={rightTeam} pane="name" animated={false} />,
+                }}
+            />
         </div>
     );
 };
 
-const GRID_COLS = 14;
-const GRID_ROWS = 6;
+const ErCard = ({ round, index, revealed, next, clinch, faded, lateMs, leftTeam, rightTeam, animate, showRound, onTileClick }) => {
+    const team = round.winner === "left" ? leftTeam : rightTeam;
+    const clickable = revealed && !!onTileClick && !!round.roundKey;
+    const Card = clickable ? "button" : "span";
+    const hasMinis = round.miniLeft != null && round.miniRight != null;
+    const [track, setTrack] = useState({ revealed, fresh: false });
+    if (track.revealed !== revealed) setTrack({ revealed, fresh: revealed && animate });
 
+    return (
+        <div
+            className={css.er_slot}
+            data-ext-round-key={round.roundKey ?? undefined}
+            data-next={next ? "true" : "false"}
+            data-faded={faded ? "true" : "false"}
+            data-clinch={clinch ? "true" : "false"}
+            data-fresh={track.fresh ? "true" : "false"}
+            data-tall={showRound ? "true" : "false"}
+            style={{ ...teamVars(revealed ? team : null), "--late": `${lateMs}ms` }}
+        >
+            <span className={css.er_clinch_slot}>
+                {clinch ? <span className={css.er_clinch}>Clinched</span> : null}
+            </span>
+            <Card
+                type={clickable ? "button" : undefined}
+                onClick={clickable ? () => onTileClick(round) : undefined}
+                title={revealed ? (clickable ? `Go to Round ${round.roundNumber}` : `${round.title}: Team ${team?.name}`) : undefined}
+                className={css.er_card}
+                data-link={clickable ? "true" : "false"}
+            >
+                <span className={css.er_label}>{round.label}</span>
+                {revealed ? (
+                    <span className={css.er_face}>
+                        <PemCircle team={team} className={css.er_circle} />
+                        <span className={css.er_name}><Fit>{team?.name}</Fit></span>
+                        {hasMinis ? <span className={css.er_minis}>{round.miniLeft}:{round.miniRight}</span> : null}
+                        {showRound && round.roundNumber != null ? <span className={css.er_round}>Round {round.roundNumber}</span> : null}
+                    </span>
+                ) : (
+                    <span className={css.er_face}>
+                        <span className={css.er_unknown}>{index + 1}</span>
+                    </span>
+                )}
+                <span className={css.er_sweep} aria-hidden="true" />
+            </Card>
+            <span className={css.er_tally} data-shown={revealed ? "true" : "false"}>
+                {revealed ? round.tallyLeft : "-"}
+                <span className={css.er_tally_sep}>:</span>
+                {revealed ? round.tallyRight : "-"}
+            </span>
+        </div>
+    );
+};
+
+export const PbsErTrack = ({
+    rounds,
+    revealedCount = rounds.length,
+    clinchIndex = null,
+    decidedWinner = null,
+    leftTeam,
+    rightTeam,
+    animate = true,
+    showRoundNumbers = false,
+    onTileClick = null,
+    live = false,
+}) => (
+    <div className={`${css.hud} ${css.er_track}`}>
+        {rounds.map((round, i) => {
+            const revealed = i < revealedCount && !!round.winner;
+            return (
+                <ErCard
+                    key={round.label}
+                    round={round}
+                    index={i}
+                    revealed={revealed}
+                    next={live && !revealed && i === revealedCount}
+                    clinch={revealed && clinchIndex === i}
+                    faded={revealed && !!decidedWinner && round.winner !== decidedWinner}
+                    lateMs={animate && clinchIndex !== null && i > clinchIndex ? (i - clinchIndex) * 220 : 0}
+                    leftTeam={leftTeam}
+                    rightTeam={rightTeam}
+                    animate={animate}
+                    showRound={showRoundNumbers}
+                    onTileClick={onTileClick}
+                />
+            );
+        })}
+    </div>
+);
+
+export const PbsExtendedRoundsOverlay = ({ seriesState, details, setsToWin, eventName, eventNumber, pemType }) => {
+    const {
+        leftTeam,
+        rightTeam,
+        roundWins,
+        roundLosses,
+        extRoundLeftScore: leftScore,
+        extRoundRightScore: rightScore,
+        extRoundRevealIndex: revealIndex,
+        extRoundCommentaryShown: introShown,
+        banner,
+    } = seriesState;
+    const total = details.rounds.length;
+    const allRevealed = revealIndex >= total;
+    const decided = allRevealed && leftScore !== rightScore ? (leftScore > rightScore ? "left" : "right") : null;
+    const revealedCount = introShown ? revealIndex : 0;
+    const status = getErStatus({
+        rounds: details.rounds,
+        revealIndex,
+        introShown,
+        resolved: seriesState.tiebreakerBigSymbol === "=" || !!banner || seriesState.playerWonSets + seriesState.playerLostSets >= seriesState.setNumber,
+        leftScore,
+        rightScore,
+        leftTeam,
+        rightTeam,
+        setNumber: seriesState.setNumber,
+        setsToWin,
+        seriesOver: !!banner,
+    });
+
+    const sideProps = (side) => ({
+        team: side === "left" ? leftTeam : rightTeam,
+        score: (side === "left" ? leftScore : rightScore) ?? 0,
+        setsTotal: ER_TO_WIN,
+        setsLit: Math.min((side === "left" ? leftScore : rightScore) ?? 0, ER_TO_WIN),
+        finale: decided ? (decided === side ? "won" : "lost") : null,
+        celebrate: true,
+    });
+
+    const wing = (side) => (
+        <Wing side={side} team={side === "left" ? leftTeam : rightTeam} pane={decided === side ? "won" : "name"} wonLabel="ER win" />
+    );
+
+    return (
+        <motion.div className={`${css.hud} ${css.er_overlay}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
+            <BlastFluid calm />
+            {pemType === "pbs" ? <BlastCoins /> : null}
+            <span className={css.intro_dash} aria-hidden="true" />
+            <span className={css.intro_cross} aria-hidden="true" />
+            <motion.div className={css.er_panel} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.46, ease: EASE }}>
+                <div className={css.er_head}>
+                    {pemType === "none" ? null : (
+                        <span className={css.er_trophy}>
+                            <PemTrophy type={pemType} size={30} />
+                        </span>
+                    )}
+                    <span className={css.er_event}>
+                        {eventName}
+                        <span className={css.brand_number}>{eventNumber}</span>
+                    </span>
+                    <span className={css.er_tag}>Extended Rounds - First to {ER_TO_WIN}</span>
+                </div>
+                <span className={css.er_still}>Still {roundWins}-{roundLosses} after Quadruple Overtime</span>
+                <div className={css.er_bar}>
+                    <PbsBar
+                        left={sideProps("left")}
+                        right={sideProps("right")}
+                        centre={{ tone: "tiebreak", top: "Compared", big: `${revealedCount} / ${total}` }}
+                        wings={{ left: wing("left"), right: wing("right") }}
+                    />
+                </div>
+                <PbsErTrack
+                    rounds={details.rounds}
+                    revealedCount={revealedCount}
+                    clinchIndex={details.clinchIndex}
+                    decidedWinner={decided}
+                    leftTeam={leftTeam}
+                    rightTeam={rightTeam}
+                    live={!!introShown}
+                />
+                <div className={css.er_status_slot} aria-live="polite">
+                    <AnimatePresence mode="wait" initial={false}>
+                        <motion.div
+                            key={status.key}
+                            className={css.er_status}
+                            style={teamVars(status.team)}
+                            data-team={status.team ? "true" : "false"}
+                            initial={{ opacity: 0, x: -24 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: 24 }}
+                            transition={{ duration: 0.28, ease: EASE }}
+                        >
+                            <span className={css.er_status_block}>
+                                {status.team ? <PemCircle team={status.team} className={css.er_status_circle} /> : "ER"}
+                            </span>
+                            <span className={css.er_status_body}>
+                                <span className={css.er_status_label}>{status.label}</span>
+                                <span className={css.er_status_text}>{status.text}</span>
+                            </span>
+                        </motion.div>
+                    </AnimatePresence>
+                </div>
+            </motion.div>
+        </motion.div>
+    );
+};
 export function PbsIntro({ seriesState, eventName, eventNumber, stageText, setsToWin, pemType, onDone }) {
     const [open, setOpen] = useState(() => isFreshPemSeries(seriesState));
 
@@ -773,113 +1190,78 @@ export function PbsIntro({ seriesState, eventName, eventNumber, stageText, setsT
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const ease = [0.22, 1, 0.36, 1];
-    const tiles = Array.from({ length: GRID_ROWS * GRID_COLS }, (_, k) => {
-        const i = k % GRID_COLS;
-        const j = Math.floor(k / GRID_COLS);
-        return { k, wave: i + j, flash: (i * 7 + j * 5) % 11 === 0 };
-    });
-    const letters = String(eventName ?? "").split("");
+    const stageParts = String(stageText ?? "").split(" | ");
+    const headline = stageParts[stageParts.length - 1] ?? "";
+    const stageSub = stageParts.slice(0, -1).join(" · ");
+    const [firstWord, ...restWords] = headline.split(" ");
+    const out = { duration: 0.2, ease: "easeIn" };
 
     return (
         <AnimatePresence onExitComplete={onDone}>
             {open ? (
-                <motion.div
-                    key="pbs-intro"
-                    className={`${css.hud} ${css.intro}`}
-                    onClick={() => setOpen(false)}
-                    initial={{ opacity: 1 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0, transition: { duration: 0.2, delay: 0.55 } }}
-                    transition={{ duration: 0.15 }}
-                >
-                    <div className={css.intro_grid} aria-hidden="true">
-                        {tiles.map(({ k, wave, flash }) => (
+                <motion.div key="pbs-intro" className={`${css.hud} ${css.intro}`} onClick={() => setOpen(false)} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0.999, transition: { duration: 0.7 } }}>
+                    <BlastFluid
+                        fallback={[0, 1, 2, 3, 4].map((i) => (
                             <motion.span
-                                key={k}
-                                className={`${css.intro_tile} ${flash ? css.intro_tile_flash : ""}`}
-                                initial={{ rotateX: -90, opacity: 0 }}
-                                animate={{ rotateX: 0, opacity: 1 }}
-                                exit={{ rotateX: 90, opacity: 0, transition: { duration: 0.22, delay: (GRID_COLS + GRID_ROWS - wave) * 0.018 } }}
-                                transition={{ duration: 0.3, delay: wave * 0.022, ease }}
+                                key={i}
+                                className={css.intro_strip}
+                                style={{ "--row": i }}
+                                initial={false}
+                                animate={{ x: 0 }}
+                                exit={{ x: i % 2 ? "-101%" : "101%", transition: { duration: 0.46, delay: 0.16 + (i % 3) * 0.05, ease: [0.7, 0, 0.84, 0] } }}
                             />
                         ))}
-                    </div>
+                    />
+                    {pemType === "pbs" ? <BlastCoins /> : null}
+                    <motion.span className={css.intro_dash} initial={{ opacity: 0, scale: 1.5 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: 0.14 } }} transition={{ duration: 0.34, delay: 0.46, ease: EASE }} aria-hidden="true" />
+                    <motion.span className={css.intro_cross} initial={{ opacity: 0, rotate: -90 }} animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0, transition: { duration: 0.14 } }} transition={{ duration: 0.42, delay: 0.52, ease: EASE }} aria-hidden="true" />
                     <div className={css.intro_stage}>
-                        <motion.div
-                            className={css.intro_head}
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0, transition: { duration: 0.15 } }}
-                            transition={{ duration: 0.2, delay: 0.5 }}
-                        >
-                            <span className={css.intro_trophy}>
-                                <PemTrophy type={pemType} size={40} />
-                            </span>
+                        <motion.div className={css.intro_head} initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.14 } }} transition={{ duration: 0.4, delay: 0.12, ease: EASE }}>
+                            {pemType === "none" ? null : (
+                                <span className={css.intro_trophy}>
+                                    <PemTrophy type={pemType} size={34} />
+                                </span>
+                            )}
                             <span className={css.intro_event}>
-                                {letters.map((letter, i) => (
-                                    <motion.span
-                                        key={i}
-                                        initial={{ opacity: 0 }}
-                                        animate={{ opacity: 1 }}
-                                        transition={{ duration: 0.01, delay: 0.55 + i * 0.03 }}
-                                    >
-                                        {letter}
-                                    </motion.span>
-                                ))}
-                                <motion.span
-                                    className={css.intro_cursor}
-                                    initial={{ opacity: 0 }}
-                                    animate={{ opacity: [0, 1, 1, 0, 1, 0] }}
-                                    transition={{ duration: 1.4, delay: 0.55, times: [0, 0.05, 0.5, 0.6, 0.8, 1] }}
-                                />
-                                <motion.span
-                                    className={css.header_number}
-                                    initial={{ opacity: 0, scale: 0.6 }}
-                                    animate={{ opacity: 1, scale: 1 }}
-                                    transition={{ duration: 0.25, delay: 0.6 + letters.length * 0.03, ease }}
-                                >
-                                    {eventNumber}
-                                </motion.span>
+                                {eventName}
+                                <span className={css.brand_number}>{eventNumber}</span>
                             </span>
-                            <span className={css.intro_sub}>
-                                {stageText} · Best of {setsToWin * 2 - 1}
-                            </span>
+                            {stageSub ? <span className={css.intro_sub}>{stageSub}</span> : null}
                         </motion.div>
-                        <div className={css.intro_teams}>
+                        <div className={css.intro_title}>
+                            <motion.span className={css.intro_title_in} initial={{ y: "104%" }} animate={{ y: 0 }} exit={{ y: "-104%", transition: out }} transition={{ duration: 0.56, delay: 0.2, ease: EASE }}>
+                                <span className={css.intro_title_a}>{firstWord}</span>
+                                {restWords.length ? <span> {restWords.join(" ")}</span> : null}
+                            </motion.span>
+                        </div>
+                        <div className={css.intro_row}>
                             {["left", "right"].map((side) => {
                                 const team = side === "left" ? seriesState.leftTeam : seriesState.rightTeam;
-                                const from = side === "left" ? -420 : 420;
+                                const from = side === "left" ? -150 : 150;
                                 return (
-                                    <motion.div
+                                    <motion.span
                                         key={side}
-                                        className={`${css.intro_team} ${side === "right" ? css.intro_team_right : ""}`}
-                                        style={{ "--team-gradient": team?.gradient ?? team?.color }}
+                                        className={css.intro_team}
+                                        data-side={side}
+                                        style={teamVars(team)}
                                         initial={{ x: from, opacity: 0 }}
-                                        animate={{ x: [from, side === "left" ? 18 : -18, 0], opacity: 1 }}
-                                        exit={{ x: from * 0.6, opacity: 0, transition: { duration: 0.25, ease: "easeIn" } }}
-                                        transition={{ duration: 0.5, delay: 0.95, times: [0, 0.75, 1], ease }}
+                                        animate={{ x: 0, opacity: 1 }}
+                                        exit={{ x: from * 0.6, opacity: 0, transition: out }}
+                                        transition={{ duration: 0.52, delay: 0.38, ease: EASE }}
                                     >
-                                        <span className={css.intro_edge} />
-                                        <span className={css.intro_logo}>
+                                        <span className={css.intro_tile}>
                                             <PemCircle team={team} className={css.intro_circle} />
                                         </span>
                                         <span className={css.intro_name}>
-                                            <span className={css.name_prefix}>Team</span>
-                                            {team?.name}
+                                            <span className={css.intro_name_text}>Team {team?.name}</span>
                                             <IntroHome team={team} className={css.intro_home} />
                                         </span>
-                                    </motion.div>
+                                    </motion.span>
                                 );
                             })}
-                            <motion.span
-                                className={css.intro_vs}
-                                initial={{ opacity: 0, scale: 2.4 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.2 } }}
-                                transition={{ duration: 0.3, delay: 1.35, ease: [0.3, 1.5, 0.5, 1] }}
-                            >
-                                VS
+                            <motion.span className={css.intro_mid} initial={{ opacity: 0, scale: 1.4 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: 0.14 } }} transition={{ duration: 0.36, delay: 0.62, ease: EASE }}>
+                                <span className={css.intro_bo}>Best of {setsToWin * 2 - 1}</span>
+                                <span className={css.intro_vs}>VS</span>
                             </motion.span>
                         </div>
                     </div>

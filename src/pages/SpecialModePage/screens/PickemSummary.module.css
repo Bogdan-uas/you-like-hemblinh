@@ -1,0 +1,349 @@
+.summary {
+    width: min(1120px, 94vw);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 26px;
+    padding: 48px 0 40px;
+}
+
+.head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+}
+
+.kicker {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #747bff;
+}
+
+.title {
+    margin: 0;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--ui-text);
+}
+
+.title b {
+    color: #2e7d32;
+}
+
+.rounds {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
+    gap: 14px;
+}
+
+.rounds_compact {
+    grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+    gap: 10px;
+}
+
+.rounds_compact .card {
+    gap: 4px;
+    padding: 10px 12px 12px;
+}
+
+.rounds_compact .card_label {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+}
+
+.rounds_compact .card_value {
+    font-size: 24px;
+}
+
+.rounds_compact .card_total {
+    font-size: 14px;
+}
+
+.rounds_compact .card_single {
+    font-size: 17px;
+    line-height: 1.4;
+}
+
+.card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px 16px;
+    border-radius: var(--ui-radius-card);
+    background-color: var(--ui-surface);
+    box-shadow: var(--ui-shadow);
+    overflow: hidden;
+}
+
+.card_label {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ui-text-muted);
+    margin-bottom: auto;
+}
+
+.card_value {
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+    font-size: 30px;
+    font-weight: 900;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    color: var(--ui-text);
+}
+
+.card_total {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ui-text-faint);
+}
+
+.card_single {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1.5;
+    color: #2e7d32;
+}
+
+.card_single svg {
+    font-size: 18px;
+}
+
+.track {
+    position: relative;
+    height: 6px;
+    margin-top: 4px;
+    border-radius: var(--ui-radius-pill);
+    background-color: var(--ui-chip);
+    overflow: hidden;
+}
+
+.fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: #747bff;
+    transform-origin: left center;
+    transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.perfect .card_value,
+.perfect .card_total {
+    color: #2e7d32;
+}
+
+.perfect .fill,
+.single .fill {
+    background-color: #2e7d32;
+}
+
+.awful .card_value {
+    color: #e53935;
+}
+
+.awful .fill {
+    background-color: #e53935;
+}
+
+.perfect::after,
+.single::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background-color: #2e7d32;
+}
+
+.ledger {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.ledger_row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.ledger_item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: var(--ui-radius-pill);
+    background-color: var(--ui-chip);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ui-text-muted);
+}
+
+.ledger_item b {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--ui-text);
+}
+
+.ledger_bonus {
+    background-color: #eceeff;
+    color: #3b41c9;
+}
+
+.ledger_bonus b {
+    color: #3b41c9;
+}
+
+.perk_chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    max-width: 720px;
+}
+
+.perk_chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border: 1px solid #c9ccff;
+    border-radius: var(--ui-radius-pill);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: #3b41c9;
+    white-space: nowrap;
+}
+
+.perk_chip svg {
+    font-size: 11px;
+}
+
+.perk_chip b {
+    font-weight: 900;
+}
+
+.score {
+    width: min(640px, 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 22px 28px 24px;
+    border-radius: var(--ui-radius-card);
+    background-color: var(--ui-surface);
+    box-shadow: var(--ui-shadow);
+}
+
+.score_row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+    gap: 16px;
+}
+
+.score_side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.score_label {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ui-text-muted);
+    text-align: center;
+}
+
+.score_vs {
+    padding-bottom: 14px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ui-text-faint);
+}
+
+.meter {
+    position: relative;
+    width: 100%;
+    height: 12px;
+    border-radius: var(--ui-radius-pill);
+    background-color: var(--ui-chip);
+}
+
+.meter_fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: #747bff;
+    transform: scaleX(0);
+    transform-origin: left center;
+    will-change: transform;
+    transition: background-color 600ms ease;
+}
+
+.meter_won .meter_fill {
+    background-color: #2e7d32;
+}
+
+.meter_lost .meter_fill {
+    background-color: #e53935;
+}
+
+.meter_mark {
+    position: absolute;
+    top: -6px;
+    bottom: -6px;
+    width: 3px;
+    margin-left: -1.5px;
+    border-radius: 2px;
+    background-color: var(--ui-text);
+}
+
+.meter_note {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ui-text-muted);
+    text-align: center;
+}
+
+.meter_note b {
+    font-weight: 900;
+    color: var(--ui-text);
+}
+
+.result {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+}

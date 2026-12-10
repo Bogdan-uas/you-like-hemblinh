@@ -1,16 +1,30 @@
 import { recordPlacingAwards } from "./placingsHistory.js";
 import { hallRecordTime } from "./hallOfFameDb.js";
+import { officialNameOf } from "./officialHosts.js";
+import { formatTournamentNumber, isCityNamedType, recordNameOf } from "./tournamentNames.js";
+import { GPL_TYPE_ID } from "./tournamentTypes.jsx";
 
 const KIND_OF_KEY = {
     wins: "trophy",
     tier1Wins: "trophy",
     pemBigWins: "trophy",
+    fivefoldWins: "trophy",
+    nightfallWins: "trophy",
+    clashWins: "trophy",
+    northlightWins: "trophy",
+    lotusWins: "trophy",
+    eloClashWins: "trophy",
+    compassWins: "trophy",
+    fortuneWins: "trophy",
+    islandWins: "trophy",
     gplWins: "trophy",
     pbsWins: "trophy",
     pgxWins: "trophy",
     essWins: "trophy",
     swcWins: "trophy",
     ewcWins: "trophy",
+    pmsFinalWins: "trophy",
+    pmWorldWins: "trophy",
     tier15Wins: "medal",
     tier2Wins: "medal",
     seconds: "medal",
@@ -46,7 +60,8 @@ export const placingPlace = (key) => (/Seconds$|^seconds$/.test(key) ? 2 : /Thir
 export const recordTitle = (record) => {
     if (!record) return "";
     const city = record.event === "pgxGm" || record.event === "pgxIm" || record.event === "pgxCm" ? record.city : null;
-    return `${record.type ?? "Official"}${city ? ` ${city}` : ""} #${record.number ?? "?"}`;
+    if (record.event && (isCityNamedType(record.type) || record.type === GPL_TYPE_ID)) return `${recordNameOf(record)} ${formatTournamentNumber(record.type, record.number ?? "?")}`;
+    return `${record.event ? record.type ?? "Official" : officialNameOf(record.number)}${city ? ` ${city}` : ""} #${record.number ?? "?"}`;
 };
 
 export const buildTrophyCases = (hallOfFame) => {
@@ -61,6 +76,8 @@ export const buildTrophyCases = (hallOfFame) => {
         });
     return byTeam;
 };
+
+export const officialNumberOf = (cases, teamId, key, index) => cases?.[String(teamId)]?.[key]?.[index]?.number ?? null;
 
 export const trophyTip = (cases, teamId, key, index, fallback) => {
     const list = cases?.[String(teamId)]?.[key] ?? [];

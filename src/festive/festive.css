@@ -1,0 +1,304 @@
+html[data-festive] {
+  --festive-bg:
+    radial-gradient(60vw 55vh at 0% 100%, var(--festive-glow-a), transparent 70%),
+    radial-gradient(70vw 55vh at 100% 100%, var(--festive-glow-b), transparent 70%),
+    var(--page-paper);
+}
+
+html[data-festive] body {
+  background: var(--festive-bg);
+  background-attachment: fixed;
+}
+
+html[data-festive] body:has(footer) .festive_corner {
+  bottom: 76px;
+}
+
+html[data-festive] {
+  --ui-select: var(--festive-accent);
+  --ui-highlight: color-mix(in srgb, var(--festive-accent) 24%, #fff);
+  --ui-focus-ring: 0 0 0 3px color-mix(in srgb, var(--festive-accent) 50%, transparent);
+  --festive-strip: linear-gradient(90deg, var(--festive-accent), color-mix(in srgb, var(--festive-accent) 40%, #fff), var(--festive-accent));
+  --festive-strip-height: 3px;
+}
+
+html[data-festive="winter"] {
+  --page-paper: #f6f9fd;
+  --festive-accent: #4f7fc4;
+  --festive-glow-a: rgba(159, 194, 239, 0.28);
+  --festive-glow-b: rgba(201, 220, 245, 0.4);
+}
+
+html[data-festive="spring"] {
+  --page-paper: #f8fbf4;
+  --festive-accent: #5e9f4b;
+  --festive-glow-a: rgba(244, 182, 207, 0.24);
+  --festive-glow-b: rgba(200, 230, 168, 0.32);
+}
+
+html[data-festive="summer"] {
+  --page-paper: #fffbf2;
+  --festive-accent: #e08a12;
+  --festive-glow-a: rgba(255, 211, 107, 0.28);
+  --festive-glow-b: rgba(143, 211, 244, 0.22);
+}
+
+html[data-festive="autumn"] {
+  --page-paper: #fdf8f2;
+  --festive-accent: #c4662c;
+  --festive-glow-a: rgba(227, 145, 63, 0.2);
+  --festive-glow-b: rgba(232, 180, 74, 0.22);
+}
+
+html[data-festive="christmas"] {
+  --page-paper: #fcf8f6;
+  --festive-accent: #c3323c;
+  --festive-glow-a: rgba(195, 50, 60, 0.12);
+  --festive-glow-b: rgba(47, 138, 76, 0.14);
+  --festive-strip: repeating-linear-gradient(135deg, #c3323c 0 9px, #fff 9px 18px, #2f8a4c 18px 27px, #fff 27px 36px);
+  --festive-strip-height: 7px;
+}
+
+html[data-festive="newYear"] {
+  --page-paper: #f8f7fd;
+  --festive-accent: #7a55d0;
+  --festive-glow-a: rgba(226, 177, 60, 0.18);
+  --festive-glow-b: rgba(122, 85, 208, 0.16);
+  --festive-strip: repeating-linear-gradient(90deg, #e2b13c 0 16px, #7a55d0 16px 32px, #e3527a 32px 48px, #3fa7d6 48px 64px);
+  --festive-strip-height: 6px;
+}
+
+html[data-festive="valentine"] {
+  --page-paper: #fef6f8;
+  --festive-accent: #d83c72;
+  --festive-glow-a: rgba(240, 124, 162, 0.2);
+  --festive-glow-b: rgba(246, 178, 200, 0.3);
+  --festive-strip: repeating-linear-gradient(135deg, #e14a7a 0 10px, #f6b2c8 10px 20px, #fff 20px 26px);
+  --festive-strip-height: 6px;
+}
+
+html[data-festive="lunarNewYear"] {
+  --page-paper: #fef7f2;
+  --festive-accent: #cc2b23;
+  --festive-glow-a: rgba(216, 51, 42, 0.13);
+  --festive-glow-b: rgba(232, 165, 49, 0.2);
+  --festive-strip: repeating-linear-gradient(90deg, #cc2b23 0 22px, #e8a531 22px 28px);
+  --festive-strip-height: 7px;
+}
+
+html[data-festive="stPatrick"] {
+  --page-paper: #f5fbf6;
+  --festive-accent: #24894a;
+  --festive-glow-a: rgba(58, 165, 94, 0.16);
+  --festive-glow-b: rgba(226, 177, 60, 0.14);
+  --festive-strip: repeating-linear-gradient(135deg, #1f7a43 0 10px, #7cc576 10px 20px, #fff 20px 24px);
+  --festive-strip-height: 6px;
+}
+
+html[data-festive="aprilFools"] {
+  --page-paper: #fdfbf3;
+  --festive-accent: #e0781a;
+  --festive-glow-a: rgba(155, 107, 214, 0.14);
+  --festive-glow-b: rgba(63, 167, 214, 0.14);
+  --festive-strip: repeating-linear-gradient(90deg, #e3527a 0 14px, #f2c12e 14px 28px, #5bb85d 28px 42px, #3fa7d6 42px 56px, #9b6bd6 56px 70px);
+  --festive-strip-height: 6px;
+}
+
+html[data-festive="easter"] {
+  --page-paper: #f9f8fe;
+  --festive-accent: #8a68cf;
+  --festive-glow-a: rgba(185, 165, 236, 0.22);
+  --festive-glow-b: rgba(168, 220, 196, 0.24);
+  --festive-strip: repeating-linear-gradient(90deg, #b9a5ec 0 18px, #f6b8c9 18px 36px, #a8dcc4 36px 54px, #fbe08f 54px 72px);
+  --festive-strip-height: 6px;
+}
+
+html[data-festive="midsummer"] {
+  --page-paper: #fdfcf1;
+  --festive-accent: #d49412;
+  --festive-glow-a: rgba(246, 207, 71, 0.22);
+  --festive-glow-b: rgba(159, 209, 138, 0.22);
+  --festive-strip: repeating-linear-gradient(90deg, #f6cf47 0 18px, #fff 18px 24px, #6fb85a 24px 42px, #fff 42px 48px, #4a8fd1 48px 66px, #fff 66px 72px);
+  --festive-strip-height: 6px;
+}
+
+html[data-festive="halloween"] {
+  --page-paper: #fcf6ef;
+  --festive-accent: #df6514;
+  --festive-glow-a: rgba(92, 63, 122, 0.14);
+  --festive-glow-b: rgba(224, 122, 36, 0.18);
+  --festive-strip: repeating-linear-gradient(135deg, #df6514 0 10px, #2e2537 10px 20px, #7d58a8 20px 30px, #2e2537 30px 40px);
+  --festive-strip-height: 7px;
+}
+
+html[data-festive] header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: var(--festive-strip-height);
+  background: var(--festive-strip);
+  transition: none;
+}
+
+.festive_layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  transition: none;
+}
+
+.festive_sky {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: hidden;
+  pointer-events: none;
+  transition: none;
+}
+
+.festive_layer *,
+.festive_layer *::before,
+.festive_layer *::after,
+.festive_sky *,
+.festive_sky *::before,
+.festive_sky *::after {
+  transition: none;
+  pointer-events: none;
+}
+
+.festive_particle {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  will-change: transform;
+  animation: festive-fall var(--dur) linear var(--delay) infinite;
+}
+
+.festive_sky[data-drift="rise"] .festive_particle {
+  animation-name: festive-rise;
+}
+
+.festive_sky[data-drift="fly"] .festive_particle {
+  left: 0;
+  animation-name: festive-fly;
+}
+
+.festive_sway {
+  display: block;
+  animation: festive-sway var(--sway-dur) ease-in-out var(--delay) infinite alternate;
+}
+
+.festive_glyph,
+.festive_confetti {
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  color: var(--tone);
+  opacity: var(--alpha);
+  animation: festive-spin var(--dur) linear var(--delay) infinite;
+}
+
+.festive_confetti {
+  height: calc(var(--size) * 0.45);
+  border-radius: 2px;
+  background: var(--tone);
+}
+
+.festive_sky[data-drift="fly"] .festive_glyph {
+  animation-name: festive-flap;
+  animation-duration: 0.9s;
+}
+
+.festive_corner {
+  position: fixed;
+  bottom: 10px;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  opacity: 0.2;
+}
+
+.festive_corner_left {
+  left: 12px;
+}
+
+.festive_corner_right {
+  right: 12px;
+}
+
+.festive_corner_icon {
+  width: calc(76px - var(--i) * 18px);
+  height: calc(76px - var(--i) * 18px);
+  color: var(--tone);
+}
+
+@keyframes festive-fall {
+  from {
+    transform: translate3d(0, -12vh, 0);
+  }
+
+  to {
+    transform: translate3d(0, 112vh, 0);
+  }
+}
+
+@keyframes festive-rise {
+  from {
+    transform: translate3d(0, 112vh, 0);
+  }
+
+  to {
+    transform: translate3d(0, -12vh, 0);
+  }
+}
+
+@keyframes festive-fly {
+  from {
+    transform: translate3d(-8vw, var(--y), 0);
+  }
+
+  to {
+    transform: translate3d(108vw, calc(var(--y) - 14vh), 0);
+  }
+}
+
+@keyframes festive-sway {
+  from {
+    transform: translate3d(calc(var(--sway) * -0.5), 0, 0);
+  }
+
+  to {
+    transform: translate3d(calc(var(--sway) * 0.5), 0, 0);
+  }
+}
+
+@keyframes festive-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(var(--spin));
+  }
+}
+
+@keyframes festive-flap {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  50% {
+    transform: scaleY(0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festive_particle {
+    display: none;
+  }
+}

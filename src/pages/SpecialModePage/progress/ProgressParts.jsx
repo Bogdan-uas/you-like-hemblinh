@@ -4,7 +4,10 @@ import { motion, useTransform } from "framer-motion";
 import { FaTrophy } from "react-icons/fa6";
 import css from "./Progress.module.css";
 import { DIFFICULTIES, levelInfo } from "./progressConfig.js";
-import { ACHIEVEMENT_ICONS, formatXp, levelFx, tierLook, useLevelOf, useLevelUpPulse } from "./progressUi.js";
+import { BarDecor, LookNumber } from "./Cosmetics.jsx";
+import { emblemTint, useWorn } from "./cosmeticLooks.js";
+import { EmblemDecor } from "./Showcase.jsx";
+import { ACHIEVEMENT_ICONS, achievementLook, formatXp, levelFx, useLevelOf, useLevelUpPulse } from "./progressUi.js";
 
 const clamp01 = (p) => Math.max(0, Math.min(1, p || 0));
 
@@ -68,7 +71,7 @@ export const LevelNumber = ({ level, className = "", sparkles = true }) => {
 
 export const AchievementMedal = ({ id, tierIndex = -1, locked = false, size = 56 }) => {
     const Icon = ACHIEVEMENT_ICONS[id] ?? FaTrophy;
-    const look = tierLook(tierIndex);
+    const look = achievementLook(id, tierIndex);
     return (
         <span
             className={`${css.medal} ${locked ? css.medal_locked : ""}`}
@@ -85,11 +88,11 @@ export const AchievementMedal = ({ id, tierIndex = -1, locked = false, size = 56
     );
 };
 
-export const DifficultyChip = ({ difficulty }) => {
+export const DifficultyChip = ({ difficulty, hidden = false }) => {
     const d = DIFFICULTIES[difficulty];
     return (
         <span className={css.difficulty} style={{ background: d.color }}>
-            {d.label}
+            {hidden ? "???" : d.label}
         </span>
     );
 };
@@ -139,6 +142,7 @@ export const LevelRing = ({ xpMV, size = 40, children }) => {
 
 export const LevelCircle = ({ xpMV, size = "lg" }) => {
     const level = useLevelOf(xpMV);
+    const worn = useWorn();
     const fx = levelFx(level);
     const pulse = useLevelUpPulse(level);
     const remaining = useTransform(xpMV, (x) => {
@@ -159,10 +163,11 @@ export const LevelCircle = ({ xpMV, size = "lg" }) => {
                     {fx.strength >= 2 ? <Sparkles count={fx.strength === 3 ? 8 : 5} color={fx.spark} spread={1.02} size={0.5} /> : null}
                 </>
             ) : null}
+            {size === "lg" && worn.emblem ? <EmblemDecor kind={worn.emblem} tint={emblemTint(fx)} /> : null}
             <LevelUpBurst pulse={pulse} variant={size} />
             <span className={css.circle_label}>LEVEL</span>
             <span key={`n${pulse}`} className={`${css.circle_number_slot} ${pulse ? css.lvup_pop : ""}`}>
-                <LevelNumber level={level} className={css.circle_number} sparkles={false} />
+                {worn.number ? <LookNumber level={level} look={worn.number} className={css.circle_number} /> : <LevelNumber level={level} className={css.circle_number} sparkles={false} />}
             </span>
             <span className={css.circle_need}>
                 <motion.span>{remaining}</motion.span>
@@ -177,6 +182,7 @@ const TICKS = [10, 20, 30, 40, 50, 60, 70, 80, 90];
 const BAR_SPARKS = [6, 17, 29, 38, 51, 63, 72, 84, 93];
 
 export const LevelBar = ({ xpMV, small = false, barRef = null }) => {
+    const worn = useWorn();
     const progress = useTransform(xpMV, (x) => clamp01(levelInfo(x).progress));
     const shift = useTransform(progress, (p) => `${-(1 - p) * 100}%`);
     const back = useTransform(progress, (p) => `${(1 - p) * 100}%`);
@@ -200,6 +206,7 @@ export const LevelBar = ({ xpMV, small = false, barRef = null }) => {
                     <motion.span className={css.bar_reveal} style={{ x: shift }}>
                         <motion.span className={css.bar_fill} style={{ x: back }}>
                             <span className={css.bar_shine} />
+                            {worn.bar && worn.bar !== "comet" ? <BarDecor kind={worn.bar} /> : null}
                             {BAR_SPARKS.map((left, i) => (
                                 <span
                                     key={left}
@@ -209,6 +216,7 @@ export const LevelBar = ({ xpMV, small = false, barRef = null }) => {
                             ))}
                         </motion.span>
                         <span className={css.bar_head} />
+                        {worn.bar === "comet" ? <BarDecor kind="comet" /> : null}
                     </motion.span>
                     {TICKS.map((tick) => (
                         <span key={tick} className={css.bar_tick} style={{ left: `${tick}%` }} />

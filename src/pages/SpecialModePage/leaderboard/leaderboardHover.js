@@ -1,6 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
-
-const SCROLL_SETTLE_MS = 160;
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 export const createLeaderboardHoverStore = () => {
     let team = null;
@@ -21,24 +19,41 @@ export const createLeaderboardHoverStore = () => {
 
 export const useLeaderboardHover = (store) => useSyncExternalStore(store.subscribe, store.get);
 
-export const useIsScrolling = () => {
-    const [scrolling, setScrolling] = useState(false);
+export const useHoverFollowsScroll = (store, cursorRef, teams) => {
+    const teamsRef = useRef(teams);
 
     useEffect(() => {
-        let timer = null;
-        const onScroll = () => {
-            setScrolling(true);
-            clearTimeout(timer);
-            timer = setTimeout(() => setScrolling(false), SCROLL_SETTLE_MS);
-        };
-        window.addEventListener("wheel", onScroll, { passive: true });
-        window.addEventListener("scroll", onScroll, { passive: true });
-        return () => {
-            clearTimeout(timer);
-            window.removeEventListener("wheel", onScroll);
-            window.removeEventListener("scroll", onScroll);
-        };
-    }, []);
+        teamsRef.current = teams;
+    }, [teams]);
 
-    return scrolling;
+    useEffect(() => {
+        let frame = 0;
+        const onMove = (e) => {
+            cursorRef.current = { x: e.clientX, y: e.clientY };
+        };
+        const pick = () => {
+            frame = 0;
+            const { x, y } = cursorRef.current ?? {};
+            if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+            const hit = document.elementFromPoint(x, y);
+            const row = hit?.closest?.("[data-leaderboard-team]");
+            if (!row || hit.closest("[data-stats-hover-off]")) {
+                store.set(null);
+                return;
+            }
+            const id = row.getAttribute("data-leaderboard-team");
+            const team = (teamsRef.current ?? []).find((t) => String(t.id) === id) ?? null;
+            store.set(team);
+        };
+        const onScroll = () => {
+            if (!frame) frame = requestAnimationFrame(pick);
+        };
+        window.addEventListener("mousemove", onMove, { passive: true });
+        document.addEventListener("scroll", onScroll, { passive: true, capture: true });
+        return () => {
+            cancelAnimationFrame(frame);
+            window.removeEventListener("mousemove", onMove);
+            document.removeEventListener("scroll", onScroll, { capture: true });
+        };
+    }, [store, cursorRef]);
 };

@@ -10,7 +10,6 @@ export function useTournamentNumberAdmin({ getTypeNumber, setTypeNumber }) {
     const [tournamentNumberCode, setTournamentNumberCode] = useState("");
     const [tournamentNumberMode, setTournamentNumberMode] = useState("add");
     const [tournamentNumberAmount, setTournamentNumberAmount] = useState("");
-    const [isTournamentNumberButtonArmed, setIsTournamentNumberButtonArmed] = useState(false);
     const [isTournamentNumberTypeModalOpen, setIsTournamentNumberTypeModalOpen] = useState(false);
     const [tournamentNumberType, setTournamentNumberType] = useState("");
 
@@ -90,8 +89,6 @@ export function useTournamentNumberAdmin({ getTypeNumber, setTypeNumber }) {
         isTournamentNumberTypeModalOpen,
         isTournamentNumberModalOpen,
         isTournamentNumberFinalModalOpen,
-        setIsTournamentNumberButtonArmed,
-        isTournamentNumberButtonArmed,
         handleTournamentNumberClick,
         tournamentNumberCode,
         handleCloseTournamentNumberModals,

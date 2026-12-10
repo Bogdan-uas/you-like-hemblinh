@@ -15,12 +15,14 @@ import {
     isDefaultSettings,
     isSecretUnlocked,
     SIMULATE_MODES,
+    DAILY_BADGE_PLACES,
     SIMULATE_SPEEDS,
     SIMULATE_INSTANT_MODES,
     SIMULATE_YES_NO,
 } from "../logic/settings.js";
 import { checkResetCode, checkSecretCode, isResetCodeConfigured, isSecretCodeConfigured } from "../logic/codeHash.js";
 import { ResetEverything } from "../progress/ResetEverything.jsx";
+import { ScrollBox } from "./ScrollBox.jsx";
 
 const CUSTOM_KEY = "custom";
 const SECRET_REVEAL_CLICKS = 5;
@@ -420,7 +422,7 @@ export function SettingsPanel({ settings, onChange, open, setOpen }) {
                         onClick={close}
                     >
                         <motion.div
-                            className={`${css.settings_modal} ${css.hidden_scrollbar}`}
+                            className={css.settings_modal}
                             role="dialog"
                             aria-modal="true"
                             aria-label="Settings"
@@ -432,6 +434,7 @@ export function SettingsPanel({ settings, onChange, open, setOpen }) {
                             style={{ transition: "none" }}
                             onClick={(e) => e.stopPropagation()}
                         >
+                            <ScrollBox smooth={settings.smoothScroll} contentClassName={css.settings_content}>
                             <div className={css.settings_container}>
                                 <div className={css.settings_main_content}>
                                     <h2 className={css.settings_title} onClick={handleTitleClick}>Settings</h2>
@@ -509,6 +512,15 @@ export function SettingsPanel({ settings, onChange, open, setOpen }) {
                                     disabled={!settings.simulateEnabled}
                                     onChange={update("simulateKeepOpen")}
                                 />
+                                <SettingsChoice
+                                    label="Show the Quick simulate button"
+                                    hint="A button in the bottom-right corner of every tournament, which plays the current stage, the current event or the whole tournament by itself, with a random pick for every match."
+                                    value={settings.quickSimEnabled}
+                                    options={SIMULATE_YES_NO}
+                                    onChange={update("quickSimEnabled")}
+                                />
+                            </div>
+                            <div className={css.settings_row}>
                                 <SettingsChoice
                                     label="Show it on the series screen"
                                     hint="The Simulate tab below the Gamble button. A running simulation still shows its Stop button."
@@ -665,6 +677,32 @@ export function SettingsPanel({ settings, onChange, open, setOpen }) {
                                     checked={settings.xpAllAtOnce}
                                     onChange={update("xpAllAtOnce")}
                                 />
+                                <SettingsChoice
+                                    label="Daily streak badge"
+                                    hint="Where the daily streak badge of the Level button sits. Below hangs it under the button, so the Level ring and its progress stay fully visible."
+                                    value={settings.dailyBadgePlace}
+                                    options={DAILY_BADGE_PLACES}
+                                    onChange={update("dailyBadgePlace")}
+                                />
+                            </div>
+
+                            <div className={css.settings_divider} />
+                            <h3 className={css.settings_section_title}>Holidays & Seasons</h3>
+                            <div className={css.settings_row}>
+                                <SettingsSwitch
+                                    id="settings-festive-look"
+                                    label="Seasonal and holiday look"
+                                    hint="Styles the whole website for the current season, or for a holiday while it runs: colors, decorations and falling snow, leaves or confetti."
+                                    checked={settings.festiveLook}
+                                    onChange={update("festiveLook")}
+                                />
+                                <SettingsSwitch
+                                    id="settings-festive-events"
+                                    label="Holiday events"
+                                    hint="During a holiday, series get a themed twist and the event has its own quests, XP and album stamp. Turned off, series play as usual."
+                                    checked={settings.festiveEvents}
+                                    onChange={update("festiveEvents")}
+                                />
                             </div>
 
                             <div className={css.settings_divider} />
@@ -785,6 +823,7 @@ export function SettingsPanel({ settings, onChange, open, setOpen }) {
                                 Reset settings
                             </button>
                             <ResetEverything />
+                            </ScrollBox>
                         </motion.div>
                     </motion.div>
                 )}

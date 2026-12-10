@@ -40,6 +40,7 @@ html.rubber-resizing *::after {
   --ui-text-muted: #5b5e6e;
   --ui-text-faint: #999;
   --ui-surface: #fff;
+  --page-paper: #fff;
   --ui-chip: #e8e8f0;
   --ui-line-soft: #ececf2;
   --ui-input-line: #d4d6e0;

@@ -29,6 +29,8 @@ export const defaultSeriesState = {
 
     lastMultiplierLeft: null,
     lastMultiplierRight: null,
+    festiveTwist: null,
+    festiveTwists: 0,
     lastPenaltyAttacker: null,
 
     roundWins: 0,
@@ -37,6 +39,7 @@ export const defaultSeriesState = {
 
     miniWins: 0,
     miniLosses: 0,
+    setEdge: null,
     miniLog: null,
 
     isOvertime: false,
@@ -75,6 +78,8 @@ export const defaultSeriesState = {
     pendingAction: null,
 };
 
+export const setStartMinis = (edge) => ({ miniWins: edge === "left" ? 1 : 0, miniLosses: edge === "right" ? 1 : 0 });
+
 export const round2 = (n) => Number(n.toFixed(2));
 
 const MINI_CODE_LENGTH = 2;
@@ -97,6 +102,15 @@ export const decodeMiniRounds = (code) => {
         minis.push({ left, right, winner: left > right ? "left" : right > left ? "right" : null });
     }
     return minis;
+};
+
+export const getRoundEdge = (round) => {
+    const minis = decodeMiniRounds(round?.minis);
+    if (!minis.length || round.roundNumber !== 1) return null;
+    const left = (round.miniLeft ?? 0) - minis.filter((mini) => mini.winner === "left").length;
+    const right = (round.miniRight ?? 0) - minis.filter((mini) => mini.winner === "right").length;
+    if (left + right !== 1 || left * right !== 0) return null;
+    return left ? "left" : "right";
 };
 
 export const buildSeriesRoundKey = ({ setNumber, isOvertime, overtimeBlock, roundWins, roundLosses }) =>
@@ -182,7 +196,7 @@ export const getEliminatedBy = (stage, key) =>
         .filter((t) => t.eliminated && t.eliminatedVia === key)
         .sort((a, b) => (a.eliminatedAt ?? 1e9) - (b.eliminatedAt ?? 1e9));
 
-const EXTENDED_ROUNDS_TOTAL = EXTENDED_ROUND_TITLES.length;
+export const EXTENDED_ROUNDS_TOTAL = EXTENDED_ROUND_TITLES.length;
 const BASE_SET_TARGET = 13;
 
 export const getLiveSetResult = (seriesState) => {

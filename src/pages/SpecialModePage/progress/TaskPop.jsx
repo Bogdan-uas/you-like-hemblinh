@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import css from "./Progress.module.css";
 import { TaskFace } from "./TaskFace.jsx";
 import { WaapiParticles } from "./ProgressParts.jsx";
+import { taskPopClassOf, useWorn } from "./cosmeticLooks.js";
 import { TASK_LOOKS, formatXp, taskTierOf as tierOf, taskDiffOf as diffOf } from "./progressUi.js";
 
 const KICKERS = ["Daily task complete", "Weekly task complete", "Monthly task conquered", "Crazy task crushed!"];
@@ -119,6 +120,7 @@ export function TaskPop({ gain }) {
     const look = TASK_LOOKS[task.cat] ?? TASK_LOOKS.daily;
     const land = landOf(tier);
     const centered = tier >= 2;
+    const worn = useWorn();
     const boxRef = useRef(null);
     const fx = useMemo(() => buildFx(tier, diff, look.color), [tier, diff, look.color]);
 
@@ -190,7 +192,7 @@ export function TaskPop({ gain }) {
             {tier === 3 ? <span className={css.tpop_flash} data-tfx-stage-flash /> : null}
             <motion.div
                 ref={boxRef}
-                className={css.tpop_box}
+                className={`${css.tpop_box} ${taskPopClassOf(worn.taskPop)}`}
                 exit={centered ? { opacity: 0, y: -30, scale: 0.94 } : { opacity: 0, x: -170 }}
                 transition={{ duration: 0.4, ease: [0.4, 0, 0.6, 1] }}
             >
@@ -214,7 +216,7 @@ export function TaskPop({ gain }) {
                         difficultyKey={task.difficultyKey ?? String(task.difficulty ?? "").toLowerCase()}
                         difficultyLabel={task.difficulty}
                         xp={gain.xp}
-                        xpTitle={task.boostXp ? `${formatXp(task.baseXp)} XP + ${formatXp(task.boostXp)} XP from your Task boost` : undefined}
+                        xpTitle={task.boostXp ? `${formatXp(task.baseXp)} XP + ${formatXp(task.boostXp)} XP from your Diligence skill` : undefined}
                         done
                         doneAt={new Date(gain.at ?? Date.now()).toISOString()}
                         ratio={1}
@@ -231,7 +233,7 @@ export function TaskPop({ gain }) {
                 </div>
                 {task.boostXp ? (
                     <span className={`${css.tpop_boost} ${css.tpop_kicker_plain}`} style={{ "--d": `${land + 0.3}s` }}>
-                        incl. +{formatXp(task.boostXp)} XP from your Task boost (+{task.boost}%)
+                        incl. +{formatXp(task.boostXp)} XP from your Diligence skill (+{task.boost}%)
                     </span>
                 ) : null}
             </motion.div>

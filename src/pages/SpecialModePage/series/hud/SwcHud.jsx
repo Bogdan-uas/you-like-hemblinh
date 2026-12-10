@@ -379,7 +379,7 @@ const Score = ({ value, animated = true }) => (
 );
 
 const Dashes = ({ total, lit, team }) => (
-    <span className={css.dashes} style={teamVars(team)}>
+    <span className={css.dashes} data-many={total > 3 ? "true" : "false"} style={teamVars(team)}>
         {Array.from({ length: total }, (_, i) => (
             <span key={i} className={`${css.dash} ${i < lit ? css.dash_lit : ""}`} />
         ))}
@@ -776,7 +776,7 @@ const LeftStrips = ({ s, setsToWin, eventName, eventNumber }) => {
     );
 };
 
-const Badge = ({ stageText }) => {
+const Badge = ({ stageText, pemType = "swc", official = false }) => {
     const [top, bottom] = splitStage(stageText);
     return (
         <div className={css.side_right}>
@@ -786,15 +786,16 @@ const Badge = ({ stageText }) => {
                     <span className={css.badge_line}><Fit>{bottom}</Fit></span>
                 </span>
                 <span className={css.badge_mark}>
-                    <HudTrophy type="swc" size={40} />
+                    {official ? <span className={css.off_halo} aria-hidden="true" /> : null}
+                    <HudTrophy type={pemType} size={official ? 54 : 40} />
                 </span>
             </span>
         </div>
     );
 };
 
-export const SwcSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, extra = null }) => (
-    <div className={`${css.hud} ${css.sets}`}>
+export const SwcSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, extra = null, official = null }) => (
+    <div className={`${css.hud} ${css.sets} ${official === true || official === "stormdraft" ? css.off : ""}`}>
         {extra}
         <span className={`${css.set} ${css.set_bo}`}>
             <span className={css.set_label}>Best of</span>
@@ -813,7 +814,9 @@ export const SwcSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, 
                     style={{ "--set-color": chip.winnerTeam?.color ?? "transparent", "--set-gradient": chip.winnerTeam?.color ?? "transparent" }}
                 >
                     <span className={css.set_label}>{chip.label === "DEC" ? "Decider" : `Set ${chip.set}`}</span>
-                    {chip.result ? (
+                    {chip.result?.headStart ? (
+                        <span className={`${css.set_value} ${css.set_extra}`}>Advantage</span>
+                    ) : chip.result ? (
                         <span className={css.set_value}>
                             {chip.result.leftScore}-{chip.result.rightScore}
                             {chip.result.extra ? <span className={css.set_extra}>{chip.result.extra.label} {chip.result.extra.left}-{chip.result.extra.right}</span> : null}
@@ -847,6 +850,8 @@ export function SwcScorebug({
     suddenDeath,
     penaltyAttempts,
     entrance = false,
+    pemType = "swc",
+    official = false,
 }) {
     const perksShown = useHudPerksShown();
     const s = seriesState;
@@ -921,8 +926,8 @@ export function SwcScorebug({
     };
 
     return (
-        <div className={`${css.hud} ${css.scorebug} ${entrance ? css.entrance : ""} ${celebrate ? "" : css.static}`} data-finale={winnerSide ?? "none"}>
-            {setsToWin > 1 || perksShown ? <SwcSets chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="swc" hud={css} seriesState={s} />} /> : null}
+        <div className={`${css.hud} ${css.scorebug} ${entrance ? css.entrance : ""} ${celebrate ? "" : css.static} ${official ? css.off : ""}`} data-finale={winnerSide ?? "none"}>
+            {setsToWin > 1 || perksShown ? <SwcSets official={official} chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="swc" hud={css} seriesState={s} />} /> : null}
             <div className={css.layout}>
                 <LeftStrips s={s} setsToWin={setsToWin} eventName={eventName} eventNumber={eventNumber} />
                 <div className={css.bug}>
@@ -971,7 +976,7 @@ export function SwcScorebug({
                         </span>
                     </div>
                 </div>
-                <Badge stageText={stageText} />
+                <Badge stageText={stageText} pemType={pemType} official={official} />
             </div>
         </div>
     );
@@ -1001,6 +1006,7 @@ export const SwcRow = ({
     ggBanner = null,
     leftMomentumStreak = null,
     rightMomentumStreak = null,
+    official = null,
 }) => {
     const ref = useRef(null);
     const inView = useInView(ref, { once: true, amount: 0.6 });
@@ -1055,7 +1061,7 @@ export const SwcRow = ({
 
     return (
         <div ref={ref} className={css.row_wrap}>
-            <div className={`${css.hud} ${css.row} ${inView ? "" : css.static}`}>
+            <div className={`${css.hud} ${css.row} ${inView ? "" : css.static} ${official === "stormdraft" ? css.off : ""}`}>
                 <div className={css.bar}>
                     <Panel side="left" team={leftTeam} volt={voltFor("left")} streak={streakOf("left")} finale={finaleOf("left")} result={resultFor("left")} opacity={leftOpacity} />
                     <Centre
@@ -1089,7 +1095,9 @@ export const SwcBoard = ({
     rightGlow = false,
     roundsPlayed: played = null,
     roundsLabel = "Rounds",
+    roundsLine = null,
     ggBanner = null,
+    official = null,
 }) => {
     const clinchedBy = (side) => (side === "left" ? leftGlow : rightGlow) && (setLinesTotal <= 1 || (side === "left" ? leftSets : rightSets) >= setLinesTotal);
     const seriesSide = ggBanner && !ggBanner.tie ? (ggBanner.team?.id === rightTeam?.id ? "right" : "left") : clinchedBy("left") ? "left" : clinchedBy("right") ? "right" : null;
@@ -1099,7 +1107,7 @@ export const SwcBoard = ({
         : played != null
             ? { tone: "normal", text: played }
             : { tone: "tiebreak", text: "ER" };
-    const line = seriesTeam ? "Series winner" : played != null ? `${roundsLabel} played` : "Extended Rounds";
+    const line = seriesTeam ? "Series winner" : roundsLine ?? (played != null ? `${roundsLabel} played` : "Extended Rounds");
     const resultFor = (side) => ((side === "left" ? leftGlow : rightGlow) ? "won" : (side === "left" ? rightGlow : leftGlow) ? "lost" : null);
     const finaleFor = (side) => {
         const result = resultFor(side);
@@ -1109,7 +1117,7 @@ export const SwcBoard = ({
     };
 
     return (
-        <div className={`${css.hud} ${css.board} ${css.static}`}>
+        <div className={`${css.hud} ${css.board} ${css.static} ${official === "stormdraft" ? css.off : ""}`}>
             <div className={css.bar}>
                 <Panel side="left" team={leftTeam} volt={seriesSide === "left" ? 4 : 0} finale={finaleFor("left")} result={resultFor("left")} />
                 <Centre
@@ -1174,7 +1182,7 @@ const ErCard = ({ round, index, revealed, next, faded, clinch, leftTeam, rightTe
     );
 };
 
-export const SwcExtendedRoundsOverlay = ({ seriesState, details, setsToWin, eventName, eventNumber }) => {
+export const SwcExtendedRoundsOverlay = ({ seriesState, details, setsToWin, eventName, eventNumber, pemType = "swc", official = false }) => {
     const {
         leftTeam,
         rightTeam,
@@ -1206,7 +1214,7 @@ export const SwcExtendedRoundsOverlay = ({ seriesState, details, setsToWin, even
     const finale = (side) => (decided ? (decided === side ? "won" : "lost") : null);
 
     return (
-        <motion.div className={`${css.hud} ${css.er_overlay}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
+        <motion.div className={`${css.hud} ${css.er_overlay} ${official ? css.off : ""}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
             <motion.div className={css.er_panel} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }}>
                 <div className={css.er_head}>
                     <span className={css.strip}>
@@ -1221,7 +1229,7 @@ export const SwcExtendedRoundsOverlay = ({ seriesState, details, setsToWin, even
                             </span>
                         </span>
                         <span className={css.badge_mark}>
-                            <HudTrophy type="swc" size={40} />
+                            <HudTrophy type={pemType} size={40} />
                         </span>
                     </span>
                 </div>
@@ -1280,7 +1288,7 @@ export const SwcExtendedRoundsOverlay = ({ seriesState, details, setsToWin, even
     );
 };
 
-export function SwcIntro({ seriesState, eventName, eventNumber, stageText, setsToWin, onDone }) {
+export function SwcIntro({ seriesState, eventName, eventNumber, stageText, setsToWin, onDone, pemType = "swc", official = false }) {
     const [open, setOpen] = useState(() => isFreshPemSeries(seriesState));
 
     useEffect(() => {
@@ -1301,7 +1309,7 @@ export function SwcIntro({ seriesState, eventName, eventNumber, stageText, setsT
             {open ? (
                 <motion.div
                     key="swc-intro"
-                    className={`${css.hud} ${css.intro}`}
+                    className={`${css.hud} ${css.intro} ${official ? css.off : ""}`}
                     onClick={() => setOpen(false)}
                     initial={{ opacity: 1 }}
                     animate={{ opacity: 1 }}
@@ -1320,7 +1328,7 @@ export function SwcIntro({ seriesState, eventName, eventNumber, stageText, setsT
                         transition={{ duration: 0.4, delay: 0.55, ease: EASE }}
                     >
                         <span className={css.intro_mark}>
-                            <HudTrophy type="swc" size={56} />
+                            <HudTrophy type={pemType} size={56} />
                         </span>
                         <span className={css.intro_event}>
                             {eventName}
