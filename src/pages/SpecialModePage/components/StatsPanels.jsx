@@ -606,6 +606,8 @@ export const ManageStatRow = ({
     onInputChange,
     onInputCommit,
     onSlide,
+    picked,
+    onTogglePick,
 }) => {
     const typed = parseStatInput(inputValue);
     const max = limit ?? def.max;
@@ -630,6 +632,15 @@ export const ManageStatRow = ({
                     className={css.reset_label}
                     style={{ margin: 0, display: "flex", alignItems: "center", gap: "5px" }}
                 >
+                    {picked !== undefined ? (
+                        <input
+                            type="checkbox"
+                            checked={picked}
+                            onChange={() => onTogglePick?.(def.key)}
+                            aria-label={`Set ${def.label} with "Based on rating"`}
+                            style={{ margin: "0 3px 0 0", accentColor: "#747bff", cursor: "pointer" }}
+                        />
+                    ) : null}
                     <span>{def.label}:</span>
                     <span style={{ display: "inline-flex", alignItems: "center" }}>
                     {isEditing ? (

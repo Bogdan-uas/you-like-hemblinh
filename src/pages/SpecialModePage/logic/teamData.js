@@ -11,6 +11,7 @@ import {
     LAST_TOURNAMENT_CHANGES_LS_KEY,
     LEADERBOARD_SORT_LS_KEY,
     RATING_BASED_STATS_LS_KEY,
+    RATING_BASED_PICK_LS_KEY,
 } from "./storageKeys.js";
 import { STAT_KEYS, DEFAULT_TEAM_STAT_VALUES } from "./teamStats.js";
 import { regionIndexOfTeam, ewcHomeOf } from "./ewcHomes.js";
@@ -315,11 +316,10 @@ const RATING_BASED_POINTS_WEIGHT = 0.75;
 export const RATING_BASED_FAR_OFF_DISTANCE = 25;
 
 export const getRatingBasedStrength = (teamId, teams, ratings, rankById) => {
-    const points = teams.map((t) => Number(ratings?.[t.id]) || 0);
-    const min = Math.min(...points);
-    const max = Math.max(...points);
     const own = Number(ratings?.[teamId]) || 0;
-    const pointsNorm = max > min ? (own - min) / (max - min) : 0.5;
+    const others = teams.filter((t) => t.id !== teamId).map((t) => Number(ratings?.[t.id]) || 0);
+    const below = others.reduce((sum, points) => sum + (points < own ? 1 : points === own ? 0.5 : 0), 0);
+    const pointsNorm = others.length ? below / others.length : 0.5;
 
     const rank = rankById?.[teamId] ?? teams.length;
     const rankNorm = teams.length > 1 ? 1 - (rank - 1) / (teams.length - 1) : 0.5;
@@ -336,9 +336,28 @@ export const estimateStatsFromStrength = (strength) =>
         })
     );
 
-export const getStatsDistance = (stats, estimate) =>
-    STAT_KEYS.reduce((sum, key) => sum + Math.abs((Number(stats?.[key]) || 0) - (Number(estimate?.[key]) || 0)), 0) /
-    STAT_KEYS.length;
+export const getStatsDistance = (stats, estimate, keys = STAT_KEYS) =>
+    keys.length
+        ? keys.reduce((sum, key) => sum + Math.abs((Number(stats?.[key]) || 0) - (Number(estimate?.[key]) || 0)), 0) / keys.length
+        : 0;
+
+export const loadRatingBasedPick = () => {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(RATING_BASED_PICK_LS_KEY) || "null");
+        const keys = Array.isArray(parsed) ? parsed.filter((key) => STAT_KEYS.includes(key)) : null;
+        return keys ?? [...STAT_KEYS];
+    } catch {
+        return [...STAT_KEYS];
+    }
+};
+
+export const saveRatingBasedPick = (keys) => {
+    try {
+        localStorage.setItem(RATING_BASED_PICK_LS_KEY, JSON.stringify(keys));
+    } catch {
+        return;
+    }
+};
 
 export const loadRatingBasedStatsTeamIds = () => {
     try {

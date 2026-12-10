@@ -19,6 +19,7 @@ export const TEAM_STATS_LS_KEY = "specialMode_teamStats_v1";
 export const LEADERBOARD_SORT_LS_KEY = "specialMode_leaderboardSort_v1";
 export const LEADERBOARD_DIVIDERS_LS_KEY = "specialMode_leaderboardDividers_v1";
 export const RATING_BASED_STATS_LS_KEY = "specialMode_ratingBasedStats_v1";
+export const RATING_BASED_PICK_LS_KEY = "specialMode_ratingBasedPick_v1";
 export const TOURNAMENT_PICKER_LS_KEY = "specialMode_tournamentPicker_v1";
 export const EXHIBITION_PLAN_LS_KEY = "specialMode_exhibitionPlan_v1";
 export const TOURNAMENT_BANS_LS_KEY = "specialMode_tournamentBans_v1";

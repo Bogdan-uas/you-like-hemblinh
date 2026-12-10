@@ -365,6 +365,12 @@ export function LeaderboardAdminModals({ full, tournamentNumberAdmin, statsAdmin
         isManageStatsPickerOpen,
         canUseRatingBasedStats,
         handleManageStatsRatingBased,
+        ratingBasedPick,
+        ratingBasedPickCount,
+        isPickingRatingStats,
+        setIsPickingRatingStats,
+        toggleRatingBasedPick,
+        setAllRatingBasedPick,
         canConfirmManageStats,
         handleManageStatsFormConfirm,
         manageStatsAverage,
@@ -760,6 +766,8 @@ export function LeaderboardAdminModals({ full, tournamentNumberAdmin, statsAdmin
                                             onInputChange={handleManageStatsInputChange}
                                             onInputCommit={handleManageStatsInputBlur}
                                             onSlide={handleManageStatsSlide}
+                                            picked={isPickingRatingStats ? ratingBasedPick.includes(def.key) : undefined}
+                                            onTogglePick={toggleRatingBasedPick}
                                         />
 
                                         {def.key === "unbeatenNerve" && (
@@ -845,15 +853,40 @@ export function LeaderboardAdminModals({ full, tournamentNumberAdmin, statsAdmin
                             {manageStatsTeam ? `Team ${manageStatsTeam.name}` : ""}
                         </div>
 
-                        {canUseRatingBasedStats && (
-                            <button
-                                type="button"
-                                onClick={handleManageStatsRatingBased}
-                                title="Set this team's stats to match its rating and leaderboard placement"
-                                style={SMALL_ACTION_STYLE}
-                            >
-                                Based on rating
-                            </button>
+                        {manageStatsTeam && (
+                            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                                {canUseRatingBasedStats && (
+                                    <button
+                                        type="button"
+                                        onClick={handleManageStatsRatingBased}
+                                        title={ratingBasedPickCount === STAT_DEFINITIONS.length
+                                            ? "Set this team's stats to match its rating and leaderboard placement"
+                                            : "Set only the picked stats of this team to match its rating and leaderboard placement"}
+                                        style={SMALL_ACTION_STYLE}
+                                    >
+                                        {ratingBasedPickCount === STAT_DEFINITIONS.length
+                                            ? "Based on rating"
+                                            : `Based on rating (${ratingBasedPickCount}/${STAT_DEFINITIONS.length})`}
+                                    </button>
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={() => setIsPickingRatingStats((open) => !open)}
+                                    title={`Choose which stats the "Based on rating" button sets`}
+                                    style={{ ...SMALL_ACTION_STYLE, color: "#747bff", background: "transparent", boxShadow: "inset 0 0 0 1px #747bff" }}
+                                >
+                                    {isPickingRatingStats ? "Done" : "Pick stats"}
+                                </button>
+                                {isPickingRatingStats && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setAllRatingBasedPick(ratingBasedPickCount < STAT_DEFINITIONS.length)}
+                                        style={{ ...SMALL_ACTION_STYLE, color: "#747bff", background: "transparent", boxShadow: "inset 0 0 0 1px #747bff" }}
+                                    >
+                                        {ratingBasedPickCount < STAT_DEFINITIONS.length ? "All" : "None"}
+                                    </button>
+                                )}
+                            </div>
                         )}
                     </div>
 

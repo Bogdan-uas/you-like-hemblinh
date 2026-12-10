@@ -2,7 +2,7 @@ import { useState } from "react";
 import toast from "../logic/renderSafeToast.js";
 import { buildDefaultTeamPlacings, saveTeamPlacings } from "../logic/placings.jsx";
 import { checkResetCode, isResetCodeConfigured } from "../logic/codeHash.js";
-import { loadRatingBasedStatsTeamIds, buildDefaultTeamRatings, saveTeamRatings, saveTournamentNumber, classifyTeamsForStages, clearRatingsSnapshot, getTeamStatAverage, estimateStatsFromStrength, getRatingBasedStrength, getStatsDistance, RATING_BASED_FAR_OFF_DISTANCE, saveRatingBasedStatsTeamIds } from "../logic/teamData.js";
+import { loadRatingBasedStatsTeamIds, buildDefaultTeamRatings, saveTeamRatings, saveTournamentNumber, classifyTeamsForStages, clearRatingsSnapshot, getTeamStatAverage, estimateStatsFromStrength, getRatingBasedStrength, getStatsDistance, RATING_BASED_FAR_OFF_DISTANCE, saveRatingBasedStatsTeamIds, loadRatingBasedPick, saveRatingBasedPick } from "../logic/teamData.js";
 import { buildDefaultTeamStats, saveTeamStats, clearStatsSnapshot, DEFAULT_TEAM_STAT_VALUES, clampStat, MANAGE_STAT_DEFINITIONS, parseStatInput, STAT_DEFINITIONS, statToInputString, sanitizeStatInput } from "../logic/teamStats.js";
 import { saveTournamentNumbers } from "../logic/tournamentTypes.jsx";
 import { resetOfficialHosts } from "../logic/officialHosts.js";
@@ -44,6 +44,8 @@ export function useStatsAdmin({
     const [manageStatsDrafts, setManageStatsDrafts] = useState({});
     const [manageStatsRatingBasedIds, setManageStatsRatingBasedIds] = useState({});
     const [ratingBasedStatsTeamIds, setRatingBasedStatsTeamIds] = useState(loadRatingBasedStatsTeamIds);
+    const [ratingBasedPick, setRatingBasedPick] = useState(loadRatingBasedPick);
+    const [isPickingRatingStats, setIsPickingRatingStats] = useState(false);
 
     const isStatsAdminModalOpen =
         isScoreBoardResetModeModalOpen ||
@@ -127,6 +129,7 @@ export function useStatsAdmin({
         setManageStatsEditingKey(null);
         setManageStatsDrafts({});
         setManageStatsRatingBasedIds({});
+        setIsPickingRatingStats(false);
     };
 
     const handleScoreboardResetModeConfirm = () => {
@@ -219,16 +222,28 @@ export function useStatsAdmin({
     const isManageStatsRatingBased = !!manageStatsTeam &&
         !!(manageStatsRatingBasedIds[manageStatsTeam.id] || ratingBasedStatsTeamIds[manageStatsTeam.id]);
 
-    const canUseRatingBasedStats = !!manageStatsTeam &&
+    const ratingBasedKeys = STAT_DEFINITIONS.map((def) => def.key).filter((key) => ratingBasedPick.includes(key));
+
+    const canUseRatingBasedStats = !!manageStatsTeam && ratingBasedKeys.length > 0 &&
         (!isManageStatsRatingBased ||
-            getStatsDistance(manageStatsPreview, manageStatsEstimate) >= RATING_BASED_FAR_OFF_DISTANCE);
+            getStatsDistance(manageStatsPreview, manageStatsEstimate, ratingBasedKeys) >= RATING_BASED_FAR_OFF_DISTANCE);
+
+    const updateRatingBasedPick = (next) => {
+        setRatingBasedPick(next);
+        saveRatingBasedPick(next);
+    };
+
+    const toggleRatingBasedPick = (key) =>
+        updateRatingBasedPick(ratingBasedPick.includes(key) ? ratingBasedPick.filter((item) => item !== key) : [...ratingBasedPick, key]);
+
+    const setAllRatingBasedPick = (all) => updateRatingBasedPick(all ? STAT_DEFINITIONS.map((def) => def.key) : []);
 
     const handleManageStatsRatingBased = () => {
-        if (!manageStatsTeam || !manageStatsEstimate) return;
+        if (!manageStatsTeam || !manageStatsEstimate || !ratingBasedKeys.length) return;
         setManageStatsValues((prev) => ({
             ...prev,
             ...Object.fromEntries(
-                STAT_DEFINITIONS.map((def) => [def.key, statToInputString(manageStatsEstimate[def.key])])
+                ratingBasedKeys.map((key) => [key, statToInputString(manageStatsEstimate[key])])
             ),
         }));
         setManageStatsRatingBasedIds((prev) => ({ ...prev, [manageStatsTeam.id]: true }));
@@ -355,6 +370,12 @@ export function useStatsAdmin({
         isManageStatsPickerOpen,
         canUseRatingBasedStats,
         handleManageStatsRatingBased,
+        ratingBasedPick,
+        ratingBasedPickCount: ratingBasedKeys.length,
+        isPickingRatingStats,
+        setIsPickingRatingStats,
+        toggleRatingBasedPick,
+        setAllRatingBasedPick,
         canConfirmManageStats,
         handleManageStatsFormConfirm,
         manageStatsAverage,
