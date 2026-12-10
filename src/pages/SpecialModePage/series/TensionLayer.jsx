@@ -60,10 +60,10 @@ function Relief({ relief, onDone }) {
     );
 }
 
-export function TensionLayer({ seriesState: s, importance, setsToWin, disabled = false }) {
+export function TensionLayer({ seriesState: s, importance, setsToWin, tier = "official", disabled = false }) {
     const resolved = !!getLiveSetResult(s) || !!s.banner;
     const decider = isDeciderSet(s, setsToWin);
-    const power = disabled || resolved || !importance ? 0 : tensionPowerOf(closenessOf(s, decider), importance, decider);
+    const power = disabled || resolved || !importance ? 0 : tensionPowerOf(closenessOf(s, decider), importance, decider, tier);
     const active = power > 0;
     const winSide = resolved ? (s.banner ? winnerSideOf(s) : getSetResultWinner(getLiveSetResult(s))) : null;
     const layers = tensionLayersOf(power);

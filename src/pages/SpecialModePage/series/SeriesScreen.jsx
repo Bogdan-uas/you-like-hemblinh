@@ -142,6 +142,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
         hudEventNumber,
         host = null,
         hostTitle = null,
+        tensionTier = "official",
     } = labels;
     const isBroadcastHud = seriesHud === "pem" || seriesHud === "gpl" || seriesHud === "pbs" || seriesHud === "pgx" || seriesHud === "cst" || seriesHud === "ess" || seriesHud === "gcc" || seriesHud === "swc" || seriesHud === "ewc" || seriesHud === "faceoff" || seriesHud === "lotus" || seriesHud === "nightfall" || seriesHud === "northlight" || !!kitHudOf(seriesHud);
     const kitHud = kitHudOf(seriesHud);
@@ -685,7 +686,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
     return (
         <>
             {phantom ? <PhantomBackdrop replay={!!phantom.replay} /> : null}
-            <TensionLayer seriesState={seriesState} importance={importanceOf(labelParts?.big, seriesState.phase === "skyline" ? labelParts?.stage : null)} setsToWin={setsToWin} disabled={quick} />
+            <TensionLayer seriesState={seriesState} importance={importanceOf(labelParts?.big, seriesState.phase === "skyline" ? labelParts?.stage : null)} setsToWin={setsToWin} tier={tensionTier} disabled={quick} />
             {host ? <HostBadge host={host} title={hostTitle} className={css.host_corner} /> : null}
             <AnimatePresence>
                 {secret?.unlocked && secret.panelOpen ? (

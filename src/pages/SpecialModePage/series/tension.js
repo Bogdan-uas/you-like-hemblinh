@@ -1,4 +1,5 @@
 import { EXTENDED_ROUNDS_TOTAL } from "../logic/series.js";
+import { CLUTCH_ISLAND_TYPE_ID, COMPASS_TYPE_ID, ESS_TYPE_ID, EWC_TYPE_ID, FACEOFF_ELO_TYPE_ID, FIVEFOLD_MASTERS_TYPE_ID, FORTUNE_TYPE_ID, GPL_TYPE_ID, LOTUS_TYPE_ID, NIGHTFALL_MASTERS_TYPE_ID, NORTHLIGHT_TYPE_ID, PBS_TYPE_ID, PEM_BIG_TYPE_ID, PEM_SMALL_TYPE_ID, PGX_GM_TYPE_ID, PREMIER_FINAL_TYPE_ID, PREMIER_WORLD_TYPE_ID, STORMDRAFT_CLASH_TYPE_ID, SWC_TYPE_ID } from "../logic/tournamentTypes.jsx";
 
 const SUDDEN_DEATH_AFTER = 5;
 
@@ -39,8 +40,21 @@ export const closenessOf = (s, decider) => {
     return 0;
 };
 
-export const tensionPowerOf = (closeness, importance, decider) =>
-    closeness <= 0 || importance <= 0 ? 0 : Math.min(1, closeness * (0.6 + 0.4 * importance) + (decider ? 0.1 : 0));
+const HIGH_TIER1 = [PEM_BIG_TYPE_ID, PEM_SMALL_TYPE_ID, FIVEFOLD_MASTERS_TYPE_ID, NIGHTFALL_MASTERS_TYPE_ID, PGX_GM_TYPE_ID, STORMDRAFT_CLASH_TYPE_ID, NORTHLIGHT_TYPE_ID, LOTUS_TYPE_ID, GPL_TYPE_ID, EWC_TYPE_ID, PREMIER_WORLD_TYPE_ID];
+const LOW_TIER1 = [PBS_TYPE_ID, ESS_TYPE_ID, SWC_TYPE_ID, FACEOFF_ELO_TYPE_ID, COMPASS_TYPE_ID, FORTUNE_TYPE_ID, CLUTCH_ISLAND_TYPE_ID, PREMIER_FINAL_TYPE_ID];
+
+export const TENSION_TIER_SCALE = { official: 1, high: 0.85, low: 0.72, tier15: 0.6, tier2: 0.48, qualifier: 0.38 };
+
+export const tensionTierOf = (typeId, side = null) => {
+    if (side) return side;
+    if (typeId === "Official") return "official";
+    if (HIGH_TIER1.includes(typeId)) return "high";
+    if (LOW_TIER1.includes(typeId)) return "low";
+    return "low";
+};
+
+export const tensionPowerOf = (closeness, importance, decider, tier = "official") =>
+    closeness <= 0 || importance <= 0 ? 0 : Math.min(1, closeness * (0.6 + 0.4 * importance) + (decider ? 0.1 : 0)) * (TENSION_TIER_SCALE[tier] ?? 1);
 
 export const reliefPowerOf = (peak, matchOver) => Math.min(1, peak + (matchOver ? 0.12 : 0));
 

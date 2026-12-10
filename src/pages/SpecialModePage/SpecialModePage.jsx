@@ -390,6 +390,7 @@ const OPS_STARTS = {
     [LOTUS_TYPE_ID]: { event: "lotusCh", from: LOTUS_CH_FROM, field: LOTUS_CH_FIELD, build: buildLotusChallenger, needed: getRandomLotusChallengerNeededPickemPoints, editionType: LOTUS_TYPE_ID, keep: (sorted) => ({ main: sorted.slice(0, LOTUS_DIRECT) }) },
 };
 import { isOpsEvent, opsEventOf, opsPointLabelOf } from "./logic/eventKinds.js";
+import { tensionTierOf } from "./series/tension.js";
 import { splitParallelField, parallelBreakReached, parallelBreakPassed, parallelTypeOf } from "./logic/parallel.js";
 import { getPemSeriesConfig, isPemSeriesType, pemHudOf, PEM_BIG_PLAYOFFS_BEST_OF, PEM_PLAYOFFS_BEST_OF } from "./logic/pemConfig.js";
 import {
@@ -2256,6 +2257,18 @@ function SpecialModeContent() {
     );
     const [hostReveal, setHostReveal] = useState(null);
     const hostTitle = hostedEvent ? `${tournamentLabelOf(hostedEvent.typeId, hostedEvent.number)}${hostedEvent.city ? ` ${hostedEvent.city}` : ""} ${formatTournamentNumber(hostedEvent.typeId, hostedEvent.number)}` : null;
+    const tensionTier = tensionTierOf(
+        isOpsEventPhase ? opsEventOf(premierSeries?.event)?.typeId : isPmsFinalPhase ? PREMIER_FINAL_TYPE_ID : isPmWorldPhase ? PREMIER_WORLD_TYPE_ID : currentTournamentType,
+        seriesState.phase === "phantom"
+            ? "official"
+            : isQualifierPhase || isPgxCmPhase || isEssLqPhase || isSwcScPhase || isEwcOqPhase || isPmsGroupsPhase
+            ? "qualifier"
+            : isCstPhase || isEclPhase || isGccPhase || isSkylinesPhase
+            ? "tier2"
+            : isPgxImPhase || isEssChPhase || isPmsShowdownPhase || isLotusChPhase
+            ? "tier15"
+            : null,
+    );
 
     useEffect(() => {
         if (!showTournamentIntro || !hostedEvent || !currentHost || hostReveal) return;
@@ -12524,6 +12537,7 @@ function SpecialModeContent() {
                     officialHost: officialHudHost,
                     host: seriesState.phase === "phantom" ? null : currentHost,
                     hostTitle: seriesState.phase === "phantom" ? null : hostTitle,
+                    tensionTier,
                     hudEventName: officialHudHost ? officialNameOf(tournamentNumber) : isPremierHudSeries ? tournamentLabelOf(premierEventType, premierEdition) : seriesHud === "ess" ? (seriesState.phase === "essLq" ? "Elite Star Series Ladder Qualifier" : seriesState.phase === "essCh" ? "Elite Star Series Challenger" : seriesState.phase === "essFin" ? "Elite Star Series" : "Elite Competition League") : seriesHud === "gcc" ? "Global Challenger Cup" : seriesHud === "cst" ? "Champions Series Tour" : seriesHud === "pgx" ? `${pgxHudName} ${pgxCity}`.trim() : seriesHud === "gpl" ? "Global Pro League" : seriesHud === "pbs" ? "Premier Bounty Series" : seriesHud === "swc" ? (seriesState.phase === "swcSc" ? "Stormdraft World Championship Storm Chase" : "Stormdraft World Championship") : seriesHud === "ewc" ? (seriesState.phase === "ewcOq" ? "Esports World Cup Open Qualifier" : "Esports World Cup") : tournamentLabelOf(pemType, pemEdition),
                     hudEventNumber: officialHudHost ? (
                         <span style={getTournamentNumberStyle(getTournamentTheme(tournamentNumber))}>#{tournamentNumber}</span>
