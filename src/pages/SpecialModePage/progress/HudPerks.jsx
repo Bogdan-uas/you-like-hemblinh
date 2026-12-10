@@ -178,7 +178,7 @@ export function HudInsurance({ variant, hud, seriesState, ghost = false }) {
         );
     });
 
-    return variant === "ess" || variant === "cst" ? <span className={`${css.hud_insured_stack} ${ghost ? css.hud_ghost : ""}`}>{chips}</span> : chips;
+    return variant === "ess" || variant === "cst" || variant === "faceoff" ? <span className={`${css.hud_insured_stack} ${ghost ? css.hud_ghost : ""}`}>{chips}</span> : chips;
 }
 
 const findCut = (progress, value) =>

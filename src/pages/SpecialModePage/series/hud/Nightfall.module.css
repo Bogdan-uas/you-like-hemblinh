@@ -1222,6 +1222,11 @@ button.set:disabled {
     line-height: 1.05;
 }
 
+.set_value:has(> svg) {
+    flex-direction: row;
+    gap: 4px;
+}
+
 .set_live {
     color: var(--n-violet);
 }
