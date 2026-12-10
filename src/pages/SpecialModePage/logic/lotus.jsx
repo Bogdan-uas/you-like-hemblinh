@@ -140,7 +140,7 @@ export const lotusChallengerOps = {
     ratingWeights: { r16: 0.66, qf: 0.72, sf: 0.84 },
     battleStakes: { r16: 0.16, qf: 0.22, sf: 0.36 },
     bigStageGains: { sf: { winner: 2 } },
-    upperStages: [],
+    upperStages: LOTUS_CH_STAGES,
     eliminationStages: LOTUS_CH_STAGES,
     pickemRounds: LOTUS_CH_PICKEM_ROUNDS,
     matchNumberOf: (ev, matchId) => {
@@ -388,7 +388,7 @@ export const lotusOps = {
     ratingWeights: { rr: 0.98, qf: 1.4, sf: 1.7, tp: 1.6, gf: 4.0 },
     battleStakes: { rr: 0.2, qf: 0.45, sf: 0.65, tp: 0.6, gf: 1 },
     bigStageGains: { sf: { winner: 4 }, tp: { winner: 4, loser: 3 }, gf: { winner: 6, loser: 5 } },
-    upperStages: ["rr"],
+    upperStages: ["rr", "qf", "sf", "gf"],
     eliminationStages: ["qf", "gf"],
     pickemRounds: LOTUS_PICKEM_ROUNDS,
     phaseToasts: { playoffs: { text: "The Group Stage is done. The Playoffs start now!", icon: "🪷", view: "PO" } },

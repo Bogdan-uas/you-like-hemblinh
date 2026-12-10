@@ -153,7 +153,7 @@ export const eloOps = {
     ratingWeights: { el: 1.3, qf: 1.6, sf: 2.1, tp: 2.0, gf: 3.8 },
     battleStakes: { el: 0.3, qf: 0.5, sf: 0.75, tp: 0.75, gf: 1 },
     bigStageGains: { sf: { winner: 3 }, tp: { winner: 4, loser: 3 }, gf: { winner: 6, loser: 5 } },
-    upperStages: ["el"],
+    upperStages: ["el", "qf", "sf", "gf"],
     eliminationStages: ["qf", "gf"],
     pickemRounds: [
         { stage: "el", label: "Elo Matches", total: (ELO_FIELD / 2) * ELO_ROUNDS },

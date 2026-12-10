@@ -181,7 +181,7 @@ export const compassOps = {
     ratingWeights: { kh: 1.3, sf: 2.1, tp: 2.0, gf: 3.8 },
     battleStakes: { kh: 0.35, sf: 0.75, tp: 0.75, gf: 1 },
     bigStageGains: { sf: { winner: 3 }, tp: { winner: 4, loser: 3 }, gf: { winner: 6, loser: 5 } },
-    upperStages: ["kh"],
+    upperStages: ["kh", "sf", "gf"],
     eliminationStages: ["gf"],
     pickemRounds: PICKEM_BASE.map((round) => ({ ...round, key: `cmp_${round.stage}` })),
     pickemRoundsOf: (ev) => countPickemRounds(compassEvent.matches(ev), PICKEM_BASE, "cmp"),

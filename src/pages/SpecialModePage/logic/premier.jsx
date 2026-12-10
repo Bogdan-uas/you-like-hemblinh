@@ -453,7 +453,7 @@ export const PREMIER_OPS = {
         ratingWeights: PMS_SHOWDOWN_RATING_WEIGHTS,
         battleStakes: PMS_SHOWDOWN_BATTLE_STAKES,
         bigStageGains: PMS_SHOWDOWN_BIG_STAGE_GAINS,
-        upperStages: [],
+        upperStages: PMS_SHOWDOWN_STAGES,
         eliminationStages: PMS_SHOWDOWN_STAGES,
         pickemRounds: PMS_SHOWDOWN_PICKEM_ROUNDS,
     },

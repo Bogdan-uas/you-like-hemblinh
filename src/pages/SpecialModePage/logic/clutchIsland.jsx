@@ -146,7 +146,7 @@ export const islandOps = {
     ratingWeights: { d1: 0.84, d2: 0.94, d3: 1.06, sf: 1.95, tp: 1.85, gf: 3.6 },
     battleStakes: { d1: 0.2, d2: 0.3, d3: 0.45, sf: 0.75, tp: 0.75, gf: 1 },
     bigStageGains: { sf: { winner: 3 }, tp: { winner: 4, loser: 3 }, gf: { winner: 6, loser: 5 } },
-    upperStages: ["d1", "d2", "d3"],
+    upperStages: ["d1", "d2", "d3", "sf", "gf"],
     eliminationStages: ["gf"],
     pickemRounds: [
         { stage: "d1", label: "Day 1", total: 18 },

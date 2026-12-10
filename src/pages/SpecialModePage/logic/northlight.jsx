@@ -40,7 +40,7 @@ export const isSingleNorthlightStage = (stage) => stage === "tp" || stage === "g
 export const NORTHLIGHT_RATING_WEIGHTS = { l3: 1.04, l2: 1.1, l1: 1.24, sf: 1.7, tp: 1.6, gf: 4.0 };
 export const NORTHLIGHT_BATTLE_STAKES = { l3: 0.2, l2: 0.3, l1: 0.45, sf: 0.65, tp: 0.6, gf: 1 };
 export const NORTHLIGHT_BIG_STAGE_GAINS = { sf: { winner: 4 }, tp: { winner: 4, loser: 3 }, gf: { winner: 6, loser: 5 } };
-export const NORTHLIGHT_UPPER_STAGES = ["l3", "l2"];
+export const NORTHLIGHT_UPPER_STAGES = ["l3", "l2", "sf", "gf"];
 export const NORTHLIGHT_ELIMINATION_STAGES = ["l1", "sf", "gf"];
 
 const idOf = (team) => String(team?.id ?? "");

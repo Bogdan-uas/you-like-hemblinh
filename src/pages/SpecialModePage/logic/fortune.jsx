@@ -98,7 +98,7 @@ export const fortuneOps = {
     ratingWeights: { r18: 1.16, r10: 1.3, r6: 1.5, sf: 1.95, tp: 1.85, gf: 3.6 },
     battleStakes: { r18: 0.3, r10: 0.4, r6: 0.55, sf: 0.75, tp: 0.75, gf: 1 },
     bigStageGains: { r6: { winner: 2 }, sf: { winner: 3 }, tp: { winner: 4, loser: 3 }, gf: { winner: 6, loser: 5 } },
-    upperStages: [],
+    upperStages: ["r18", "r10", "r6", "sf", "gf"],
     eliminationStages: ["r18", "r10", "r6", "gf"],
     pickemRounds: [
         { stage: "r18", label: "Round of 18", total: 9 },
