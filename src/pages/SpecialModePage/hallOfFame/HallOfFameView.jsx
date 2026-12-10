@@ -22,7 +22,7 @@ import { officialHostOf, officialNameOf } from "../logic/officialHosts.js";
 import { CST_GROUPS } from "../logic/cst.js";
 import { hallRecordTime } from "../logic/hallOfFameDb.js";
 import { PEM_QUALIFIED_HIGHLIGHT, getPemSeriesConfig, isPemTwinType } from "../logic/pemConfig.js";
-import { FM_GROUP, NIGHTFALL_GROUPS, FIVEFOLD_MASTERS_TYPE_ID } from "../logic/masters.jsx";
+import { FM_GROUP, NIGHTFALL_GROUPS, FIVEFOLD_MASTERS_TYPE_ID, NIGHTFALL_MASTERS_TYPE_ID } from "../logic/masters.jsx";
 import { isOpsEvent, opsEventOf } from "../logic/eventKinds.js";
 import { isPemPlayoffsKind, PEM_MAIN_GROUPS } from "../logic/pemSeries.jsx";
 import { PEM_BIG_STAGE2_AUTO_COUNT } from "../logic/pemStage1.jsx";
@@ -55,6 +55,8 @@ import { matchDomKey } from "../logic/matchDomKey.js";
 const SEASON_PREVIEW_EVENT = {
     "PEM Small Tournament": "main",
     "PEM Big Tournament": "main",
+    [FIVEFOLD_MASTERS_TYPE_ID]: "main",
+    [NIGHTFALL_MASTERS_TYPE_ID]: "main",
     "Global Pro League": "gpl",
     "Premier Bounty Series": "pbs",
     "PGX Grandmasters": "pgxGm",
