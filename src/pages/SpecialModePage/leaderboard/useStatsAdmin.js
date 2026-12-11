@@ -46,6 +46,9 @@ export function useStatsAdmin({
     const [ratingBasedStatsTeamIds, setRatingBasedStatsTeamIds] = useState(loadRatingBasedStatsTeamIds);
     const [ratingBasedPick, setRatingBasedPick] = useState(loadRatingBasedPick);
     const [isPickingRatingStats, setIsPickingRatingStats] = useState(false);
+    const [isScalingStats, setIsScalingStats] = useState(false);
+    const [scalePercent, setScalePercent] = useState("20");
+    const [scaleTeamIds, setScaleTeamIds] = useState([]);
 
     const isStatsAdminModalOpen =
         isScoreBoardResetModeModalOpen ||
@@ -130,6 +133,8 @@ export function useStatsAdmin({
         setManageStatsDrafts({});
         setManageStatsRatingBasedIds({});
         setIsPickingRatingStats(false);
+        setIsScalingStats(false);
+        setScaleTeamIds([]);
     };
 
     const handleScoreboardResetModeConfirm = () => {
@@ -312,6 +317,71 @@ export function useStatsAdmin({
         });
     };
 
+    const scalePercentValue = /^[+-]?\d+(\.\d+)?$/.test(scalePercent.trim()) ? Number(scalePercent.trim()) : null;
+
+    const scaleFactor = scalePercentValue !== null && scalePercentValue >= -100 && scalePercentValue <= 1000 && scalePercentValue !== 0
+        ? 1 + scalePercentValue / 100
+        : null;
+
+    const canApplyScale = scaleFactor !== null && scaleTeamIds.length > 0;
+
+    const handleScalePercentChange = (raw) => {
+        const cleaned = String(raw ?? "").replace(",", ".").replace(/[^0-9.+-]/g, "");
+        if (!/^[+-]?\d{0,4}(\.\d{0,2})?$/.test(cleaned)) return;
+        setScalePercent(cleaned);
+    };
+
+    const toggleScaling = () => {
+        if (isScalingStats) {
+            setIsScalingStats(false);
+            return;
+        }
+        setScaleTeamIds(manageStatsTeamId ? [manageStatsTeamId] : []);
+        setIsManageStatsPickerOpen(false);
+        setIsPickingRatingStats(false);
+        setManageStatsEditingKey(null);
+        setIsScalingStats(true);
+    };
+
+    const toggleScaleTeam = (teamId) =>
+        setScaleTeamIds((prev) => (prev.includes(teamId) ? prev.filter((id) => id !== teamId) : [...prev, teamId]));
+
+    const setAllScaleTeams = (all) => setScaleTeamIds(all ? allTeams.map((team) => team.id) : []);
+
+    const handleApplyScale = () => {
+        if (!canApplyScale) return;
+        const drafts = { ...manageStatsDrafts };
+        if (manageStatsTeamId) drafts[manageStatsTeamId] = manageStatsValues;
+        let capped = 0;
+
+        scaleTeamIds.forEach((teamId) => {
+            const base = drafts[teamId] ?? buildManageStatsValues(teamId);
+            const saved = teamStatsRef.current?.[teamId] ?? DEFAULT_TEAM_STAT_VALUES;
+            const next = { ...base };
+            STAT_DEFINITIONS.forEach((def) => {
+                const typed = parseStatInput(base[def.key]);
+                const from = typed ?? (Number(saved[def.key] ?? DEFAULT_TEAM_STAT_VALUES[def.key]) || 0);
+                const target = from * scaleFactor;
+                const value = roundManageStatValue(def, target, teamId);
+                if (target - value > 0.005) capped += 1;
+                next[def.key] = statToInputString(value);
+            });
+            drafts[teamId] = next;
+        });
+
+        setManageStatsDrafts(drafts);
+        if (manageStatsTeamId && drafts[manageStatsTeamId]) setManageStatsValues(drafts[manageStatsTeamId]);
+        setIsScalingStats(false);
+
+        const sign = scalePercentValue > 0 ? "+" : "";
+        const teamsText = scaleTeamIds.length === 1 ? "1 team" : `${scaleTeamIds.length} teams`;
+        toast.success(
+            capped > 0
+                ? `Scaled ${teamsText} by ${sign}${scalePercentValue}%. ${capped} ${capped === 1 ? "stat stopped" : "stats stopped"} at the limit. Press Confirm to save.`
+                : `Scaled ${teamsText} by ${sign}${scalePercentValue}%. Press Confirm to save.`
+        );
+    };
+
     const handleManageStatsFormConfirm = () => {
         if (!canConfirmManageStats) return;
         setIsManageStatsPickerOpen(false);
@@ -352,6 +422,16 @@ export function useStatsAdmin({
 
     return {
         manageStatLimitOf,
+        isScalingStats,
+        toggleScaling,
+        scalePercent,
+        scaleFactor,
+        handleScalePercentChange,
+        scaleTeamIds,
+        toggleScaleTeam,
+        setAllScaleTeams,
+        canApplyScale,
+        handleApplyScale,
         isScoreBoardResetModalOpen,
         isScoreBoardResetConfirmModalOpen,
         isStatsAdminModalOpen,

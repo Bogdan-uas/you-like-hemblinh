@@ -37,6 +37,46 @@ const EDITED_DOT_STYLE = {
     pointerEvents: "none",
 };
 
+function TeamCircle({ team, rating, selected, edited, onClick }) {
+    return (
+        <span style={{ position: "relative", display: "inline-flex" }}>
+            <button
+                type="button"
+                onClick={onClick}
+                className={css.team_circle_ro32}
+                style={{
+                    width: 37.2,
+                    height: 37.2,
+                    boxShadow: selected ? `0 0 12px ${team.unlitColor}` : "none",
+                    border: selected ? `2px solid ${team.unlitColor}` : "2px solid #999",
+                    background: team.color,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    position: "relative",
+                    overflow: "hidden",
+                    cursor: "pointer",
+                }}
+                title={edited ? `Team ${team.name} (stats edited)` : `Team ${team.name}`}
+            >
+                <span
+                    style={{
+                        color: "#ffffff",
+                        fontSize: "12px",
+                        textShadow: "0 0 4px #000",
+                    }}
+                    className={css.modal_team_rating}
+                >
+                    {`${rating ?? 0}p`}
+                </span>
+            </button>
+            {edited && <span aria-hidden="true" style={EDITED_DOT_STYLE} />}
+        </span>
+    );
+}
+
+const OUTLINE_ACTION_STYLE = { ...SMALL_ACTION_STYLE, color: "#747bff", background: "transparent", boxShadow: "inset 0 0 0 1px #747bff" };
+
 function ChangesConfirmModal({ question, kindHeading, edits, format, onCancel, onConfirm }) {
     return (
         <motion.div
@@ -392,6 +432,16 @@ export function LeaderboardAdminModals({ full, tournamentNumberAdmin, statsAdmin
         handleManageStatsInputBlur,
         handleManageStatsSlide,
         manageStatLimitOf,
+        isScalingStats,
+        toggleScaling,
+        scalePercent,
+        scaleFactor,
+        handleScalePercentChange,
+        scaleTeamIds,
+        toggleScaleTeam,
+        setAllScaleTeams,
+        canApplyScale,
+        handleApplyScale,
     } = statsAdmin;
     const {
         isAddPlacingsCodeModalOpen,
@@ -655,6 +705,82 @@ export function LeaderboardAdminModals({ full, tournamentNumberAdmin, statsAdmin
                         Manage team stats
                     </p>
 
+                    {isScalingStats ? (
+                        <div style={{ width: "100%" }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+                                <label className={css.reset_label} style={{ margin: 0, whiteSpace: "nowrap" }}>
+                                    Scale every stat by
+                                </label>
+                                <input
+                                    className={css.reset_input}
+                                    style={{ marginBottom: 0, width: 90 }}
+                                    type="text"
+                                    inputMode="decimal"
+                                    autoComplete="off"
+                                    placeholder="20"
+                                    value={scalePercent}
+                                    onChange={(e) => handleScalePercentChange(e.target.value)}
+                                />
+                                <span style={{ fontWeight: 700, color: "#2e2f42" }}>%</span>
+                                <span style={{ fontSize: "13px", fontWeight: 600, color: "#2e2f42", opacity: 0.75, whiteSpace: "nowrap" }}>
+                                    {scaleFactor !== null ? `= every stat ×${scaleFactor.toFixed(2).replace(/\.?0+$/, "")}` : "from -100 to 1000"}
+                                </span>
+                            </div>
+
+                            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+                                <label className={css.reset_label} style={{ margin: 0 }}>
+                                    {`Teams (${scaleTeamIds.length} chosen)`}
+                                </label>
+                                <button type="button" onClick={() => setAllScaleTeams(true)} style={OUTLINE_ACTION_STYLE}>
+                                    All
+                                </button>
+                                <button type="button" onClick={() => setAllScaleTeams(false)} style={OUTLINE_ACTION_STYLE}>
+                                    None
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={!canApplyScale}
+                                    onClick={handleApplyScale}
+                                    style={{ ...SMALL_ACTION_STYLE, marginLeft: "auto", padding: "4px 14px", fontSize: "12px", opacity: canApplyScale ? 1 : 0.45, cursor: canApplyScale ? "pointer" : "default" }}
+                                >
+                                    Apply
+                                </button>
+                            </div>
+
+                            <div
+                                style={{
+                                    overflowY: "auto",
+                                    overflowX: "hidden",
+                                    height: "108px",
+                                    width: "100%",
+                                    border: "1px solid #999",
+                                    borderRadius: 8,
+                                    padding: 12,
+                                    marginBottom: 8,
+                                }}
+                            >
+                                <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", userSelect: "none" }}>
+                                    {[...allTeams]
+                                        .sort((a, b) => (rankById?.[a.id] ?? 64) - (rankById?.[b.id] ?? 64))
+                                        .map((team) => (
+                                            <TeamCircle
+                                                key={team.id}
+                                                team={team}
+                                                rating={teamRatings?.[team.id]}
+                                                selected={scaleTeamIds.includes(team.id)}
+                                                edited={manageStatsEditedTeamIds.has(team.id)}
+                                                onClick={() => toggleScaleTeam(team.id)}
+                                            />
+                                        ))}
+                                </div>
+                            </div>
+
+                            <p style={{ margin: 0, fontSize: "12px", lineHeight: "16px", color: "#2e2f42", opacity: 0.75 }}>
+                                Stats stop at each team's limit. Unbeaten Streak stays. Nothing is saved until you press Confirm.
+                            </p>
+                        </div>
+                    ) : (
+                    <>
                     <div style={{ marginBottom: 12, width: "100%" }}>
                         <label className={css.reset_label}>Team</label>
 
@@ -692,42 +818,14 @@ export function LeaderboardAdminModals({ full, tournamentNumberAdmin, statsAdmin
                                             const isSelected = manageStatsTeamId === team.id;
                                             const isEdited = manageStatsEditedTeamIds.has(team.id);
                                             return (
-                                                <span
+                                                <TeamCircle
                                                     key={team.id}
-                                                    style={{ position: "relative", display: "inline-flex" }}
-                                                >
-                                                <button
-                                                    type="button"
+                                                    team={team}
+                                                    rating={teamRatings?.[team.id]}
+                                                    selected={isSelected}
+                                                    edited={isEdited}
                                                     onClick={() => handleManageStatsPickTeam(team.id)}
-                                                    className={css.team_circle_ro32}
-                                                    style={{
-                                                        width: 37.2,
-                                                        height: 37.2,
-                                                        boxShadow: isSelected ? `0 0 12px ${team.unlitColor}` : "none",
-                                                        border: isSelected ? `2px solid ${team.unlitColor}` : "2px solid #999",
-                                                        background: team.color,
-                                                        display: "flex",
-                                                        alignItems: "center",
-                                                        justifyContent: "center",
-                                                        position: "relative",
-                                                        overflow: "hidden",
-                                                        cursor: "pointer",
-                                                    }}
-                                                    title={isEdited ? `Team ${team.name} (stats edited)` : `Team ${team.name}`}
-                                                >
-                                                    <span
-                                                        style={{
-                                                            color: "#ffffff",
-                                                            fontSize: "12px",
-                                                            textShadow: "0 0 4px #000",
-                                                        }}
-                                                        className={css.modal_team_rating}
-                                                    >
-                                                        {`${teamRatings?.[team.id] ?? 0}p`}
-                                                    </span>
-                                                </button>
-                                                {isEdited && <span aria-hidden="true" style={EDITED_DOT_STYLE} />}
-                                                </span>
+                                                />
                                             );
                                         })}
                                 </div>
@@ -812,6 +910,8 @@ export function LeaderboardAdminModals({ full, tournamentNumberAdmin, statsAdmin
                             })}
                         </div>
                     </div>
+                    </>
+                    )}
                 </div>
 
                 <div
@@ -850,11 +950,20 @@ export function LeaderboardAdminModals({ full, tournamentNumberAdmin, statsAdmin
                                 color: manageStatsTeam?.color ?? "#2e2f42",
                             }}
                         >
-                            {manageStatsTeam ? `Team ${manageStatsTeam.name}` : ""}
+                            {isScalingStats ? "Scale stats" : manageStatsTeam ? `Team ${manageStatsTeam.name}` : ""}
                         </div>
 
-                        {manageStatsTeam && (
-                            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                            <button
+                                type="button"
+                                onClick={toggleScaling}
+                                title="Multiply every stat of the chosen teams by a percentage"
+                                style={isScalingStats ? OUTLINE_ACTION_STYLE : SMALL_ACTION_STYLE}
+                            >
+                                {isScalingStats ? "Back" : "Scale by %"}
+                            </button>
+                        {manageStatsTeam && !isScalingStats && (
+                            <>
                                 {canUseRatingBasedStats && (
                                     <button
                                         type="button"
@@ -886,8 +995,9 @@ export function LeaderboardAdminModals({ full, tournamentNumberAdmin, statsAdmin
                                         {ratingBasedPickCount < STAT_DEFINITIONS.length ? "All" : "None"}
                                     </button>
                                 )}
-                            </div>
+                            </>
                         )}
+                        </div>
                     </div>
 
                     <div className={css.restart_buttons} style={{ margin: 0 }}>
@@ -913,7 +1023,7 @@ export function LeaderboardAdminModals({ full, tournamentNumberAdmin, statsAdmin
                             opacity: 0.8,
                         }}
                     >
-                        {manageStatsTeam ? `Average: ${manageStatsAverage}` : ""}
+                        {manageStatsTeam && !isScalingStats ? `Average: ${manageStatsAverage}` : ""}
                     </div>
                 </div>
             </div>
