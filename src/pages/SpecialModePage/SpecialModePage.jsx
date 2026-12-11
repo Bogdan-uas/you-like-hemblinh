@@ -316,7 +316,7 @@ import {
     SIMULATE_IMPORTANT_MINI_MS,
     SIMULATE_INSTANT_BATCH,
 } from "./logic/gameConstants.js";
-import { readHallOfFame, saveHallTournament as writeHallTournament, sortHallOfFame, hallRecordTime } from "./logic/hallOfFameDb.js";
+import { readHallOfFame, saveHallTournament as writeHallTournament, deleteHallTournament, sortHallOfFame, hallRecordTime } from "./logic/hallOfFameDb.js";
 import { compactPlacings, placingsAtTime } from "./logic/placingsHistory.js";
 import { ProgressLayer } from "./progress/ProgressLayer.jsx";
 import { applyPickPerks, pickBonusesOf, pickPerkBreakdown, tallyPickPerks } from "./progress/pickPerks.js";
@@ -506,7 +506,7 @@ import {
     buildStoredUpsetMeta,
     bumpStat,
 } from "./logic/statEffects.js";
-import { DEFAULT_STATS_PANELS_STATE, ROUND_LOG_LS_KEY, STORAGE_KEY } from "./logic/storageKeys.js";
+import { DEFAULT_STATS_PANELS_STATE, ROUND_LOG_LS_KEY, STORAGE_KEY, TEAM_PLACINGS_LS_KEY } from "./logic/storageKeys.js";
 import { parseSave, stringifySave } from "./logic/savePacking.js";
 import { buildTrophyCases } from "./logic/trophyCase.js";
 import { OFFICIAL_TYPE_ID, hostOfLink, hostOfRecord, isHostRevealed, markHostRevealed, presetHostCity } from "./logic/hostCities.js";
@@ -542,6 +542,9 @@ import {
     saveTeamRatings,
     clearRatingsSnapshot,
     saveRatingsSnapshot,
+    saveRestartExtras,
+    loadRestartExtras,
+    clearRestartExtras,
     toggleStatsPanelEntry,
     loadLastTournamentChanges,
     saveLastTournamentChanges,
@@ -2436,10 +2439,34 @@ function SpecialModeContent() {
             seasonEndExhibition();
             updateExhibitionPlan(null);
         }
-        if (!tournamentResults) {
+        const extras = loadRestartExtras();
+        const midway = !!extras?.midway;
+        let droppedRecordIds = [];
+        if (!tournamentResults || midway) {
             seasonCancelLive();
+            if (extras) {
+                const kept = new Set(extras.hofIds || []);
+                droppedRecordIds = hallOfFame.filter((record) => !kept.has(record.id) && hallRecordTime(record) >= (extras.startedAt ?? 0)).map((record) => record.id);
+                if (droppedRecordIds.length) {
+                    droppedRecordIds.forEach((id) => deleteHallTournament(id).catch((error) => console.error("Couldn't remove a restarted tournament from Hall of Fame:", error)));
+                    setHallOfFame((prev) => prev.filter((record) => !droppedRecordIds.includes(record.id)));
+                }
+                if (extras.placings && JSON.stringify(extras.placings) !== JSON.stringify(teamPlacings)) {
+                    if (typeof extras.placingsRaw === "string") localStorage.setItem(TEAM_PLACINGS_LS_KEY, extras.placingsRaw);
+                    else saveTeamPlacings(extras.placings);
+                    setTeamPlacings(extras.placings);
+                }
+                if (extras.bans && JSON.stringify(extras.bans) !== JSON.stringify(tournamentBans)) {
+                    setTournamentBans(extras.bans);
+                    saveTournamentBans(extras.bans);
+                }
+                if (midway && "lastChanges" in extras) {
+                    setLastTournamentChanges(extras.lastChanges);
+                    saveLastTournamentChanges(extras.lastChanges);
+                }
+            }
             if (premierSeries) {
-                const twinSeries = premierSeries.parallel && opsTwinRef.current && opsTwinRef.current.event?.phase !== "done" ? [opsTwinRef.current.series] : [];
+                const twinSeries = premierSeries.parallel && opsTwinRef.current && (midway || opsTwinRef.current.event?.phase !== "done") ? [opsTwinRef.current.series] : [];
                 [premierSeries, ...twinSeries].forEach((series) => {
                     const types = series.event === "lotusCh" || series.event === "lotusMain" ? [LOTUS_TYPE_ID, LOTUS_CH_TYPE_ID] : [series.type];
                     types.forEach((typeId) => setTypeNumber(typeId, Math.max(0, getTypeNumber(typeId) - 1)));
@@ -2474,12 +2501,11 @@ function SpecialModeContent() {
                 setTypeNumber(PBS_TYPE_ID, Math.max(0, getTypeNumber(PBS_TYPE_ID) - 1));
             } else if (gplSeries?.event === "gpl") {
                 setTypeNumber(GPL_TYPE_ID, Math.max(0, getTypeNumber(GPL_TYPE_ID) - 1));
-            } else if (pemSeries?.event === "cst") {
-                setTypeNumber(CST_TYPE_ID, Math.max(0, getTypeNumber(CST_TYPE_ID) - 1));
-            } else if (pemSeries?.event === "ecl") {
-                setTypeNumber(ECL_TYPE_ID, Math.max(0, getTypeNumber(ECL_TYPE_ID) - 1));
-            } else if (pemSeries?.event === "main") {
-                // ignore
+            } else if (pemSeries?.event === "cst" || pemSeries?.event === "ecl" || pemSeries?.event === "main") {
+                const steps = midway ? [pemType, ...(pemSeries.cstNumber ? [CST_TYPE_ID] : []), ...(pemSeries.eclNumber ? [ECL_TYPE_ID] : [])] : [];
+                if (pemSeries.event === "cst" && !steps.includes(CST_TYPE_ID)) steps.push(CST_TYPE_ID);
+                if (pemSeries.event === "ecl" && !steps.includes(ECL_TYPE_ID)) steps.push(ECL_TYPE_ID);
+                steps.forEach((typeId) => setTypeNumber(typeId, Math.max(0, getTypeNumber(typeId) - 1)));
             } else if (pemSeries) {
                 setTypeNumber(pemType, Math.max(0, getTypeNumber(pemType) - 1));
             } else {
@@ -2514,7 +2540,8 @@ function SpecialModeContent() {
             statsSnapshotRef.current = null;
             clearStatsSnapshot();
         }
-        progressRestoreSnapshot();
+        progressRestoreSnapshot(droppedRecordIds);
+        clearRestartExtras();
 
         const seeds = classifyTeamsForStages(allTeams, teamRatingsRef.current);
         tournamentSeedsRef.current = seeds;
@@ -2671,13 +2698,20 @@ function SpecialModeContent() {
         setIsTerminateModalOpen(false);
     };
 
-    const closeTournamentSnapshots = () => {
+    const closeTournamentSnapshots = (midway = false) => {
+        const extras = loadRestartExtras();
         if (ratingsSnapshotRef.current) {
-            const changes = { before: ratingsSnapshotRef.current, after: { ...teamRatingsRef.current } };
+            const changes = { before: extras?.stepRatings ?? ratingsSnapshotRef.current, after: { ...teamRatingsRef.current } };
             setLastTournamentChanges(changes);
             saveLastTournamentChanges(changes);
         }
 
+        if (midway && extras && ratingsSnapshotRef.current) {
+            saveRestartExtras({ ...extras, midway: true, stepRatings: { ...teamRatingsRef.current } });
+            return;
+        }
+
+        clearRestartExtras();
         ratingsSnapshotRef.current = null;
         clearRatingsSnapshot();
         statsSnapshotRef.current = null;
@@ -2898,6 +2932,7 @@ function SpecialModeContent() {
         statsSnapshotRef.current = statsBeforeStart;
         saveStatsSnapshot(statsBeforeStart);
         progressTakeSnapshot();
+        saveRestartExtras({ startedAt: Date.now(), placings: teamPlacings, placingsRaw: localStorage.getItem(TEAM_PLACINGS_LS_KEY), bans: tournamentBans, lastChanges: loadLastTournamentChanges(), hofIds: hallOfFame.map((record) => record.id) });
 
         const statsWithFreshExperience = resetBattleExperience(pullStatsTowardStart(teamStatsRef.current, pulledTeamIds));
         setTeamStats(statsWithFreshExperience);
@@ -5641,9 +5676,14 @@ function SpecialModeContent() {
 
     const SERIES_COMMIT_DELAY = 3500;
     const SERIES_COMMIT_DELAY_SKIPPED = 350;
+    const SERIES_COMMIT_DELAY_PGX_DECK = 2750;
+    const SERIES_COMMIT_PENS_WAIT = 1300;
+
+    const DECK_TRANSITIONS = [SERIES_ACTIONS.NEXT_SET, SERIES_ACTIONS.NEXT_SET_AFTER_PENALTIES, SERIES_ACTIONS.NEXT_OT, SERIES_ACTIONS.START_EXTENDED];
 
     const makePendingAction = (type, delay, payload = {}) => {
-        const scaledDelay = Math.round(delay * simulationPaceRef.current);
+        const keepPace = pgxDeckHudRef.current && !quickSimActiveRef.current && DECK_TRANSITIONS.includes(type);
+        const scaledDelay = Math.round(delay * (keepPace ? 1 : simulationPaceRef.current));
         return {
             type,
             delay: scaledDelay,
@@ -7888,7 +7928,7 @@ function SpecialModeContent() {
         awardPlacings({ winsKey: "tier2Wins", secondsKey: "tier2Seconds", thirdsKey: "tier2Thirds" }, results);
 
         setShowWinnersScreen(true);
-        closeTournamentSnapshots();
+        closeTournamentSnapshots(pemSeries?.event === "ecl");
     };
 
     const commitEssSeries = (type, { matchId, leftTeam, rightTeam, winner, loser, seriesLeftSets, seriesRightSets, playedAtMs }) => {
@@ -8223,7 +8263,7 @@ function SpecialModeContent() {
             awardPlacings({ winsKey: ops.winsKey, secondsKey: "tier1Seconds", thirdsKey: "tier1Thirds" }, results);
             banFinishedTournament(tournament.number);
             setShowWinnersScreen(true);
-            closeTournamentSnapshots();
+            closeTournamentSnapshots(!!premierSeries?.parallel && !!opsTwinRef.current && opsTwinRef.current.event?.phase !== "done");
             return;
         }
         setTournamentResults({
@@ -8237,7 +8277,7 @@ function SpecialModeContent() {
         }
         saveFinishedPremierEventToHallOfFame(type, finished);
         setShowWinnersScreen(true);
-        closeTournamentSnapshots();
+        closeTournamentSnapshots(type === "lotusCh");
     };
 
     const finishPressCeremony = () => {
@@ -8831,10 +8871,11 @@ function SpecialModeContent() {
         saveFinishedQualifierToHallOfFame(finishedQualifier, qualifiers, edition);
 
         setShowWinnersScreen(true);
-        closeTournamentSnapshots();
+        closeTournamentSnapshots(!owner);
     };
 
     const seriesCommitExecuteAtRef = useRef(null);
+    const pgxDeckHudRef = useRef(false);
 
     useEffect(() => {
         if (!pendingActionReady) {
@@ -8874,7 +8915,8 @@ function SpecialModeContent() {
 
         const playedAtMs = Date.now();
 
-        seriesCommitExecuteAtRef.current = Date.now() + (quickSimActiveRef.current ? 60 : skipSeriesEnd ? SERIES_COMMIT_DELAY_SKIPPED : SERIES_COMMIT_DELAY);
+        const deckDelay = SERIES_COMMIT_DELAY_PGX_DECK + (seriesState.tiebreakerPhase === "penalties" ? SERIES_COMMIT_PENS_WAIT : 0);
+        seriesCommitExecuteAtRef.current = Date.now() + (quickSimActiveRef.current ? 60 : skipSeriesEnd ? SERIES_COMMIT_DELAY_SKIPPED : pgxDeckHudRef.current ? deckDelay : SERIES_COMMIT_DELAY);
 
         const remaining = Math.max(
             0,
@@ -9347,7 +9389,7 @@ function SpecialModeContent() {
                             finishedResults
                         );
                         setShowWinnersScreen(true);
-                        closeTournamentSnapshots();
+                        closeTournamentSnapshots(isCstBracket && pemSeries?.event === "cst");
                     }
 
                     return copy;
@@ -12335,6 +12377,7 @@ function SpecialModeContent() {
     const isPremierHudSeries = isPremierType(seriesState.phase);
     const officialSeriesEdition = isOfficialPhase && ["stage1", "stage2", "stage3", "playoffs"].includes(seriesState.phase) ? officialHostOf(tournamentNumber) : null;
     const officialHudHost = officialSeriesEdition && !officialSeriesEdition.creator ? officialSeriesEdition.host : null;
+    pgxDeckHudRef.current = officialHudHost?.id === "pgx";
     const seriesHud = officialHudHost ? officialHudHost.hud : isPremierHudSeries ? premierOpsOf(seriesState.phase).hud ?? "pbs" : isEwcHudSeries ? "ewc" : isSwcHudSeries ? "swc" : isEclHudSeries ? "ess" : isGccHudSeries ? "gcc" : isCstHudSeries ? "cst" : isPgxHudSeries ? "pgx" : isPemHudSeries ? pemHudOf(pemType) : isGplHudSeries ? "gpl" : isPbsHudSeries ? "pbs" : "official";
     const pgxHudName = seriesState.phase === "pgxCm" ? "PGX Candidate Masters" : seriesState.phase === "pgxIm" ? "PGX International Masters" : "PGX Grandmasters";
     quickSimApiRef.current = {

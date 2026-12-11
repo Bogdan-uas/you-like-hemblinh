@@ -1017,6 +1017,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                         ) : seriesHud === "pgx" ? (
                         <PgxScorebug
                             official={officialStyle === "pgx"}
+                            fast={quick || !!simulation?.running}
                             officialCity={host?.city ?? null}
                             entrance={openingMode === "entrance"}
                             seriesState={seriesState}

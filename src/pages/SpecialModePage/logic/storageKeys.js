@@ -5,6 +5,7 @@ export const STORAGE_KEY = "specialPageState_swiss_v2";
 export const TEAM_RATINGS_LS_KEY = "specialMode_teamRatings_v1";
 export const ROUND_LOG_LS_KEY = "specialMode_currentRoundLog_v1";
 export const TEAM_RATINGS_SNAPSHOT_LS_KEY = "specialMode_teamRatings_snapshot_v1";
+export const RESTART_EXTRAS_LS_KEY = "specialMode_restartExtras_v1";
 export const LAST_TOURNAMENT_CHANGES_LS_KEY = "specialMode_lastTournamentChanges_v1";
 export const TEAM_PLACINGS_LS_KEY = "specialMode_teamPlacings_v1";
 export const TOURNAMENT_NUMBER_LS_KEY = "specialMode_tournamentNumber_v1";

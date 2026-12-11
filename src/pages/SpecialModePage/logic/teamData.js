@@ -8,6 +8,7 @@ import {
     STATS_PANELS_MAX_ENTRIES,
     TOURNAMENT_NUMBER_LS_KEY,
     TEAM_RATINGS_SNAPSHOT_LS_KEY,
+    RESTART_EXTRAS_LS_KEY,
     LAST_TOURNAMENT_CHANGES_LS_KEY,
     LEADERBOARD_SORT_LS_KEY,
     RATING_BASED_STATS_LS_KEY,
@@ -155,6 +156,31 @@ export const clearRatingsSnapshot = () => {
         localStorage.removeItem(TEAM_RATINGS_SNAPSHOT_LS_KEY);
     } catch {
         console.error("Couldn't remove teams' snapshot")
+    }
+};
+
+export const saveRestartExtras = (extras) => {
+    try {
+        localStorage.setItem(RESTART_EXTRAS_LS_KEY, JSON.stringify(extras));
+    } catch {
+        console.error("Couldn't save the restart data")
+    }
+};
+
+export const loadRestartExtras = () => {
+    try {
+        const raw = localStorage.getItem(RESTART_EXTRAS_LS_KEY);
+        return raw ? JSON.parse(raw) : null;
+    } catch {
+        return null;
+    }
+};
+
+export const clearRestartExtras = () => {
+    try {
+        localStorage.removeItem(RESTART_EXTRAS_LS_KEY);
+    } catch {
+        console.error("Couldn't remove the restart data")
     }
 };
 

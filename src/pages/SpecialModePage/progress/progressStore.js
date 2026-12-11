@@ -362,21 +362,23 @@ export const progressUseEventSlot = (slot) => {
     publish();
 };
 
-const snapshotOf = (state) => ({ ...state, lastSummary: null, pendingSummary: null });
 
-export const progressTakeSnapshot = () => write(PROGRESS_SNAPSHOT_LS_KEY, snapshotOf(progress));
+export const progressTakeSnapshot = () => write(PROGRESS_SNAPSHOT_LS_KEY, progress);
 
 export const progressEnsureSnapshot = () => {
-    if (!read(PROGRESS_SNAPSHOT_LS_KEY)) write(PROGRESS_SNAPSHOT_LS_KEY, snapshotOf(progress));
+    if (!read(PROGRESS_SNAPSHOT_LS_KEY)) write(PROGRESS_SNAPSHOT_LS_KEY, progress);
 };
 
 export const progressClearSnapshot = () => write(PROGRESS_SNAPSHOT_LS_KEY, null);
 
-export const progressRestoreSnapshot = () => {
+export const progressRestoreSnapshot = (droppedRecordIds = []) => {
     const saved = read(PROGRESS_SNAPSHOT_LS_KEY);
     write(PROGRESS_SNAPSHOT_LS_KEY, null);
     if (!saved) return;
-    setProgress(keepSecret({ ...normalizeProgress(saved), tasks: mergeTasksOnRestore(saved.tasks, progress.tasks), lastSummary: progress.lastSummary, pendingSummary: progress.pendingSummary, event: null, eventSlot: "main", eventStash: null, activePick: null, catchUpDone: true, egg: keepEgg(saved.egg, progress.egg) }, progress));
+    const dropped = new Set(droppedRecordIds);
+    const lastSummary = dropped.has(progress.lastSummary?.id) ? saved.lastSummary ?? null : progress.lastSummary;
+    const pendingSummary = dropped.has(progress.pendingSummary) ? saved.pendingSummary ?? null : progress.pendingSummary;
+    setProgress(keepSecret({ ...normalizeProgress(saved), tasks: mergeTasksOnRestore(saved.tasks, progress.tasks), lastSummary, pendingSummary, event: null, eventSlot: "main", eventStash: null, activePick: null, catchUpDone: true, egg: keepEgg(saved.egg, progress.egg) }, progress));
     setUi({ queue: [], displayXp: progress.xp, insuranceArmed: false });
     publish();
 };
