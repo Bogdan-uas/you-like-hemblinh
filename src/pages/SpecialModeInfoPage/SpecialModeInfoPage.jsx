@@ -4973,7 +4973,8 @@ const HighsSubPage = ({ scrollToAnchor }) => (
             <HighsShot n={10} alt="The 2 qualifiers of Lotus Challenger #1" />
             <p className={css.info_text}>
                 Then places 1-14 and the 2 qualifiers are drawn into <b>Groups A and B</b> of 8 teams. Every team plays every other team of its Group once (Bo1), and the top 4 of each Group go to the Playoffs.
-                Ties are broken by the head-to-head wins, then by the rounds difference:
+                The wins decide the order first. If some teams have the same number of wins, the one with fewer losses is higher, then the one with the better rounds difference, and if even that is the same, the one with more Leaderboard points.
+                My first Lotus Asia Championship is from before this rule: back then, the head-to-head wins came before the rounds difference, so its tables have a slightly different order:
             </p>
             <HighsShot n={11} alt="The finished Group Stage of Lotus Asia Championship #1" />
             <p className={css.info_text}>

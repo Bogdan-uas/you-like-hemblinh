@@ -172,9 +172,12 @@ export const splitLotusGroups = (teams16) => {
     return groups;
 };
 
+const LOTUS_TIE_RULE = "rounds";
+
 const buildLotusGroup = (group, teams) => ({
     group,
     teams,
+    tieRule: LOTUS_TIE_RULE,
     matches: LOTUS_RR.flatMap((pairs, r) =>
         pairs.map(([a, b], i) => makeBracketMatch(`lac-${group}-r${r + 1}-${i + 1}`, group, "rr", { slotA: teams[a], slotB: teams[b], round: r + 1 })),
     ),
@@ -194,9 +197,16 @@ export const buildLotusMain = (direct, qualified, extra = {}) => {
     };
 };
 
+const compareLotusRows = (x, y) =>
+    y.w - x.w || x.l - y.l || y.rd - x.rd || (x.points != null && y.points != null ? y.points - x.points : 0) || x.seed - y.seed;
+
+const compareLotusRowsByHeadToHead = (x, y) => y.w - x.w || y.h2h - x.h2h || y.rd - x.rd || y.rw - x.rw || x.seed - y.seed;
+
 export const getLotusStandings = (groupObj) => {
-    const rows = new Map((groupObj?.teams || []).map((team, seed) => [idOf(team), { team, seed, m: 0, w: 0, l: 0, rw: 0, rl: 0 }]));
-    const played = (groupObj?.matches || []).filter((m) => m.played);
+    const rows = new Map((groupObj?.teams || []).map((team, seed) => [idOf(team), { team, seed, m: 0, w: 0, l: 0, rw: 0, rl: 0, points: null }]));
+    const matches = groupObj?.matches || [];
+    const played = matches.filter((m) => m.played);
+    const byHeadToHead = groupObj?.tieRule !== LOTUS_TIE_RULE && matches.length > 0 && played.length === matches.length;
     played.forEach((m) => {
         const a = rows.get(idOf(m.slotA));
         const b = rows.get(idOf(m.slotB));
@@ -207,6 +217,10 @@ export const getLotusStandings = (groupObj) => {
         a.rl += m.scoreRight ?? 0;
         b.rw += m.scoreRight ?? 0;
         b.rl += m.scoreLeft ?? 0;
+        if (!byHeadToHead) {
+            a.points = m.ratingMeta?.after?.[a.team.id]?.points ?? a.points;
+            b.points = m.ratingMeta?.after?.[b.team.id]?.points ?? b.points;
+        }
         if (idOf({ id: m.winnerTeamId }) === idOf(a.team)) {
             a.w += 1;
             b.l += 1;
@@ -220,9 +234,7 @@ export const getLotusStandings = (groupObj) => {
         const tied = list.filter((other) => other.w === row.w).map((other) => idOf(other.team));
         return played.filter((m) => tied.includes(idOf(m.slotA)) && tied.includes(idOf(m.slotB)) && idOf({ id: m.winnerTeamId }) === idOf(row.team)).length;
     };
-    return list
-        .map((row) => ({ ...row, h2h: h2hWins(row) }))
-        .sort((x, y) => y.w - x.w || y.h2h - x.h2h || y.rd - x.rd || y.rw - x.rw || x.seed - y.seed)
+    return (byHeadToHead ? list.map((row) => ({ ...row, h2h: h2hWins(row) })).sort(compareLotusRowsByHeadToHead) : list.sort(compareLotusRows))
         .map((row, i) => ({ ...row, position: i + 1 }));
 };
 
@@ -291,7 +303,9 @@ const updateLotusMatch = (ev, matchId, update) => {
     if (spot.section === "groups") {
         const groupObj = ev.groups[spot.group];
         const matches = groupObj.matches.map((match, i) => (i === spot.idx ? update(match) : match));
-        return { ...ev, groups: { ...ev.groups, [spot.group]: { ...groupObj, matches } } };
+        const groups = { ...ev.groups, [spot.group]: { ...groupObj, matches } };
+        if (ev.phase !== "groups") return { ...ev, groups };
+        return { ...ev, groups: Object.fromEntries(Object.entries(groups).map(([key, value]) => [key, { ...value, tieRule: LOTUS_TIE_RULE }])) };
     }
     const arr = [...ev.playoffs[spot.stage]];
     arr[spot.idx] = update(arr[spot.idx]);
@@ -341,7 +355,7 @@ const getLotusPlaces = (ev) => {
     const r = getLotusResults(ev);
     const qfLosers = (ev?.playoffs?.qf || []).map(getMatchLoserTeam).filter(Boolean);
     const standings = LOTUS_GROUPS.map((group) => getLotusStandings(ev?.groups?.[group]));
-    const rest = [4, 5, 6, 7].flatMap((pos) => standings.map((rows) => rows[pos]).filter(Boolean).sort((x, y) => y.w - x.w || y.rd - x.rd || x.seed - y.seed).map((row) => row.team));
+    const rest = [4, 5, 6, 7].flatMap((pos) => standings.map((rows) => rows[pos]).filter(Boolean).sort(compareLotusRows).map((row) => row.team));
     return [r.winner, r.runnerUp, r.thirdPlace, r.fourthPlace, ...qfLosers, ...rest].filter(Boolean);
 };
 
