@@ -80,7 +80,7 @@
 
 .riddle_band[data-lit] {
     opacity: 0.85;
-    box-shadow: 0 0 10px -2px var(--light);
+    filter: drop-shadow(0 0 4px var(--light));
 }
 
 .riddle_kicker,
