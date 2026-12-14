@@ -5,6 +5,7 @@ import { motion, AnimatePresence, useInView } from "framer-motion";
 import { FaCaretLeft, FaCaretRight, FaCrown } from "react-icons/fa";
 import { FaCheck, FaXmark, FaFire } from "react-icons/fa6";
 import css from "./Faceoff.module.css";
+import { FitText } from "./FitText.jsx";
 import pcss from "../../progress/Progress.module.css";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
 import { useHudPerksShown } from "../../progress/progressStore.js";
@@ -578,8 +579,8 @@ const OffTop = ({ eventName, eventNumber, stageText, pemType }) => (
                 <span className={css.top_number}>{eventNumber}</span>
             </span>
             {stageText ? (
-                <span className={css.ot_stage} title={stageText}>
-                    {stageText}
+                <span className={css.ot_stage}>
+                    <FitText>{stageText}</FitText>
                 </span>
             ) : null}
         </span>
@@ -602,8 +603,8 @@ const Top = ({ eventName, eventNumber, stageText, pemType }) => (
             <span className={css.top_number}>{eventNumber}</span>
         </span>
         {stageText ? (
-            <span className={css.top_stage} title={stageText}>
-                {stageText}
+            <span className={css.top_stage}>
+                <FitText>{stageText}</FitText>
             </span>
         ) : null}
     </div>

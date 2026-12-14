@@ -14,6 +14,7 @@ import {
 import { PEM_STAGE1_STAGE_ORDER, PEM_STAGE1_STAGE_LABELS, advancePemStage1Bracket, pemStage1SlotSource } from "./pemStage1.jsx";
 import { pemGroupSlotSource } from "./pemSeries.jsx";
 import { toBaseTeam } from "./teams.js";
+import { rollNeededPickemPoints } from "./neededPickem.js";
 import { ESS_TYPE_ID, ESS_CH_TYPE_ID, ESS_LQ_TYPE_ID } from "./tournamentTypes.jsx";
 
 export { ESS_TYPE_ID, ESS_CH_TYPE_ID, ESS_LQ_TYPE_ID };
@@ -38,7 +39,6 @@ export const buildEssSeeds = (sortedTeams) => {
 
 const mkMatch = (id, group, stage, slotA = null, slotB = null) => ({ ...makeBracketMatch(id, group, stage), slotA, slotB });
 
-const randomBetween = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 
 const shuffle = (items) => {
     const copy = [...items];
@@ -490,9 +490,9 @@ export const getEssFinalPlaces = (bracket) => {
     return [results.winner, results.runnerUp, results.thirdPlace, results.fourthPlace, ...losersOf("lsf"), ...losersOf("lr1")].filter(Boolean);
 };
 
-const ESS_NEEDED_PICKEM = { lq: [22, 37], ch: [40, 64], main: [24, 40] };
+const ESS_BEST_PICKEM = { lq: 50, ch: 78, main: 52 };
 
-export const getRandomEssNeededPickemPoints = (event) => randomBetween(...(ESS_NEEDED_PICKEM[event] ?? ESS_NEEDED_PICKEM.main));
+export const getRandomEssNeededPickemPoints = (event) => rollNeededPickemPoints(ESS_BEST_PICKEM[event] ?? ESS_BEST_PICKEM.main);
 
 export const essStageLabel = (type, stage) =>
     type === "essLq" ? essRungLabel(stage) : type === "essCh" ? ESS_CH_STAGE_LABELS[stage] ?? "" : essFinalStageLabel(stage);

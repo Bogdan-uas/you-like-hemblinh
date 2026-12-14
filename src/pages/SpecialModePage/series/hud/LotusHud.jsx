@@ -5,6 +5,7 @@ import { motion, AnimatePresence, useInView } from "framer-motion";
 import { FaCrown } from "react-icons/fa";
 import { FaCheck, FaXmark } from "react-icons/fa6";
 import css from "./Lotus.module.css";
+import { FitText } from "./FitText.jsx";
 import pcss from "../../progress/Progress.module.css";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
 import { useHudPerksShown } from "../../progress/progressStore.js";
@@ -18,6 +19,13 @@ import { DuelSign } from "./DuelSign.jsx";
 import { ER_TO_WIN, erStateOf, liveTagOf, nextSetView, roundTotalOf, rowTagOf, seededDots, useCueFlow, useRoundWon, winnerSideOf } from "./hudFlow.js";
 
 const STREAK_MIN = 5;
+const GOLDEN_STREAK = 10;
+const MAX_PETALS = 12;
+const KOI = [
+    { from: 5, top: 72, swim: 9, at: -3.9, sway: 1.5 },
+    { from: 7, top: 3, swim: 11.5, at: -7.6, sway: 1.8 },
+    { from: 9, top: 76, swim: 8, at: -6.4, sway: 1.35 },
+];
 const MORPH_MS = 480;
 const INTRO_MS = 4400;
 const EASE = [0.22, 1, 0.36, 1];
@@ -92,20 +100,71 @@ const SetSeals = ({ total, lit, side }) => (
     </span>
 );
 
-const Side = ({ side, team, setsTotal = 0, setsLit = 0, streak = 0, finale = null, celebrate = false, result = null, cheat = false, ink = null }) => {
+const Koi = ({ top, swim, at, sway }) => (
+    <motion.span className={css.koi_fade} style={{ top }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.4 } }} transition={{ duration: 0.9 }}>
+        <span className={css.koi} style={{ animationDuration: `${swim}s`, animationDelay: `${at}s` }}>
+            <svg className={css.koi_svg} viewBox="0 0 64 26" style={{ animationDuration: `${sway}s` }}>
+                <path className={css.koi_fin} d="M44 7 C40 1 34 -1 30 0 C33 4 36 7 40 8.5 Z M44 19 C40 25 34 27 30 26 C33 22 36 19 40 17.5 Z" />
+                <path className={css.koi_tail} style={{ animationDuration: `${sway / 2}s` }} d="M14 13 C8 10 3 4 -1 3 C1.5 8 2.5 11 2.5 13 C2.5 15 1.5 18 -1 23 C3 22 8 16 14 13 Z" />
+                <path className={css.koi_body} d="M61 13 C57 5 41 3.5 29 7.5 C21 10 15 12 10 13 C15 14 21 16 29 18.5 C41 22.5 57 21 61 13 Z" />
+                <path className={css.koi_patch} d="M54 8.6 C49 5.8 43.5 7 44 11.6 C46 15.6 52 15 55.5 12 Z M38 6.2 C31.5 7 28.5 10.6 31 14.2 C35.5 17.4 40 14 39.6 9.4 Z M23 10.2 C19 11.6 19 14.8 22.6 15.4 C26 15.2 26.6 11.6 23 10.2 Z" />
+                <circle className={css.koi_eye} cx="56" cy="9.6" r="1.1" />
+                <circle className={css.koi_eye} cx="56" cy="16.4" r="1.1" />
+            </svg>
+        </span>
+    </motion.span>
+);
+
+const StreakPond = ({ streak, animated }) => (
+    <motion.span className={css.pond} data-still={!animated || undefined} aria-hidden="true" initial={animated ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.4 } }} transition={{ duration: 0.8 }}>
+        <span className={css.pond_wash} />
+        <span className={css.pond_waves} />
+        <AnimatePresence initial={false}>
+            {KOI.filter(({ from }) => streak >= from).map((koi) => (
+                <Koi key={koi.from} {...koi} />
+            ))}
+        </AnimatePresence>
+    </motion.span>
+);
+
+const StreakLotus = ({ streak, animated }) => {
+    const petals = Math.min(streak, MAX_PETALS);
+    return (
+        <motion.span className={css.bloom_ring} data-still={!animated || undefined} aria-hidden="true" initial="closed" animate="open" exit="gone">
+            <span className={css.bloom_ring_breath}>
+                {Array.from({ length: petals }, (_, i) => {
+                    const angle = (i * 360) / petals;
+                    return (
+                        <motion.span
+                            key={i}
+                            className={css.ring_petal}
+                            variants={{
+                                closed: animated ? { rotate: angle - 50, scale: 0, opacity: 0 } : { rotate: angle, scale: 1, opacity: 1 },
+                                open: { rotate: angle, scale: 1, opacity: 1, transition: { duration: animated ? 0.7 : 0, ease: STAMP, delay: animated ? (i % STREAK_MIN) * 0.05 : 0 } },
+                                gone: { rotate: angle + 40, scale: 0.2, opacity: 0, transition: { duration: 0.4, ease: "easeIn" } },
+                            }}
+                        >
+                            <svg className={css.ring_petal_svg} viewBox="-18 -52 36 52">
+                                <path d="M0 0 C-19 -12 -21 -34 0 -51 C21 -34 19 -12 0 0 Z" />
+                                <path className={css.ring_petal_heart} d="M0 -8 C-11 -16 -11 -32 0 -43 C11 -32 11 -16 0 -8 Z" />
+                            </svg>
+                        </motion.span>
+                    );
+                })}
+            </span>
+        </motion.span>
+    );
+};
+
+const Side = ({ side, team, setsTotal = 0, setsLit = 0, streak = 0, finale = null, celebrate = false, result = null, cheat = false, ink = null, animated = true }) => {
     const lit = setsTotal <= 1 ? (finale === "won" || result === "won" ? 1 : 0) : Math.min(setsLit, setsTotal);
     const onStreak = streak >= STREAK_MIN && !finale;
     return (
-        <div className={`${css.side} ${side === "right" ? css.side_right : ""} ${finale ? css[`side_${finale}`] : ""}`} style={teamVars(team)}>
+        <div className={`${css.side} ${side === "right" ? css.side_right : ""} ${finale ? css[`side_${finale}`] : ""}`} data-streak={onStreak || undefined} data-golden={(onStreak && streak >= GOLDEN_STREAK) || undefined} style={teamVars(team)}>
             {finale === "won" ? <motion.span className={css.side_wash} aria-hidden="true" initial={celebrate ? { opacity: 0, scaleX: 0.3 } : false} animate={{ opacity: 1, scaleX: 1 }} transition={{ duration: 0.9, ease: EASE }} /> : null}
-            <AnimatePresence>
-                {onStreak ? (
-                    <motion.span key="gild" className={css.side_gild} aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.3 } }} transition={{ duration: 0.5 }}>
-                        <span className={css.side_gild_band} />
-                    </motion.span>
-                ) : null}
-            </AnimatePresence>
+            <AnimatePresence>{onStreak ? <StreakPond key="pond" streak={streak} animated={animated} /> : null}</AnimatePresence>
             <span className={css.avatar}>
+                <AnimatePresence>{onStreak ? <StreakLotus key="lotus" streak={streak} animated={animated} /> : null}</AnimatePresence>
                 <PemCircle team={team} className={css.avatar_circle} />
                 {result ? <span className={`${css.result} ${css[`result_${result}`]}`}>{result === "won" ? <FaCheck aria-hidden="true" /> : <FaXmark aria-hidden="true" />}</span> : null}
             </span>
@@ -116,20 +175,22 @@ const Side = ({ side, team, setsTotal = 0, setsLit = 0, streak = 0, finale = nul
                         <Fit>{team?.name}</Fit>
                     </span>
                     <SetSeals total={setsTotal} lit={lit} side={side} />
+                </span>
+                <span className={css.ink_row}>
+                    {ink}
                     <AnimatePresence>
                         {onStreak ? (
-                            <motion.span key="streak" className={css.streak} title={`${streak} rounds in a row`} initial={{ opacity: 0, scale: 1.6, rotate: -14 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} exit={{ opacity: 0, scale: 0.5, transition: { duration: 0.2 } }} transition={{ duration: 0.4, ease: STAMP }}>
-                                <LotusMark className={css.streak_mark} />
+                            <motion.span key="streak" className={css.streak} title={`${streak} rounds in a row`} initial={animated ? { opacity: 0, scale: 1.5, rotate: -10 } : false} animate={{ opacity: 1, scale: 1, rotate: 0 }} exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.2 } }} transition={{ duration: 0.4, ease: STAMP }}>
                                 <AnimatePresence mode="popLayout" initial={false}>
-                                    <motion.span key={streak} initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -8, opacity: 0 }} transition={{ duration: 0.25, ease: EASE }}>
+                                    <motion.span key={streak} className={css.streak_count} initial={{ y: 9, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -9, opacity: 0 }} transition={{ duration: 0.25, ease: EASE }}>
                                         {streak}
                                     </motion.span>
                                 </AnimatePresence>
+                                <span className={css.streak_label}>in a row</span>
                             </motion.span>
                         ) : null}
                     </AnimatePresence>
                 </span>
-                {ink}
             </span>
             {cheat ? <span className={`${base.cheat_indicator} ${css.cheat}`} aria-hidden="true" /> : null}
         </div>
@@ -411,8 +472,8 @@ const Plaque = ({ eventName, eventNumber, stageText, pemType }) => (
                 <span className={css.plaque_number}>{eventNumber}</span>
             </span>
             {stageText ? (
-                <span className={css.plaque_stage} title={stageText}>
-                    {stageText}
+                <span className={css.plaque_stage}>
+                    <FitText>{stageText}</FitText>
                 </span>
             ) : null}
         </div>

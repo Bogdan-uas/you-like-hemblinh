@@ -28,7 +28,9 @@ import {
     sweepXp,
     upsetXp,
     isTiered,
+    isOpenFormatStage,
     levelInfo,
+    progressStageOf,
     CIRCUIT_IDS,
     LEGENDARY_IDS,
     PANTHEON,
@@ -231,10 +233,12 @@ const boostXpOf = (gains) => gains.filter((g) => g.source === "boost" || g.sourc
 const achievementSteps = (achievements) =>
     Object.entries(achievements).reduce((sum, [id, record]) => (id === "completionist" || id === SECRET_ID ? sum : sum + (record?.tier ?? 0)), 0);
 
+const WORLD_TOUR_TYPES = ["official", "pemSmall", "pemBig", "gpl", "pbs", "pgxGm", "ess"];
+
 const statValue = (state, key) => {
     const stats = state.stats;
     if (key === "pgxCityCount") return stats.pgxCities?.length ?? 0;
-    if (key === "mainTypeCount") return stats.mainTypes?.length ?? 0;
+    if (key === "mainTypeCount") return (stats.mainTypes || []).filter((type) => WORLD_TOUR_TYPES.includes(type)).length;
     if (key === "championCount") return stats.champions?.length ?? 0;
     if (key === "seasonChampionCount") return stats.seasonChampionList?.length ?? 0;
     if (key === "bestSeasonPoints") return Math.max(stats.bestSeasonPoints ?? 0, stats.seasonRun?.points ?? 0);
@@ -635,6 +639,7 @@ export const applySeries = (input, seriesInfo) => {
     event.series += 1;
     event.correctCount = (event.correctCount ?? 0) + (correct ? 1 : 0);
     event.lastCorrect = correct;
+    if (info.stage === "gf") event.finalCorrect = correct;
     event.lastChance = chance;
     if (info.knockout && info.roundKey) {
         const round = event.rounds[info.roundKey] ?? { total: 0, correct: 0 };
@@ -731,6 +736,8 @@ const isAnniversaryNumber = (number) => Number(number) >= 5 && !!getAnniversaryT
 
 const winnerOf = (record) => record?.results?.winner ?? null;
 
+const championPickOf = (record, event) => (winnerOf(record) ? event?.finalCorrect ?? event?.lastCorrect ?? null : null);
+
 const pbsChampionBounty = (record) => {
     const winner = winnerOf(record);
     const gf = record?.playoffs?.gf?.[0];
@@ -748,6 +755,10 @@ const storyFlags = (record) => {
             if (champion && bottom && [bottom.slotA?.id, bottom.slotB?.id].includes(champion.id)) flags.add("fromTheBottom");
         });
     }
+    if (record.event === "ewcOq") {
+        const playIn = new Set((record.openQualifier?.playIn?.teams || []).map((t) => String(t.id)));
+        if ((record.qualifiers || []).some((t) => playIn.has(String(t.id)))) flags.add("fromTheBottom");
+    }
     if (record.event === "pgxCm") {
         const playIn = new Set((record.candidate?.playIn?.teams || []).map((t) => t.id));
         if ((record.qualifiers || []).some((t) => playIn.has(t.id))) flags.add("fromTheBottom");
@@ -763,7 +774,8 @@ const storyFlags = (record) => {
             if (finalSpot?.team && String(finalSpot.team.id) === String(winner.id)) flags.add("premierDouble");
             if ((record.fill || []).some((t) => String(t.id) === String(winner.id))) flags.add("openInvitation");
         }
-        if (record.event === "main" && (record.qualifiedTeamIds || []).map(String).includes(String(winner.id))) flags.add("allTheWayUp");
+        if (record.event === "lotusMain" && (record.eventState?.challengerQualified || []).some((t) => String(t.id) === String(winner.id))) flags.add("allTheWayUp");
+        if ((record.event === "main" || record.event === "pbs") && (record.qualifiedTeamIds || []).map(String).includes(String(winner.id))) flags.add("allTheWayUp");
         if (record.event === "pbs") {
             if (pbsChampionBounty(record) >= 150) flags.add("bountyKing");
             const opener = (record.playoffs?.ro32 || []).find((m) => [m?.slotA?.id, m?.slotB?.id].map(String).includes(String(winner.id)));
@@ -835,7 +847,7 @@ const applySeasonStats = (next, record, event, flags) => {
     const opener = final && !complete && Number(tag.slot) === 1;
     if (final && !stageEvent) {
         const winner = winnerOf(record);
-        run.finals.push({ type: familyOfRecord(record), pickem: !!record.pickemWon, champion: !!event?.lastCorrect, winner: winner?.id != null ? String(winner.id) : null });
+        run.finals.push({ type: familyOfRecord(record), pickem: !!record.pickemWon, champion: !!championPickOf(record, event), winner: winner?.id != null ? String(winner.id) : null });
         next.seasonEvents = (next.seasonEvents ?? 0) + 1;
         next.seasonPickemStreak = record.pickemWon ? (next.seasonPickemStreak ?? 0) + 1 : 0;
         next.bestSeasonPickemStreak = Math.max(next.bestSeasonPickemStreak ?? 0, next.seasonPickemStreak);
@@ -846,7 +858,7 @@ const applySeasonStats = (next, record, event, flags) => {
     }
     if (complete) {
         const winner = winnerOf(record);
-        finishSeasonStats(next, run, winner?.id != null ? String(winner.id) : null, !!event?.lastCorrect, flags);
+        finishSeasonStats(next, run, winner?.id != null ? String(winner.id) : null, !!championPickOf(record, event), flags);
         next.seasonRun = null;
     } else {
         next.seasonRun = run;
@@ -876,7 +888,7 @@ const eventGains = (record, event, stats, perks) => {
         const streak = (stats.pickemStreak ?? 0) + 1;
         if (streak >= 2) gains.push(makeGain("pickemStreak", `Pick'em win streak (${streak} in a row)`, XP.pickemStreak * Math.min(streak, XP.pickemStreakMax), name));
     }
-    if (event?.lastCorrect) {
+    if (championPickOf(record, event) ?? event?.lastCorrect) {
         const chance = Number.isFinite(event.lastChance) ? event.lastChance : null;
         gains.push(makeGain("champion", chance != null && chance < 0.5 ? `Champion guessed (${Math.round(chance * 100)}%)` : "Champion guessed", championXp(chance), name));
     }
@@ -905,12 +917,13 @@ const applyRecordStats = (stats, record, event) => {
     } else {
         next.pickemStreak = 0;
     }
-    if (event?.lastCorrect) {
+    const championPick = championPickOf(record, event);
+    if (championPick) {
         next.championsGuessed += 1;
         next.championStreak = (next.championStreak ?? 0) + 1;
         if (next.championStreak >= 3) flags.add("hatTrick");
         if (next.championStreak >= 6) flags.add("propheticRun");
-    } else {
+    } else if (championPick === false) {
         next.championStreak = 0;
     }
     if (event?.neededCut) next.neededCuts += 1;
@@ -978,7 +991,7 @@ export const applyEventFinish = (input, record) => {
         kind: "event",
         tier: recordTier(record),
         pickemWon: !!record.pickemWon,
-        champion: !!event?.lastCorrect,
+        champion: !!championPickOf(record, event),
         perfect,
         flawless: !!flawless && (event?.series ?? 0) >= 8,
         margin: achieved - needed,
@@ -1062,19 +1075,20 @@ export const computeCatchUp = (records) => {
         if (record.neededPerk) state.event.neededCut = record.neededPerk;
         let lastCorrect = null;
         collectMatchGroups(record).forEach((group, groupIndex) => {
-            const knockout = group.every((m) => m.net == null) && !record.league?.matchdays;
+            const knockout = group.every((m) => m.net == null && m.stage != null && !isOpenFormatStage(m.stage)) && !record.league?.matchdays;
             for (const m of group) {
                 if (!m.played || !m.pickTeamId) continue;
                 const pickedIsA = m.slotA?.id === m.pickTeamId;
                 const pickedSets = pickedIsA ? (m.scoreLeft ?? 0) : (m.scoreRight ?? 0);
                 const otherSets = pickedIsA ? (m.scoreRight ?? 0) : (m.scoreLeft ?? 0);
                 const bestOf = Math.max(1, Math.max(pickedSets, otherSets) * 2 - 1);
+                const stage = progressStageOf({ type: record.event, stage: m.stage });
                 const roundKey = knockout ? `${groupIndex}|${m.stage ?? "round"}` : null;
-                state = { ...state, activePick: { ...(m.perks || {}), chance: null, bestOf, stage: m.stage ?? null, knockout, roundKey } };
+                state = { ...state, activePick: { ...(m.perks || {}), chance: null, bestOf, stage, knockout, roundKey } };
                 const result = applySeries(state, { pickedSets, otherSets, tie: !!m.isTie, bestOf, sets: historySets(m), at, detail: "" });
                 state = result.state;
                 unlockedAll.push(...result.unlocked);
-                if (m.stage === "gf") lastCorrect = m.winnerTeamId === m.pickTeamId && !m.isTie;
+                if (stage === "gf") lastCorrect = m.winnerTeamId === m.pickTeamId && !m.isTie;
             }
         });
         if (lastCorrect != null) state = { ...state, event: { ...state.event, lastCorrect } };

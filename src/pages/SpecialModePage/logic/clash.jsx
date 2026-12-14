@@ -12,6 +12,7 @@ import {
 import { bracketOrder } from "./playoffs.js";
 import { ECL_STAGE_ORDER, ECL_ROUTES, ECL_COLUMN_TITLES, eclSlotSource } from "./ecl.jsx";
 import { toBaseTeam } from "./teams.js";
+import { rollNeededPickemPoints } from "./neededPickem.js";
 import { STORMDRAFT_CLASH_TYPE_ID } from "./tournamentTypes.jsx";
 
 export { STORMDRAFT_CLASH_TYPE_ID };
@@ -192,7 +193,7 @@ export const getClashStakeTexts = (stage) => {
 
 export const CLASH_CONNECTOR_SOURCE = eclSlotSource;
 
-export const getRandomClashNeededPickemPoints = () => Math.floor(Math.random() * (62 - 40 + 1)) + 40;
+export const getRandomClashNeededPickemPoints = () => rollNeededPickemPoints(76);
 
 export const clashMatchNumberOf = (ev, matchId) => {
     const spot = locateClashMatch(ev, matchId);

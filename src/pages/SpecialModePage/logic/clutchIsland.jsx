@@ -1,6 +1,7 @@
 import { makeBracketMatch } from "./brackets.js";
 import { toBaseTeam } from "./teams.js";
-import { buildSeededPlayoffs, createRoundsEvent, idOf, randomNeeded, LOW_PLAYOFF_BEST_OF, PLAYOFF_STAGE_LABELS } from "./roundsEvent.js";
+import { buildSeededPlayoffs, createRoundsEvent, idOf, LOW_PLAYOFF_BEST_OF, PLAYOFF_STAGE_LABELS } from "./roundsEvent.js";
+import { rollNeededPickemPoints } from "./neededPickem.js";
 import { CLUTCH_ISLAND_TYPE_ID } from "./tournamentTypes.jsx";
 
 export { CLUTCH_ISLAND_TYPE_ID };
@@ -129,7 +130,7 @@ const getIslandStakeTexts = (stage) => {
     }
 };
 
-export const getRandomIslandNeededPickemPoints = () => randomNeeded(29, 43);
+export const getRandomIslandNeededPickemPoints = () => rollNeededPickemPoints(55);
 
 export const islandOps = {
     event: "islandMain",

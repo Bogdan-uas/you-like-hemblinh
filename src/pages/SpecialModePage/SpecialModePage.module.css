@@ -6163,14 +6163,14 @@
 
 .mini_tape[data-hud="gpl"] {
     --mt-font: "Oswald", "Bahnschrift SemiBold Condensed", "Arial Narrow", sans-serif;
-    --mt-bg: #1c1c1e;
-    --mt-frame: inset 0 -2px 0 #8fe11f;
+    --mt-bg: #161617;
+    --mt-frame: inset 0 -2px 0 #54e208;
     --mt-radius: 8px;
     --mt-cell: #2c2c30;
     --mt-cell-radius: 3px;
     --mt-text: #8b8b92;
-    --mt-tie: #8fe11f;
-    --mt-tally: #8fe11f;
+    --mt-tie: #54e208;
+    --mt-tally: #54e208;
 }
 
 .mini_tape[data-hud="pbs"] {
@@ -6979,6 +6979,11 @@ button.breakdown_er_tag:not(:disabled):hover {
     justify-content: space-between;
     pointer-events: none;
     transition: none;
+}
+
+.breakdown_pickem_spread .breakdown_pickem_pill,
+.breakdown_pickem_compact .breakdown_pickem_pill {
+    pointer-events: auto;
 }
 
 .match_modal_pickem.breakdown_pickem_pill {

@@ -99,75 +99,10 @@
 }
 
 .half_fill {
-    --fx: 39px;
     position: absolute;
     inset: 0;
     background: var(--team-gradient);
     opacity: 0.55;
-    clip-path: circle(150% at var(--fx) 50%);
-}
-
-.half_right .half_fill {
-    --fx: calc(100% - 39px);
-}
-
-.half_fill::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: linear-gradient(105deg, transparent 0 30%, rgba(255, 255, 255, 0.4) 50%, transparent 70% 100%);
-    background-size: 340px 100%;
-    background-repeat: repeat-x;
-    animation: pgx-flow 4200ms linear infinite;
-}
-
-.beam {
-    position: absolute;
-    top: -60%;
-    left: 22%;
-    width: 46px;
-    height: 220%;
-    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%);
-    transform-origin: 50% 0;
-    animation: pgx-swing 3400ms ease-in-out infinite alternate, pgx-fade 700ms ease-out 800ms backwards;
-}
-
-.beam_2 {
-    left: 62%;
-    animation-delay: -1700ms, 1000ms;
-}
-
-.embers {
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    pointer-events: none;
-}
-
-.ember {
-    position: absolute;
-    bottom: 8px;
-    left: var(--x);
-    width: var(--s);
-    height: var(--s);
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 0 6px var(--team-color), 0 0 2px #fff;
-    opacity: 0;
-    animation: pgx-ember var(--dur) ease-out var(--d) infinite;
-}
-
-.logo_ring {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 50px;
-    height: 50px;
-    margin: -25px 0 0 -25px;
-    border-radius: 50%;
-    box-shadow: 0 0 0 3px #fff, 0 0 22px var(--team-color);
-    opacity: 0;
-    pointer-events: none;
 }
 
 .logo {
@@ -864,7 +799,6 @@
 .top_stage {
     min-width: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
     color: var(--g-muted);
 }
 
@@ -1019,66 +953,125 @@ button.set:disabled:focus {
 }
 
 .play.half_won .half_fill {
-    animation: pgx-reveal 820ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
+    animation: pgx-fill 800ms cubic-bezier(0.7, 0, 0.3, 1) var(--fill-at, 150ms) both;
 }
 
-.play.half_won .logo .circle {
-    animation: pgx-stamp 620ms cubic-bezier(0.2, 1.4, 0.4, 1) 250ms both;
-}
-
-.play .logo_ring {
-    animation: pgx-ring 950ms ease-out 330ms both;
-}
-
-.play.half_won .score {
-    animation: pgx-pop 680ms cubic-bezier(0.2, 1.4, 0.4, 1) 560ms both;
+.play.half_won.half_right .half_fill {
+    animation-name: pgx-fill-right;
 }
 
 .play.half_won .crown {
-    animation: pgx-crown 700ms cubic-bezier(0.3, 1.5, 0.5, 1) 700ms both;
+    animation: pgx-drop 600ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--fin-at, 150ms) + 150ms) both;
 }
 
-.play.half_lost .logo,
-.play.half_lost .info,
-.play.half_lost .score_box {
-    animation: pgx-flicker 900ms linear 300ms both;
+.play.half_lost .name,
+.play.half_lost .status {
+    animation: pgx-full 800ms ease-out var(--fin-at, 150ms) both;
+}
+
+.play.half_lost .logo .circle,
+.play.half_lost .pills {
+    animation: pgx-vivid 800ms ease-out var(--fin-at, 150ms) both;
 }
 
 .play.half_lost .half_glow {
-    animation: pgx-dim 900ms ease-out 300ms both;
+    animation: pgx-full 800ms ease-out var(--fin-at, 150ms) both;
 }
 
 .play.half_lost .score {
-    animation: pgx-grey 700ms ease-out 520ms both;
+    animation: pgx-grey 800ms ease-out var(--fin-at, 150ms) both;
 }
 
-.bar_gg {
-    animation: pgx-jolt 460ms ease-out 230ms both;
+.centre_play {
+    animation: pgx-fade 400ms ease-out both;
 }
 
-.shock {
+.wipe {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    z-index: 6;
-    width: 150px;
-    height: 80px;
-    margin: -40px 0 0 -75px;
-    border-radius: 50%;
-    box-shadow: 0 0 0 3px var(--shock-color), 0 0 24px var(--shock-color), inset 0 0 18px var(--shock-color);
-    opacity: 0;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    width: var(--g-w);
+    height: var(--g-h);
+    overflow: hidden;
+    border-radius: var(--g-radius);
     pointer-events: none;
-    animation: pgx-shock 1000ms cubic-bezier(0.2, 0.7, 0.3, 1) 260ms both;
 }
 
-.gg_flash {
+.wipe_skew {
+    position: absolute;
+    inset: 0 -60px;
+    transform: skewX(-14deg);
+}
+
+.wipe_blue,
+.wipe_navy,
+.wipe_team {
     position: absolute;
     inset: 0;
-    z-index: 2;
-    background: #fff;
-    opacity: 0;
-    pointer-events: none;
-    animation: pgx-flash 620ms ease-out 240ms both;
+}
+
+.wipe_blue {
+    background: linear-gradient(180deg, #59b8ff 0%, #1e9bff 45%, #0f6fd6 100%);
+}
+
+.wipe_navy {
+    background: var(--g-navy);
+}
+
+.wipe_team::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0 3px, transparent 3px 18px), linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, transparent 45%, rgba(0, 0, 0, 0.2) 100%);
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 32%, transparent 68%, #000 100%);
+    mask-image: linear-gradient(90deg, #000 0%, transparent 32%, transparent 68%, #000 100%);
+}
+
+.wipe_words {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+}
+
+.wipe_logo {
+    flex: 0 0 auto;
+    display: flex;
+}
+
+.wipe_logo .wipe_circle {
+    width: 52px;
+    height: 52px;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9), 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+
+.wipe_text {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    max-width: 480px;
+}
+
+.wipe_name {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 30px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0.02em;
+}
+
+.wipe_caption {
+    font-family: var(--g-cond);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.16em;
 }
 
 .glow_won .half_bg::after,
@@ -1452,16 +1445,6 @@ button.set:disabled:focus {
     }
 }
 
-@keyframes pgx-flow {
-    from {
-        background-position: 0 0;
-    }
-
-    to {
-        background-position: 340px 0;
-    }
-}
-
 @keyframes pgx-sweep {
     from {
         background-position: 100% 0;
@@ -1472,164 +1455,27 @@ button.set:disabled:focus {
     }
 }
 
-@keyframes pgx-reveal {
+@keyframes pgx-fill {
     from {
-        clip-path: circle(0% at var(--fx) 50%);
-        opacity: 0.95;
-    }
-
-    to {
-        clip-path: circle(150% at var(--fx) 50%);
-        opacity: 0.55;
+        transform: translateX(-101%);
     }
 }
 
-@keyframes pgx-stamp {
-    0% {
-        scale: 1;
-    }
-
-    45% {
-        scale: 1.32;
-    }
-
-    100% {
-        scale: 1;
-    }
-}
-
-@keyframes pgx-ring {
+@keyframes pgx-fill-right {
     from {
-        opacity: 1;
-        transform: scale(0.9);
-    }
-
-    to {
-        opacity: 0;
-        transform: scale(2.6);
+        transform: translateX(101%);
     }
 }
 
-@keyframes pgx-crown {
-    from {
-        opacity: 0;
-        transform: translateY(-22px) rotate(-25deg);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0) rotate(0deg);
-    }
-}
-
-@keyframes pgx-flicker {
-    0% {
-        opacity: 1;
-    }
-
-    12% {
-        opacity: 0.25;
-    }
-
-    22% {
-        opacity: 0.9;
-    }
-
-    34% {
-        opacity: 0.15;
-    }
-
-    48% {
-        opacity: 0.75;
-    }
-
-    60% {
-        opacity: 0.35;
-    }
-
-    100% {
-        opacity: 1;
-    }
-}
-
-@keyframes pgx-dim {
+@keyframes pgx-full {
     from {
         opacity: 1;
     }
-
-    to {
-        opacity: 0.2;
-    }
 }
 
-@keyframes pgx-jolt {
-    0%,
-    100% {
-        translate: 0 0;
-    }
-
-    25% {
-        translate: 0 5px;
-    }
-
-    50% {
-        translate: 0 -3px;
-    }
-
-    75% {
-        translate: 0 1px;
-    }
-}
-
-@keyframes pgx-shock {
+@keyframes pgx-vivid {
     from {
-        opacity: 1;
-        transform: scale(0.3);
-    }
-
-    to {
-        opacity: 0;
-        transform: scale(5.5, 3);
-    }
-}
-
-@keyframes pgx-flash {
-    0% {
-        opacity: 0;
-    }
-
-    15% {
-        opacity: 0.95;
-    }
-
-    100% {
-        opacity: 0;
-    }
-}
-
-@keyframes pgx-swing {
-    from {
-        transform: rotate(24deg);
-    }
-
-    to {
-        transform: rotate(-24deg);
-    }
-}
-
-@keyframes pgx-ember {
-    0% {
-        opacity: 0;
-        translate: 0 0;
-    }
-
-    15% {
-        opacity: 0.95;
-    }
-
-    100% {
-        opacity: 0;
-        translate: var(--dx) -84px;
+        filter: saturate(1) brightness(1);
     }
 }
 
@@ -1650,24 +1496,6 @@ button.set:disabled:focus {
 
     to {
         background-position-y: calc(100% - 60px);
-    }
-}
-
-@keyframes pgx-pop {
-    0% {
-        scale: 1;
-    }
-
-    40% {
-        scale: 1.4;
-    }
-
-    70% {
-        scale: 0.95;
-    }
-
-    100% {
-        scale: 1;
     }
 }
 

@@ -8,6 +8,7 @@ import { essStageLabel } from "./ess.jsx";
 import { swcStageLabel } from "./swc.jsx";
 import { ewcStageLabel } from "./ewc.jsx";
 import { premierStageLabel } from "./premier.jsx";
+import { lotusRoundOfMatchId } from "./lotus.jsx";
 import { isOpsEvent, opsPartsOf } from "./eventKinds.js";
 import { pemStage1StageLabel } from "./pemStage1.jsx";
 import { stageLabelPlayoffs } from "./playoffs.js";
@@ -55,7 +56,7 @@ export const matchSmallLabelOf = (ctx, isPemBig = false, pemType = null) => {
     const opsParts = opsPartsOf(ctx.type, ctx.section, ctx.group, ctx.stage);
     if (opsParts) return opsParts.join(" | ");
     if (ctx.type === "lotusCh") return "Lotus Challenger";
-    if (ctx.type === "lotusMain") return ctx.section === "playoffs" ? "Playoffs" : `Group Stage | Group ${ctx.group}`;
+    if (ctx.type === "lotusMain") return ctx.section === "playoffs" ? "Playoffs" : `Group ${ctx.group} | Round ${lotusRoundOfMatchId(ctx.matchId)}`;
     if (ctx.type === "pmsFinal" || ctx.type === "pmWorld") return ctx.section === "playoffs" ? "Playoffs" : `Group Stage | Group ${ctx.group}`;
     if (ctx.stageKey === "stage1" && ctx.format === PGX_SWISS_FORMAT) return "Swiss Stage";
     if (ctx.type === "skyline") {

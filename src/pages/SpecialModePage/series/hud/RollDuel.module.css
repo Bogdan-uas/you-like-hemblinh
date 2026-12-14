@@ -188,45 +188,70 @@
 
 .duel[data-hud="gpl"] {
     --rd-width: 596px;
-    --rd-bg: #1c1c1e;
-    --rd-win: #8fe11f;
-    --rd-loss: #8b8b92;
-    --rd-tie: #cfcfd4;
-    --rd-accent: #8fe11f;
-    --rd-mid-bg: #8fe11f;
-    --rd-mid-text: #141416;
+    --rd-bg: #131314 url("./gpl/bar.webp") center / cover no-repeat;
+    --rd-win: #54e208;
+    --rd-loss: #8d8f93;
+    --rd-tie: #ffffff;
+    --rd-accent: #0d0d0e;
+    --rd-mid-bg: url("./gpl/boxGreen.webp") center / 100% 100% no-repeat;
+    --rd-mid-text: #0d0d0e;
     --rd-radius: 0;
+    grid-template-columns: 1fr 30px 1fr;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.28));
+}
+
+.duel[data-hud="gpl"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -9px;
+    height: 17px;
+    background: url("./gpl/tear.webp") center / 100% 100% no-repeat;
+    pointer-events: none;
+}
+
+.duel[data-hud="gpl"] .side {
+    padding: 12px 44px 11px 16px;
 }
 
 .duel[data-hud="gpl"] .side[data-side="left"] {
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    margin-right: -15px;
 }
 
 .duel[data-hud="gpl"] .side[data-side="right"] {
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+    margin-left: -15px;
+    padding: 12px 16px 11px 44px;
+}
+
+.duel[data-hud="gpl"] .side::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 70px;
+    height: 6px;
+    background: var(--team);
+}
+
+.duel[data-hud="gpl"] .side[data-side="right"]::after {
+    left: auto;
+    right: 0;
 }
 
 .duel[data-hud="gpl"] .mid {
-    clip-path: polygon(0 0, 100% 0, 50% 100%);
-    padding-bottom: 14px;
+    z-index: 1;
+    margin: -3px -15px 0;
 }
 
 .duel[data-hud="gpl"] .mid_mark {
-    font-size: 20px;
-}
-
-.duel[data-hud="gpl"] .mid[data-winner] .mid_mark {
-    color: #141416;
+    font-size: 22px;
 }
 
 .duel[data-hud="gpl"] .name::before {
     content: "TEAM ";
-    color: #8fe11f;
+    color: #54e208;
     font-size: 11px;
-}
-
-.duel[data-hud="gpl"] .side[data-result="win"] {
-    box-shadow: inset 0 -3px 0 #8fe11f;
 }
 
 .duel[data-hud="pbs"] {

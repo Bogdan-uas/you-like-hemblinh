@@ -4,7 +4,7 @@ import { FaCaretLeft, FaCaretRight } from "react-icons/fa";
 import css from "./PemHud.module.css";
 import { PemStreak } from "./PemStreak.jsx";
 import { PemHalf, PemMainFrame, PemMiniGrid, PemNameTab, PemPenaltyGrid } from "./PemParts.jsx";
-import { pemTextOn } from "./pemHud.js";
+import { pemInkOn } from "./pemHud.js";
 
 const cleanLabel = (label) => String(label ?? "").replace(/!+$/, "");
 
@@ -16,7 +16,7 @@ const penaltyAttemptsLabel = (penalties) => {
 const Centre = ({ tone, top, bottom, team, onBottomClick = null }) => (
     <div
         className={`${css.centre} ${css[`centre_${tone}`]}`}
-        style={tone === "gg" ? { background: team?.gradient, color: pemTextOn(team?.color) } : undefined}
+        style={tone === "gg" ? { background: team?.gradient, color: pemInkOn(team?.color) } : undefined}
     >
         <span className={css.centre_top}>{top}</span>
         {onBottomClick ? (
@@ -59,7 +59,7 @@ export const PemRoundRow = ({
         const team = side === "left" ? leftTeam : rightTeam;
         if (penalties) {
             const attempts = Math.max(penalties.attemptsToDisplay ?? 0, penalties.leftResults?.length ?? 0, penalties.rightResults?.length ?? 0);
-            return <PemPenaltyGrid results={side === "left" ? penalties.leftResults ?? [] : penalties.rightResults ?? []} attempts={attempts} side={side} />;
+            return <PemPenaltyGrid results={side === "left" ? penalties.leftResults ?? [] : penalties.rightResults ?? []} attempts={attempts} side={side} animated={false} />;
         }
         if (squaresTotal > 0) return <PemMiniGrid team={team} total={squaresTotal} lit={side === "left" ? leftSquares : rightSquares} side={side} />;
         return null;

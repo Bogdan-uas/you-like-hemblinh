@@ -27,6 +27,7 @@ import {
 } from "./ecl.jsx";
 import { PEM_PLAYOFFS_RATING_WEIGHTS, PEM_GROUP_BATTLE_STAKES } from "./pemSeries.jsx";
 import { toBaseTeam } from "./teams.js";
+import { rollNeededPickemPoints } from "./neededPickem.js";
 import { PGX_LAST_CITY_LS_KEY } from "./storageKeys.js";
 
 import { PGX_GM_TYPE_ID, PGX_IM_TYPE_ID, PGX_CM_TYPE_ID } from "./tournamentTypes.jsx";
@@ -304,21 +305,9 @@ export const getPgxCandidatePlaces = (cm) => {
     ];
 };
 
-const PGX_CM_MIN_NEEDED_PICKEM = 52;
-const PGX_CM_MAX_NEEDED_PICKEM = 85;
-const PGX_IM_MIN_NEEDED_PICKEM = 46;
-const PGX_IM_MAX_NEEDED_PICKEM = 76;
-const PGX_GM_MIN_NEEDED_PICKEM = 67;
-const PGX_GM_MAX_NEEDED_PICKEM = 110;
+const PGX_BEST_PICKEM = { cm: 104, im: 79, gm: 133 };
 
-const randomBetween = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-
-export const getRandomPgxNeededPickemPoints = (event) =>
-    event === "cm"
-        ? randomBetween(PGX_CM_MIN_NEEDED_PICKEM, PGX_CM_MAX_NEEDED_PICKEM)
-        : event === "im"
-            ? randomBetween(PGX_IM_MIN_NEEDED_PICKEM, PGX_IM_MAX_NEEDED_PICKEM)
-            : randomBetween(PGX_GM_MIN_NEEDED_PICKEM, PGX_GM_MAX_NEEDED_PICKEM);
+export const getRandomPgxNeededPickemPoints = (event) => rollNeededPickemPoints(PGX_BEST_PICKEM[event] ?? PGX_BEST_PICKEM.gm);
 
 export const PGX_ENTRY_STAGE = "er";
 

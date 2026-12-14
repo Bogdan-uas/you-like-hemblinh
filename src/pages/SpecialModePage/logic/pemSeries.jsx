@@ -12,6 +12,7 @@ import {
 } from "./brackets.js";
 import { getPemSeriesConfig } from "./pemConfig.js";
 import { toBaseTeam } from "./teams.js";
+import { rollNeededPickemPoints } from "./neededPickem.js";
 import { PEM_SMALL_TYPE_ID } from "./tournamentTypes.jsx";
 import {
     FM_GROUP,
@@ -89,10 +90,7 @@ export const isPemPlayoffsKind = (kind) => kind === "pem" || kind === "pemBig";
 
 export const isPemMainPlayoffsKind = (kind) => isPemPlayoffsKind(kind) || kind === "nightfall";
 
-export const getRandomPemNeededPickemPoints = (type = PEM_SMALL_TYPE_ID) => {
-    const [min, max] = getPemSeriesConfig(type).neededPickem;
-    return Math.floor(Math.random() * (max - min + 1)) + min;
-};
+export const getRandomPemNeededPickemPoints = (type = PEM_SMALL_TYPE_ID) => rollNeededPickemPoints(getPemSeriesConfig(type).bestPickem);
 
 export const pemGroupStageLabel = (stage, group = null) => (isFm(group) ? fivefoldStageLabel(stage) : PEM_GROUP_STAGE_LABELS[stage] ?? "");
 

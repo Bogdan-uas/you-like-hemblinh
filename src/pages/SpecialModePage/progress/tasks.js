@@ -1,4 +1,4 @@
-import { LONG_SHOT_CHANCE, STREAK_STEP, UPSET_CHANCE } from "./progressConfig.js";
+import { LONG_SHOT_CHANCE, PERFECT_ROUND_MIN, STREAK_STEP, UPSET_CHANCE } from "./progressConfig.js";
 import { perksOf } from "./skillTree.js";
 
 export const TASK_CATEGORIES = [
@@ -147,7 +147,7 @@ export const TASK_TEMPLATES = [
     T("pickem", "pickem", "sum", (n) => `Win ${n} Pick'em ${s(n, "challenge")}`, { daily: [1, 2], weekly: [1, 2, 3], monthly: [5, 8], crazy: [20, 30] }),
     T("pickemTier1", "pickemTier1", "sum", (n) => `Win the Pick'em challenge of ${n} Tier 1 ${s(n, "tournament")} or ${s(n, "Official")}`, { weekly: [1], monthly: [2, 3], crazy: [8, 12] }),
     T("champion", "champion", "sum", (n) => `Guess the champion of ${n} ${s(n, "tournament")}`, { daily: [1], weekly: [1, 2], monthly: [4, 6], crazy: [15, 22] }),
-    T("perfect", "perfect", "sum", (n) => `Guess every match of ${n} knockout ${s(n, "round")} (3 or more matches)`, { weekly: [1], monthly: [2, 3], crazy: [8, 12] }),
+    T("perfect", "perfect", "sum", (n) => `Guess every match of ${n} knockout ${s(n, "round")} (${PERFECT_ROUND_MIN} or more matches)`, { weekly: [1], monthly: [2, 3], crazy: [8, 12] }),
     T("flawless", "flawless", "sum", (n) => `Finish ${n} ${s(n, "tournament")} of 8 or more series without a single wrong pick`, { monthly: [1], crazy: [1, 2] }),
     T("margin", "margin", "single", (n) => `Win a Pick'em challenge by ${n} points or more`, { daily: [5], weekly: [10, 20], monthly: [30, 50], crazy: [100, 150] }),
     T("eventPoints", "eventPoints", "single", (n) => `Earn ${n} Pick'em points in a single tournament`, { weekly: [60, 90], monthly: [120, 180], crazy: [300, 400] }),

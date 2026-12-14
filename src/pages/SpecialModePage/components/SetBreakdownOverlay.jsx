@@ -171,7 +171,7 @@ export const SetBreakdownOverlay = ({
     pickemBonuses = [],
 }) => {
     const isBroadcast = hud === "pem" || hud === "gpl" || hud === "pbs" || hud === "pgx" || hud === "cst" || hud === "ess" || hud === "gcc" || hud === "swc" || hud === "ewc" || hud === "faceoff" || hud === "lotus" || hud === "nightfall" || hud === "northlight" || !!kitHudOf(hud);
-    const kitHud = kitHudOf(hud);
+    const kitHud = kitHudOf(hud, official);
     const hudTheme = hudCss[`theme_${official === "pem" ? "pem_official" : hud}`] ?? "";
     const ScoreRow = kitHud ? kitHud.Row : hud === "ess" ? EssRow : hud === "faceoff" ? FaceoffRow : hud === "lotus" ? LotusRow : hud === "nightfall" ? NightfallRow : hud === "northlight" ? NorthlightRow : hud === "cst" ? CstRow : hud === "pgx" ? PgxRow : hud === "pbs" ? PbsRow : hud === "swc" ? SwcRow : hud === "ewc" ? EwcRow : isBroadcast ? PemRoundRow : BreakdownScoreRow;
     const ModalBoard = kitHud ? kitHud.Board : hud === "ess" ? EssBoard : hud === "faceoff" ? FaceoffBoard : hud === "lotus" ? LotusBoard : hud === "nightfall" ? NightfallBoard : hud === "northlight" ? NorthlightBoard : hud === "cst" ? CstBoard : hud === "pgx" ? PgxBoard : hud === "pbs" ? PbsBoard : hud === "swc" ? SwcBoard : hud === "ewc" ? EwcBoard : isBroadcast ? PemBoard : BreakdownModalScoreboard;
@@ -611,6 +611,7 @@ export const SetBreakdownOverlay = ({
                     rightLabel={rightLabel}
                     roundNumber={round.roundNumber}
                     winnerSide={round.winner}
+                    trail={entry.roundLog}
                     extended={round.squares === 10 ? { onClick: plan.hasExtended ? () => scrollToExtendedCard(round.key) : null } : null}
                     tag={round.squares === 10 ? (
                         plan.hasExtended ? (
@@ -1106,6 +1107,7 @@ export const SetBreakdownOverlay = ({
                         rightGlow={!won && !isTieSet}
                         roundsPlayed={roundsPlayed}
                         roundsLabel={roundsLabel}
+                        trail={entry.roundLog}
                         roundsLine={entry.headStart ? "Advantage" : null}
                         {...edgeProps}
                         {...(isTieSet ? { leftOpacity: 1, rightOpacity: 1 } : decisiveOpacities(!!won))}

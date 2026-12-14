@@ -2,6 +2,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { FaCaretLeft, FaCaretRight } from "react-icons/fa";
 import css from "./PemHud.module.css";
+import { FitText } from "./FitText.jsx";
 import { PemCircle, PemHalf, PemMainFrame, PemMiniGrid, PemNameTab, PemTrophy } from "./PemParts.jsx";
 import { getErStatus } from "./pemHud.js";
 
@@ -159,13 +160,17 @@ export const PemExtendedRoundsOverlay = ({ seriesState, details, setsToWin, pemT
             >
                 <div className={`${css.panel} ${css.strip} ${css.er_strip}`}>
                     <span className={css.strip_deco} aria-hidden="true" />
-                    <span className={css.strip_side}>Still {roundWins}-{roundLosses} after Quadruple Overtime</span>
+                    <span className={css.strip_side}>
+                        <FitText>{`Still ${roundWins}-${roundLosses} after Quadruple Overtime`}</FitText>
+                    </span>
                     {pemType === "none" ? null : (
                         <span className={css.strip_trophy}>
                             <PemTrophy type={pemType} size={38} className={css.trophy} />
                         </span>
                     )}
-                    <span className={`${css.strip_side} ${css.strip_side_right}`}>Extended Rounds | First to {EXTENDED_ROUNDS_TO_WIN}</span>
+                    <span className={`${css.strip_side} ${css.strip_side_right}`}>
+                        <FitText>{`Extended Rounds | First to ${EXTENDED_ROUNDS_TO_WIN}`}</FitText>
+                    </span>
                 </div>
                 <PemMainFrame>
                     <PemHalf
@@ -211,7 +216,7 @@ export const PemExtendedRoundsOverlay = ({ seriesState, details, setsToWin, pemT
                         <motion.div
                             key={status.key}
                             className={css.er_status}
-                            style={{ "--team-gradient": status.team?.gradient ?? "linear-gradient(180deg, #2645cc, #13248a)" }}
+                            style={{ "--team-gradient": status.team?.gradient ?? "var(--pem-status, linear-gradient(180deg, #2645cc, #13248a))" }}
                             initial={{ opacity: 0, x: -24 }}
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: 24 }}

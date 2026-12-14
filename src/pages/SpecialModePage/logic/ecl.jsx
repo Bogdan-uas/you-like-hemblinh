@@ -18,6 +18,7 @@ import {
     qualifierSlotSource,
 } from "./qualifier.jsx";
 import { toBaseTeam } from "./teams.js";
+import { rollNeededPickemPoints } from "./neededPickem.js";
 
 export const ECL_STAGE_ORDER = [...QUALIFIER_STAGE_ORDER, "gf"];
 
@@ -44,12 +45,9 @@ export const ECL_BIG_STAGE_GAINS = {
 export const ECL_BATTLE_STAKES = { uo: 0.15, uqf: 0.25, lr1: 0.15, lr2: 0.2, lr3: 0.25, usf: 0.35, lsf: 0.4, lf: 0.5, uf: 0.5, cf: 0.6, gf: 0.8 };
 export const ECL_RATING_WEIGHTS = { uo: 0.9, uqf: 0.95, usf: 1.0, uf: 1.08, lr1: 0.88, lr2: 0.92, lr3: 0.96, lsf: 1.0, lf: 1.05, cf: 1.12, gf: 1.25 };
 
-const ECL_MIN_NEEDED_PICKEM = 39;
-const ECL_MAX_NEEDED_PICKEM = 64;
+const ECL_BEST_PICKEM = 64;
 
-export const getRandomEclNeededPickemPoints = () =>
-    Math.floor(Math.random() * (ECL_MAX_NEEDED_PICKEM - ECL_MIN_NEEDED_PICKEM + 1)) +
-    ECL_MIN_NEEDED_PICKEM;
+export const getRandomEclNeededPickemPoints = () => rollNeededPickemPoints(ECL_BEST_PICKEM);
 
 export const eclStageLabel = (stage) => ECL_STAGE_LABELS[stage] ?? "";
 

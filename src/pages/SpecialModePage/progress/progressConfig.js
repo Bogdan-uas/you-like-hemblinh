@@ -523,13 +523,21 @@ export const BONUS_OPTIONS = [
 ];
 
 const NON_KNOCKOUT_CONTEXTS = ["swiss", "gccLeague", "cstGroup"];
-const UPPER_BRACKET_STAGES = ["uo", "uqf", "usf", "uf"];
+const UPPER_BRACKET_STAGES = ["uo", "uqf", "usf", "us", "uf", "groupFinal"];
+const OPEN_FORMAT_STAGES = ["rr", "el", "kh", "d1", "d2", "d3", "l3", "l2", "l1"];
 
-export const isKnockoutContext = (context) => {
+export const isOpenFormatStage = (stage) => OPEN_FORMAT_STAGES.includes(stage);
+
+export const progressStageOf = (context) => (context?.type === "pmsGroups" && context.stage === "gf" ? "groupFinal" : context?.stage ?? null);
+
+export const isKnockoutRoundContext = (context) => {
     if (!context || NON_KNOCKOUT_CONTEXTS.includes(context.type)) return false;
     if (context.type === "skyline") return context.round === "roof";
-    return !UPPER_BRACKET_STAGES.includes(context.stage);
+    return !isOpenFormatStage(context.stage);
 };
+
+export const isKnockoutContext = (context) =>
+    isKnockoutRoundContext(context) ? !UPPER_BRACKET_STAGES.includes(progressStageOf(context)) : context?.stage === "l1";
 
 export const isUpsetBonusChance = (chance) => Number.isFinite(chance) && chance > LONG_SHOT_CHANCE && chance <= UPSET_CHANCE;
 

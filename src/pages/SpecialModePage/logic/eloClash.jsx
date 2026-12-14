@@ -1,6 +1,7 @@
 import { makeBracketMatch, getMatchLoserTeam } from "./brackets.js";
 import { toBaseTeam } from "./teams.js";
-import { buildSeededPlayoffs, createRoundsEvent, idOf, randomNeeded, LOW_PLAYOFF_BEST_OF, PLAYOFF_STAGE_LABELS } from "./roundsEvent.js";
+import { buildSeededPlayoffs, createRoundsEvent, idOf, LOW_PLAYOFF_BEST_OF, PLAYOFF_STAGE_LABELS } from "./roundsEvent.js";
+import { rollNeededPickemPoints } from "./neededPickem.js";
 import { FACEOFF_ELO_TYPE_ID } from "./tournamentTypes.jsx";
 
 export { FACEOFF_ELO_TYPE_ID };
@@ -136,7 +137,7 @@ const getEloStakeTexts = (stage, match) => {
     }
 };
 
-export const getRandomEloNeededPickemPoints = () => randomNeeded(56, 86);
+export const getRandomEloNeededPickemPoints = () => rollNeededPickemPoints(106);
 
 export const eloOps = {
     event: "eloMain",

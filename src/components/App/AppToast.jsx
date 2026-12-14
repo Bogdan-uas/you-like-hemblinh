@@ -335,41 +335,71 @@ const FaceoffToast = ({ t, message }) => {
     );
 };
 
+const LotusToastRoller = ({ className }) => (
+    <span className={`${css.lo_roller} ${className}`} aria-hidden="true">
+        <span className={css.lo_roller_cap} />
+        <span className={css.lo_roller_body} />
+        <span className={css.lo_roller_cap} />
+    </span>
+);
+
 const LotusToast = ({ t, message }) => {
     const { barRef, close } = useDrainClose(t);
     const event = eventOf(t.icon);
-    const accent = t.accent ?? event.accent;
 
     return (
-        <div
-            className={`${css.lo} ${t.visible ? css.lo_enter : css.lo_exit}`}
-            style={{ "--toast-accent": readableAccent(accent) }}
-            onClick={close}
-            {...t.ariaProps}
-        >
-            <div key={t.seq ?? t.id} className={css.lo_swap}>
-                <span className={css.lo_icon}>
-                    <span className={css.lo_emoji}>{t.icon ?? "📣"}</span>
-                </span>
-                <span className={css.lo_body}>
-                    <span className={css.lo_head}>
-                        <span className={css.lo_label}>
-                            <span className={css.lo_petal} aria-hidden="true" />
-                            {t.label ?? event.label}
-                        </span>
-                        <span className={css.lo_brand}>
-                            <svg className={css.lo_mark} viewBox="-26 -30 52 32" aria-hidden="true">
-                                {[-48, 48, 0].map((angle) => (
-                                    <path key={angle} d="M0 0 C-6 -8 -6 -19 0 -28 C6 -19 6 -8 0 0 Z" transform={`rotate(${angle})`} />
-                                ))}
-                            </svg>
-                            Lotus
-                        </span>
+        <div className={`${css.lo} ${t.visible ? css.lo_enter : css.lo_exit}`} onClick={close} {...t.ariaProps}>
+            <span className={css.lo_paper} aria-hidden="true" />
+            <LotusToastRoller className={css.lo_roller_left} />
+            <LotusToastRoller className={css.lo_roller_right} />
+            <div className={css.lo_content}>
+                <div key={t.seq ?? t.id} className={css.lo_swap}>
+                    <span className={css.lo_icon}>
+                        <span className={css.lo_emoji}>{t.icon ?? "📣"}</span>
                     </span>
-                    <span className={css.lo_message}>{message}</span>
-                </span>
+                    <span className={css.lo_body}>
+                        <span className={css.lo_label}>{t.label ?? event.label}</span>
+                        <span className={css.lo_message}>{message}</span>
+                    </span>
+                    <svg className={css.lo_mark} viewBox="-26 -30 52 34" aria-hidden="true">
+                        {[-48, 48, 0].map((angle) => (
+                            <path key={angle} d="M0 0 C-6 -8 -6 -19 0 -28 C6 -19 6 -8 0 0 Z" transform={`rotate(${angle})`} />
+                        ))}
+                    </svg>
+                </div>
+                <Countdown t={t} barRef={barRef} />
             </div>
-            <Countdown t={t} barRef={barRef} />
+        </div>
+    );
+};
+
+const BLOOM_PETALS = [-100, 100, -75, 75, -50, 50, -25, 25, 0];
+
+const BloomToast = ({ t, message }) => {
+    const { barRef, close } = useDrainClose(t);
+    const event = eventOf(t.icon);
+
+    return (
+        <div className={`${css.bl} ${t.visible ? css.bl_enter : css.bl_exit}`} onClick={close} {...t.ariaProps}>
+            <span className={css.bl_plate} aria-hidden="true" />
+            <svg key={`lotus-${t.seq ?? t.id}`} className={css.bl_lotus} viewBox="-60 -60 120 120" aria-hidden="true">
+                {BLOOM_PETALS.map((angle, i) => (
+                    <g key={angle} transform={`rotate(${angle})`}>
+                        <path d="M0 -14C-15 -24 -14 -42 0 -56C14 -42 15 -24 0 -14Z" style={{ animationDelay: `${120 + (BLOOM_PETALS.length - i) * 26}ms` }} />
+                    </g>
+                ))}
+                <circle r="25" />
+            </svg>
+            <div className={css.bl_content}>
+                <div key={t.seq ?? t.id} className={css.bl_swap}>
+                    <span className={css.bl_emoji}>{t.icon ?? "📣"}</span>
+                    <span className={css.bl_body}>
+                        <span className={css.bl_label}>{t.label ?? event.label}</span>
+                        <span className={css.bl_message}>{message}</span>
+                    </span>
+                </div>
+                <Countdown t={t} barRef={barRef} />
+            </div>
         </div>
     );
 };
@@ -548,6 +578,7 @@ export function AppToast({ t }) {
     if (t.variant === "series" && t.hud === "cst") return <CstToast t={t} message={message} />;
     if (t.variant === "series" && t.hud === "faceoff") return <FaceoffToast t={t} message={message} />;
     if (t.variant === "series" && t.hud === "lotus") return <LotusToast t={t} message={message} />;
+    if (t.variant === "series" && t.hud === "bloom") return <BloomToast t={t} message={message} />;
     if (t.variant === "series" && t.hud === "nightfall") return <NightfallToast t={t} message={message} />;
     if (t.variant === "series" && t.hud === "northlight") return <NorthlightToast t={t} message={message} />;
     if (t.variant === "series" && KIT_TOASTS[t.hud]) return <KitToast t={t} message={message} />;

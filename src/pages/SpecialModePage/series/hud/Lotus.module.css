@@ -104,7 +104,6 @@
     color: #cdb98d;
     font-size: 10.5px;
     letter-spacing: 0.1em;
-    text-overflow: ellipsis;
     text-transform: uppercase;
 }
 
@@ -278,39 +277,220 @@
     transform-origin: 100% 50%;
 }
 
-.side_gild {
+.pond {
     position: absolute;
-    inset: 0 -150px 0 -14px;
+    inset: 0 -110px 0 -14px;
     overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.92) 30%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0.18) 78%, transparent 100%);
-    mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.92) 30%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0.18) 78%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 52%, transparent 96%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 52%, transparent 96%);
     pointer-events: none;
 }
 
-.side_right .side_gild {
-    inset: 0 -14px 0 -150px;
-    transform: scaleX(-1);
+.side_right .pond {
+    inset: 0 -14px 0 -110px;
+    -webkit-mask-image: linear-gradient(270deg, #000 0%, #000 52%, transparent 96%);
+    mask-image: linear-gradient(270deg, #000 0%, #000 52%, transparent 96%);
 }
 
-.side_gild_band {
+.pond_wash {
     position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 200%;
-    background: repeating-linear-gradient(90deg, rgba(232, 201, 122, 0) 0%, rgba(232, 201, 122, 0.5) 12.5%, color-mix(in srgb, var(--team-color) 26%, transparent) 23%, rgba(255, 79, 154, 0.16) 33%, rgba(232, 201, 122, 0) 50%);
-    animation: lo-gild 3.6s linear infinite;
-    will-change: transform;
+    inset: 0;
+    background: linear-gradient(0deg, color-mix(in srgb, var(--team-color) 46%, transparent) 0%, color-mix(in srgb, var(--team-color) 18%, transparent) 42%, color-mix(in srgb, var(--team-color) 8%, transparent) 100%);
 }
 
-@keyframes lo-gild {
+.side[data-golden] .pond_wash {
+    background: linear-gradient(0deg, rgba(222, 170, 60, 0.75) 0%, rgba(232, 201, 122, 0.4) 45%, rgba(232, 201, 122, 0.16) 100%);
+}
+
+.pond_waves {
+    position: absolute;
+    inset: 0 -40px;
+    background-image:
+        radial-gradient(circle at 50% 100%, transparent 0 5px, var(--pond-line) 5px 6px, transparent 6px 11px, var(--pond-line) 11px 12px, transparent 12px 17px, var(--pond-line) 17px 18px, transparent 18px),
+        radial-gradient(circle at 50% 100%, transparent 0 5px, var(--pond-line) 5px 6px, transparent 6px 11px, var(--pond-line) 11px 12px, transparent 12px 17px, var(--pond-line) 17px 18px, transparent 18px);
+    background-position: 0 100%, 20px calc(100% - 10px);
+    background-size: 40px 20px;
+    -webkit-mask-image: linear-gradient(0deg, #000 0%, rgba(0, 0, 0, 0.5) 32%, transparent 62%);
+    mask-image: linear-gradient(0deg, #000 0%, rgba(0, 0, 0, 0.5) 32%, transparent 62%);
+    animation: lo-drift 5s linear infinite;
+    --pond-line: color-mix(in srgb, var(--team-color) 55%, rgba(28, 20, 16, 0.35));
+}
+
+.side[data-golden] .pond_waves {
+    --pond-line: rgba(150, 98, 14, 0.6);
+}
+
+.side_right .pond_waves {
+    animation-direction: reverse;
+}
+
+@keyframes lo-drift {
     from {
-        transform: translateX(-50%);
+        transform: translateX(-40px);
     }
 
     to {
-        transform: translateX(0);
+        transform: none;
     }
+}
+
+.koi_fade {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 24px;
+}
+
+.side_right .koi_fade {
+    rotate: y 180deg;
+}
+
+.koi {
+    position: absolute;
+    top: 0;
+    left: 0;
+    animation: lo-swim 9s linear infinite;
+}
+
+.koi_svg {
+    display: block;
+    width: 56px;
+    height: 23px;
+    overflow: visible;
+    animation: lo-sway 1.5s ease-in-out infinite alternate;
+}
+
+.koi_body {
+    fill: #fffaf0;
+    stroke: rgba(28, 20, 16, 0.75);
+    stroke-width: 1.1;
+}
+
+.koi_fin {
+    fill: color-mix(in srgb, var(--team-color) 45%, #fffaf0);
+    stroke: rgba(28, 20, 16, 0.45);
+    stroke-width: 0.8;
+}
+
+.koi_tail {
+    fill: color-mix(in srgb, var(--team-color) 60%, #fffaf0);
+    stroke: rgba(28, 20, 16, 0.5);
+    stroke-width: 0.8;
+    transform-box: view-box;
+    transform-origin: 13px 13px;
+    animation: lo-tail 0.75s ease-in-out infinite alternate;
+}
+
+.koi_patch {
+    fill: var(--team-color);
+}
+
+.koi_eye {
+    fill: var(--l-ink);
+}
+
+.side[data-golden] .koi_body {
+    fill: #ffe39a;
+    stroke: #7a4d08;
+}
+
+.side[data-golden] .koi_fin,
+.side[data-golden] .koi_tail {
+    fill: #f0b93a;
+    stroke: #7a4d08;
+}
+
+@keyframes lo-swim {
+    from {
+        transform: translateX(-64px);
+    }
+
+    to {
+        transform: translateX(400px);
+    }
+}
+
+@keyframes lo-sway {
+    from {
+        transform: translateY(-2px) rotate(-5deg);
+    }
+
+    to {
+        transform: translateY(2px) rotate(5deg);
+    }
+}
+
+@keyframes lo-tail {
+    from {
+        transform: rotate(-16deg);
+    }
+
+    to {
+        transform: rotate(16deg);
+    }
+}
+
+.bloom_ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.bloom_ring_breath {
+    position: absolute;
+    width: 0;
+    height: 0;
+    animation: lo-breathe 2.6s ease-in-out infinite alternate;
+}
+
+.ring_petal {
+    position: absolute;
+    width: 0;
+    height: 0;
+}
+
+.ring_petal_svg {
+    position: absolute;
+    bottom: 0;
+    left: -11.5px;
+    width: 23px;
+    height: 33px;
+    overflow: visible;
+    fill: color-mix(in srgb, var(--team-color) 82%, #fff3e2);
+    stroke: color-mix(in srgb, var(--team-color) 55%, #1c1410);
+    stroke-width: 1.5;
+}
+
+.ring_petal_heart {
+    fill: color-mix(in srgb, var(--team-color) 38%, #fff3e2);
+    stroke: none;
+}
+
+.side[data-golden] .ring_petal_heart {
+    fill: #ffe7a6;
+}
+
+.side[data-golden] .ring_petal_svg {
+    fill: #efb93c;
+    stroke: #7a4d08;
+}
+
+@keyframes lo-breathe {
+    from {
+        transform: rotate(-4deg) scale(0.95);
+    }
+
+    to {
+        transform: rotate(4deg) scale(1.05);
+    }
+}
+
+.pond[data-still] *,
+.bloom_ring[data-still] * {
+    animation-play-state: paused;
 }
 
 .side_lost .avatar,
@@ -326,7 +506,13 @@
     height: 40px;
 }
 
+.hud .side[data-streak] .avatar_circle {
+    transform: scale(0.78);
+}
+
 .hud .avatar_circle {
+    position: relative;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     width: 40px;
     height: 40px;
     box-shadow: 0 0 0 2px #fff8ec, 0 0 0 3px #c9a86a;
@@ -436,29 +622,50 @@
     transform: scale(1);
 }
 
+.ink_row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 15px;
+}
+
+.ink_row:empty {
+    display: none;
+}
+
+.side_right .ink_row {
+    flex-direction: row-reverse;
+}
+
 .streak {
     display: inline-flex;
     flex: 0 0 auto;
     align-items: center;
     gap: 4px;
-    height: 20px;
-    padding: 0 7px 0 5px;
+    height: 18px;
+    padding: 0 6px;
     overflow: hidden;
     border-radius: 3px;
     background: var(--l-lacquer);
+    box-shadow: inset 0 0 0 1px rgba(232, 201, 122, 0.55);
     color: var(--l-gold);
+    white-space: nowrap;
+}
+
+.streak_count {
+    margin-top: -3px;
     font-size: 14px;
     font-weight: 800;
+    line-height: 1;
 }
 
-.streak_mark {
-    width: 17px;
-    height: 12px;
-    fill: var(--l-gold);
-}
-
-.streak_mark path {
-    fill: var(--l-gold);
+.streak_label {
+    font-family: var(--l-ui);
+    font-size: 7.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    text-transform: uppercase;
 }
 
 .ink {

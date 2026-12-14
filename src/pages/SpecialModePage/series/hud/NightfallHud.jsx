@@ -4,6 +4,7 @@ import { motion, AnimatePresence, useInView } from "framer-motion";
 import { FaCrown } from "react-icons/fa";
 import { FaCheck, FaXmark } from "react-icons/fa6";
 import css from "./Nightfall.module.css";
+import { FitText } from "./FitText.jsx";
 import pcss from "../../progress/Progress.module.css";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
 import { useHudPerksShown } from "../../progress/progressStore.js";
@@ -448,8 +449,8 @@ const Top = ({ eventName, eventNumber, stageText, pemType }) => (
         {stageText ? (
             <>
                 <span className={css.top_sep} aria-hidden="true" />
-                <span className={css.top_stage} title={stageText}>
-                    {stageText}
+                <span className={css.top_stage}>
+                    <FitText>{stageText}</FitText>
                 </span>
             </>
         ) : null}

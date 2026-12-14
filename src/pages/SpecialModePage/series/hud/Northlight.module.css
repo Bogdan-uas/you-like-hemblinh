@@ -110,7 +110,6 @@
     color: var(--n-muted);
     font-size: 10.5px;
     letter-spacing: 0.1em;
-    text-overflow: ellipsis;
     text-transform: uppercase;
 }
 

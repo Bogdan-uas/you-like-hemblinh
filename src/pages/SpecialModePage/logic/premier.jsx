@@ -8,6 +8,7 @@ import { islandOps } from "./clutchIsland.jsx";
 import { getTournamentTypeConfig, PEM_SMALL_TYPE_ID, PEM_BIG_TYPE_ID, FIVEFOLD_MASTERS_TYPE_ID, NIGHTFALL_MASTERS_TYPE_ID, PREMIER_GROUPS_TYPE_ID, PREMIER_SHOWDOWN_TYPE_ID, PREMIER_FINAL_TYPE_ID, PREMIER_WORLD_TYPE_ID } from "./tournamentTypes.jsx";
 import { buildBracketRoutes, buildBracketConnectorLinks, advanceBracket, makeBracketMatch, canOpenBracketMatch, findCurrentBracketMatch, findNextBracketMatch, isBracketFinished, getMatchWinnerTeam, getMatchLoserTeam, bracketMatchPoints } from "./brackets.js";
 import { toBaseTeam } from "./teams.js";
+import { rollNeededPickemPoints } from "./neededPickem.js";
 
 export const PREMIER_GROUP_KEYS = ["A", "B", "C", "D"];
 export const PREMIER_FINAL_GROUP_KEYS = ["A", "B"];
@@ -107,7 +108,6 @@ export const premierWorldSeeds = (sortedBase, records) => {
 
 const mkMatch = (id, group, stage, slotA = null, slotB = null, extra = {}) => ({ ...makeBracketMatch(id, group, stage, extra), slotA, slotB });
 
-const randomBetween = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 
 const PMS_GROUPS_ELIMINATED = "is out of the Premier Season Groups";
 const PMS_TO_SHOWDOWN = <>drops to the <b>Premier Season Showdown</b></>;
@@ -291,9 +291,9 @@ export const getPremierGroupsStakeTexts = (stage) => {
     }
 };
 
-const PMS_NEEDED_PICKEM = { groups: [44, 64], showdown: [22, 34], final: [32, 46], world: [36, 52] };
+const PMS_BEST_PICKEM = { groups: 90, showdown: 42, final: 56, world: 64 };
 
-export const getRandomPremierNeededPickemPoints = (event) => randomBetween(...(PMS_NEEDED_PICKEM[event] ?? PMS_NEEDED_PICKEM.groups));
+export const getRandomPremierNeededPickemPoints = (event) => rollNeededPickemPoints(PMS_BEST_PICKEM[event] ?? PMS_BEST_PICKEM.groups);
 
 export const premierStageLabel = (type, stage) => (type === "pmsGroups" ? PMS_GROUPS_STAGE_LABELS[stage] ?? "" : type === "pmsShowdown" ? PMS_SHOWDOWN_STAGE_LABELS[stage] ?? "" : type === "pmsFinal" || type === "pmWorld" ? PMS_FINALS_STAGE_LABELS[stage] ?? "" : PREMIER_OPS[type]?.stageLabels?.[stage] ?? "");
 

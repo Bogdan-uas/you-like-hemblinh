@@ -1,5 +1,6 @@
 import { applyPickPerks } from "../progress/pickPerks.js";
 import { toBaseTeam } from "./teams.js";
+import { rollNeededPickemPoints } from "./neededPickem.js";
 
 export const GCC_TEAM_COUNT = 16;
 export const GCC_POT_COUNT = 4;
@@ -15,12 +16,9 @@ export const GCC_KNOCKOUT_BEST_OF = { po: 3, qf: 3, sf: 3, thirdPlace: 3, gf: 5 
 export const GCC_LEAGUE_RATING_WEIGHT = 0.92;
 export const GCC_KNOCKOUT_RATING_WEIGHTS = { po: 0.98, qf: 1.04, sf: 1.12, thirdPlace: 1.18, gf: 1.25 };
 
-const GCC_MIN_NEEDED_PICKEM = 82;
-const GCC_MAX_NEEDED_PICKEM = 134;
+const GCC_BEST_PICKEM = 134;
 
-export const getRandomGccNeededPickemPoints = () =>
-    Math.floor(Math.random() * (GCC_MAX_NEEDED_PICKEM - GCC_MIN_NEEDED_PICKEM + 1)) +
-    GCC_MIN_NEEDED_PICKEM;
+export const getRandomGccNeededPickemPoints = () => rollNeededPickemPoints(GCC_BEST_PICKEM);
 
 const GCC_MATCHDAY_POT_PAIRS = [
     [[0, 1], [2, 3]],

@@ -94,7 +94,6 @@
     border-left: 1px solid rgba(43, 33, 16, 0.3);
     font-size: 14px;
     font-weight: 600;
-    text-overflow: ellipsis;
 }
 
 .table {

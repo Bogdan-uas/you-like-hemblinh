@@ -320,7 +320,7 @@ import { readHallOfFame, saveHallTournament as writeHallTournament, deleteHallTo
 import { compactPlacings, placingsAtTime } from "./logic/placingsHistory.js";
 import { ProgressLayer } from "./progress/ProgressLayer.jsx";
 import { applyPickPerks, pickBonusesOf, pickPerkBreakdown, tallyPickPerks } from "./progress/pickPerks.js";
-import { isKnockoutContext } from "./progress/progressConfig.js";
+import { isKnockoutContext, isKnockoutRoundContext, progressStageOf } from "./progress/progressConfig.js";
 import {
     progressApplyNeededPerk as perkNeeded,
     progressUseEventSlot,
@@ -578,6 +578,7 @@ import { LeaderboardView } from "./leaderboard/LeaderboardView.jsx";
 import { LeaderboardAdminModals } from "./leaderboard/LeaderboardAdminModals.jsx";
 import { createTournamentRenderers } from "./renderers/tournamentRenderers.jsx";
 import { SeriesScreen } from "./series/SeriesScreen.jsx";
+import { loadGplIntro } from "./series/hud/gplPaper.js";
 import { MatchModal } from "./matchModal/MatchModal.jsx";
 import { createPortal } from "react-dom";
 import { ProfileFloodOverlay } from "./components/TeamHistory.jsx";
@@ -768,6 +769,9 @@ function SpecialModeContent() {
     const isGccPhase = gplSeries?.event === "gcc" && !!gcc;
     const isGccKnockout = isGccPhase && playoffs?.kind === "gcc";
     const isGplMainPhase = gplSeries?.event === "gpl";
+    useEffect(() => {
+        if (isGplMainPhase) loadGplIntro();
+    }, [isGplMainPhase]);
 
     const [pbs, setPbs] = useState(null);
     const pbsRef = useRef(pbs);
@@ -1558,45 +1562,28 @@ function SpecialModeContent() {
     });
 
     const updateResultsIndicator = useCallback(() => {
-        if (!navRef.current) return;
+        const nav = navRef.current;
+        if (!nav) return;
 
-        const active = navRef.current.querySelector(
-            "[data-results-active='true']"
-        );
+        const active = nav.querySelector("[data-results-active='true']");
+        const rect = active?.getBoundingClientRect();
+        const next = rect
+            ? { top: rect.top - nav.getBoundingClientRect().top, height: rect.height }
+            : { top: 0, height: 0 };
 
-        if (!active) {
-            setIndicator({
-                top: 0,
-                height: 0,
-            });
-            return;
-        }
+        setIndicator((prev) => (Math.abs(prev.top - next.top) < 0.5 && Math.abs(prev.height - next.height) < 0.5 ? prev : next));
+    }, []);
 
-        const rect = active.getBoundingClientRect();
-        const parentRect = navRef.current.getBoundingClientRect();
-
-        setIndicator({
-            top: rect.top - parentRect.top,
-            height: rect.height,
-        });
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [viewPhase, skylinesRoundView, pgxView, essView, !!essCh?.playoffs, swcView, !!swcMain?.playoffs, ewcView, !!ewcMain?.playoffs, ewcOq?.phase, premierView, premierEvent?.phase]);
+    const attachNav = useCallback((node) => {
+        navRef.current = node;
+        if (node) requestAnimationFrame(updateResultsIndicator);
+    }, [updateResultsIndicator]);
 
     useEffect(() => {
-        requestAnimationFrame(updateResultsIndicator);
-    }, [
-        viewPhase,
-        activePhase,
-        skylinesRoundView,
-        pgxView,
-        essView,
-        swcView,
-        ewcView,
-        showPickemSummary,
-        showWinnersScreen,
-        seriesState.active,
-        updateResultsIndicator,
-    ]);
+        if (!navRef.current) return undefined;
+        const frame = requestAnimationFrame(updateResultsIndicator);
+        return () => cancelAnimationFrame(frame);
+    });
 
     useEffect(() => {
         updateResultsIndicator();
@@ -4571,11 +4558,11 @@ function SpecialModeContent() {
         })();
         const pickPerks = progressBuildPickPerks({
             chance: pickChance,
-            stage: modalContext.stage ?? null,
+            stage: progressStageOf(modalContext),
             label: [modalStageSmallLabel, modalTitle].filter(Boolean).join(" · "),
             bestOf: modalBestOf,
             roundKey: `${modalContext.type}|${modalContext.group ?? ""}|${modalContext.section ?? ""}|${modalContext.stage ?? modalContext.net ?? ""}`,
-            knockout: !["swiss", "gccLeague", "cstGroup"].includes(modalContext.type),
+            knockout: isKnockoutRoundContext(modalContext),
             elimination: isKnockoutContext(modalContext),
             needed: neededPickemPoints,
         });
@@ -10056,7 +10043,7 @@ function SpecialModeContent() {
         setShowPickemButtons(false);
         setPickemSentenceStep(0);
 
-        const stepsCount = buildPickemSummaryItems().length + 1;
+        const stepsCount = buildPickemSummaryItems().length;
 
         for (let step = 1; step <= stepsCount; step++) {
             later(() => setPickemSentenceStep(step), 200 + (step - 1) * PICKEM_STEP_MS);
@@ -11330,6 +11317,7 @@ function SpecialModeContent() {
             results: finishedResults,
             places: getPbsPlaces(finishedBracket, finishedResults).map((team, index) => ({ place: index + 1, team })),
             teams: currentPbs?.seeds || [],
+            qualifiedTeamIds: currentPbs?.qualifiedIds || [],
             draws: currentPbs?.draws || {},
             playoffs: finishedBracket,
         };
@@ -11792,7 +11780,7 @@ function SpecialModeContent() {
         exhibitionHasNext,
         pemLabel,
         qualifierLabel: qualifierOwner ? qualifierLabel : null,
-        navRef,
+        navRef: attachNav,
         viewPhase,
         indicator,
         activePhase,
@@ -12197,7 +12185,7 @@ function SpecialModeContent() {
                                 : modalContext.type === "gccLeague"
                                     ? (gcc?.matchdays?.[modalContext.matchday - 1] ?? [])
                                     : (playoffs?.[modalContext.stage] ?? []);
-        if (modalContext.type === "skyline" || modalContext.type === "pgxCm" || modalContext.type === "pgxIm" || modalContext.type === "essLq" || modalContext.type === "essCh" || modalContext.type === "essFin" || isSwcType(modalContext.type)) return Number(String(modalContext.matchId).split("-").pop()) || 1;
+        if (modalContext.type === "skyline" || modalContext.type === "pgxCm" || modalContext.type === "pgxIm" || modalContext.type === "essLq" || modalContext.type === "essCh" || modalContext.type === "essFin" || isSwcType(modalContext.type) || isEwcType(modalContext.type)) return Number(String(modalContext.matchId).split("-").pop()) || 1;
 
         const index = modalContext.isArchivedHallOfFame
             ? selectedHallMatch?.index ?? -1
@@ -12534,6 +12522,7 @@ function SpecialModeContent() {
                     setsToWin,
                     loserOpacity,
                     extendedRoundDetails,
+                    roundLog: roundLogRef.current,
                     isSeriesPointWins,
                     isSetPointWins,
                     overtimeTarget,

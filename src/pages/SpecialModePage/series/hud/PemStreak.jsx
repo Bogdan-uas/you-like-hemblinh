@@ -71,9 +71,6 @@ const GplSticker = ({ value, animated }) => (
             <span className={css.sticker_shine} />
             <Count value={value} animated={animated} className={css.sticker_value} />
             <span className={css.sticker_label}>straight</span>
-            <svg className={css.scribble} viewBox="0 0 60 8" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M2 5 C12 1 20 7 30 4 S48 2 58 5" />
-            </svg>
         </span>
         <AnimatePresence initial={false}>
             {value >= 10 ? (

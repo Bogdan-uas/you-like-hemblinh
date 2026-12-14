@@ -78,7 +78,6 @@ export function PickemSummary({ pickem, phase, actions }) {
     ].filter(Boolean);
 
     const seen = pickemSummarySeen;
-    const showLedger = seen || pickemSentenceStep > items.length;
     const showNeeded = seen || showPickemLine2;
     const showAchieved = seen || showPickemAchieved;
     const settled = seen || pickemCountSettled;
@@ -138,7 +137,7 @@ export function PickemSummary({ pickem, phase, actions }) {
                         })}
                     </div>
 
-                    <motion.div className={s.ledger} {...rise(seen, showLedger)}>
+                    <motion.div className={s.ledger} {...rise(seen, settled)}>
                         <div className={s.ledger_row}>
                             {ledger.map((entry) => (
                                 <span key={entry.key} className={`${s.ledger_item} ${entry.bonus ? s.ledger_bonus : ""}`}>

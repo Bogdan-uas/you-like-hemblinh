@@ -19,8 +19,6 @@ export const shuffled = (list) => {
     return out;
 };
 
-export const randomNeeded = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-
 export const playoffSlotSource = (stages) => (stage, idx, slotKey) => {
     const second = slotKey === "slotB";
     if (stage === "sf" && stages.includes("qf")) return { stage: "qf", idx: idx * 2 + (second ? 1 : 0), want: "winner" };

@@ -1,12 +1,13 @@
-import { cloneElement } from "react";
+import { cloneElement, useState } from "react";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
 import { FaCheck, FaXmark } from "react-icons/fa6";
 import { FaCaretRight, FaCrown } from "react-icons/fa";
 import css from "./PemHud.module.css";
 import base from "../../SpecialModePage.module.css";
+import { FitText } from "./FitText.jsx";
 import { HudTrophy } from "./HudTrophies.jsx";
-import { PEM_SLOT_COUNT, getPemPenaltyWindow, pemTextOn } from "./pemHud.js";
+import { PEM_SLOT_COUNT, getPemPenaltyWindow, pemInkOn } from "./pemHud.js";
 
 export const PemTrophy = ({ type, size, className }) => (
     <span className={`${css.pem_trophy} ${className ?? ""}`}>
@@ -41,18 +42,30 @@ export const PemMiniGrid = ({ team, total, lit, side }) => (
     </span>
 );
 
-export const PemPenaltyGrid = ({ results, attempts, side, nextIndex = null }) => (
-    <span className={`${css.slots} ${side === "right" ? css.slots_right : ""}`}>
-        {getPemPenaltyWindow(results, attempts).map(({ index, result }) => (
-            <span
-                key={index}
-                className={`${css.slot} ${css.pen} ${result === "success" ? css.pen_goal : result === "fail" ? css.pen_miss : ""} ${index === nextIndex ? css.pen_next : ""} ${index >= PEM_SLOT_COUNT ? css.pen_sudden : ""}`}
-            >
-                {result === "success" ? <FaCheck aria-hidden="true" /> : result === "fail" ? <FaXmark aria-hidden="true" /> : null}
-            </span>
-        ))}
-    </span>
-);
+export const PemPenaltyGrid = ({ results, attempts, side, nextIndex = null, animated = true }) => {
+    const [lightFrom] = useState(() => (animated ? results.length : Infinity));
+    return (
+        <span className={`${css.slots} ${side === "right" ? css.slots_right : ""}`}>
+            {getPemPenaltyWindow(results, attempts).map(({ index, result }) => (
+                <span
+                    key={index}
+                    className={`${css.slot} ${css.pen} ${result === "success" ? css.pen_goal : result === "fail" ? css.pen_miss : ""} ${index >= lightFrom ? css.pen_fresh : ""} ${index === nextIndex ? css.pen_next : ""} ${index >= PEM_SLOT_COUNT ? css.pen_sudden : ""}`}
+                >
+                    {result === "success" || result === "fail" ? (
+                        <>
+                            <span className={css.pen_burst} />
+                            <span className={css.pen_burst} />
+                            <span className={css.pen_fill}>
+                                <span className={css.pen_ink} />
+                            </span>
+                            <span className={css.pen_icon}>{result === "success" ? <FaCheck aria-hidden="true" /> : <FaXmark aria-hidden="true" />}</span>
+                        </>
+                    ) : null}
+                </span>
+            ))}
+        </span>
+    );
+};
 
 export const PemScore = ({ value, team, animated = true }) => (
     <span className={css.score_cell}>
@@ -152,7 +165,7 @@ export const PemMainFrame = ({ alert = false, glow = null, children }) => (
 export const PemNameTab = ({ side, team, cheat, finale = null, celebrate = false }) => (
     <span
         className={`${css.name_tab} ${side === "right" ? css.name_tab_right : ""} ${finale ? `${css[`name_${finale}`]} ${celebrate ? css.fin_play : css.fin_static}` : ""}`}
-        style={{ "--team-gradient": team?.gradient ?? team?.color, "--team-color": team?.color, ...(finale === "won" ? { color: pemTextOn(team?.color) } : null) }}
+        style={{ "--team-gradient": team?.gradient ?? team?.color, "--team-color": team?.color, ...(finale === "won" ? { color: pemInkOn(team?.color) } : null) }}
     >
         {finale === "won" ? <FaCrown className={css.name_crown} aria-hidden="true" /> : null}
         <span className={css.name_prefix}>Team</span>

@@ -1,18 +1,16 @@
 import { applyPickPerks } from "../progress/pickPerks.js";
 import { toBaseTeam } from "./teams.js";
+import { rollNeededPickemPoints } from "./neededPickem.js";
 
 export const CST_GROUPS = ["A", "B", "C", "D"];
 export const CST_TIE_SCORE = 15;
-const CST_MIN_NEEDED_PICKEM = 40;
-const CST_MAX_NEEDED_PICKEM = 66;
+const CST_BEST_PICKEM = 66;
 export const CST_PLAYOFFS_BEST_OF = { qf: 3, sf: 3, thirdPlace: 3, gf: 5 };
 export const CST_GROUP_RATING_WEIGHT = 0.9;
 export const CST_PLAYOFFS_RATING_WEIGHTS = { qf: 1.0, sf: 1.12, thirdPlace: 1.2, gf: 1.25 };
 export const CST_BIG_STAGE_SCALE = 0.5;
 
-export const getRandomCstNeededPickemPoints = () =>
-    Math.floor(Math.random() * (CST_MAX_NEEDED_PICKEM - CST_MIN_NEEDED_PICKEM + 1)) +
-    CST_MIN_NEEDED_PICKEM;
+export const getRandomCstNeededPickemPoints = () => rollNeededPickemPoints(CST_BEST_PICKEM);
 
 export const splitCstGroups = (teams) =>
     Object.fromEntries(

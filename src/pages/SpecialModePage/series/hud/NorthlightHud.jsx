@@ -5,6 +5,7 @@ import { motion, AnimatePresence, useInView } from "framer-motion";
 import { FaCrown } from "react-icons/fa";
 import { FaCheck, FaXmark } from "react-icons/fa6";
 import css from "./Northlight.module.css";
+import { FitText } from "./FitText.jsx";
 import pcss from "../../progress/Progress.module.css";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
 import { useHudPerksShown } from "../../progress/progressStore.js";
@@ -422,8 +423,8 @@ const Caption = ({ eventName, eventNumber, stageText, pemType }) => (
             <span className={css.caption_number}>{eventNumber}</span>
         </span>
         {stageText ? (
-            <span className={css.caption_stage} title={stageText}>
-                {stageText}
+            <span className={css.caption_stage}>
+                <FitText>{stageText}</FitText>
             </span>
         ) : null}
     </div>

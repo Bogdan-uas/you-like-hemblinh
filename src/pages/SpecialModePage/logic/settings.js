@@ -160,28 +160,9 @@ export const useSpecialModeSettings = () => useContext(SettingsContext);
 const isTypingTarget = (element) =>
     !!element && (element.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(element.tagName));
 
-export const isGambleHeld = () => typeof document !== "undefined" && !!document.querySelector("[data-gamble-button][data-ui-held]");
+let gambleHeld = false;
 
-const RUSH_GAP_MS = 400;
-const RUSH_SPAN_MS = 900;
-const gamblePresses = [];
-
-if (typeof document !== "undefined") {
-    document.addEventListener("click", (e) => {
-        if (!(e.target instanceof Element) || !e.target.closest("[data-gamble-button]")) return;
-        if (gamblePresses.at(-1) === e.timeStamp) return;
-        gamblePresses.push(e.timeStamp);
-        if (gamblePresses.length > 3) gamblePresses.shift();
-    }, true);
-}
-
-export const isGambleRushed = () => {
-    if (isGambleHeld()) return true;
-    if (gamblePresses.length < 3) return false;
-    const now = performance.now();
-    const last = gamblePresses[gamblePresses.length - 1];
-    return now - last < RUSH_GAP_MS && last - gamblePresses[gamblePresses.length - 2] < RUSH_GAP_MS && last - gamblePresses[0] < RUSH_SPAN_MS;
-};
+export const isGambleHeld = () => gambleHeld;
 
 export const useGambleKey = ({ code, hold, proceeds, enabled }) => {
     useEffect(() => {
@@ -203,11 +184,11 @@ export const useGambleKey = ({ code, hold, proceeds, enabled }) => {
         };
 
         const release = () => {
+            gambleHeld = false;
             const button = pressed;
             if (!button) return;
             pressed = null;
             delete button.dataset.uiPressed;
-            delete button.dataset.uiHeld;
             button.dataset.uiReleased = "";
             setTimeout(() => delete button.dataset.uiReleased, 320);
         };
@@ -220,7 +201,7 @@ export const useGambleKey = ({ code, hold, proceeds, enabled }) => {
             if (!button) return;
             e.preventDefault();
             if (e.repeat && (!hold || !button.hasAttribute("data-gamble-button"))) return;
-            if (e.repeat) button.dataset.uiHeld = "";
+            gambleHeld = e.repeat;
             if (button.disabled) return;
             press(button);
             button.click();

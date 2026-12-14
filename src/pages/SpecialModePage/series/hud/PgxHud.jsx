@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState, cloneElement } from "react";
 import IntroHome from "../../worldMap/IntroHome.jsx";
-import { motion, AnimatePresence, useInView, useAnimationControls } from "framer-motion";
+// eslint-disable-next-line no-unused-vars
+import { motion, AnimatePresence, animate, useInView, useMotionValue, useTransform } from "framer-motion";
 import { FaCaretLeft, FaCaretRight, FaCrown, FaFire } from "react-icons/fa";
 import { FaCheck, FaXmark } from "react-icons/fa6";
 import { GiChessBishop, GiChessKing, GiChessKnight, GiChessPawn, GiChessQueen, GiChessRook } from "react-icons/gi";
 import css from "./Pgx.module.css";
+import { FitText } from "./FitText.jsx";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
 import { useHudPerksShown } from "../../progress/progressStore.js";
 import pem from "./PemHud.module.css";
 import base from "../../SpecialModePage.module.css";
+import { isGambleHeld } from "../../logic/settings.js";
 import { isCheatTargeting } from "../../logic/secretCheats.js";
-import { isGambleRushed } from "../../logic/settings.js";
 import { PemCircle, PemTrophy } from "./PemParts.jsx";
 import { Fit } from "./PbsHud.jsx";
 import {
@@ -40,13 +42,6 @@ const INTRO_MS = 3400;
 const EASE = [0.22, 1, 0.36, 1];
 const SWEEP = [0.7, 0, 0.3, 1];
 const OT_TAB = "#f39a1e";
-const EMBERS = Array.from({ length: 14 }, (_, i) => ({
-    x: `${6 + ((i * 37) % 88)}%`,
-    dx: `${((i * 29) % 34) - 17}px`,
-    size: `${3 + (i % 3)}px`,
-    delay: `${700 + ((i * 263) % 2400)}ms`,
-    dur: `${1900 + ((i * 151) % 1300)}ms`,
-}));
 const HEAT_COLS = Array.from({ length: 32 }, (_, i) => ({
     h: Math.pow(1 - i / 32, 0.75) * (0.7 + ((i * 47) % 31) / 100),
     dur: `${1000 + ((i * 131) % 700)}ms`,
@@ -199,33 +194,17 @@ const StreakCount = ({ value = 0, animated = true }) => (
     </AnimatePresence>
 );
 
-const Embers = () => (
-    <span className={css.embers} aria-hidden="true">
-        {EMBERS.map((e, i) => (
-            <span key={i} className={css.ember} style={{ "--x": e.x, "--dx": e.dx, "--s": e.size, "--d": e.delay, "--dur": e.dur }} />
-        ))}
-    </span>
-);
-
 const Half = ({ side, team, score, setsTotal, setsLit, pills = null, momentum = 0, finale = null, celebrate = false, result = null, glow = null, cheat = false, animated = true }) => (
     <div
-        className={`${css.half} ${side === "right" ? css.half_right : ""} ${finale ? css[`half_${finale}`] : ""} ${finale ? (celebrate ? css.play : css.still) : ""} ${glow ? css[`glow_${glow}`] : ""}`}
+        className={`${css.half} ${side === "right" ? css.half_right : ""} ${finale ? css[`half_${finale}`] : ""} ${finale && celebrate ? css.play : ""} ${glow ? css[`glow_${glow}`] : ""}`}
         style={{ "--team-color": team?.color ?? "#8b909e", "--team-gradient": team?.gradient ?? team?.color ?? "#8b909e" }}
     >
         <span className={css.half_bg} aria-hidden="true">
             <span className={css.half_glow} />
             <Heat value={momentum} animated={animated} />
-            {finale === "won" ? (
-                <>
-                    <span className={css.half_fill} />
-                    <span className={css.beam} />
-                    <span className={`${css.beam} ${css.beam_2}`} />
-                </>
-            ) : null}
+            {finale === "won" ? <span className={css.half_fill} /> : null}
         </span>
-        {finale === "won" ? <Embers /> : null}
         <span className={css.logo}>
-            {finale === "won" ? <span className={css.logo_ring} aria-hidden="true" /> : null}
             <PemCircle team={team} className={css.circle} />
             {result ? (
                 <span className={`${css.result} ${css[`result_${result}`]}`}>{result === "won" ? <FaCheck aria-hidden="true" /> : <FaXmark aria-hidden="true" />}</span>
@@ -263,13 +242,13 @@ const Half = ({ side, team, score, setsTotal, setsLit, pills = null, momentum = 
     </div>
 );
 
-const GG_IN = { opacity: 0, scale: 2.8 };
-const GG_LAND = { opacity: 1, scale: [2.8, 0.86, 1.08, 1] };
-const GG_TIME = { duration: 0.72, times: [0, 0.42, 0.72, 1], ease: "easeOut", opacity: { duration: 0.18 } };
+const GG_IN = { opacity: 0, y: 10 };
+const GG_REST = { opacity: 1, y: 0 };
+const ROW_GG_DELAY = 0.15;
 
-const Centre = ({ tone, big, bigKey = null, small, team, celebrate = true, onSmallClick = null }) => (
+const Centre = ({ tone, big, bigKey = null, small, team, celebrate = true, delay = ROW_GG_DELAY, onSmallClick = null }) => (
     <div
-        className={`${css.centre} ${css[`centre_${tone}`] ?? ""}`}
+        className={`${css.centre} ${css[`centre_${tone}`] ?? ""} ${tone === "gg" && celebrate ? css.centre_play : ""}`}
         style={tone === "gg" ? { "--gg-fill": team?.gradient ?? team?.color, color: pemTextOn(team?.color) } : undefined}
     >
         {big != null ? (
@@ -277,8 +256,8 @@ const Centre = ({ tone, big, bigKey = null, small, team, celebrate = true, onSma
                 key={`b-${tone}-${bigKey ?? (typeof big === "string" || typeof big === "number" ? big : "node")}`}
                 className={css.centre_big}
                 initial={tone === "gg" ? (celebrate ? GG_IN : false) : { opacity: 0, y: 6 }}
-                animate={tone === "gg" ? (celebrate ? GG_LAND : { opacity: 1, scale: 1 }) : { opacity: 1, y: 0 }}
-                transition={tone === "gg" ? (celebrate ? GG_TIME : { duration: 0 }) : { duration: 0.22, ease: EASE }}
+                animate={GG_REST}
+                transition={tone === "gg" ? (celebrate ? { duration: 0.6, delay, ease: EASE } : { duration: 0 }) : { duration: 0.22, ease: EASE }}
             >
                 <Fit>{big}</Fit>
             </motion.span>
@@ -289,12 +268,11 @@ const Centre = ({ tone, big, bigKey = null, small, team, celebrate = true, onSma
                     {small}
                 </button>
             ) : (
-                <motion.span key={`s-${small}`} className={css.centre_small} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+                <motion.span key={`s-${small}`} className={css.centre_small} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={tone === "gg" && celebrate ? { duration: 0.5, delay: delay + 0.18 } : { duration: 0.2 }}>
                     {small}
                 </motion.span>
             )
         ) : null}
-        {tone === "gg" && celebrate ? <span className={css.gg_flash} aria-hidden="true" /> : null}
         {tone === "gg" ? <span className={pem.gg_shine} aria-hidden="true" /> : null}
     </div>
 );
@@ -306,68 +284,178 @@ const OfficialFrame = () => (
     </span>
 );
 
-const FlipRig = ({ flipped, className, delay = 0, children }) => {
-    const controls = useAnimationControls();
-    const seen = useRef(flipped);
+const barTurnOf = (angle) => {
+    const at = ((angle % 360) + 360) % 360;
+    return at <= 90 ? at : at >= 270 ? at - 360 : 90;
+};
+
+const cardTurnOf = (angle) => {
+    const at = ((angle % 360) + 360) % 360;
+    return at > 90 && at < 270 ? at - 180 : 90;
+};
+
+const rigTurnOf = (angle) => ((angle + 90) % 180) - 90;
+
+const edgeOf = (angle) => Math.abs(Math.sin((angle * Math.PI) / 180));
+
+const useFlipTurn = (deck) => {
+    const angle = useMotionValue(0);
+    const [face, setFace] = useState(null);
+    const targetRef = useRef(0);
+    const keyRef = useRef(null);
+    const key = deck?.key ?? null;
 
     useEffect(() => {
-        if (seen.current === flipped) return;
-        seen.current = flipped;
-        const turn = FLIP_OUT / (FLIP_OUT + FLIP_IN);
-        controls.start({ rotateX: [0, 90, -90, 0], transition: { duration: FLIP_OUT + FLIP_IN, delay, times: [0, turn, turn, 1], ease: ["easeIn", "linear", "easeOut"] } });
-    }, [flipped, controls, delay]);
+        if (keyRef.current === key) return;
+        const swap = keyRef.current !== null && key !== null;
+        keyRef.current = key;
+        if (swap) {
+            setFace(deck);
+            return;
+        }
+        const from = angle.get();
+        const moving = angle.isAnimating();
+        const clearAt = targetRef.current - 90;
+        targetRef.current += 180;
+        const target = targetRef.current;
+        const landed = () => {
+            if (keyRef.current === null && targetRef.current === target) setFace(null);
+        };
+        if (deck && from >= clearAt) setFace(deck);
+        else if (deck) {
+            const stop = angle.on("change", (now) => {
+                if (now < clearAt) return;
+                stop();
+                if (keyRef.current === key) setFace(deck);
+            });
+        }
+        if (moving) animate(angle, target, { type: "spring", visualDuration: FLIP_OUT + FLIP_IN, bounce: 0, restDelta: 0.5, restSpeed: 5, onComplete: landed });
+        else animate(angle, [from, from + 90, target], { duration: FLIP_OUT + FLIP_IN, times: [0, FLIP_OUT / (FLIP_OUT + FLIP_IN), 1], ease: ["easeIn", "easeOut"], onComplete: landed });
+    }, [key, deck, angle]);
+
+    return { angle, face };
+};
+
+const FlipRig = ({ angle, className, children }) => {
+    const rotateX = useTransform(angle, rigTurnOf);
 
     return (
-        <motion.div className={className} style={{ transformPerspective: FLIP_PERSPECTIVE }} initial={false} animate={controls}>
+        <motion.div className={className} style={{ transformPerspective: FLIP_PERSPECTIVE, rotateX }}>
             {children}
         </motion.div>
     );
 };
 
-const FlipNudge = ({ flipped, className, children }) => {
-    const controls = useAnimationControls();
-    const seen = useRef(flipped);
-
-    useEffect(() => {
-        if (seen.current === flipped) return;
-        seen.current = flipped;
-        const turn = FLIP_OUT / (FLIP_OUT + FLIP_IN);
-        controls.start({ y: [0, 5, 0], scale: [1, 0.975, 1], transition: { duration: FLIP_OUT + FLIP_IN, times: [0, turn, 1], ease: ["easeIn", "easeOut"] } });
-    }, [flipped, controls]);
+const FlipNudge = ({ angle, className, children }) => {
+    const y = useTransform(angle, (value) => 5 * edgeOf(value));
+    const scale = useTransform(angle, (value) => 1 - 0.025 * edgeOf(value));
 
     return (
-        <motion.div className={className} initial={false} animate={controls}>
+        <motion.div className={className} style={{ y, scale }}>
             {children}
         </motion.div>
     );
 };
 
-const barFlip = (flipped) => ({
-    style: { transformPerspective: FLIP_PERSPECTIVE },
-    initial: false,
-    animate: flipped ? { rotateX: 90, transition: { duration: FLIP_OUT, ease: "easeIn" } } : { rotateX: [-90, 0], transition: { delay: FLIP_OUT, duration: FLIP_IN, ease: "easeOut" } },
-});
+const FlipBar = ({ angle, className, children }) => {
+    const rotateX = useTransform(angle, barTurnOf);
 
-export const PgxBar = ({ left, right, centre, alert = false, className = "", official = false, flipped = false, hang = null, children = null }) => {
-    const Bar = official ? motion.div : "div";
+    return (
+        <motion.div className={className} style={{ transformPerspective: FLIP_PERSPECTIVE, rotateX }}>
+            {children}
+        </motion.div>
+    );
+};
+
+export const PgxBar = ({ left, right, centre, alert = false, className = "", official = false, angle = null, hang = null, children = null }) => {
+    const still = useMotionValue(0);
+    const turn = angle ?? still;
+    const Bar = official ? FlipBar : "div";
     return (
         <div className={`${css.bar_wrap} ${className}`}>
             {official ? (
-                <FlipRig flipped={flipped} className={css.off_rig}>
+                <FlipRig angle={turn} className={css.off_rig}>
                     <OfficialFrame />
                 </FlipRig>
             ) : null}
             {hang}
             <Bar
-                className={`${css.bar} ${alert ? css.bar_alert : ""} ${centre.tone === "gg" && centre.celebrate !== false ? css.bar_gg : ""}`}
-                {...(official ? barFlip(flipped) : null)}
+                className={`${css.bar} ${alert ? css.bar_alert : ""}`}
+                {...(official ? { angle: turn } : null)}
             >
                 <Half side="left" {...left} />
                 <Centre {...centre} />
                 <Half side="right" {...right} />
-                {centre.tone === "gg" && centre.celebrate !== false ? <span className={css.shock} style={{ "--shock-color": centre.team?.color ?? "#fff" }} aria-hidden="true" /> : null}
             </Bar>
             {children}
+        </div>
+    );
+};
+
+const WIPE_WAIT_MS = 450;
+const WIPE_HOLD_MS = 1300;
+const WIPE_IN = 0.56;
+const WIPE_OUT = 0.62;
+const WIPE_LAG = 0.08;
+const WIPE_X = 1100;
+const WIPE_CLEAR = WIPE_HOLD_MS / 1000 + 0.3;
+
+const useSeriesWipe = (active) => {
+    const [stage, setStage] = useState("idle");
+
+    useEffect(() => {
+        if (!active) return undefined;
+        const timer = setTimeout(() => setStage("in"), WIPE_WAIT_MS);
+        return () => {
+            clearTimeout(timer);
+            setStage("idle");
+        };
+    }, [active]);
+
+    useEffect(() => {
+        if (stage !== "full") return undefined;
+        const timer = setTimeout(() => setStage("out"), WIPE_HOLD_MS);
+        return () => clearTimeout(timer);
+    }, [stage]);
+
+    return { stage, setStage, held: active && (stage === "idle" || stage === "in") };
+};
+
+const SeriesWipe = ({ stage, setStage, team, side, caption }) => {
+    if (!team || stage === "idle" || stage === "done") return null;
+    const dir = side === "right" ? -1 : 1;
+    const out = stage === "out";
+    const move = (order) => ({
+        initial: { x: -dir * WIPE_X },
+        animate: { x: out ? dir * WIPE_X : 0 },
+        transition: { duration: out ? WIPE_OUT : WIPE_IN, ease: SWEEP, delay: (out ? 2 - order : order) * WIPE_LAG },
+    });
+    const word = (i) => ({
+        initial: { opacity: 0, y: 12 },
+        animate: { opacity: 1, y: 0 },
+        transition: { duration: 0.42, ease: EASE, delay: WIPE_IN + i * 0.1 },
+    });
+
+    return (
+        <div className={css.wipe} aria-hidden="true">
+            <span className={css.wipe_skew}>
+                <motion.span className={css.wipe_blue} {...move(0)} onAnimationComplete={() => setStage((now) => (now === "out" ? "done" : now))} />
+                <motion.span className={css.wipe_navy} {...move(1)} />
+                <motion.span className={css.wipe_team} style={{ background: team.gradient ?? team.color }} {...move(2)} onAnimationComplete={() => setStage((now) => (now === "in" ? "full" : now))} />
+            </span>
+            <motion.span className={css.wipe_words} style={{ color: pemTextOn(team.color) }} {...move(2)}>
+                <motion.span className={css.wipe_logo} {...word(0)}>
+                    <PemCircle team={team} className={css.wipe_circle} />
+                </motion.span>
+                <span className={css.wipe_text}>
+                    <motion.span className={css.wipe_name} {...word(1)}>
+                        <Fit>{`Team ${team.name}`}</Fit>
+                    </motion.span>
+                    <motion.span className={css.wipe_caption} {...word(2)}>
+                        {caption}
+                    </motion.span>
+                </span>
+            </motion.span>
         </div>
     );
 };
@@ -567,7 +655,6 @@ const FACE_MS = 740;
 const SERIES_FACE_MS = 1100;
 const ER_FACE_MS = 1050;
 const PENS_WAIT_MS = 1300;
-const ROUND_GAP_MS = 1800;
 const FLIP_PERSPECTIVE = 900;
 
 const winsFace = (team, win) => ({ tone: "dark", look: "win", team, win, name: team?.name, word: "Wins" });
@@ -639,7 +726,6 @@ const useFlipDeck = (s, extra, setsToWin, point, enabled, fast = false) => {
     const liveRef = useRef({ s, extra });
     const doneRef = useRef(null);
     const heldRef = useRef(false);
-    const lastRoundRef = useRef({ key: null, at: 0 });
     const waitRef = useRef(null);
     const [, wake] = useState(0);
 
@@ -648,7 +734,7 @@ const useFlipDeck = (s, extra, setsToWin, point, enabled, fast = false) => {
     });
 
     let deck = enabled ? deckRef.current : null;
-    if (deck?.key.startsWith("r-") && (fast || isGambleRushed())) {
+    if (deck?.key.startsWith("r-") && (fast || isGambleHeld())) {
         doneRef.current = deck.key;
         deck = null;
         heldRef.current = false;
@@ -665,14 +751,8 @@ const useFlipDeck = (s, extra, setsToWin, point, enabled, fast = false) => {
             baseRef.current = { s, extra };
             next = deckOf(s, s, setsToWin, point);
         }
-        if (next && next.key.startsWith("r-") && next.key !== lastRoundRef.current.key) {
-            const now = Date.now();
-            const rapid = now - lastRoundRef.current.at < ROUND_GAP_MS;
-            lastRoundRef.current = { key: next.key, at: now };
-            if (rapid) doneRef.current = next.key;
-        }
         if (next?.hold && s.pendingAction?.executeAt && s.pendingAction.executeAt - Date.now() < STINGER_MIN_MS && next.key !== deck?.key) doneRef.current = next.key;
-        if (next?.key.startsWith("r-") && next.key !== deck?.key && next.key !== doneRef.current && (fast || isGambleRushed())) {
+        if (next?.key.startsWith("r-") && next.key !== deck?.key && next.key !== doneRef.current && (fast || isGambleHeld())) {
             doneRef.current = next.key;
             next = null;
         }
@@ -958,23 +1038,16 @@ const DeckFaces = ({ faces, faceMs = FACE_MS, seed = 0 }) => {
     );
 };
 
-const FlipDeck = ({ deck }) => (
-    <AnimatePresence>
-        {deck ? (
-            <motion.div
-                key="deck"
-                className={css.deck}
-                aria-hidden="true"
-                style={{ transformPerspective: FLIP_PERSPECTIVE }}
-                initial={{ rotateX: -90 }}
-                animate={{ rotateX: 0, transition: { delay: FLIP_OUT, duration: FLIP_IN, ease: "easeOut" } }}
-                exit={{ rotateX: 90, transition: { duration: FLIP_OUT, ease: "easeIn" } }}
-            >
-                <DeckFaces key={deck.key} faces={deck.faces} faceMs={deck.faceMs} seed={deck.seed} />
-            </motion.div>
-        ) : null}
-    </AnimatePresence>
-);
+const FlipDeck = ({ angle, face }) => {
+    const rotateX = useTransform(angle, cardTurnOf);
+    const visibility = useTransform(rotateX, (value) => (value === 90 ? "hidden" : "visible"));
+
+    return face ? (
+        <motion.div className={css.deck} aria-hidden="true" style={{ transformPerspective: FLIP_PERSPECTIVE, rotateX, visibility }}>
+            <DeckFaces key={face.key} faces={face.faces} faceMs={face.faceMs} seed={face.seed} />
+        </motion.div>
+    ) : null;
+};
 
 const roundBig = (round, total) => (
     <>
@@ -983,13 +1056,13 @@ const roundBig = (round, total) => (
     </>
 );
 
-const liveCentre = ({ s, setsToWin, displayedRound, point, penaltyAttempt, suddenDeath, winnerTeam, celebrate = true }) => {
+const liveCentre = ({ s, setsToWin, displayedRound, point, penaltyAttempt, suddenDeath, winnerTeam, celebrate = true, delay }) => {
     const total = roundTotal(s);
     if (s.banner) {
         if (s.banner.tie) return { tone: "final", big: "Draw", small: "Final" };
         const won = Math.max(s.playerWonSets ?? 0, s.playerLostSets ?? 0);
         const lost = Math.min(s.playerWonSets ?? 0, s.playerLostSets ?? 0);
-        return { tone: "gg", big: "GG", small: setsToWin > 1 ? `${won} - ${lost}` : `${s.roundWins} - ${s.roundLosses}`, team: winnerTeam, celebrate };
+        return { tone: "gg", big: "GG", small: setsToWin > 1 ? `${won} - ${lost}` : `${s.roundWins} - ${s.roundLosses}`, team: winnerTeam, celebrate, delay };
     }
     if (s.tiebreakerPhase === "penalties") return { tone: suddenDeath ? "sudden" : "tiebreak", big: `Attempt ${penaltyAttempt}`, small: suddenDeath ? "Sudden death" : "Penalties" };
     if (s.tiebreakerPhase === "extended") return { tone: "tiebreak", big: "Extended Rounds", small: "Tiebreaker" };
@@ -1046,8 +1119,8 @@ export const PgxSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, 
     </div>
 );
 
-const OfficialCrest = ({ eventName, eventNumber, stageText, pemType, city, flipped = false }) => (
-    <FlipNudge flipped={flipped} className={`${css.top} ${css.crest_row}`}>
+const OfficialCrest = ({ eventName, eventNumber, stageText, pemType, city, angle }) => (
+    <FlipNudge angle={angle} className={`${css.top} ${css.crest_row}`}>
         <span className={`${css.crest_plate} ${css.crest_plate_left}`}>
             <span className={css.crest_kicker}>{city ?? "Official"}</span>
             <span className={css.crest_title}>
@@ -1087,8 +1160,8 @@ const TopTab = ({ eventName, eventNumber, stageText, pemType }) => (
             {stageText ? (
                 <>
                     <span className={css.top_sep} />
-                    <span className={css.top_stage} title={stageText}>
-                        {stageText}
+                    <span className={css.top_stage}>
+                        <FitText>{stageText}</FitText>
                     </span>
                 </>
             ) : null}
@@ -1119,6 +1192,7 @@ export function PgxScorebug({
 }) {
     const perksShown = useHudPerksShown();
     const flip = useFlipDeck(seriesState, { displayedRound, point, finalRoundMinis, displayedMiniSquares }, setsToWin, point, official, fast);
+    const turn = useFlipTurn(flip.deck);
     const s = flip.shown;
     ({ displayedRound, point, finalRoundMinis, displayedMiniSquares } = flip.extra);
     const preview = useOtMorphPreview(s, MORPH_MS);
@@ -1130,7 +1204,9 @@ export function PgxScorebug({
     const isPens = s.tiebreakerPhase === "penalties";
     const winnerSide = s.banner && !s.banner.tie ? ((s.playerWonSets ?? 0) >= (s.playerLostSets ?? 0) ? "left" : "right") : null;
     const winnerTeam = winnerSide === "left" ? s.leftTeam : winnerSide === "right" ? s.rightTeam : null;
-    const finaleFor = (side) => (winnerSide ? (winnerSide === side ? "won" : "lost") : null);
+    const wipe = useSeriesWipe(celebrate && !!winnerSide);
+    const winsCaption = setsToWin > 1 ? "Wins the series" : "Wins the match";
+    const finaleFor = (side) => (winnerSide && !wipe.held ? (winnerSide === side ? "won" : "lost") : null);
     const attempts = Math.max(penaltyAttempts ?? 0, s.penaltyLeftResults?.length ?? 0, s.penaltyRightResults?.length ?? 0);
 
     const pillsFor = (side) => {
@@ -1169,7 +1245,7 @@ export function PgxScorebug({
     if (s.banner && !s.banner.tie && official) {
         tag = null;
     } else if (s.banner && !s.banner.tie) {
-        tag = { key: "gg", tone: "gg", top: "Wins the series", bottom: `Team ${winnerTeam?.name}`, team: winnerTeam, delay: celebrate ? 0.5 : 0 };
+        if (!celebrate || wipe.stage === "out" || wipe.stage === "done") tag = { key: "gg", tone: "gg", top: winsCaption, bottom: `Team ${winnerTeam?.name}`, team: winnerTeam, delay: celebrate ? 0.6 : 0 };
     } else if (isPens && !s.penaltyResolved) {
         const side = s.penaltyTurn;
         tag = { key: `shoot-${side}`, tone: "shoot", top: side === "left" ? "◀ Shoots" : "Shoots ▶", bottom: `Team ${(side === "left" ? s.leftTeam : s.rightTeam)?.name}`, team: side === "left" ? s.leftTeam : s.rightTeam };
@@ -1177,6 +1253,12 @@ export function PgxScorebug({
         const block = Math.max(1, s.overtimeBlock ?? 1);
         tag = { key: `ot-${block}`, tone: "ot", top: pemOvertimeName(block), bottom: `First to ${overtimeToWin}` };
     }
+
+    const centreNow = liveCentre({ s: view, setsToWin, displayedRound: roundShown, point, penaltyAttempt, suddenDeath, winnerTeam, celebrate, delay: WIPE_CLEAR });
+    const beforeWipeRef = useRef(null);
+    if (!s.banner) beforeWipeRef.current = { centre: centreNow, alert: !!point, tag };
+    const before = wipe.held ? beforeWipeRef.current : null;
+    if (before) tag = before.tag?.tone === "shoot" ? null : before.tag;
 
     const tagStyle = (t) =>
         t.tone === "gg"
@@ -1186,21 +1268,21 @@ export function PgxScorebug({
                 : undefined;
 
     return (
-        <div className={`${css.hud} ${entrance ? css.entrance : ""} ${official ? css.off : ""}`}>
+        <div className={`${css.hud} ${entrance ? css.entrance : ""} ${official ? css.off : ""}`} style={{ "--fill-at": "0ms", "--fin-at": `${WIPE_CLEAR * 1000}ms` }}>
             {setsToWin > 1 || perksShown ? <PgxSets chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="pgx" hud={css} seriesState={s} />} /> : null}
             {official ? (
-                <OfficialCrest eventName={eventName} eventNumber={eventNumber} stageText={stageText} pemType={pemType} city={officialCity} flipped={!!flip.deck} />
+                <OfficialCrest eventName={eventName} eventNumber={eventNumber} stageText={stageText} pemType={pemType} city={officialCity} angle={turn.angle} />
             ) : (
                 <TopTab eventName={eventName} eventNumber={eventNumber} stageText={stageText} pemType={pemType} />
             )}
             <PgxBar
                 left={sideProps("left")}
                 right={sideProps("right")}
-                centre={liveCentre({ s: view, setsToWin, displayedRound: roundShown, point, penaltyAttempt, suddenDeath, winnerTeam, celebrate })}
-                alert={!!point}
+                centre={before?.centre ?? centreNow}
+                alert={before ? before.alert : !!point}
                 className={css.bar_wrap_tab}
                 official={official}
-                flipped={!!flip.deck}
+                angle={turn.angle}
                 hang={
                     <>
                         <motion.span className={css.tab_hint} aria-hidden="true" initial={false} animate={{ opacity: official && !!flip.deck && !!tag ? 1 : 0 }} transition={{ duration: 0.18, delay: official && !!flip.deck ? 0.08 : FLIP_OUT + FLIP_IN }} />
@@ -1214,7 +1296,7 @@ export function PgxScorebug({
                                             style={tagStyle(tag)}
                                             variants={{
                                                 hidden: { y: "-100%" },
-                                                shown: { y: "0%", transition: { duration: tag.delay ? 0.5 : 0.34, delay: tag.delay ?? 0, ease: tag.delay ? [0.3, 1.4, 0.5, 1] : EASE } },
+                                                shown: { y: "0%", transition: { duration: tag.delay ? 0.5 : 0.34, delay: tag.delay ?? 0, ease: EASE } },
                                                 gone: (instant) => (instant ? { opacity: 0, transition: { duration: 0 } } : { y: "-100%", transition: { duration: 0.26, ease: "easeIn" } }),
                                             }}
                                             initial={morphTagRef.current === tag.key ? false : "hidden"}
@@ -1236,7 +1318,12 @@ export function PgxScorebug({
                     </>
                 }
             >
-                {official ? <FlipDeck deck={flip.deck} /> : <Panel seriesState={s} setsToWin={setsToWin} />}
+                {official ? <FlipDeck angle={turn.angle} face={turn.face} /> : (
+                    <>
+                        <Panel seriesState={s} setsToWin={setsToWin} />
+                        <SeriesWipe stage={wipe.stage} setStage={wipe.setStage} team={winnerTeam} side={winnerSide} caption={winsCaption} />
+                    </>
+                )}
             </PgxBar>
         </div>
     );

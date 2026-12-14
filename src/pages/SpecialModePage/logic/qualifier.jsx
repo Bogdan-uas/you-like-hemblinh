@@ -13,6 +13,7 @@ import { getPemSeriesConfig } from "./pemConfig.js";
 import { bracketOrder } from "./playoffs.js";
 import { buildLeaderboard } from "./teamData.js";
 import { toBaseTeam } from "./teams.js";
+import { rollNeededPickemPoints } from "./neededPickem.js";
 import { PEM_SMALL_TYPE_ID } from "./tournamentTypes.jsx";
 
 export const buildPemSeeds = (teams, ratings, type = PEM_SMALL_TYPE_ID) => {
@@ -47,12 +48,9 @@ export const OPEN_QUALIFIER_CONFIG = {
 export const OPEN_QUALIFIER_RATING_WEIGHTS = { pi: 0.6, uo: 0.66, uqf: 0.72, lr1: 0.64, lr2: 0.68, lr3: 0.7, usf: 0.78, lsf: 0.74, lf: 0.82, uf: 0.9, cf: 0.86 };
 export const OPEN_QUALIFIER_BATTLE_STAKES = { pi: 0.15 };
 
-const OPEN_QUALIFIER_NEEDED_PICKEM = { gpl: [53, 86], pbs: [77, 126] };
+const OPEN_QUALIFIER_BEST_PICKEM = { gpl: 98, pbs: 130 };
 
-export const getRandomOpenQualifierNeededPickemPoints = (owner) => {
-    const [min, max] = OPEN_QUALIFIER_NEEDED_PICKEM[owner] ?? OPEN_QUALIFIER_NEEDED_PICKEM.pbs;
-    return Math.floor(Math.random() * (max - min + 1)) + min;
-};
+export const getRandomOpenQualifierNeededPickemPoints = (owner) => rollNeededPickemPoints(OPEN_QUALIFIER_BEST_PICKEM[owner] ?? OPEN_QUALIFIER_BEST_PICKEM.pbs);
 
 export const QUALIFIER_STAGE_ORDER = ["uo", "uqf", "lr1", "lr2", "lr3", "usf", "lsf", "lf", "uf", "cf"];
 
@@ -92,12 +90,9 @@ export const QUALIFIER_QUALIFYING_STAGES = ["uf", "cf"];
 export const QUALIFIER_BATTLE_STAKES = { uo: 0.2, uqf: 0.3, lr1: 0.2, lr2: 0.3, lr3: 0.35, usf: 0.4, lsf: 0.45, lf: 0.5, uf: 0.55, cf: 0.6 };
 export const QUALIFIER_RATING_WEIGHTS = { uo: 1.08, uqf: 1.2, lr1: 1.04, lr2: 1.12, lr3: 1.16, usf: 1.28, lsf: 1.24, lf: 1.36, uf: 1.37, cf: 1.3 };
 
-const QUALIFIER_MIN_NEEDED_PICKEM = 111;
-const QUALIFIER_MAX_NEEDED_PICKEM = 182;
+const QUALIFIER_BEST_PICKEM = 182;
 
-export const getRandomQualifierNeededPickemPoints = () =>
-    Math.floor(Math.random() * (QUALIFIER_MAX_NEEDED_PICKEM - QUALIFIER_MIN_NEEDED_PICKEM + 1)) +
-    QUALIFIER_MIN_NEEDED_PICKEM;
+export const getRandomQualifierNeededPickemPoints = () => rollNeededPickemPoints(QUALIFIER_BEST_PICKEM);
 
 export const qualifierStageLabel = (stage) => QUALIFIER_STAGE_LABELS[stage] ?? "";
 

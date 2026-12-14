@@ -6,13 +6,6 @@ export const PEM_BIG_PLAYOFFS_BEST_OF = { qf: 5, sf: 7, thirdPlace: 7, gf: 9 };
 
 export const NIGHTFALL_PLAYOFFS_BEST_OF = { qf: 3, sf: 5, thirdPlace: 5, gf: 7 };
 
-const PEM_MIN_NEEDED_PICKEM = 67;
-const PEM_MAX_NEEDED_PICKEM = 110;
-
-const PEM_BIG_MIN_NEEDED_PICKEM = 92;
-const PEM_BIG_MAX_NEEDED_PICKEM = 150;
-
-
 export const PEM_QUALIFIED_HIGHLIGHT = { boxShadow: "0 0 10px rgba(255, 215, 0, 0.9)", borderColor: "#ffd700" };
 
 const PEM_SERIES = {
@@ -29,7 +22,7 @@ const PEM_SERIES = {
         winsKey: "tier1Wins",
         statsKeyPrefix: "pem",
         hallIdPrefix: "pem-small",
-        neededPickem: [PEM_MIN_NEEDED_PICKEM, PEM_MAX_NEEDED_PICKEM],
+        bestPickem: 112,
     },
     [PEM_BIG_TYPE_ID]: {
         label: "PEM Big Tournament",
@@ -44,7 +37,7 @@ const PEM_SERIES = {
         winsKey: "pemBigWins",
         statsKeyPrefix: "pemBig",
         hallIdPrefix: "pem-big",
-        neededPickem: [PEM_BIG_MIN_NEEDED_PICKEM, PEM_BIG_MAX_NEEDED_PICKEM],
+        bestPickem: 150,
     },
     [FIVEFOLD_MASTERS_TYPE_ID]: {
         label: "Fivefold Masters",
@@ -60,7 +53,7 @@ const PEM_SERIES = {
         winsKey: "fivefoldWins",
         statsKeyPrefix: "fivefold",
         hallIdPrefix: "fivefold-masters",
-        neededPickem: [PEM_BIG_MIN_NEEDED_PICKEM, PEM_BIG_MAX_NEEDED_PICKEM],
+        bestPickem: 146,
     },
     [NIGHTFALL_MASTERS_TYPE_ID]: {
         label: "Nightfall Masters",
@@ -76,7 +69,7 @@ const PEM_SERIES = {
         winsKey: "nightfallWins",
         statsKeyPrefix: "nightfall",
         hallIdPrefix: "nightfall-masters",
-        neededPickem: [PEM_MIN_NEEDED_PICKEM, PEM_MAX_NEEDED_PICKEM],
+        bestPickem: 94,
     },
 };
 

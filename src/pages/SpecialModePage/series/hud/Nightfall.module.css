@@ -109,7 +109,6 @@
     font-size: 11px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    text-overflow: ellipsis;
 }
 
 @keyframes nf-live {

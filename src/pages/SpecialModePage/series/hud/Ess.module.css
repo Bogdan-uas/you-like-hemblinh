@@ -1006,7 +1006,6 @@
     max-width: 330px;
     padding: 0 12px;
     overflow: hidden;
-    text-overflow: ellipsis;
     background: var(--e-mid);
     font-size: 13px;
     font-weight: 500;

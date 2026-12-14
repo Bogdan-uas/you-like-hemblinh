@@ -25,6 +25,8 @@ export const isPemExtendedRoundNow = (s) =>
 
 export const pemTextOn = (color) => (getBrightness(color ?? "#1b33b0") > 190 ? "#0d1a5e" : "#ffffff");
 
+export const pemInkOn = (color) => (pemTextOn(color) === "#ffffff" ? "#ffffff" : "var(--pem-ink, #0d1a5e)");
+
 export const pemOvertimeName = (block) => BREAKDOWN_OT_NAMES[block] ?? `${block}x Overtime`;
 
 export const isFreshPemSeries = (s) =>

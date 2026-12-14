@@ -7,8 +7,9 @@ import css from "./PemHud.module.css";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
 import { useHudPerksShown } from "../../progress/progressStore.js";
 import { isCheatTargeting } from "../../logic/secretCheats.js";
+import { FitText } from "./FitText.jsx";
 import { PemStreak } from "./PemStreak.jsx";
-import { ClayIntro } from "./ClayIntro.jsx";
+import { GplIntro } from "./GplIntro.jsx";
 import { GccHalftime, GccIntro, GccRoundFlash, GccStinger, GccStreakGlow } from "./GccHud.jsx";
 import { PemTrophy, PemCircle, PemHalf, PemMainFrame, PemMiniGrid, PemPenaltyGrid, PemNameTab, PemSetChips } from "./PemParts.jsx";
 import {
@@ -21,12 +22,27 @@ import {
     isFreshPemSeries,
     isPemExtendedRoundNow,
     pemOvertimeName,
-    pemTextOn,
+    pemInkOn,
 } from "./pemHud.js";
 
 const INTRO_MS = 2800;
 
-const Stinger = ({ seriesState, setsToWin, pemType }) => {
+const STINGER_EDGE = { duration: STINGER_EDGE_MS / 1000, ease: "easeInOut" };
+const SHEET_EASE = [0.6, 0, 0.18, 1];
+const STINGER_MOTION = {
+    wipe: {
+        initial: { clipPath: "inset(0 100% 0 0%)" },
+        animate: { clipPath: "inset(0 0% 0 0%)", transition: STINGER_EDGE },
+        exit: { clipPath: "inset(0 0% 0 100%)", transition: STINGER_EDGE },
+    },
+    sheet: {
+        initial: { x: "-112%" },
+        animate: { x: "0%", transition: { duration: 0.52, ease: SHEET_EASE } },
+        exit: { x: "112%", transition: { duration: 0.46, ease: SHEET_EASE } },
+    },
+};
+
+const Stinger = ({ seriesState, setsToWin, pemType, variant = "wipe" }) => {
     const action = seriesState.pendingAction;
     const [timed, setTimed] = useState(null);
 
@@ -42,7 +58,6 @@ const Stinger = ({ seriesState, setsToWin, pemType }) => {
     }, [action?.executeAt]);
 
     const shown = (timed && action?.executeAt === timed.key ? timed : null) ?? getPemExtendedCue(seriesState);
-    const edge = { duration: STINGER_EDGE_MS / 1000, ease: "easeInOut" };
 
     return (
         <AnimatePresence>
@@ -50,9 +65,7 @@ const Stinger = ({ seriesState, setsToWin, pemType }) => {
                 <motion.div
                     key={shown.key}
                     className={css.stinger}
-                    initial={{ clipPath: "inset(0 100% 0 0%)" }}
-                    animate={{ clipPath: "inset(0 0% 0 0%)", transition: edge }}
-                    exit={{ clipPath: "inset(0 0% 0 100%)", transition: edge }}
+                    {...STINGER_MOTION[variant]}
                     aria-hidden="true"
                 >
                     <span className={css.stinger_edge} />
@@ -119,7 +132,9 @@ const UnderBox = ({ seriesState: s, overtimeToWin, winnerTeam, setsToWin }) => {
                     Shoots
                     {side === "right" ? <FaCaretRight aria-hidden="true" /> : null}
                 </span>
-                <span className={css.under_box_bottom}>Team {team?.name}</span>
+                <span className={css.under_box_bottom}>
+                    <FitText>{`Team ${team?.name}`}</FitText>
+                </span>
             </>
         );
     } else if (s.isOvertime && s.tiebreakerPhase === "idle" && !s.banner) {
@@ -127,7 +142,9 @@ const UnderBox = ({ seriesState: s, overtimeToWin, winnerTeam, setsToWin }) => {
         key = `ot-${block}`;
         content = (
             <>
-                <span className={css.under_box_top}>{pemOvertimeName(block)}</span>
+                <span className={css.under_box_top}>
+                    <FitText>{pemOvertimeName(block)}</FitText>
+                </span>
                 <span className={css.under_box_bottom}>First to {overtimeToWin}</span>
             </>
         );
@@ -140,7 +157,7 @@ const UnderBox = ({ seriesState: s, overtimeToWin, winnerTeam, setsToWin }) => {
                     <motion.span
                         key={key}
                         className={`${css.panel} ${css.under_box} ${tone}`}
-                        style={tone ? { background: winnerTeam?.gradient, color: pemTextOn(winnerTeam?.color) } : undefined}
+                        style={tone ? { background: winnerTeam?.gradient, color: pemInkOn(winnerTeam?.color) } : undefined}
                         initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -10 }}
@@ -208,13 +225,17 @@ export function PemScorebug({
                 <div className={`${css.panel} ${css.strip}`}>
                     <span className={css.strip_deco} aria-hidden="true" />
                     <span className={`${css.strip_side} ${css.strip_event}`}>
-                        {eventName}
-                        <span className={css.event_number}>{eventNumber}</span>
+                        <FitText>
+                            {eventName}
+                            <span className={css.event_number}>{eventNumber}</span>
+                        </FitText>
                     </span>
                     <span className={css.strip_trophy}>
                         <PemTrophy type={pemType} size={32} className={css.trophy} />
                     </span>
-                    <span className={`${css.strip_side} ${css.strip_side_right}`} title={stageText}>{stageText}</span>
+                    <span className={`${css.strip_side} ${css.strip_side_right}`} >
+                        <FitText>{stageText}</FitText>
+                    </span>
                 </div>
                 <PemMainFrame alert={!!point}>
                     {theme === "gcc" ? <GccRoundFlash seriesState={s} /> : null}
@@ -233,7 +254,7 @@ export function PemScorebug({
                     />
                     <div
                         className={`${css.centre} ${css[`centre_${centre.tone}`]}`}
-                        style={centre.tone === "gg" && theme !== "gcc" ? { background: winnerTeam?.gradient, color: pemTextOn(winnerTeam?.color) } : undefined}
+                        style={centre.tone === "gg" && theme !== "gcc" ? { background: winnerTeam?.gradient, color: pemInkOn(winnerTeam?.color) } : undefined}
                     >
                         <motion.span
                             key={centre.top}
@@ -259,7 +280,7 @@ export function PemScorebug({
                         finale={winnerSide ? (winnerSide === "right" ? "won" : "lost") : null}
                         celebrate={celebrate}
                     />
-                    {theme === "gcc" ? <GccStinger seriesState={s} setsToWin={setsToWin} /> : <Stinger seriesState={s} setsToWin={setsToWin} pemType={pemType} />}
+                    {theme === "gcc" ? <GccStinger seriesState={s} setsToWin={setsToWin} /> : <Stinger seriesState={s} setsToWin={setsToWin} pemType={pemType} variant={theme === "gpl" ? "sheet" : "wipe"} />}
                 </PemMainFrame>
                 <div className={css.under}>
                     <span className={`${css.streak_slot} ${css.streak_left}`}>
@@ -279,7 +300,7 @@ export function PemScorebug({
 }
 
 export function PemIntro(props) {
-    return props.theme === "gpl" ? <ClayIntro {...props} /> : props.theme === "gcc" ? <GccIntro {...props} /> : <BandIntro {...props} />;
+    return props.theme === "gpl" ? <GplIntro {...props} /> : props.theme === "gcc" ? <GccIntro {...props} /> : <BandIntro {...props} />;
 }
 
 function BandIntro({ seriesState, eventName, eventNumber, stageText, setsToWin, pemType, onDone, theme = "pem" }) {

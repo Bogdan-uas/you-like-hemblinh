@@ -5,6 +5,7 @@ import { motion, AnimatePresence, useInView } from "framer-motion";
 import { FaCrown } from "react-icons/fa";
 import { FaCheck, FaXmark } from "react-icons/fa6";
 import css from "./Fortune.module.css";
+import { FitText } from "./FitText.jsx";
 import pcss from "../../progress/Progress.module.css";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
 import base from "../../SpecialModePage.module.css";
@@ -304,8 +305,8 @@ const Booth = ({ eventName, eventNumber, stageText, pemType }) => (
                 <span className={css.booth_number}>{eventNumber}</span>
             </span>
             {stageText ? (
-                <span className={css.booth_stage} title={stageText}>
-                    {stageText}
+                <span className={css.booth_stage}>
+                    <FitText>{stageText}</FitText>
                 </span>
             ) : null}
         </div>

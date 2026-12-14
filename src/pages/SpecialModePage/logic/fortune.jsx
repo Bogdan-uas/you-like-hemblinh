@@ -1,6 +1,7 @@
 import { makeBracketMatch, getMatchWinnerTeam, getMatchLoserTeam } from "./brackets.js";
 import { toBaseTeam } from "./teams.js";
-import { buildSeededPlayoffs, createRoundsEvent, idOf, randomNeeded, shuffled, LOW_PLAYOFF_BEST_OF, PLAYOFF_STAGE_LABELS } from "./roundsEvent.js";
+import { buildSeededPlayoffs, createRoundsEvent, idOf, shuffled, LOW_PLAYOFF_BEST_OF, PLAYOFF_STAGE_LABELS } from "./roundsEvent.js";
+import { rollNeededPickemPoints } from "./neededPickem.js";
 import { FORTUNE_TYPE_ID } from "./tournamentTypes.jsx";
 
 export { FORTUNE_TYPE_ID };
@@ -81,7 +82,7 @@ const getFortuneStakeTexts = (stage) => {
     }
 };
 
-export const getRandomFortuneNeededPickemPoints = () => randomNeeded(39, 59);
+export const getRandomFortuneNeededPickemPoints = () => rollNeededPickemPoints(73);
 
 export const fortuneOps = {
     event: "fortuneMain",

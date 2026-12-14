@@ -25,7 +25,7 @@ import { FivefoldTrophy, OpsEventTrophy, PemSeriesTrophy, GplTrophy, PbsTrophy, 
 import { PGX_SWISS_FORMAT } from "../logic/swiss.js";
 import { SimulateAttachment } from "../components/SimulateAttachment.jsx";
 import { PickPerksStrip } from "../progress/PickPerksStrip.jsx";
-import { isKnockoutContext } from "../progress/progressConfig.js";
+import { isKnockoutContext, progressStageOf } from "../progress/progressConfig.js";
 import { PickBonusBadges, PickStreakTag } from "../progress/HudPerks.jsx";
 import pcss from "../progress/Progress.module.css";
 import { GPL_SWISS_FORMAT } from "../logic/swiss.js";
@@ -952,7 +952,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                         {stageLabel}
                                     </button>
                                     <PickPerksStrip
-                                        stage={modalContext.stage}
+                                        stage={progressStageOf(modalContext)}
                                         bestOf={modalBestOf}
                                         knockout={isKnockoutContext(modalContext)}
                                         pickChance={hasChosen ? prediction.leftWinProbability : null}
