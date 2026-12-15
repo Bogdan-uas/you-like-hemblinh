@@ -10,7 +10,7 @@ import { FrameDecor, LookNumber, PantheonCrown } from "./Cosmetics.jsx";
 import { PantheonCeremony } from "./PantheonAward.jsx";
 import { PhantomArena } from "../phantom/PhantomArena.jsx";
 import { RainbowGlint } from "../phantom/RainbowClue.jsx";
-import { achPopClassOf, badgeClassOf, chipClassOf, trailClassesOf, useWorn, widgetClassOf } from "./cosmeticLooks.js";
+import { achPopClassOf, annivTint, badgeClassOf, chipClassOf, trailClassesOf, useWorn, widgetClassOf } from "./cosmeticLooks.js";
 import { OverloadScreen } from "./OverloadScreen.jsx";
 import {
     closeProgressScreen,
@@ -27,7 +27,7 @@ import {
     useProgress,
 } from "./progressStore.js";
 import { AchievementMedal, DifficultyChip, LevelBar, LevelCircle, LevelNumber, LevelRing, WaapiParticles } from "./ProgressParts.jsx";
-import { achievementLook, formatXp, taskPopHoldMs, useDailyStreakTitle, useLevelOf } from "./progressUi.js";
+import { achievementLook, formatXp, levelFx, taskPopHoldMs, useDailyStreakTitle, useLevelOf } from "./progressUi.js";
 import { LevelUpOverlay } from "./LevelUpOverlay.jsx";
 import { TaskPop } from "./TaskPop.jsx";
 import { ProgressScreen } from "./ProgressScreen.jsx";
@@ -341,6 +341,7 @@ export function ProgressLayer() {
     const { closeWithEscape, xpAllAtOnce, dailyBadgePlace } = useSpecialModeSettings();
     const xpMV = useMotionValue(ui.displayXp);
     const level = useLevelOf(xpMV);
+    const levelTint = annivTint(levelFx(level));
     const worn = useMemo(() => wornOf(progress), [progress]);
     const wornTitle = useMemo(() => titleNameOf(progress), [progress]);
     const pointsReady = useMemo(() => hasSkillToBuy(progress), [progress]);
@@ -428,17 +429,17 @@ ${dailyTitle}` : ""}`}
                 <LevelRing xpMV={xpMV} size={40}>
                     <span className={css.button_lv}>LVL</span>
                     {worn.number ? (
-                        <LookNumber level={level} look={worn.number} className={`${css.button_level} ${level >= 10000 ? css.button_level_d5 : level >= 1000 ? css.button_level_d4 : level >= 100 ? css.button_level_d3 : ""}`} />
+                        <LookNumber level={level} look={worn.number} tint={levelTint} className={`${css.button_level} ${level >= 10000 ? css.button_level_d5 : level >= 1000 ? css.button_level_d4 : level >= 100 ? css.button_level_d3 : ""}`} />
                     ) : (
                         <LevelNumber level={level} className={`${css.button_level} ${level >= 10000 ? css.button_level_d5 : level >= 1000 ? css.button_level_d4 : level >= 100 ? css.button_level_d3 : ""}`} sparkles={false} />
                     )}
                 </LevelRing>
-                <FrameDecor kind={worn.frame} />
+                <FrameDecor kind={worn.frame} tint={levelTint} />
                 {progress.pantheon ? <PantheonCrown /> : null}
                 {ui.eggGlint ? <RainbowGlint key={ui.eggGlint.key} glint={ui.eggGlint} /> : null}
-                {dailyBadgePlace === "hidden" ? null : <DailyStreakBadge place={dailyBadgePlace} />}
+                {dailyBadgePlace === "hidden" ? null : <DailyStreakBadge place={dailyBadgePlace} tint={levelTint} />}
                 {pointsReady ? <span className={css.button_points} aria-hidden="true" /> : null}
-                {unseen ? <span className={`${css.button_new} ${badgeClassOf(worn.badge)}`}>{unseen > 9 ? "9+" : unseen}</span> : null}
+                {unseen ? <span className={`${css.button_new} ${badgeClassOf(worn.badge)}`} style={levelTint}>{unseen > 9 ? "9+" : unseen}</span> : null}
             </button>
 
             <AnimatePresence>

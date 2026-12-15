@@ -136,11 +136,11 @@ const EMBLEMS = {
         <>
             <polygon points="-25,-46 -29,-64 -15,-55 0,-68 15,-55 29,-64 25,-46" style={{ ...fill("a", "#f5b700"), ...stroke("b", "#9a6b00") }} strokeWidth="1.6" strokeLinejoin="round" />
             <rect x="-26" y="-50" width="52" height="7" rx="2" style={{ ...fill("b", "#d99a00"), ...stroke("b", "#9a6b00") }} strokeWidth="1.2" />
-            <circle cx="-29" cy="-65" r="2.6" fill="#ff4d6d" />
-            <circle cx="0" cy="-69" r="3" fill="#4dd2ff" />
-            <circle cx="29" cy="-65" r="2.6" fill="#ff4d6d" />
+            <circle cx="-29" cy="-65" r="2.6" style={fill("c", "#ff4d6d")} />
+            <circle cx="0" cy="-69" r="3" style={fill("glow", "#4dd2ff")} />
+            <circle cx="29" cy="-65" r="2.6" style={fill("c", "#ff4d6d")} />
             {[-15, 0, 15].map((x, i) => (
-                <circle key={x} cx={x} cy="-46.5" r="1.8" fill={i === 1 ? "#4dd2ff" : "#7cff9e"} />
+                <circle key={x} cx={x} cy="-46.5" r="1.8" style={i === 1 ? fill("glow", "#4dd2ff") : fill("c", "#7cff9e")} />
             ))}
             <path className={sc.twinkle} d={starPath(-12, -60, 3)} fill="#ffffff" />
         </>

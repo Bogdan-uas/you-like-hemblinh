@@ -33,6 +33,27 @@ export const tabsClassOf = themed("tb");
 export const badgeClassOf = themed("bg");
 export const streakClassOf = themed("st");
 
+const luminance = (hex) => {
+    const n = parseInt(hex.slice(1), 16);
+    return 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
+};
+
+export const annivTint = (fx) => {
+    if (!fx || fx.strength < 2) return undefined;
+    const byLight = [...fx.palette.colors].sort((a, b) => luminance(a) - luminance(b));
+    const dark = byLight[0];
+    return {
+        "--an-dark": dark,
+        "--an-deep": byLight[1] ?? dark,
+        "--an-mid": byLight[Math.floor(byLight.length / 2)],
+        "--an-light": byLight.at(-1),
+        "--an-glow": fx.glow,
+        "--an-ring": fx.ring,
+        "--an-lcd": `color-mix(in srgb, ${dark} 22%, #050608)`,
+        "--an-ink": `color-mix(in srgb, ${dark} 55%, #161616)`,
+    };
+};
+
 export const emblemTint = (fx) => {
     if (!fx || fx.strength < 2) return undefined;
     const c = fx.palette.colors;

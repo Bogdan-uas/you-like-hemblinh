@@ -5,7 +5,7 @@ import { FaTrophy } from "react-icons/fa6";
 import css from "./Progress.module.css";
 import { DIFFICULTIES, levelInfo } from "./progressConfig.js";
 import { BarDecor, LookNumber } from "./Cosmetics.jsx";
-import { emblemTint, useWorn } from "./cosmeticLooks.js";
+import { annivTint, emblemTint, useWorn } from "./cosmeticLooks.js";
 import { EmblemDecor } from "./Showcase.jsx";
 import { ACHIEVEMENT_ICONS, achievementLook, formatXp, levelFx, useLevelOf, useLevelUpPulse } from "./progressUi.js";
 
@@ -167,7 +167,7 @@ export const LevelCircle = ({ xpMV, size = "lg" }) => {
             <LevelUpBurst pulse={pulse} variant={size} />
             <span className={css.circle_label}>LEVEL</span>
             <span key={`n${pulse}`} className={`${css.circle_number_slot} ${pulse ? css.lvup_pop : ""}`}>
-                {worn.number ? <LookNumber level={level} look={worn.number} className={css.circle_number} /> : <LevelNumber level={level} className={css.circle_number} sparkles={false} />}
+                {worn.number ? <LookNumber level={level} look={worn.number} tint={annivTint(fx)} className={css.circle_number} /> : <LevelNumber level={level} className={css.circle_number} sparkles={false} />}
             </span>
             <span className={css.circle_need}>
                 <motion.span>{remaining}</motion.span>

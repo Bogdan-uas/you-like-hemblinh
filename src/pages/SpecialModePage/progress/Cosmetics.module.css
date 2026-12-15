@@ -85,7 +85,7 @@
 }
 
 .frame_neon .frame_svg {
-    filter: drop-shadow(0 0 2px #ff3df2) drop-shadow(0 0 5px #ff3df2);
+    filter: drop-shadow(0 0 2px var(--an-glow, #ff3df2)) drop-shadow(0 0 5px var(--an-glow, #ff3df2));
 }
 
 .neon_a {
@@ -112,7 +112,7 @@
 }
 
 .frame_crystal {
-    filter: drop-shadow(0 0 4px rgba(79, 195, 247, 0.7));
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--an-glow, #4fc3f7) 70%, transparent));
 }
 
 .frame_crystal::after {
@@ -127,7 +127,7 @@
 }
 
 .frame_circuit {
-    filter: drop-shadow(0 0 3px rgba(25, 212, 138, 0.75));
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--an-glow, #19d48a) 75%, transparent));
 }
 
 .frame_origami {
@@ -149,10 +149,10 @@
     position: absolute;
     inset: 3px;
     border-radius: 50%;
-    background: conic-gradient(#fff3b0, #e8a317, #ffd34d, #b8860b, #fff3b0, #e8a317, #ffd34d, #b8860b, #fff3b0);
+    background: conic-gradient(var(--an-light, #fff3b0), var(--an-deep, #e8a317), var(--an-mid, #ffd34d), var(--an-dark, #b8860b), var(--an-light, #fff3b0), var(--an-deep, #e8a317), var(--an-mid, #ffd34d), var(--an-dark, #b8860b), var(--an-light, #fff3b0));
     -webkit-mask: radial-gradient(circle, transparent 60%, #000 62%);
     mask: radial-gradient(circle, transparent 60%, #000 62%);
-    box-shadow: 0 0 10px rgba(255, 200, 0, 0.6);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--an-glow, #ffc800) 60%, transparent);
     animation: cosSpin 4s linear infinite;
 }
 
@@ -162,7 +162,7 @@
     width: 5px;
     height: 8px;
     border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%;
-    background: linear-gradient(180deg, #ffd34d, #b8860b);
+    background: linear-gradient(180deg, var(--an-mid, #ffd34d), var(--an-dark, #b8860b));
     transform-origin: 50% 0;
     animation: cosDrip 1.8s ease-in infinite;
 }
@@ -183,17 +183,17 @@
 }
 
 .frame_frost {
-    filter: drop-shadow(0 0 3px rgba(150, 220, 255, 0.85));
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--an-glow, #96dcff) 85%, transparent));
 }
 
 .galaxy_ring {
     position: absolute;
     inset: 3px;
     border-radius: 50%;
-    background: conic-gradient(#2b1055, #7597de, #c471f5, #fa71cd, #2b1055, #4facfe, #7f00ff, #2b1055);
+    background: var(--an-ring, conic-gradient(#2b1055, #7597de, #c471f5, #fa71cd, #2b1055, #4facfe, #7f00ff, #2b1055));
     -webkit-mask: radial-gradient(circle, transparent 60%, #000 63%);
     mask: radial-gradient(circle, transparent 60%, #000 63%);
-    box-shadow: 0 0 12px rgba(124, 77, 255, 0.65);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--an-glow, #7c4dff) 65%, transparent);
     animation: cosSpin 6s linear infinite;
 }
 
@@ -206,7 +206,7 @@
 }
 
 .num_chrome {
-    background: linear-gradient(180deg, #ffffff 0%, #c9ced8 38%, #6b7280 50%, #e5e7eb 62%, #9ca3af 100%);
+    background: linear-gradient(180deg, #ffffff 0%, var(--an-light, #c9ced8) 38%, var(--an-dark, #6b7280) 50%, var(--an-light, #e5e7eb) 62%, var(--an-deep, #9ca3af) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -214,19 +214,19 @@
 }
 
 .num_embossed {
-    color: #b9bdcb;
-    text-shadow: -1px -1px 0 #ffffff, 1px 1px 0 #5b6072, 2px 2px 3px rgba(0, 0, 0, 0.28);
+    color: var(--an-mid, #b9bdcb);
+    text-shadow: -1px -1px 0 #ffffff, 1px 1px 0 var(--an-dark, #5b6072), 2px 2px 3px rgba(0, 0, 0, 0.28);
 }
 
 .num_handwritten {
     font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
     font-weight: 700;
-    color: #2f4fb5;
+    color: var(--an-deep, #2f4fb5);
     transform: rotate(-5deg);
 }
 
 .num_glitch {
-    color: #2e2f42;
+    color: var(--an-dark, #2e2f42);
 }
 
 .num_glitch > span {
@@ -242,12 +242,12 @@
 }
 
 .num_glitch::before {
-    color: #ff2a6d;
+    color: var(--an-deep, #ff2a6d);
     animation: cosGlitchA 2.4s steps(1, end) infinite;
 }
 
 .num_glitch::after {
-    color: #05d9e8;
+    color: var(--an-glow, #05d9e8);
     animation: cosGlitchB 2.4s steps(1, end) infinite;
 }
 
@@ -290,16 +290,16 @@
 }
 
 .num_outlineGlow {
-    color: rgba(56, 189, 248, 0.16);
-    -webkit-text-stroke: 1.4px #0284c7;
-    text-shadow: 0 0 5px rgba(56, 189, 248, 0.65);
+    color: color-mix(in srgb, var(--an-mid, #38bdf8) 16%, transparent);
+    -webkit-text-stroke: 1.4px var(--an-dark, #0284c7);
+    text-shadow: 0 0 5px color-mix(in srgb, var(--an-glow, #38bdf8) 65%, transparent);
 }
 
 .num_outlineGlow::after {
     content: attr(data-text);
     grid-area: 1 / 1;
     color: transparent;
-    -webkit-text-stroke: 1.4px #7dd3fc;
+    -webkit-text-stroke: 1.4px var(--an-mid, #7dd3fc);
     animation: cosTwinkleSoft 1.8s ease-in-out infinite;
 }
 
@@ -315,7 +315,7 @@
 
 .num_retro {
     font-style: italic;
-    background: linear-gradient(180deg, #ffe66d 0%, #ff9f43 40%, #ff4d8d 60%, #9b5de5 100%);
+    background: linear-gradient(180deg, var(--an-light, #ffe66d) 0%, var(--an-mid, #ff9f43) 40%, var(--an-deep, #ff4d8d) 60%, var(--an-dark, #9b5de5) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -1701,7 +1701,7 @@
 
 .frame_hexShield {
     inset: -10px;
-    filter: drop-shadow(0 0 3px rgba(56, 189, 248, 0.8));
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--an-glow, #38bdf8) 80%, transparent));
 }
 
 .hex_cell {
@@ -1724,7 +1724,7 @@
 
 .frame_solarFlare {
     inset: -12px;
-    filter: drop-shadow(0 0 4px rgba(255, 140, 0, 0.85));
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--an-glow, #ff8c00) 85%, transparent));
 }
 
 .flare_ring {
@@ -1735,7 +1735,7 @@
 
 .num_stencil {
     font-family: Stencil, "Arial Black", Impact, sans-serif;
-    color: #4b5320;
+    color: var(--an-dark, #4b5320);
     letter-spacing: 0.03em;
 }
 
@@ -1746,10 +1746,10 @@
 
 .num_bubble {
     font-family: "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
-    color: #ff7eb6;
-    -webkit-text-stroke: 0.09em #c2185b;
+    color: var(--an-mid, #ff7eb6);
+    -webkit-text-stroke: 0.09em var(--an-dark, #c2185b);
     paint-order: stroke fill;
-    text-shadow: 0 0.08em 0 #c2185b, 0 0.14em 0.12em rgba(0, 0, 0, 0.25);
+    text-shadow: 0 0.08em 0 var(--an-dark, #c2185b), 0 0.14em 0.12em rgba(0, 0, 0, 0.25);
 }
 
 .num_bubble::after {
@@ -1766,17 +1766,17 @@
 }
 
 .num_fire {
-    background: linear-gradient(0deg, #e62e00 0%, #ff7a00 40%, #ffd000 80%, #fff3b0 100%);
+    background: linear-gradient(0deg, var(--an-dark, #e62e00) 0%, var(--an-deep, #ff7a00) 40%, var(--an-mid, #ffd000) 80%, var(--an-light, #fff3b0) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    filter: drop-shadow(0 0 0.06em rgba(255, 90, 0, 0.9));
+    filter: drop-shadow(0 0 0.06em color-mix(in srgb, var(--an-glow, #ff5a00) 90%, transparent));
 }
 
 .num_fire::after {
     content: attr(data-text);
     grid-area: 1 / 1;
-    color: #fff3b0;
+    color: var(--an-light, #fff3b0);
     opacity: 0;
     transform-origin: 50% 100%;
     animation: fireFlick 1.3s ease-in-out infinite;
@@ -1801,12 +1801,12 @@
 .num_digital {
     padding: 0.08em 0.2em;
     border-radius: 0.14em;
-    background: #0b1a0d;
-    color: #7dff7a;
+    background: var(--an-lcd, #0b1a0d);
+    color: var(--an-light, #7dff7a);
     font-family: Consolas, "Courier New", monospace;
     letter-spacing: 0.04em;
-    text-shadow: 0 0 0.12em #39ff14, 0 0 0.3em rgba(57, 255, 20, 0.55);
-    box-shadow: inset 0 0 0 0.05em rgba(57, 255, 20, 0.35);
+    text-shadow: 0 0 0.12em var(--an-glow, #39ff14), 0 0 0.3em color-mix(in srgb, var(--an-glow, #39ff14) 55%, transparent);
+    box-shadow: inset 0 0 0 0.05em color-mix(in srgb, var(--an-glow, #39ff14) 35%, transparent);
 }
 
 .num_digital::after {
@@ -2392,7 +2392,7 @@
 }
 
 .frame_pantheon .frame_svg {
-    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)) drop-shadow(0 0 4px rgba(255, 246, 210, 0.55));
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)) drop-shadow(0 0 4px color-mix(in srgb, var(--an-glow, #fff6d2) 55%, transparent));
 }
 
 .pantheon_crown {

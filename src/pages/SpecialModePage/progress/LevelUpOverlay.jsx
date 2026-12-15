@@ -7,7 +7,7 @@ import { COSMETIC_CATEGORIES, levelUpPoints, openedAtLevel } from "./skillTree.j
 import { levelFx } from "./progressUi.js";
 import { LevelNumber, WaapiParticles } from "./ProgressParts.jsx";
 import { LevelUpTheme, LookNumber } from "./Cosmetics.jsx";
-import { levelUpTextClassOf, levelUpTitleClassOf, useWorn } from "./cosmeticLooks.js";
+import { annivTint, levelUpTextClassOf, levelUpTitleClassOf, useWorn } from "./cosmeticLooks.js";
 
 const SPARK_COUNT = 26;
 const CONFETTI_COLORS = ["#ffd700", "#747bff", "#ff4d6d", "#2ecc71", "#4fd8ff", "#ffffff", "#f2994a"];
@@ -204,7 +204,7 @@ export function LevelUpOverlay({ level, onDone }) {
                         animate={{ rotateX: 0, y: 0, opacity: 1 }}
                         transition={{ duration: 0.5, delay: 1.05, ease: [0.22, 1, 0.36, 1] }}
                     >
-                        {worn.number ? <LookNumber level={level} look={worn.number} /> : <LevelNumber level={level} />}
+                        {worn.number ? <LookNumber level={level} look={worn.number} tint={annivTint(fx)} /> : <LevelNumber level={level} />}
                     </motion.span>
                 </motion.div>
                 <motion.div className={`${css.lvl_sub} ${levelUpTextClassOf(theme)}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.3, duration: 0.4 }}>

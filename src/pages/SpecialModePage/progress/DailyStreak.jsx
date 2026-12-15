@@ -83,6 +83,8 @@ const dailyTierOf = (streak) => DAILY_TIERS.find((tier) => streak >= tier.min) ?
 
 const tierVars = (tier) => ({ "--dt-a": tier.a, "--dt-b": tier.b, "--dt-c": tier.c });
 
+const annivVars = (tint) => (tint ? { ...tint, "--dt-a": tint["--an-light"], "--dt-b": tint["--an-mid"], "--dt-c": tint["--an-dark"], "--dt-ink": tint["--an-ink"] } : null);
+
 
 export function SunDial({ streak, size = 14, className = "" }) {
     const lit = streak > 0 ? ((streak - 1) % RAYS) + 1 : 0;
@@ -109,7 +111,7 @@ export function SunDial({ streak, size = 14, className = "" }) {
 
 const BADGE_PLACES = { below: css.daily_badge_below };
 
-export function DailyStreakBadge({ place = "ring" }) {
+export function DailyStreakBadge({ place = "ring", tint }) {
     const { progress } = useProgress();
     const sun = wornOf(progress).sun;
     const now = useMinuteTick();
@@ -118,7 +120,7 @@ export function DailyStreakBadge({ place = "ring" }) {
     const status = dailyStreakStatus(progress.stats, perks, now);
     const tier = dailyTierOf(status.streak);
     return (
-        <span className={`${css.daily_badge} ${BADGE_PLACES[place] ?? ""} ${status.today ? "" : css.daily_badge_waiting}`} data-tier={tier.key} style={tierVars(tier)} aria-hidden="true">
+        <span className={`${css.daily_badge} ${BADGE_PLACES[place] ?? ""} ${status.today ? "" : css.daily_badge_waiting}`} data-tier={tier.key} style={{ ...tierVars(tier), ...annivVars(tint) }} aria-hidden="true">
             {sun ? <SunLook kind={sun} streak={status.streak} size={11} /> : <SunDial streak={status.streak} size={11} />}
             <span className={css.daily_badge_value}>{status.streak}</span>
         </span>
