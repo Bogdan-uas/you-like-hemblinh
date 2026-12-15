@@ -1083,6 +1083,25 @@ button.set:disabled {
     margin-left: auto;
 }
 
+.foot_aside_inner {
+    display: inline-flex;
+}
+
+.foot_low {
+    flex-wrap: wrap;
+}
+
+.foot_low .foot_aside {
+    flex-basis: 100%;
+    justify-content: center;
+    margin-top: 6px;
+    margin-left: 0;
+}
+
+.foot_low:not(:has(.foot_slot, .er_link)) .foot_aside {
+    margin-top: calc(var(--g-tail) + 6px);
+}
+
 .foot_aside .sets_wrap {
     width: auto;
     margin: 0;

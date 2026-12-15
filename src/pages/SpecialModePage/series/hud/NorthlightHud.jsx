@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence, useInView } from "framer-motion";
@@ -250,8 +250,33 @@ const Iceberg = ({ centre, animated }) => (
     </div>
 );
 
-const Footer = ({ tag, morphKey = null, link = null, aside = null, animated = true }) => (
-    <div className={css.foot}>
+const useAsideFits = () => {
+    const footRef = useRef(null);
+    const asideRef = useRef(null);
+    const [low, setLow] = useState(false);
+    useLayoutEffect(() => {
+        const foot = footRef.current;
+        const inner = asideRef.current;
+        if (!foot || !inner) return undefined;
+        const check = () => {
+            const style = getComputedStyle(foot);
+            const centre = parseFloat(style.getPropertyValue("--g-centre")) || 136;
+            const room = foot.clientWidth / 2 - centre / 2 - (parseFloat(style.paddingRight) || 0);
+            setLow(inner.offsetWidth > room + 1);
+        };
+        check();
+        const observer = new ResizeObserver(check);
+        observer.observe(inner);
+        observer.observe(foot);
+        return () => observer.disconnect();
+    }, []);
+    return { footRef, asideRef, low };
+};
+
+const Footer = ({ tag, morphKey = null, link = null, aside = null, animated = true }) => {
+    const { footRef, asideRef, low } = useAsideFits();
+    return (
+    <div ref={footRef} className={`${css.foot} ${low ? css.foot_low : ""}`}>
         {tag ? (
         <span className={css.foot_slot}>
             <AnimatePresence initial={false} custom={morphKey === tag.key} mode={animated ? "sync" : "wait"}>
@@ -277,9 +302,16 @@ const Footer = ({ tag, morphKey = null, link = null, aside = null, animated = tr
         </span>
         ) : null}
         {link}
-        {aside ? <span className={css.foot_aside}>{aside}</span> : null}
+        {aside ? (
+            <span className={css.foot_aside}>
+                <span ref={asideRef} className={css.foot_aside_inner}>
+                    {aside}
+                </span>
+            </span>
+        ) : null}
     </div>
-);
+    );
+};
 
 export const NorthlightGlacier = ({ left, right, centre, alert = false, ot = false, extended = false, tag = null, morphKey = null, link = null, aside = null, children = null }) => {
     const leftScore = Number(left.score) || 0;
