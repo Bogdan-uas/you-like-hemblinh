@@ -2230,10 +2230,10 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             </p>
             <p className={css.info_text}>
                 The third tab is <b>Tasks</b>. Tasks are goals, which change over time and give XP once they are done. There are four kinds of them, one below the other on a timeline: <br />
-                • <b>Daily tasks</b>: 3 new ones every day, 60–150 XP each, and one of them can be re-rolled every day. <br />
-                • <b>Weekly tasks</b>: 6 to 9 new ones every week, 250–600 XP each, with 3 re-rolls every week. <br />
-                • <b>Monthly tasks</b>: 6 to 12 new ones every month, 800–1,800 XP each, with 3 re-rolls every week. <br />
-                • <b>Crazy tasks</b>: 1 to 3 new ones every month, 3,000–6,500 XP each, without any re-rolls, and with a neon look of their own. <br />
+                • <b>Daily tasks</b>: 3 new ones every day, 165–410 XP each, and one of them can be re-rolled every day. <br />
+                • <b>Weekly tasks</b>: 6 to 9 new ones every week, 690–1,650 XP each, with 3 re-rolls every week. <br />
+                • <b>Monthly tasks</b>: 6 to 12 new ones every month, 2,200–4,950 XP each, with 3 re-rolls every week. <br />
+                • <b>Crazy tasks</b>: 1 to 3 new ones every month, 8,250–17,900 XP each, without any re-rolls, and with a neon look of their own. <br />
                 A re-roll replaces a task by a random new one, and every weekly and monthly task can be re-rolled only once. Every kind has more than 100 different tasks, and the difficulty of a task (Easy, Medium or Hard, and Wild, Insane or Unhinged for the crazy ones) decides how much XP it gives.
                 The timers tell, when the tasks of a kind are replaced by new ones and when the re-rolls come back. Every series and every finished tournament counts for all the tasks at once, and the task skills of the Scholar make them even better: <b>Diligence</b> adds +5% to the XP of every task (from Level 8, up to +150% at Level 10000), <b>Second Draw</b> gives me extra re-rolls for the daily, weekly and monthly tasks (+1 from Level 19, up to +6 at Level 8800), <b>Extra Shift</b> adds a 4th daily task every day (from Level 40) and the <b>Focus</b> keystone gives double XP for the one kind of tasks, which I choose for it:
             </p>
@@ -2248,11 +2248,11 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             </p>
             <LevelShot n={15} alt="A crazy task completed in the middle of the screen with rainbow confetti" />
             <p className={css.info_text}>
-                In the Tasks tab, done tasks look exactly like at the end of their animation: with the seal on the corner, the date, when they were completed, and the XP, which they gave. Just like the achievements, a newly done task has a red "NEW" mark, until I&apos;ve seen it:
+                In the Tasks tab, done tasks look exactly like at the end of their animation: with the seal on the corner, the date, when they were completed, and the XP, which they gave. Just like the achievements, a newly done task has a red "NEW" mark, until I&apos;ve seen it. And when new tasks replace the old ones, the done tasks aren&apos;t lost: every completed task is saved in the Stats tab (more on it below):
             </p>
             <LevelShot n={16} alt="The Crazy tasks with one of them done" />
             <p className={css.info_text}>
-                The Achievements tab has <b>147 achievements</b> in 8 categories (Tournaments, Pick&apos;em, Matches, Stories, Circuits, Milestones, Seasons and Skill Tree). Every achievement has a difficulty, which tells how much XP it gives: Easy 50, Medium 120, Hard 250, Extreme 500 and Legendary 1,000 XP.
+                The Achievements tab has <b>147 achievements</b> in 8 categories (Tournaments, Pick&apos;em, Matches, Stories, Circuits, Milestones, Seasons and Skill Tree). Every achievement has a difficulty, which tells how much XP it gives: Easy 140, Medium 330, Hard 690, Extreme 1,380 and Legendary 2,750 XP.
                 Most of them also have tiers, from Bronze over Silver, Gold and Diamond to Platinum, and every higher tier gives more XP (only "Completionist" has one more tier after Platinum, the Master, for getting every step of every other achievement).
                 New achievements get a red "NEW" mark, which only goes away once I have seen the card in this tab, and until then, the level button and the tab count them in a red dot:
             </p>
@@ -2273,7 +2273,9 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 <b>Your picks</b> counts every single pick: how many were right and wrong, my best pick streak and worst cold run, the underdogs, which won for me, the sweeps, comebacks, deciders and Overtime sets of my picks, and how good I am in every format from Best of 1 to Best of 9.
                 <b>Teams you picked</b> shows my most reliable team, the one, which let me down most, my nemesis (the team, which beat my picks most often) and my favourite victim, with a list of the teams I picked most.
                 <b>Champions &amp; medals</b> counts the different champions, the ones I called right, the titles and medals of every team (and how many of them were Official and Tier 1 titles) and all the host cities.
-                At the end, <b>Match moments</b>, <b>Calls, bonuses &amp; perks</b> and <b>Your journey</b> collect the series, sets, Overtimes and other moments, my bonus points, streak shields and insurances, the XP from boosts, my days played, Seasons and my first and latest tournament.
+                At the end, <b>Match moments</b> and <b>Calls, bonuses &amp; perks</b> collect the series, sets, Overtimes and other moments, my bonus points, streak shields and insurances and the XP from boosts.
+                <b>Tasks</b> keeps every task I&apos;ve completed: how many of each kind and how much XP they gave, and a list of them, the newest first, with the date, the kind, the task, its difficulty and its XP (it can be filtered by kind and shows more on a click).
+                And <b>Your journey</b> shows my days played, Seasons and my first and latest tournament.
             </p>
         </section>
         <section>

@@ -231,13 +231,15 @@ export const XP_SOURCE_GROUPS = [
     },
 ];
 
+export const REWARD_XP = 3;
+
 export const DIFFICULTIES = {
-    easy: { label: "Easy", xp: 50, color: "#4caf50" },
-    medium: { label: "Medium", xp: 120, color: "#2f80ed" },
-    hard: { label: "Hard", xp: 250, color: "#f2994a" },
-    extreme: { label: "Extreme", xp: 500, color: "#e53935" },
-    legendary: { label: "Legendary", xp: 1000, color: "#9b51e0" },
-    secret: { label: "Secret", xp: 10000, color: "#121218" },
+    easy: { label: "Easy", xp: 140, oldXp: 50, color: "#4caf50" },
+    medium: { label: "Medium", xp: 330, oldXp: 120, color: "#2f80ed" },
+    hard: { label: "Hard", xp: 690, oldXp: 250, color: "#f2994a" },
+    extreme: { label: "Extreme", xp: 1380, oldXp: 500, color: "#e53935" },
+    legendary: { label: "Legendary", xp: 2750, oldXp: 1000, color: "#9b51e0" },
+    secret: { label: "Secret", xp: 27500, oldXp: 10000, color: "#121218" },
 };
 
 export const PUBLIC_DIFFICULTIES = Object.keys(DIFFICULTIES).filter((key) => key !== "secret");
@@ -460,7 +462,7 @@ export const pantheonProgress = (achievements = {}) => {
     return { done, total: COMPLETIONIST_MASTER_STEPS, complete: done >= COMPLETIONIST_MASTER_STEPS };
 };
 
-export const achievementXp = (a, tierIndex = 0) => DIFFICULTIES[a.difficulty].xp * (isTiered(a) ? TIERS[tierIndex].mult : 1);
+export const achievementXp = (a, tierIndex = 0, legacy = false) => DIFFICULTIES[a.difficulty][legacy ? "oldXp" : "xp"] * (isTiered(a) ? TIERS[tierIndex].mult : 1);
 
 export const MAIN_TOURNAMENT_KINDS = ["official", "pemSmall", "pemBig", "gpl", "pbs", "pgxGm", "ess", "swc", "ewc"];
 

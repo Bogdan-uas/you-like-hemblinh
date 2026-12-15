@@ -11,10 +11,10 @@ export const TASK_CATEGORIES = [
 export const TASK_PERIOD = { daily: "day", weekly: "week", monthly: "month", crazy: "month" };
 
 export const TASK_DIFFICULTIES = {
-    daily: [{ key: "easy", label: "Easy", xp: 60 }, { key: "medium", label: "Medium", xp: 100 }, { key: "hard", label: "Hard", xp: 150 }],
-    weekly: [{ key: "easy", label: "Easy", xp: 250 }, { key: "medium", label: "Medium", xp: 400 }, { key: "hard", label: "Hard", xp: 600 }],
-    monthly: [{ key: "easy", label: "Easy", xp: 800 }, { key: "medium", label: "Medium", xp: 1200 }, { key: "hard", label: "Hard", xp: 1800 }],
-    crazy: [{ key: "wild", label: "Wild", xp: 3000 }, { key: "insane", label: "Insane", xp: 4500 }, { key: "unhinged", label: "Unhinged", xp: 6500 }],
+    daily: [{ key: "easy", label: "Easy", xp: 165 }, { key: "medium", label: "Medium", xp: 275 }, { key: "hard", label: "Hard", xp: 410 }],
+    weekly: [{ key: "easy", label: "Easy", xp: 690 }, { key: "medium", label: "Medium", xp: 1100 }, { key: "hard", label: "Hard", xp: 1650 }],
+    monthly: [{ key: "easy", label: "Easy", xp: 2200 }, { key: "medium", label: "Medium", xp: 3300 }, { key: "hard", label: "Hard", xp: 4950 }],
+    crazy: [{ key: "wild", label: "Wild", xp: 8250 }, { key: "insane", label: "Insane", xp: 12400 }, { key: "unhinged", label: "Unhinged", xp: 17900 }],
 };
 
 const pct = (v) => `${Math.round(v * 100)}%`;
@@ -300,6 +300,40 @@ export const rerollTask = (state, cat, taskUid) => {
     };
 };
 
+export const TASK_LOG_LIMIT = 2000;
+
+export const emptyTaskHistory = (since = Date.now()) => ({ since, done: {}, xp: {}, log: [] });
+
+export const taskEntryInfo = (entry) => taskInfo({ cat: entry.c, template: entry.t, target: entry.n, difficulty: entry.d });
+
+const historyEntry = (task, cat, xp, at) => ({ at, c: cat, t: task.template, n: task.target, d: task.difficulty, x: xp });
+
+export const recordTaskHistory = (history, entries) => {
+    if (!entries.length) return history;
+    const base = history ?? emptyTaskHistory();
+    const done = { ...base.done };
+    const xp = { ...base.xp };
+    entries.forEach((entry) => {
+        done[entry.c] = (done[entry.c] ?? 0) + 1;
+        xp[entry.c] = (xp[entry.c] ?? 0) + entry.x;
+    });
+    return { ...base, done, xp, log: [...base.log, ...entries].slice(-TASK_LOG_LIMIT) };
+};
+
+export const normalizeTaskHistory = (raw, tasks) => {
+    if (raw && typeof raw === "object" && Array.isArray(raw.log)) return { ...emptyTaskHistory(raw.since), ...raw };
+    const entries = [];
+    TASK_CATEGORIES.forEach(({ key }) =>
+        (tasks?.[key]?.list || []).forEach((task) => {
+            if (!task.done) return;
+            const at = new Date(task.doneAt).getTime();
+            entries.push(historyEntry(task, key, task.earnedXp ?? taskInfo({ ...task, cat: key }).xp, Number.isFinite(at) ? at : Date.now()));
+        }),
+    );
+    entries.sort((a, b) => a.at - b.at);
+    return { ...recordTaskHistory(emptyTaskHistory(), entries), seeded: entries.length };
+};
+
 let gainCounter = 0;
 
 export const applyTaskRun = (state, facts) => {
@@ -307,6 +341,7 @@ export const applyTaskRun = (state, facts) => {
     const tasks = { ...state.tasks };
     const gains = [];
     const at = new Date().toISOString();
+    const entries = [];
     TASK_CATEGORIES.forEach(({ key }) => {
         const group = tasks[key];
         if (!group) return;
@@ -333,11 +368,12 @@ export const applyTaskRun = (state, facts) => {
                 at: Date.now(),
                 task: { uid: task.uid, cat: key, text: info.text, difficulty: info.difficulty.label, difficultyKey: info.difficulty.key, target: task.target, baseXp: info.xp, boost, boostXp: earned - info.xp },
             });
+            entries.push(historyEntry(task, key, earned, Date.parse(at)));
             return { ...task, progress: task.target, done: true, doneAt: at, seen: false, earnedXp: earned };
         });
         if (touched) tasks[key] = { ...group, list };
     });
-    return { state: { ...state, tasks }, gains };
+    return { state: { ...state, tasks, taskHistory: recordTaskHistory(state.taskHistory, entries) }, gains };
 };
 
 export const unseenTaskIds = (state) =>

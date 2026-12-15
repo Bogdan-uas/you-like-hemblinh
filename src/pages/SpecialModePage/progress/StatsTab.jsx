@@ -11,7 +11,8 @@ import { TournamentNumberText } from "../components/TournamentNumberText.jsx";
 import { PlaceMedal } from "../components/Trophies.jsx";
 import { achievementValue, recordName, recordTier } from "./progressEngine.js";
 import { levelInfo } from "./progressConfig.js";
-import { formatXp } from "./progressUi.js";
+import { TASK_DIFF_COLORS, TASK_LOOKS, formatTaskDate, formatXp } from "./progressUi.js";
+import { TASK_CATEGORIES, TASK_LOG_LIMIT, taskEntryInfo } from "./tasks.js";
 
 const TIER_ORDER = Object.keys(TOURNAMENT_TIERS);
 const BIG_TIERS = ["official", "tier1"];
@@ -259,6 +260,101 @@ function RecentForm({ timeline }) {
     );
 }
 
+const TASK_PAGE = 25;
+
+function TaskKind({ cat }) {
+    const def = TASK_CATEGORIES.find((item) => item.key === cat);
+    return (
+        <span className={css.team_cell}>
+            <span className={hcss.stat_dot} style={{ background: TASK_LOOKS[cat]?.color }} />
+            {def?.label ?? cat}
+        </span>
+    );
+}
+
+function TaskLog({ history }) {
+    const [kind, setKind] = useState("all");
+    const [shown, setShown] = useState(TASK_PAGE);
+    const list = useMemo(() => history.log.filter((entry) => kind === "all" || entry.c === kind).reverse(), [history.log, kind]);
+    const kinds = [{ key: "all", label: "All" }, ...TASK_CATEGORIES.filter(({ key }) => history.log.some((entry) => entry.c === key))];
+    return (
+        <>
+            <div className={css.filters} style={{ marginTop: 18 }}>
+                {kinds.map(({ key, label }) => (
+                    <button
+                        key={key}
+                        type="button"
+                        className={`${css.filter} ${kind === key ? css.filter_active : ""}`}
+                        onClick={() => {
+                            setKind(key);
+                            setShown(TASK_PAGE);
+                        }}
+                    >
+                        {label}
+                    </button>
+                ))}
+            </div>
+            <table className={css.table} style={{ marginTop: 10 }}>
+                <thead>
+                    <tr>
+                        <th style={{ width: "14%" }}>Completed</th>
+                        <th style={{ width: "12%" }}>Kind</th>
+                        <th>Task</th>
+                        <th style={{ width: "12%" }}>Difficulty</th>
+                        <th style={{ width: "12%" }}>XP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {list.slice(0, shown).map((entry, i) => {
+                        const info = taskEntryInfo(entry);
+                        return (
+                            <tr key={`${entry.at}-${i}`}>
+                                <td>{formatTaskDate(entry.at)}</td>
+                                <td><TaskKind cat={entry.c} /></td>
+                                <td>{info.text}</td>
+                                <td>
+                                    <span className={css.task_diff} style={{ "--diff-color": TASK_DIFF_COLORS[info.difficulty.key] }}>
+                                        {info.difficulty.label}
+                                    </span>
+                                </td>
+                                <td>+{formatXp(entry.x)} XP</td>
+                            </tr>
+                        );
+                    })}
+                </tbody>
+            </table>
+            {list.length > shown ? (
+                <div className={css.filters}>
+                    <button type="button" className={css.filter} onClick={() => setShown((n) => n + TASK_PAGE * 2)}>
+                        Show more ({(list.length - shown).toLocaleString("en-US")} left)
+                    </button>
+                </div>
+            ) : null}
+        </>
+    );
+}
+
+function TaskSection({ history }) {
+    const total = TASK_CATEGORIES.reduce((sum, { key }) => sum + (history.done[key] ?? 0), 0);
+    const totalXp = TASK_CATEGORIES.reduce((sum, { key }) => sum + (history.xp[key] ?? 0), 0);
+    return (
+        <>
+            <h3 className={css.section_title}>Tasks</h3>
+            <p className={css.note}>
+                Every task you complete is saved here, from {formatTaskDate(history.since)} on{history.seeded ? ", together with the tasks, which were already done on the Tasks tab then" : ""}.
+                {total > history.log.length ? ` The list keeps your latest ${TASK_LOG_LIMIT.toLocaleString("en-US")} tasks, the numbers count all of them.` : ""}
+            </p>
+            <Strip>
+                <Tile label="Tasks completed" value={total.toLocaleString("en-US")} sub={`${formatXp(totalXp)} XP`} />
+                {TASK_CATEGORIES.map(({ key, label }) => (
+                    <Tile key={key} label={label} value={(history.done[key] ?? 0).toLocaleString("en-US")} dot={TASK_LOOKS[key].color} sub={`${formatXp(history.xp[key] ?? 0)} XP`} />
+                ))}
+            </Strip>
+            {history.log.length ? <TaskLog history={history} /> : null}
+        </>
+    );
+}
+
 export function StatsTab({ progress }) {
     const [records, setRecords] = useState(null);
 
@@ -293,7 +389,7 @@ export function StatsTab({ progress }) {
     return (
         <>
             <p className={css.note} style={{ marginTop: 24, textAlign: "center" }}>
-                Everything you have played, in numbers. The Pick&apos;em, picks, tournaments and teams come from every record in your Hall of Fame, the match moments and bonuses from your level.
+                Everything you have played, in numbers. The Pick&apos;em, picks, tournaments and teams come from every record in your Hall of Fame, the match moments, bonuses and tasks from your level.
             </p>
             <Strip>
                 <Tile label="Pick'em score" value={signed(ch.score)} tone={ch.score >= 0 ? "good" : "bad"} />
@@ -565,6 +661,8 @@ export function StatsTab({ progress }) {
                 <Tile label="Insurance paid" value={stats.insurancePaid ?? 0} />
                 <Tile label="XP from boosts" value={formatXp(stats.boostXp ?? 0)} />
             </Strip>
+
+            {progress.taskHistory ? <TaskSection history={progress.taskHistory} /> : null}
 
             <h3 className={css.section_title}>Your journey</h3>
             <Strip>

@@ -20,7 +20,7 @@ import {
     levelInfo,
     xpToNext,
 } from "./progressConfig.js";
-import { achievementValue } from "./progressEngine.js";
+import { achievementEarnedXp, achievementValue } from "./progressEngine.js";
 import { openProgressScreen, progressMarkSeen, progressOpenLastSummary, unseenAchievementIds, unseenTaskIds, useProgress } from "./progressStore.js";
 import { AchievementMedal, DifficultyChip, LevelBar, LevelCircle, LevelNumber, XpNumbers } from "./ProgressParts.jsx";
 import { formatXp, useScreenLenis } from "./progressUi.js";
@@ -388,13 +388,7 @@ function AchievementsTab({ progress, rootRef }) {
     const total = ACHIEVEMENTS.reduce((sum, a) => sum + (isTiered(a) ? a.tiers.length : 1), 0);
     const reached = ACHIEVEMENTS.reduce((sum, a) => sum + (progress.achievements[a.id]?.tier ?? 0), 0);
     const xpFrom = useMemo(
-        () => ACHIEVEMENTS.reduce((sum, a) => {
-            const tier = progress.achievements[a.id]?.tier ?? 0;
-            if (!isTiered(a)) return sum + (tier ? achievementXp(a) : 0);
-            let s = 0;
-            for (let t = 0; t < tier; t++) s += achievementXp(a, t);
-            return sum + s;
-        }, 0),
+        () => ACHIEVEMENTS.reduce((sum, a) => sum + achievementEarnedXp(a, progress.achievements[a.id]), 0),
         [progress.achievements],
     );
     const unseenKey = unseen.join(",");

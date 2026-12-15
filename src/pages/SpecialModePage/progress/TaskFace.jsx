@@ -2,21 +2,7 @@ import { FaCheck } from "react-icons/fa6";
 import css from "./Progress.module.css";
 import { SealLook } from "./Cosmetics.jsx";
 import { useWorn } from "./cosmeticLooks.js";
-import { TASK_LOOKS, formatXp } from "./progressUi.js";
-
-const DIFF_COLORS = {
-    easy: "#4caf50",
-    medium: "#2f80ed",
-    hard: "#e53935",
-    wild: "#ff9f1c",
-    insane: "#ff3d77",
-    unhinged: "#b84dff",
-};
-
-const formatDoneDate = (iso) => {
-    const d = new Date(iso);
-    return Number.isFinite(d.getTime()) ? d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
-};
+import { TASK_DIFF_COLORS as DIFF_COLORS, TASK_LOOKS, formatTaskDate as formatDoneDate, formatXp } from "./progressUi.js";
 
 export function TaskSeal() {
     const seal = useWorn().seal;

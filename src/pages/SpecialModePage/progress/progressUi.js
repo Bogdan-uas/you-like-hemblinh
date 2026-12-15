@@ -400,6 +400,20 @@ export const TASK_LOOKS = {
     crazy: { color: "#ff3d77", icon: FaBolt, title: "Crazy tasks", blurb: "Only for the bravest. No re-rolls, no mercy." },
 };
 
+export const TASK_DIFF_COLORS = {
+    easy: "#4caf50",
+    medium: "#2f80ed",
+    hard: "#e53935",
+    wild: "#ff9f1c",
+    insane: "#ff3d77",
+    unhinged: "#b84dff",
+};
+
+export const formatTaskDate = (value) => {
+    const d = new Date(value);
+    return Number.isFinite(d.getTime()) ? d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+};
+
 const TASK_CAT_TIER = { daily: 0, weekly: 1, monthly: 2, crazy: 3 };
 const TASK_DIFF_INDEX = { easy: 0, medium: 1, hard: 2, wild: 0, insane: 1, unhinged: 2 };
 const TASK_POP_HOLD_MS = [1650, 2000, 2450, 3200];

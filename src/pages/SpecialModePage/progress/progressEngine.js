@@ -1,4 +1,4 @@
-import { applyTaskRun } from "./tasks.js";
+import { applyTaskRun, emptyTaskHistory, normalizeTaskHistory } from "./tasks.js";
 import { COMEBACK_NAMES, comebackSizeOf } from "../logic/comebacks.js";
 import {
     ACHIEVEMENTS,
@@ -14,6 +14,7 @@ import {
     UPSET_CHANCE,
     XP,
     achievementXp,
+    REWARD_XP,
     bounceBackXp,
     busyDayXp,
     championXp,
@@ -160,6 +161,7 @@ export const BACKFILL_STAT_KEYS = [
 export const emptyProgress = () => ({
     v: PROGRESS_VERSION,
     curve: XP_CURVE,
+    rewards: REWARD_XP,
     tree: emptyTree(),
     xp: 0,
     stats: emptyStats(),
@@ -169,7 +171,31 @@ export const emptyProgress = () => ({
     pendingSummary: null,
     lastSummary: null,
     catchUpDone: false,
+    taskHistory: emptyTaskHistory(),
 });
+
+const migrateRewards = (state) => {
+    const rewards = state.rewards ?? 1;
+    if (rewards >= REWARD_XP) return state;
+    let missing = 0;
+    const achievements = {};
+    Object.entries(state.achievements || {}).forEach(([id, record]) => {
+        const a = ACHIEVEMENTS.find((item) => item.id === id);
+        const old = !record || !a ? 0 : rewards < 2 ? record.tier ?? 0 : record.legacy ?? 0;
+        const steps = a ? Math.min(old, isTiered(a) ? a.tiers.length : 1) : 0;
+        for (let t = 0; t < steps; t++) missing += achievementXp(a, t) - achievementXp(a, t, true);
+        if (record && "legacy" in record) {
+            const rest = { ...record };
+            delete rest.legacy;
+            achievements[id] = rest;
+        } else achievements[id] = record;
+    });
+    const boost = missing > 0 ? perksOf(state).achievementBoost : 0;
+    const gained = missing + (boost ? Math.round((missing * boost) / 100) : 0);
+    const shift = (event) => (gained && event && typeof event === "object" && Number.isFinite(event.startXp) ? { ...event, startXp: event.startXp + gained } : event);
+    const eventStash = state.eventStash && typeof state.eventStash === "object" ? Object.fromEntries(Object.entries(state.eventStash).map(([slot, event]) => [slot, shift(event)])) : state.eventStash;
+    return { ...state, rewards: REWARD_XP, achievements, xp: (Number(state.xp) || 0) + gained, event: shift(state.event), eventStash };
+};
 
 const migrateCurve = (state) => {
     if ((state.curve ?? 1) >= XP_CURVE) return state;
@@ -193,18 +219,20 @@ export const normalizeProgress = (raw) => {
     const base = emptyProgress();
     if (!raw || typeof raw !== "object") return base;
     const legacyPending = raw.pendingSummary && typeof raw.pendingSummary === "object" ? raw.pendingSummary : null;
-    return migrateTree(migrateCurve({
+    return migrateRewards(migrateTree(migrateCurve({
         ...base,
         ...raw,
         phantomTrial: undefined,
         v: raw.v ?? 1,
         curve: raw.curve ?? 1,
+        rewards: raw.rewards ?? 1,
         tree: raw.tree && typeof raw.tree === "object" ? raw.tree : null,
         stats: { ...base.stats, ...(raw.stats || {}) },
         achievements: { ...(raw.achievements || {}) },
         lastSummary: legacyPending ?? raw.lastSummary ?? null,
         pendingSummary: legacyPending ? legacyPending.id : raw.pendingSummary ?? null,
-    }));
+        taskHistory: normalizeTaskHistory(raw.taskHistory, raw.tasks),
+    })));
 };
 
 let gainCounter = 0;
@@ -298,7 +326,7 @@ const evaluateAchievements = (input, flags) => {
                     unlocked.push({ id: a.id, tier: t });
                     passGains.push(unlockGain(a, t));
                 }
-                if (reached > current) achievements[a.id] = { tier: reached, at, seen: false };
+                if (reached > current) achievements[a.id] = { ...achievements[a.id], tier: reached, at, seen: false };
             } else if (!current) {
                 const hit = a.once != null ? statValue({ ...state, achievements }, a.stat) >= a.once : flags.has(a.id);
                 if (hit) {
