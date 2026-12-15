@@ -1,9 +1,10 @@
 import { useEffect } from "react";
 import { FaDiceFive, FaFire, FaHeart, FaShieldHalved, FaStar } from "react-icons/fa6";
 import { UnbeatenStreakFire } from "../components/StreakBadges.jsx";
+import { FlameLook } from "./Cosmetics.jsx";
 import css from "./Progress.module.css";
 import { bonusConflictOf, bonusOptionsFor, bonusPicksFor } from "./progressConfig.js";
-import { perksOf } from "./skillTree.js";
+import { perksOf, wornOf } from "./skillTree.js";
 import { comebackValueLabel } from "../logic/comebacks.js";
 import { bonusMaxShares } from "./pickPerks.js";
 import { HOT_HAND_MAX, HOT_HAND_STREAK, allInLeft, hotHandUsed, insuranceMinBestOf, progressBonusCap, progressSetAllInArmed, progressSetBonusArmed, progressSetInsuranceArmed, streakReadyNext, useProgress } from "./progressStore.js";
@@ -74,7 +75,9 @@ export function PickPerksStrip({ stage, bestOf = 1, knockout = false, pickChance
     return (
         <div className={css.perk_strip}>
             <span className={`${css.perk_hint} ${css.streak_line}`} title="Your correct picks in a row, over all tournaments. A wrong pick or a tie ends the streak (unless a Streak Shield saves it).">
-                <UnbeatenStreakFire value={streak} size={20} showZero />
+                <FlameLook kind={wornOf(progress).flame} streak={streak}>
+                    <UnbeatenStreakFire value={streak} size={20} showZero />
+                </FlameLook>
                 {streakText}
             </span>
             {perks.insurance ? (

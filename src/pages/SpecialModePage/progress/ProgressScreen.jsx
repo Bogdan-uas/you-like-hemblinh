@@ -29,7 +29,7 @@ import { SkillTreeSection } from "./SkillTree.jsx";
 import { hasSkillToBuy, skillById, titleNameOf, wornOf } from "./skillTree.js";
 import { FlameLook, TitleRibbon } from "./Cosmetics.jsx";
 import { SceneDecor } from "./Showcase.jsx";
-import { backdropClassOf, badgeClassOf, tabsClassOf } from "./cosmeticLooks.js";
+import { backdropClassOf, badgeClassOf, streakClassOf, tabsClassOf } from "./cosmeticLooks.js";
 import sk from "./SkillTree.module.css";
 import { QualifierGroupNav } from "../components/QualifierGroupNav.jsx";
 import { isSecretUnlocked, useSpecialModeSettings } from "../logic/settings.js";
@@ -124,10 +124,10 @@ function LevelHead({ progress, displayXp }) {
                         </button>
                     ) : <span />}
                     <span
-                        className={css.level_streak}
+                        className={`${css.level_streak} ${streakClassOf(wornOf(progress).flame)}`}
                         title="Your correct picks in a row, over all tournaments. A wrong pick or a tie ends the streak (unless a Streak Shield saves it)."
                     >
-                        <FlameLook kind={wornOf(progress).flame}>
+                        <FlameLook kind={wornOf(progress).flame} streak={progress.stats.streak ?? 0}>
                             <UnbeatenStreakFire value={progress.stats.streak ?? 0} size={22} showZero />
                         </FlameLook>
                         <span>

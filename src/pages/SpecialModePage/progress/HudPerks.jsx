@@ -8,6 +8,8 @@ import { bonusMaxShares, bonusPayout } from "./pickPerks.js";
 import { comebackValueLabel } from "../logic/comebacks.js";
 import { useProgress } from "./progressStore.js";
 import { getLiveSetResult, getSetResultWinner } from "../logic/series.js";
+import { FlameLook } from "./Cosmetics.jsx";
+import { streakClassOf, useWorn } from "./cosmeticLooks.js";
 
 const BONUS_LABELS = Object.fromEntries(BONUS_OPTIONS.map((option) => [option.type, option.label]));
 const BONUS_WHEN = Object.fromEntries(BONUS_OPTIONS.map((option) => [option.type, option.when]));
@@ -217,32 +219,42 @@ const BONUS_INFO = {
 };
 
 export function PickStreakTag({ streak }) {
+    const skin = useWorn().flame;
     if (!streak) return null;
     const { before, after, shielded } = streak;
+    const tag = `${css.streak_tag} ${streakClassOf(skin)}`;
     if (shielded) {
         return (
-            <span className={css.streak_tag} title={`Your pick was wrong, but the Streak Shield kept your pick streak of ${before} alive`}>
-                <SavedStreakFire value={after} size={18} />
+            <span className={tag} title={`Your pick was wrong, but the Streak Shield kept your pick streak of ${before} alive`}>
+                <FlameLook kind={skin} streak={after}>
+                    <SavedStreakFire value={after} size={18} />
+                </FlameLook>
                 Streak kept
             </span>
         );
     }
     if (after === 0) {
         return before > 0 ? (
-            <span className={`${css.streak_tag} ${css.streak_tag_lost}`} title={`Your pick was wrong, so your pick streak of ${before} is over`}>
-                <LostStreakFire value={before} size={18} />
+            <span className={`${tag} ${css.streak_tag_lost}`} title={`Your pick was wrong, so your pick streak of ${before} is over`}>
+                <FlameLook kind={skin} sparks={false}>
+                    <LostStreakFire value={before} size={18} />
+                </FlameLook>
                 Streak lost
             </span>
         ) : (
-            <span className={`${css.streak_tag} ${css.streak_tag_lost}`} title="Your pick was wrong, so there is still no pick streak">
-                <UnbeatenStreakFire value={0} size={18} showZero />
+            <span className={`${tag} ${css.streak_tag_lost}`} title="Your pick was wrong, so there is still no pick streak">
+                <FlameLook kind={skin} sparks={false}>
+                    <UnbeatenStreakFire value={0} size={18} showZero />
+                </FlameLook>
                 No streak
             </span>
         );
     }
     return (
-        <span className={css.streak_tag} title={`Your pick was correct: ${after} correct ${after === 1 ? "pick" : "picks"} in a row`}>
-            <UnbeatenStreakFire value={after} size={18} />
+        <span className={tag} title={`Your pick was correct: ${after} correct ${after === 1 ? "pick" : "picks"} in a row`}>
+            <FlameLook kind={skin} streak={after}>
+                <UnbeatenStreakFire value={after} size={18} />
+            </FlameLook>
             {after === 1 ? "Correct pick" : "In a row"}
         </span>
     );

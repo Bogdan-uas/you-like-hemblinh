@@ -6,6 +6,7 @@ import { calendarClassOf, chipClassOf, trailClassesOf } from "./cosmeticLooks.js
 import { cosmeticById } from "./skillTree.js";
 import { PANTHEON_SPECTRUM } from "./skillTreeData.js";
 import { UnbeatenStreakFire } from "../components/StreakBadges.jsx";
+import { FlameSkin } from "../components/flameSkin.js";
 import { ShowcasePreview } from "./Showcase.jsx";
 
 const rand = (i) => {
@@ -568,6 +569,7 @@ export function SealLook({ kind }) {
 }
 
 const FLAME_SPARKS = {
+    plain: { count: 6, rise: 22, spread: 6, drift: 5, size: [2, 3.5], time: [1.4, 2], colors: ["#fff3b0", "#ffb000", "#ff6a00"] },
     blue: { count: 5, rise: 20, spread: 5, drift: 3, size: [3, 4], time: [1.7, 2.3], colors: ["#ffffff"] },
     emerald: { count: 8, rise: 25, spread: 7, drift: 7, size: [2.5, 4], time: [1.5, 2.1], colors: ["#ffffff", "#b6ffd9", "#5ef2a5"] },
     violet: { count: 12, rise: 30, spread: 8, drift: 9, size: [2.5, 4.5], time: [1.3, 1.9], colors: ["#ffffff", "#e6c8ff", "#c77dff", "#ff9ee6"], star: 3, glow: true },
@@ -577,32 +579,48 @@ const FLAME_SPARKS = {
     inferno: { count: 16, rise: 36, spread: 10, drift: 10, size: [2.5, 5], time: [1.1, 1.7], colors: ["#ffffff", "#fff36b", "#ffb000", "#ff5a1f"], star: 4, glow: true },
 };
 
-const sparksOf = (kind) => {
+const FLAME_TEMPER = { blue: 0.85, emerald: 0.95, violet: 1.05, golden: 1, rainbow: 1.1, frostFlame: 0.5, shadow: 1.15, ghost: 0.4, inferno: 1.6 };
+
+const heatOf = (kind, streak) => {
+    const n = Math.max(0, Math.floor(Number(streak) || 0));
+    if (n < 2) return 0;
+    return Math.round(Math.min(1, Math.log2(n) / 6) * (FLAME_TEMPER[kind] ?? 1) * 100) / 100;
+};
+
+const heatVars = (heat) => ({
+    "--fl-amp": (0.025 + 0.09 * heat).toFixed(3),
+    "--fl-skew": `${(1.5 + 6 * heat).toFixed(2)}deg`,
+    "--fl-dur": `${Math.max(0.28, 1.5 - 0.7 * heat).toFixed(2)}s`,
+    "--fl-glow": Math.min(0.95, 0.15 + 0.5 * heat).toFixed(2),
+});
+
+const sparksOf = (kind, heat = 0) => {
     const set = FLAME_SPARKS[kind];
     if (!set) return [];
-    return Array.from({ length: set.count }, (_, i) => {
+    const count = Math.round(set.count * (1 + heat * 0.9));
+    return Array.from({ length: count }, (_, i) => {
         const seed = i * 7 + kind.length * 31;
-        const time = set.time[0] + rand(seed) * (set.time[1] - set.time[0]);
+        const time = (set.time[0] + rand(seed) * (set.time[1] - set.time[0])) / (1 + heat * 0.7);
         return {
             star: !!set.star && i % set.star === 0,
             flake: !!set.flake,
             style: {
                 "--x": `${(rand(seed + 1) * 2 - 1) * set.spread}px`,
                 "--dx": `${(rand(seed + 2) * 2 - 1) * set.drift}px`,
-                "--rise": `${set.rise * (0.75 + rand(seed + 3) * 0.4)}px`,
+                "--rise": `${set.rise * (1 + heat * 0.5) * (0.75 + rand(seed + 3) * 0.4)}px`,
                 "--rot": `${(rand(seed + 4) * 2 - 1) * 180}deg`,
                 "--size": `${set.size[0] + rand(seed + 5) * (set.size[1] - set.size[0])}px`,
                 "--color": set.colors[i % set.colors.length],
-                "--f": ((i / set.count + rand(seed + 7) * 0.15) % 1).toFixed(3),
+                "--f": ((i / count + rand(seed + 7) * 0.15) % 1).toFixed(3),
                 animationDuration: `${time}s`,
-                animationDelay: `${-((i / set.count) * time + rand(seed + 6) * 0.3)}s`,
+                animationDelay: `${-((i / count) * time + rand(seed + 6) * 0.3)}s`,
             },
         };
     });
 };
 
-function FlameSparks({ kind }) {
-    const sparks = useMemo(() => sparksOf(kind), [kind]);
+function FlameSparks({ kind, heat = 0 }) {
+    const sparks = useMemo(() => sparksOf(kind, heat), [kind, heat]);
     if (!sparks.length) return null;
     return (
         <span className={`${cos.flame_sparks} ${cos[`sparks_${kind}`] ?? ""}`} aria-hidden="true">
@@ -614,15 +632,18 @@ function FlameSparks({ kind }) {
     );
 }
 
-export function FlameLook({ kind, children }) {
-    if (!kind) return children;
-    return (
-        <span className={`${cos.flame} ${cos[`flame_${kind}`] ?? ""}`}>
-            {kind === "rainbow" ? <span className={cos.flame_halo} aria-hidden="true" /> : null}
-            <FlameSparks kind={kind} />
+export function FlameLook({ kind, streak = 0, sparks = true, children }) {
+    const heat = heatOf(kind, streak);
+    if (!kind && !heat) return children;
+    const sparkKind = kind || (heat >= 0.4 ? "plain" : null);
+    const body = (
+        <span className={`${cos.flame} ${kind ? cos[`flame_${kind}`] ?? "" : ""}`} data-hot={heat ? "" : undefined} style={heat ? heatVars(heat) : undefined}>
+            {kind === "rainbow" && sparks ? <span className={cos.flame_halo} aria-hidden="true" /> : null}
+            {sparks && sparkKind ? <FlameSparks kind={sparkKind} heat={heat} /> : null}
             {children}
         </span>
     );
+    return kind ? <FlameSkin.Provider value={kind}>{body}</FlameSkin.Provider> : body;
 }
 
 export function LevelUpTheme({ kind }) {
@@ -898,7 +919,7 @@ export function CosmeticPreview({ category, kind, still = false }) {
         );
     else if (category === "flame")
         body = (
-            <FlameLook kind={kind}>
+            <FlameLook kind={kind} streak={9}>
                 <UnbeatenStreakFire value={9} size={30} />
             </FlameLook>
         );

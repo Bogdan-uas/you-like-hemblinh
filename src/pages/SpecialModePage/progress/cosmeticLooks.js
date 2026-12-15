@@ -31,6 +31,7 @@ export const summaryClassOf = themed("sm");
 export const backdropClassOf = themed("bd");
 export const tabsClassOf = themed("tb");
 export const badgeClassOf = themed("bg");
+export const streakClassOf = themed("st");
 
 export const emblemTint = (fx) => {
     if (!fx || fx.strength < 2) return undefined;

@@ -2712,9 +2712,9 @@
     gap: 4px;
     padding: 1px 8px 1px 3px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.85);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
-    color: #8a4a00;
+    background: var(--st-bg, rgba(255, 255, 255, 0.85));
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15), inset 0 0 0 1px var(--st-ring, transparent), 0 0 6px var(--st-glow, transparent);
+    color: var(--st-ink, #8a4a00);
     font-size: 9px;
     font-weight: 800;
     letter-spacing: 0.06em;
@@ -2723,7 +2723,87 @@
 }
 
 .streak_tag_lost {
-    color: #6b6f84;
+    color: var(--st-lost, #6b6f84);
+}
+
+.st {
+    --st-lost: #6b6f84;
+}
+
+.st_blue {
+    --st-bg: rgba(234, 245, 255, 0.94);
+    --st-ink: #0a58a8;
+    --st-ring: rgba(40, 150, 255, 0.45);
+    --st-glow: rgba(40, 170, 255, 0.35);
+    --st-text: #0a58a8;
+}
+
+.st_emerald {
+    --st-bg: rgba(232, 252, 241, 0.94);
+    --st-ink: #0d7041;
+    --st-ring: rgba(30, 200, 110, 0.45);
+    --st-glow: rgba(30, 220, 120, 0.3);
+    --st-text: #0d7041;
+}
+
+.st_violet {
+    --st-bg: rgba(245, 236, 255, 0.94);
+    --st-ink: #6224a8;
+    --st-ring: rgba(199, 125, 255, 0.55);
+    --st-glow: rgba(199, 125, 255, 0.4);
+    --st-text: #6224a8;
+}
+
+.st_golden {
+    --st-bg: linear-gradient(90deg, rgba(255, 248, 214, 0.96), rgba(255, 231, 150, 0.96));
+    --st-ink: #7a5600;
+    --st-ring: rgba(224, 168, 0, 0.6);
+    --st-glow: rgba(255, 190, 0, 0.45);
+    --st-text: #8a6200;
+    --st-lost: #7f7560;
+}
+
+.st_rainbow {
+    --st-bg: linear-gradient(90deg, rgba(255, 226, 234, 0.96), rgba(255, 246, 210, 0.96), rgba(218, 255, 242, 0.96), rgba(224, 234, 255, 0.96), rgba(243, 226, 255, 0.96));
+    --st-ink: #7a2a7a;
+    --st-ring: rgba(199, 125, 255, 0.45);
+    --st-glow: rgba(255, 120, 200, 0.3);
+    --st-text: #7a2a7a;
+}
+
+.st_frostFlame {
+    --st-bg: rgba(236, 250, 255, 0.95);
+    --st-ink: #17658c;
+    --st-ring: rgba(140, 215, 255, 0.85);
+    --st-glow: rgba(159, 226, 255, 0.6);
+    --st-text: #17658c;
+}
+
+.st_shadow {
+    --st-bg: rgba(30, 14, 48, 0.9);
+    --st-ink: #dcc8ff;
+    --st-ring: rgba(140, 70, 255, 0.6);
+    --st-glow: rgba(110, 50, 200, 0.45);
+    --st-text: #4b2275;
+    --st-lost: #9d95b3;
+}
+
+.st_ghost {
+    --st-bg: rgba(64, 72, 88, 0.88);
+    --st-ink: #eef2f8;
+    --st-ring: rgba(200, 210, 226, 0.55);
+    --st-glow: rgba(200, 212, 232, 0.55);
+    --st-text: #5d6878;
+    --st-lost: #a9b1bf;
+}
+
+.st_inferno {
+    --st-bg: linear-gradient(90deg, rgba(64, 12, 0, 0.93), rgba(140, 30, 0, 0.93));
+    --st-ink: #ffd36b;
+    --st-ring: rgba(255, 110, 20, 0.75);
+    --st-glow: rgba(255, 80, 0, 0.55);
+    --st-text: #b33a00;
+    --st-lost: #c9a89a;
 }
 
 .streak_corner {
@@ -2745,7 +2825,7 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    color: #8a4a00;
+    color: var(--st-text, #8a4a00);
     font-size: 14px;
     font-weight: 800;
     white-space: nowrap;

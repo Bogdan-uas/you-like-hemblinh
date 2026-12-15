@@ -1,8 +1,19 @@
+import { useContext } from "react";
 // eslint-disable-next-line no-unused-vars
 import { motion, useReducedMotion } from "framer-motion";
 import { FaFire } from "react-icons/fa";
 import { STREAK_ASH_STYLE, STREAK_LIT_STYLE } from "../logic/statsUi.js";
 import page from "../SpecialModePage.module.css";
+import { FlameSkin } from "./flameSkin.js";
+
+const LitFire = ({ children }) => (
+    <span data-lit-fire="" style={{ position: "relative", display: "inline-flex" }}>
+        <span data-fire-glow="" aria-hidden="true" />
+        <span data-flick="" style={{ display: "inline-flex" }}>
+            {children}
+        </span>
+    </span>
+);
 
 export const MomentumStreakBadge = ({ value, team = null, size = 15, animated = false }) => {
     if (!value || value < 5) return null;
@@ -54,13 +65,15 @@ export const UnbeatenStreakFire = ({ value, size = 26, showZero = false, style =
                 ...style,
             }}
         >
-            <FaFire
-                style={{
-                    fontSize: `${size}px`,
-                    color: "#ff8a00",
-                    filter: "drop-shadow(0 0 3px rgba(255,138,0,0.85))",
-                }}
-            />
+            <LitFire>
+                <FaFire
+                    style={{
+                        fontSize: `${size}px`,
+                        color: "#ff8a00",
+                        filter: "drop-shadow(0 0 3px rgba(255,138,0,0.85))",
+                    }}
+                />
+            </LitFire>
             <span
                 style={{
                     position: "absolute",
@@ -80,6 +93,7 @@ export const UnbeatenStreakFire = ({ value, size = 26, showZero = false, style =
 
 export const LostStreakFire = ({ value, size = 26, style = {} }) => {
     const reduceMotion = useReducedMotion();
+    const skin = useContext(FlameSkin);
     const n = Math.max(0, Math.floor(Number(value) || 0));
     if (n === 0) return null;
 
@@ -103,13 +117,27 @@ export const LostStreakFire = ({ value, size = 26, style = {} }) => {
             }}
         >
             <motion.span
-                initial={reduceMotion ? STREAK_ASH_STYLE : STREAK_LIT_STYLE}
+                initial={reduceMotion || skin ? STREAK_ASH_STYLE : STREAK_LIT_STYLE}
                 animate={STREAK_ASH_STYLE}
                 transition={{ delay: 0.35, duration: 0.2, ease: "easeInOut" }}
                 style={{ display: "inline-flex" }}
             >
                 <FaFire style={{ fontSize: `${size}px` }} />
             </motion.span>
+            {skin ? (
+                <motion.span
+                    initial={{ opacity: reduceMotion ? 0 : 1, scale: 1 }}
+                    animate={{ opacity: 0, scale: STREAK_ASH_STYLE.scale }}
+                    transition={{ delay: 0.35, duration: 0.2, ease: "easeInOut" }}
+                    style={{ position: "absolute", display: "inline-flex" }}
+                >
+                    <LitFire>
+                        <span style={{ display: "inline-flex", color: STREAK_LIT_STYLE.color, filter: STREAK_LIT_STYLE.filter }}>
+                            <FaFire style={{ fontSize: `${size}px` }} />
+                        </span>
+                    </LitFire>
+                </motion.span>
+            ) : null}
             <motion.span
                 initial={{
                     clipPath: reduceMotion
@@ -186,9 +214,13 @@ export const SavedStreakFire = ({ value, size = 26, style = {} }) => {
                 initial={{ opacity: reduceMotion ? 1 : 0, scale: reduceMotion ? 1 : 0.92 }}
                 animate={{ opacity: [0, 0, 1], scale: [0.92, 0.92, 1] }}
                 transition={still ?? { duration: 1.6, times: [0, 0.75, 1], ease: "easeOut" }}
-                style={{ display: "inline-flex", color: STREAK_LIT_STYLE.color, filter: STREAK_LIT_STYLE.filter }}
+                style={{ display: "inline-flex" }}
             >
-                <FaFire style={{ fontSize: `${size}px` }} />
+                <LitFire>
+                    <span style={{ display: "inline-flex", color: STREAK_LIT_STYLE.color, filter: STREAK_LIT_STYLE.filter }}>
+                        <FaFire style={{ fontSize: `${size}px` }} />
+                    </span>
+                </LitFire>
             </motion.span>
             <motion.span
                 initial={{ scaleX: reduceMotion ? 1 : 0, opacity: reduceMotion ? 0 : 1 }}
