@@ -198,7 +198,7 @@ export const buildLotusMain = (direct, qualified, extra = {}) => {
 };
 
 const compareLotusRows = (x, y) =>
-    y.w - x.w || x.l - y.l || y.rd - x.rd || (x.points != null && y.points != null ? y.points - x.points : 0) || x.seed - y.seed;
+    y.w - x.w || x.l - y.l || y.rd - x.rd || (x.duel != null && y.duel != null ? y.duel - x.duel : 0) || (x.points != null && y.points != null ? y.points - x.points : 0) || x.seed - y.seed;
 
 const compareLotusRowsByHeadToHead = (x, y) => y.w - x.w || y.h2h - x.h2h || y.rd - x.rd || y.rw - x.rw || x.seed - y.seed;
 
@@ -234,7 +234,15 @@ export const getLotusStandings = (groupObj) => {
         const tied = list.filter((other) => other.w === row.w).map((other) => idOf(other.team));
         return played.filter((m) => tied.includes(idOf(m.slotA)) && tied.includes(idOf(m.slotB)) && idOf({ id: m.winnerTeamId }) === idOf(row.team)).length;
     };
-    return (byHeadToHead ? list.map((row) => ({ ...row, h2h: h2hWins(row) })).sort(compareLotusRowsByHeadToHead) : list.sort(compareLotusRows))
+    const tieKey = (row) => `${row.w}|${row.l}|${row.rd}`;
+    const duelOf = (row) => {
+        const tied = list.filter((other) => tieKey(other) === tieKey(row)).map((other) => idOf(other.team));
+        if (tied.length < 2) return null;
+        const between = played.filter((m) => tied.includes(idOf(m.slotA)) && tied.includes(idOf(m.slotB)));
+        if (between.length < (tied.length * (tied.length - 1)) / 2) return null;
+        return between.filter((m) => idOf({ id: m.winnerTeamId }) === idOf(row.team)).length;
+    };
+    return (byHeadToHead ? list.map((row) => ({ ...row, h2h: h2hWins(row) })).sort(compareLotusRowsByHeadToHead) : list.map((row) => ({ ...row, duel: duelOf(row) })).sort(compareLotusRows))
         .map((row, i) => ({ ...row, position: i + 1 }));
 };
 
@@ -355,7 +363,7 @@ const getLotusPlaces = (ev) => {
     const r = getLotusResults(ev);
     const qfLosers = (ev?.playoffs?.qf || []).map(getMatchLoserTeam).filter(Boolean);
     const standings = LOTUS_GROUPS.map((group) => getLotusStandings(ev?.groups?.[group]));
-    const rest = [4, 5, 6, 7].flatMap((pos) => standings.map((rows) => rows[pos]).filter(Boolean).sort(compareLotusRows).map((row) => row.team));
+    const rest = [4, 5, 6, 7].flatMap((pos) => standings.map((rows) => rows[pos]).filter(Boolean).map((row) => ({ ...row, duel: null })).sort(compareLotusRows).map((row) => row.team));
     return [r.winner, r.runnerUp, r.thirdPlace, r.fourthPlace, ...qfLosers, ...rest].filter(Boolean);
 };
 
