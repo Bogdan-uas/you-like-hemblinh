@@ -901,9 +901,9 @@
     height: 17px;
     padding: 0 4px;
     border-radius: 999px;
-    background: linear-gradient(180deg, var(--an-mid, #ff7a7a) 0%, var(--an-dark, #e53935) 100%);
+    background: linear-gradient(180deg, #ff7a7a 0%, #e53935 100%);
     color: #ffffff;
-    box-shadow: 0 0 0 2px #ffffff, 0 0 8px color-mix(in srgb, var(--an-glow, #e53935) 70%, transparent);
+    box-shadow: 0 0 0 2px #ffffff, 0 0 8px rgba(229, 57, 53, 0.7);
     font-size: 10px;
     font-weight: 900;
     line-height: 17px;
@@ -6404,9 +6404,9 @@
 }
 
 .bg.bg_candy {
-    background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.9) 0 16%, transparent 24%), conic-gradient(var(--an-deep, #ff4f96) 0 25%, var(--an-light, #ffd0e3) 0 50%, var(--an-deep, #ff4f96) 0 75%, var(--an-light, #ffd0e3) 0);
+    background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.9) 0 16%, transparent 24%), conic-gradient(#ff4f96 0 25%, #ffd0e3 0 50%, #ff4f96 0 75%, #ffd0e3 0);
     color: #ffffff;
-    text-shadow: 0 0 2px var(--an-ink, #a8124c), 0 0 2px var(--an-ink, #a8124c), 0 0 3px var(--an-ink, #a8124c);
+    text-shadow: 0 0 2px #a8124c, 0 0 2px #a8124c, 0 0 3px #a8124c;
 }
 
 .bg.bg_heart,
@@ -6432,23 +6432,23 @@
 
 .bg_heart::before {
     inset: -4px -4px -5px;
-    background: linear-gradient(180deg, var(--an-mid, #ff7d98), var(--an-dark, #e5244f));
+    background: linear-gradient(180deg, #ff7d98, #e5244f);
 }
 
 .bg.bg_star {
     --bg-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1l3.1 6.9 7.4.7-5.6 5 1.7 7.4L12 17.3 5.4 21l1.7-7.4-5.6-5 7.4-.7z'/%3E%3C/svg%3E");
-    color: var(--an-ink, #5a3d00);
+    color: #5a3d00;
 }
 
 .bg_star::before {
     inset: -7px -7px -6px;
-    background: linear-gradient(180deg, var(--an-light, #fff1a0), var(--an-mid, #ffc400) 60%, var(--an-deep, #e0a000));
+    background: linear-gradient(180deg, #fff1a0, #ffc400 60%, #e0a000);
 }
 
 .bg.bg_speech {
     background: #ffffff;
-    color: var(--an-ink, #111111);
-    box-shadow: 0 0 0 2px var(--an-dark, #111111);
+    color: #111111;
+    box-shadow: 0 0 0 2px #111111;
 }
 
 .bg_speech::before {
@@ -6456,7 +6456,7 @@
     bottom: -9px;
     width: 11px;
     height: 11px;
-    background: var(--an-dark, #111111);
+    background: #111111;
     clip-path: polygon(0 0, 100% 0, 0 100%);
 }
 
@@ -6471,34 +6471,34 @@
 }
 
 .bg.bg_coin {
-    background: radial-gradient(circle at 40% 32%, var(--an-light, #fff6c4), var(--an-mid, #f5c400) 55%, var(--an-deep, #c99700));
-    color: var(--an-ink, #5a3d00);
-    box-shadow: 0 0 0 1.5px var(--an-dark, #a87400), inset 0 0 0 2px rgba(255, 255, 255, 0.45), 0 0 8px color-mix(in srgb, var(--an-glow, #ffc400) 60%, transparent);
+    background: radial-gradient(circle at 40% 32%, #fff6c4, #f5c400 55%, #c99700);
+    color: #5a3d00;
+    box-shadow: 0 0 0 1.5px #a87400, inset 0 0 0 2px rgba(255, 255, 255, 0.45), 0 0 8px rgba(255, 196, 0, 0.6);
 }
 
 .bg.bg_pixel {
     border-radius: 0;
-    background: var(--an-deep, #e53935);
-    box-shadow: 0 -2px 0 var(--an-ink, #7f1010), 0 2px 0 var(--an-ink, #7f1010), -2px 0 0 var(--an-ink, #7f1010), 2px 0 0 var(--an-ink, #7f1010), inset -2px -2px 0 var(--an-dark, #b71c1c);
+    background: #e53935;
+    box-shadow: 0 -2px 0 #7f1010, 0 2px 0 #7f1010, -2px 0 0 #7f1010, 2px 0 0 #7f1010, inset -2px -2px 0 #b71c1c;
     font-family: "Courier New", monospace;
 }
 
 .bg.bg_neon {
-    background: var(--an-lcd, #1a0b16);
-    color: var(--an-light, #ffd1f7);
-    box-shadow: 0 0 0 1.5px var(--an-glow, #ff3df2), 0 0 8px var(--an-glow, #ff3df2), inset 0 0 6px color-mix(in srgb, var(--an-glow, #ff3df2) 60%, transparent);
-    text-shadow: 0 0 4px var(--an-glow, #ff3df2);
+    background: #1a0b16;
+    color: #ffd1f7;
+    box-shadow: 0 0 0 1.5px #ff3df2, 0 0 8px #ff3df2, inset 0 0 6px rgba(255, 61, 242, 0.6);
+    text-shadow: 0 0 4px #ff3df2;
 }
 
 .bg.bg_gem {
     background: none;
     box-shadow: none;
-    text-shadow: 0 1px 2px color-mix(in srgb, var(--an-ink, #281e8c) 80%, transparent);
+    text-shadow: 0 1px 2px rgba(40, 30, 140, 0.8);
 }
 
 .bg_gem::before {
     inset: -4px -5px -6px;
-    background: linear-gradient(135deg, var(--an-light, #c8f4ff), var(--an-mid, #4dd2ff) 40%, var(--an-deep, #6a5bff));
+    background: linear-gradient(135deg, #c8f4ff, #4dd2ff 40%, #6a5bff);
     clip-path: polygon(20% 0, 80% 0, 100% 32%, 50% 100%, 0 32%);
 }
 
@@ -6514,22 +6514,22 @@
 
 .bg_shield::before {
     inset: -4px -3px -7px;
-    background: linear-gradient(180deg, var(--an-light, #ffe27a), var(--an-deep, #c99700));
+    background: linear-gradient(180deg, #ffe27a, #c99700);
 }
 
 .bg_shield::after {
     inset: -2px -1px -5px;
-    background: linear-gradient(180deg, var(--an-mid, #6f9bff), var(--an-dark, #2f5fd0));
+    background: linear-gradient(180deg, #6f9bff, #2f5fd0);
 }
 
 .bg.bg_flame {
     --bg-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cpath d='M12 1c1.2 4 6.5 6.8 6.5 13.3a6.5 6.5 0 0 1-13 0c0-3.2 1.6-4.9 2.7-6.5.3 2.1 1.3 3.2 2.4 3.6C10.4 8 11 4.5 12 1z'/%3E%3C/svg%3E");
-    text-shadow: 0 1px 2px color-mix(in srgb, var(--an-ink, #781400) 80%, transparent);
+    text-shadow: 0 1px 2px rgba(120, 20, 0, 0.8);
 }
 
 .bg_flame::before {
     inset: -11px -5px -3px;
-    background: linear-gradient(0deg, var(--an-dark, #ff3d1f), var(--an-mid, #ff8a1f) 55%, var(--an-light, #ffe14d));
+    background: linear-gradient(0deg, #ff3d1f, #ff8a1f 55%, #ffe14d);
     transform-origin: 50% 100%;
     animation: bg_flicker 0.8s ease-in-out infinite alternate;
 }

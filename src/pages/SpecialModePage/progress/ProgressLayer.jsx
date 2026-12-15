@@ -439,7 +439,7 @@ ${dailyTitle}` : ""}`}
                 {ui.eggGlint ? <RainbowGlint key={ui.eggGlint.key} glint={ui.eggGlint} /> : null}
                 {dailyBadgePlace === "hidden" ? null : <DailyStreakBadge place={dailyBadgePlace} tint={levelTint} />}
                 {pointsReady ? <span className={css.button_points} aria-hidden="true" /> : null}
-                {unseen ? <span className={`${css.button_new} ${badgeClassOf(worn.badge)}`} style={levelTint}>{unseen > 9 ? "9+" : unseen}</span> : null}
+                {unseen ? <span className={`${css.button_new} ${badgeClassOf(worn.badge)}`}>{unseen > 9 ? "9+" : unseen}</span> : null}
             </button>
 
             <AnimatePresence>
