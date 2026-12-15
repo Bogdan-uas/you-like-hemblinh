@@ -18,7 +18,10 @@ import {
     SECRET_ID,
 } from "./progressConfig.js";
 import { eggOf, rainbowStep } from "../phantom/phantomQuest.js";
-import { applyFestiveSeries, festiveFactsOf } from "./festiveProgress.js";
+import { applyFestiveSeries, applyMainDayBonus, festiveFactsOf } from "./festiveProgress.js";
+import { getFestive } from "../../../festive/festiveState.js";
+import { missedMainDays } from "../../../festive/calendar.js";
+import { eventOf as festiveEventOf } from "../../../festive/quests.js";
 import { buyCosmetic, buySkill, cosmeticRefundStatus, perksOf, refundCosmetic, refundSkill, refundStatus, resetTree, setFocus, skillStatus, wearCosmetic } from "./skillTree.js";
 import { ensureTasks, markTasksSeen, mergeTasksOnRestore, rerollTask, unseenTaskIds as unseenTaskIdsOf } from "./tasks.js";
 import { applyEventFinish, applySeries, computeBackfill, computeCatchUp, emptyProgress, lowerAchievementTier, makeGain, normalizeProgress, recheckAchievements, resetAchievements } from "./progressEngine.js";
@@ -132,6 +135,9 @@ export const progressSeriesFinished = (info) => {
         state = festive.state;
         gains = [...gains, ...festive.gains];
     }
+    const mainBonus = applyMainDayBonus(state, getFestive().event, gains);
+    state = mainBonus.state;
+    gains = [...gains, ...mainBonus.gains];
     setProgress(state);
     setUi({ lastPick: result.pick });
     enqueue(before, gains);
@@ -165,8 +171,9 @@ export const progressPhantomResult = (attempt) => {
         next = { ...next, xp: next.xp + gain.xp, achievements: { ...next.achievements, [SECRET_ID]: { tier: 1, at: attempt.at, seen: false } } };
         gains.push(gain);
     }
-    setProgress(next);
-    enqueue(before, gains);
+    const mainBonus = applyMainDayBonus(next, getFestive().event, gains);
+    setProgress(mainBonus.state);
+    enqueue(before, [...gains, ...mainBonus.gains]);
     publish();
 };
 
@@ -220,8 +227,10 @@ export const progressEventFinished = (record) => {
     if (!record) return;
     const before = progress.xp;
     const result = applyEventFinish(progress, record);
-    setProgress(result.state);
-    enqueue(before, result.gains);
+    const mainBonus = applyMainDayBonus(result.state, getFestive().event, result.gains);
+    const summary = mainBonus.state.lastSummary;
+    setProgress(mainBonus.gains.length && summary ? { ...mainBonus.state, lastSummary: { ...summary, endXp: mainBonus.state.xp, gains: [...summary.gains, ...mainBonus.gains] } } : mainBonus.state);
+    enqueue(before, [...result.gains, ...mainBonus.gains]);
     publish();
 };
 
@@ -378,7 +387,7 @@ export const progressRestoreSnapshot = (droppedRecordIds = []) => {
     const dropped = new Set(droppedRecordIds);
     const lastSummary = dropped.has(progress.lastSummary?.id) ? saved.lastSummary ?? null : progress.lastSummary;
     const pendingSummary = dropped.has(progress.pendingSummary) ? saved.pendingSummary ?? null : progress.pendingSummary;
-    setProgress(keepSecret({ ...normalizeProgress(saved), tasks: mergeTasksOnRestore(saved.tasks, progress.tasks), lastSummary, pendingSummary, event: null, eventSlot: "main", eventStash: null, activePick: null, catchUpDone: true, egg: keepEgg(saved.egg, progress.egg) }, progress));
+    setProgress(keepSecret({ ...normalizeProgress(saved), tasks: mergeTasksOnRestore(saved.tasks, progress.tasks), lastSummary, pendingSummary, event: null, eventSlot: "main", eventStash: null, activePick: null, catchUpDone: true, egg: keepEgg(saved.egg, progress.egg), festive: progress.festive ? { ...saved.festive, lastOpen: progress.festive.lastOpen, mainSeen: progress.festive.mainSeen } : saved.festive }, progress));
     setUi({ queue: [], displayXp: progress.xp, insuranceArmed: false });
     publish();
 };
@@ -435,9 +444,11 @@ export const progressRunCatchUp = (records) => {
 export const progressRecheck = () => {
     if (ui.summary || ui.catchUp) return;
     const before = progress.xp;
-    const result = recheckAchievements(progress);
-    if (!result.gains.length) return;
-    setProgress(result.state);
+    const checked = recheckAchievements(progress);
+    if (!checked.gains.length) return;
+    const mainBonus = applyMainDayBonus(checked.state, getFestive().event, checked.gains);
+    const result = { ...checked, gains: [...checked.gains, ...mainBonus.gains], endXp: checked.endXp + mainBonus.gains.reduce((sum, gain) => sum + gain.xp, 0) };
+    setProgress(mainBonus.state);
     if ((progress.event?.series ?? 0) > 0) {
         enqueue(before, result.gains);
     } else {
@@ -459,6 +470,24 @@ export const progressRecheck = () => {
         });
     }
     publish();
+};
+
+export const progressFestiveVisit = (festive) => {
+    const seen = progress.festive ?? {};
+    if (!festive?.dayKey || seen.lastOpen === festive.dayKey) return null;
+    let missed = null;
+    let greet = null;
+    if (festive.eventsOn) {
+        if (seen.lastOpen) {
+            const [y, m, d] = seen.lastOpen.split("-").map(Number);
+            missed = missedMainDays(new Date(y, m - 1, d), festive.date).find((day) => festiveEventOf(day.id) && !seen.mainSeen?.[day.key]) ?? null;
+        }
+        if (festive.event?.isMain && !seen.mainSeen?.[festive.event.key]) greet = festive.event;
+    }
+    const mainSeen = greet ? { ...seen.mainSeen, [greet.key]: festive.dayKey } : seen.mainSeen;
+    setProgress({ ...progress, festive: { ...seen, lastOpen: festive.dayKey, mainSeen } });
+    publish();
+    return missed || greet ? { missed, greet } : null;
 };
 
 export const progressRunBackfill = (records) => {

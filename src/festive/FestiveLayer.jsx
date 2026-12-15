@@ -8,8 +8,8 @@ const seeded = (index, salt) => {
     return x - Math.floor(x);
 };
 
-const particlesOf = (theme) =>
-    Array.from({ length: theme.count }, (_, i) => {
+const particlesOf = (theme, dense) =>
+    Array.from({ length: dense ? theme.count * 2 : theme.count }, (_, i) => {
         const r = (salt) => seeded(i, salt);
         const Icon = theme.particles[i % theme.particles.length];
         const confetti = theme.confetti && i % 2 === 0;
@@ -49,13 +49,14 @@ export default function FestiveLayer() {
     }, [themeId, festive.season]);
 
     const theme = themeId ? themeOf(themeId) : null;
-    const particles = useMemo(() => (theme ? particlesOf(theme) : []), [theme]);
+    const dense = !!festive.holiday?.isMain;
+    const particles = useMemo(() => (theme ? particlesOf(theme, dense) : []), [theme, dense]);
 
     if (!theme) return null;
 
     return (
         <>
-            <div className="festive_sky" data-drift={theme.drift} aria-hidden="true">
+            <div className="festive_sky" data-drift={theme.drift} data-dense={dense ? "" : undefined} aria-hidden="true">
                 {particles.map((particle) => {
                     const Glyph = particle.Icon;
                     return (

@@ -1,5 +1,5 @@
-import { makeGain } from "./progressEngine.js";
-import { COMPLETE_XP, QUEST_XP, emptyRun, eventOf, runValue } from "../../../festive/quests.js";
+import { addDayLog, dayKey, makeGain } from "./progressEngine.js";
+import { COMPLETE_XP, MAIN_KEYS, MAIN_QUEST_XP, QUEST_XP, emptyMain, emptyRun, eventOf, mainValue, runValue } from "../../../festive/quests.js";
 
 const UPSET_SOURCES = new Set(["upset", "longShot"]);
 
@@ -40,6 +40,17 @@ export const applyFestiveSeries = (state, festive, facts) => {
         done.push(index);
         gains.push(makeGain("festiveQuest", `${event.title}: ${quest.label}`, QUEST_XP[index], event.title));
     });
+    let main = run.main ?? null;
+    if (festive.main && event.mainQuest) {
+        main = { ...emptyMain(), ...main };
+        MAIN_KEYS.forEach((key) => {
+            main[key] += key === "series" ? 1 : typeof facts[key] === "boolean" ? (facts[key] ? 1 : 0) : facts[key] ?? 0;
+        });
+        if (!main.done && mainValue({ main }, event.mainQuest.key) >= event.mainQuest.goal) {
+            main.done = Date.now();
+            gains.push(makeGain("festiveMainQuest", `${event.mainDay}: ${event.mainQuest.label}`, MAIN_QUEST_XP, event.title));
+        }
+    }
     let complete = run.complete;
     if (!complete && done.length === event.quests.length) {
         complete = Date.now();
@@ -48,7 +59,29 @@ export const applyFestiveSeries = (state, festive, facts) => {
     const xp = gains.reduce((sum, gain) => sum + gain.xp, 0);
     const pickEvent = state.event && gains.length ? { ...state.event, gains: [...state.event.gains, ...gains] } : state.event;
     return {
-        state: { ...state, xp: state.xp + xp, event: pickEvent, festive: { ...state.festive, runs: { ...runs, [festive.key]: { ...run, done, complete } } } },
+        state: { ...state, xp: state.xp + xp, event: pickEvent, festive: { ...state.festive, runs: { ...runs, [festive.key]: { ...run, main, done, complete } } } },
         gains,
+    };
+};
+
+export const applyMainDayBonus = (state, holiday, gains) => {
+    const event = eventOf(holiday?.id);
+    if (!holiday?.isMain || !event?.mainBonus || !gains.length) return { state, gains: [] };
+    const base = gains.reduce((sum, gain) => sum + Math.max(0, gain.xp), 0);
+    const xp = Math.round((base * event.mainBonus) / 100);
+    if (xp <= 0) return { state, gains: [] };
+    const gain = makeGain("festiveMain", `${event.mainDay} (+${event.mainBonus}%)`, xp, event.title);
+    const runs = state.festive?.runs ?? {};
+    const run = runs[holiday.key] ?? emptyRun(holiday);
+    const main = { ...emptyMain(), ...run.main };
+    return {
+        state: {
+            ...state,
+            xp: state.xp + xp,
+            event: state.event ? { ...state.event, gains: [...state.event.gains, gain] } : state.event,
+            stats: { ...state.stats, dayLog: addDayLog(state.stats, dayKey(Date.now()), { x: xp }) },
+            festive: { ...state.festive, runs: { ...runs, [holiday.key]: { ...run, main: { ...main, bonusXp: main.bonusXp + xp } } } },
+        },
+        gains: [gain],
     };
 };

@@ -438,7 +438,7 @@ export const dailyStreakStatus = (stats, perks, now = Date.now()) => {
 
 export const restDaysLeft = (stats, perks, now = Date.now()) => Math.max(0, (perks.restDays || 0) - (stats?.restUsed?.[restPeriodOf(dayKey(now), perks)] ?? 0));
 
-const addDayLog = (stats, day, patch) => {
+export const addDayLog = (stats, day, patch) => {
     const log = { ...(stats.dayLog || {}) };
     const entry = { ...(log[day] || {}) };
     Object.entries(patch).forEach(([key, value]) => {

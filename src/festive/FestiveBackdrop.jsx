@@ -9,16 +9,18 @@ const seeded = (index, salt) => {
 };
 
 const SPOTS = 14;
+const DENSE_SPOTS = 21;
 
 export function FestiveBackdrop() {
     const festive = useFestive();
     const themeId = festive.look ? festive.theme : null;
     const theme = themeId ? themeOf(themeId) : null;
+    const dense = !!festive.holiday?.isMain;
 
     const spots = useMemo(() => {
         if (!theme) return [];
         const icons = [...new Set([theme.icon, ...theme.corners, ...theme.particles])];
-        return Array.from({ length: SPOTS }, (_, i) => {
+        return Array.from({ length: dense ? DENSE_SPOTS : SPOTS }, (_, i) => {
             const r = (salt) => seeded(i, salt);
             const column = i % 7;
             const row = Math.floor(i / 7);
@@ -27,7 +29,7 @@ export function FestiveBackdrop() {
                 Icon: icons[i % icons.length],
                 style: {
                     "--x": `${(column * 14.3 + 2 + r(1) * 9).toFixed(2)}%`,
-                    "--y": `${(row * 44 + 8 + r(2) * 26).toFixed(2)}%`,
+                    "--y": `${(dense ? row * 30 + 6 + r(2) * 18 : row * 44 + 8 + r(2) * 26).toFixed(2)}%`,
                     "--size": `${Math.round(70 + r(3) * 90)}px`,
                     "--turn": `${Math.round((r(4) - 0.5) * 50)}deg`,
                     "--float": `${(7 + r(5) * 6).toFixed(2)}s`,
@@ -36,7 +38,7 @@ export function FestiveBackdrop() {
                 },
             };
         });
-    }, [theme]);
+    }, [theme, dense]);
 
     if (!theme) return null;
 

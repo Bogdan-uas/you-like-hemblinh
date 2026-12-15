@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion as Motion } from "framer-motion";
-import { FaCheck, FaXmark } from "react-icons/fa6";
+import { FaCheck, FaStar, FaXmark } from "react-icons/fa6";
 import { useFestive } from "./festiveState.js";
 import { HOLIDAYS, upcomingHolidays } from "./calendar.js";
 import { themeOf } from "./themes.js";
 import { twistOf } from "./twists.js";
-import { COMPLETE_XP, QUEST_XP, albumOf, eventOf, runOf, runValue } from "./quests.js";
+import { COMPLETE_XP, MAIN_QUEST_XP, QUEST_XP, editionsOf, eventOf, mainValue, runOf, runValue } from "./quests.js";
 import { useProgress } from "../pages/SpecialModePage/progress/progressStore.js";
 import { lockPageScroll } from "../components/PageScrollbar/scrollLock.js";
 import page from "../pages/SpecialModePage/SpecialModePage.module.css";
@@ -14,6 +14,7 @@ import fx from "./Festive.module.css";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const dayText = (date) => `${MONTHS[date.getMonth()]} ${date.getDate()}`;
+const earnedText = (ms) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 const leftText = (days) => (days <= 0 ? "Last day" : days === 1 ? "1 day left" : `${days} days left`);
 
 export function FestiveChip() {
@@ -32,14 +33,15 @@ export function FestiveChip() {
             <button
                 type="button"
                 className={fx.chip}
+                data-main={holiday.isMain ? "" : undefined}
                 style={{ "--fx-accent": theme.accent }}
-                title={`${theme.name} event · ${leftText(holiday.daysLeft)}`}
+                title={holiday.isMain ? `${event.mainDay}: +${event.mainBonus}% XP from everything today` : `${theme.name} event · ${leftText(holiday.daysLeft)}`}
                 aria-label={`${theme.name} event, ${leftText(holiday.daysLeft)}. Open the event`}
                 onClick={() => setOpen(true)}
             >
                 <Icon className={fx.chip_icon} />
                 <span className={fx.chip_text}>
-                    <span className={fx.chip_kicker}>{leftText(holiday.daysLeft)}</span>
+                    <span className={fx.chip_kicker}>{holiday.isMain ? `Main day · +${event.mainBonus}% XP` : leftText(holiday.daysLeft)}</span>
                     <span className={fx.chip_name}>{event.title}</span>
                 </span>
                 <span className={fx.chip_count} data-complete={run?.complete ? "" : undefined}>
@@ -73,6 +75,75 @@ function QuestRow({ quest, index, run, accent }) {
     );
 }
 
+function MainQuestRow({ quest, run, accent }) {
+    const value = Math.min(quest.goal, mainValue(run, quest.key));
+    const done = !!run?.main?.done;
+    return (
+        <li className={fx.quest} data-done={done ? "" : undefined} data-main="" style={{ "--fx-accent": accent, "--fx-fill": value / quest.goal }}>
+            <span className={fx.quest_mark}>{done ? <FaCheck /> : <FaStar />}</span>
+            <span className={fx.quest_body}>
+                <span className={fx.quest_label}>{quest.label}</span>
+                <span className={fx.quest_bar}>
+                    <span className={fx.quest_fill} />
+                </span>
+            </span>
+            <span className={fx.quest_side}>
+                <span className={fx.quest_value}>
+                    {value}/{quest.goal}
+                </span>
+                <span className={fx.quest_xp}>+{MAIN_QUEST_XP} XP</span>
+            </span>
+        </li>
+    );
+}
+
+function MainDayNote({ holiday, event, run }) {
+    const passed = festiveDay(holiday.main) < festiveDay(holiday.today);
+    const text = run?.main?.done
+        ? `You earned the ${event.mainDay} ${holiday.year} stamp.`
+        : passed
+            ? `${event.mainDay} (${dayText(holiday.main)}) has passed for this year.`
+            : `On ${event.mainDay} (${dayText(holiday.main)}): +${event.mainBonus}% XP from everything, plus a one-day quest for the ${event.mainDay} stamp.`;
+    return (
+        <p className={fx.main_note}>
+            <FaStar className={fx.main_note_icon} />
+            {text}
+        </p>
+    );
+}
+
+const festiveDay = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+
+const EDITION_TILTS = [-3, 2, -1.5, 3, -2.5, 1, -4, 2.5, -1, 3.5, -2, 1.5];
+const cycleOf = (year, size) => ((year % size) + size) % size;
+
+function Edition({ run, icon, name, dayName }) {
+    const Icon = icon;
+    const day = run.main?.done;
+    return (
+        <span className={fx.edition} data-variant={cycleOf(run.year, 11)} data-paper={cycleOf(run.year, 3)} data-open={run.open ? "" : undefined} style={{ "--ed-tilt": `${EDITION_TILTS[cycleOf(run.year, 12)]}deg` }}>
+            <span
+                className={fx.edition_stamp}
+                data-earned={run.complete ? "" : undefined}
+                title={run.complete ? `${name} ${run.year} stamp · earned ${earnedText(run.complete)}` : `${name} ${run.year} stamp · not earned`}
+            >
+                <span className={fx.edition_face}>
+                    <span className={fx.edition_year}>{run.year}</span>
+                    <Icon className={fx.edition_icon} />
+                </span>
+            </span>
+            <span
+                className={fx.edition_day}
+                data-earned={day ? "" : undefined}
+                title={day ? `${dayName} ${run.year} stamp · earned ${earnedText(day)}` : `${dayName} ${run.year} stamp · not earned`}
+            >
+                <Icon className={fx.edition_day_icon} />
+                <span className={fx.edition_day_year}>&apos;{String(run.year).slice(-2)}</span>
+            </span>
+        </span>
+    );
+}
+
 function FestivePanel({ onClose }) {
     const festive = useFestive();
     const { progress } = useProgress();
@@ -93,7 +164,6 @@ function FestivePanel({ onClose }) {
     const theme = themeOf(holiday?.id ?? festive.theme);
     const twist = twistOf(holiday?.id);
     const run = runOf(progress, holiday);
-    const album = albumOf(progress);
     const next = upcomingHolidays(festive.date, 1)[0] ?? null;
     const Icon = theme.icon;
 
@@ -143,6 +213,28 @@ function FestivePanel({ onClose }) {
                     </div>
                 ) : null}
 
+                {event && holiday.isMain ? (
+                    <div className={fx.card} data-main="">
+                        <span className={fx.card_kicker}>Main day · today only</span>
+                        <span className={fx.card_title}>{event.mainDay}</span>
+                        <p className={fx.card_text}>
+                            Every XP you earn today gets +{event.mainBonus}%, whatever it comes from.
+                            {run?.main?.bonusXp ? ` So far: +${run.main.bonusXp.toLocaleString("en-US")} XP.` : ""}
+                        </p>
+                        <ul className={fx.quests}>
+                            <MainQuestRow quest={event.mainQuest} run={run} accent={theme.accent} />
+                        </ul>
+                        <div className={fx.stamp_line} data-done={run?.main?.done ? "" : undefined}>
+                            <span className={fx.day_seal} data-earned={run?.main?.done ? "" : undefined}>
+                                <Icon />
+                            </span>
+                            {run?.main?.done
+                                ? `The ${event.mainDay} ${holiday.year} stamp is in your album.`
+                                : `It doesn't count toward the ${event.stamp} stamp: it earns its own ${event.mainDay} stamp.`}
+                        </div>
+                    </div>
+                ) : null}
+
                 {event ? (
                     <div className={fx.card}>
                         <span className={fx.card_kicker}>Quests</span>
@@ -159,6 +251,7 @@ function FestivePanel({ onClose }) {
                                 ? `The ${event.stamp} ${holiday.year} stamp is in your album.`
                                 : `Finish all three for the ${event.stamp} ${holiday.year} stamp and +${COMPLETE_XP} XP.`}
                         </div>
+                        {holiday.isMain ? null : <MainDayNote holiday={{ ...holiday, today: festive.date }} event={event} run={run} />}
                     </div>
                 ) : null}
 
@@ -168,15 +261,28 @@ function FestivePanel({ onClose }) {
                         {HOLIDAYS.map((h) => {
                             const look = themeOf(h.id);
                             const StampIcon = look.icon;
-                            const years = album.filter((entry) => entry.id === h.id).map((entry) => entry.year);
+                            const event = eventOf(h.id);
+                            const earned = editionsOf(progress, h.id);
+                            const editions = holiday?.id === h.id && !earned.some((run) => run.year === holiday.year) ? [...earned, { id: h.id, year: holiday.year, open: true }] : earned;
+                            const stamps = earned.filter((run) => run.complete).length;
+                            const days = earned.filter((run) => run.main?.done).length;
                             return (
-                                <span key={h.id} className={fx.album_slot} data-earned={years.length ? "" : undefined} style={{ "--fx-accent": look.accent }} title={look.name}>
-                                    <span className={fx.album_stamp}>
-                                        <StampIcon />
+                                <div key={h.id} className={fx.album_row} data-earned={earned.length ? "" : undefined} style={{ "--fx-accent": look.accent }}>
+                                    <span className={fx.album_head}>
+                                        <StampIcon className={fx.album_head_icon} />
+                                        <span className={fx.album_head_text}>
+                                            <span className={fx.album_name}>{look.name}</span>
+                                            <span className={fx.album_years}>
+                                                {earned.length ? `${stamps} ${stamps === 1 ? "stamp" : "stamps"} · ${days} day ${days === 1 ? "stamp" : "stamps"}` : "Not yet"}
+                                            </span>
+                                        </span>
                                     </span>
-                                    <span className={fx.album_name}>{look.name}</span>
-                                    <span className={fx.album_years}>{years.length ? years.join(" · ") : "Not yet"}</span>
-                                </span>
+                                    <span className={fx.editions}>
+                                        {editions.map((run) => (
+                                            <Edition key={run.year} run={run} icon={StampIcon} name={event?.stamp ?? look.name} dayName={event?.mainDay ?? look.name} />
+                                        ))}
+                                    </span>
+                                </div>
                             );
                         })}
                     </div>

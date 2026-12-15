@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue } from "framer-motion";
 import css from "./Progress.module.css";
 import { DailyStreakBadge } from "./DailyStreak.jsx";
+import { FestiveGreeter } from "../../../festive/FestiveGreeter.jsx";
 import { PROGRESS_VERSION, TIERS, achievementById, isTiered, levelInfo } from "./progressConfig.js";
 import { getOverload, openOverloadScreen, setOverloadPerks, useOverload } from "./overload.js";
 import { hasSkillToBuy, perksOf, titleNameOf, wornOf } from "./skillTree.js";
@@ -73,6 +74,8 @@ const SOURCE_LABELS = {
     podium: "Podium",
     festiveQuest: "Holiday quest",
     festiveStamp: "Holiday stamp",
+    festiveMain: "Holiday main day",
+    festiveMainQuest: "Main day quest",
 };
 
 const LEVEL_UP_DELAY_MS = 1100;
@@ -414,6 +417,7 @@ export function ProgressLayer() {
 
     return (
         <>
+            <FestiveGreeter />
             <button
                 type="button"
                 className={`${css.level_button} ${ui.screen ? css.level_button_open : ""}`}

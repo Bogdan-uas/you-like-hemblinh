@@ -8918,7 +8918,7 @@ function SpecialModeContent() {
             }
             const festiveNow = getFestive();
             progressSeriesFinished({
-                festive: festiveNow.event ? { id: festiveNow.event.id, key: festiveNow.event.key, year: festiveNow.event.year, dayKey: festiveNow.dayKey } : null,
+                festive: festiveNow.event ? { id: festiveNow.event.id, key: festiveNow.event.key, year: festiveNow.event.year, dayKey: festiveNow.dayKey, main: !!festiveNow.event.isMain } : null,
                 festiveTwists: seriesState.festiveTwists ?? 0,
                 pickedSets: seriesLeftSets,
                 otherSets: seriesRightSets,

@@ -1,10 +1,16 @@
 export const QUEST_XP = [350, 500, 650];
 export const COMPLETE_XP = 1200;
+export const MAIN_QUEST_XP = 900;
+export const MAIN_KEYS = ["series", "correct", "twists", "upset", "comeback", "sweep", "decider", "overtime"];
 
 export const EVENTS = {
     christmas: {
         title: "Advent Calendar",
         stamp: "Christmas",
+        mainDay: "Christmas Day",
+        mainBonus: 25,
+        greeting: "Merry Christmas!",
+        mainQuest: { key: "correct", goal: 5, label: "Unwrap the big one: pick 5 winners on Christmas Day" },
         quests: [
             { key: "twists", goal: 12, label: "Open 12 gifts" },
             { key: "days", goal: 5, label: "Play on 5 different days of Advent" },
@@ -14,6 +20,10 @@ export const EVENTS = {
     newYear: {
         title: "The Countdown",
         stamp: "New Year",
+        mainDay: "New Year's Day",
+        mainBonus: 20,
+        greeting: "Happy New Year!",
+        mainQuest: { key: "series", goal: 8, label: "Start the year strong: play 8 series on New Year's Day" },
         quests: [
             { key: "series", goal: 10, label: "Play 10 series" },
             { key: "twists", goal: 8, label: "Watch 8 Midnight Swaps" },
@@ -23,6 +33,10 @@ export const EVENTS = {
     valentine: {
         title: "Follow Your Heart",
         stamp: "Valentine's Day",
+        mainDay: "Valentine's Day",
+        mainBonus: 14,
+        greeting: "Happy Valentine's Day!",
+        mainQuest: { key: "correct", goal: 5, label: "Be my winner: pick 5 winners on Valentine's Day" },
         quests: [
             { key: "twists", goal: 10, label: "Deliver 10 Love Letters" },
             { key: "correct", goal: 6, label: "Pick 6 winners" },
@@ -32,6 +46,10 @@ export const EVENTS = {
     lunarNewYear: {
         title: "Spring Festival",
         stamp: "Lunar New Year",
+        mainDay: "Lunar New Year's Day",
+        mainBonus: 18,
+        greeting: "Happy Lunar New Year!",
+        mainQuest: { key: "series", goal: 8, label: "Welcome the new moon: play 8 series on Lunar New Year's Day" },
         quests: [
             { key: "twists", goal: 10, label: "Open 10 red envelopes" },
             { key: "days", goal: 4, label: "Visit on 4 days of the festival" },
@@ -41,6 +59,10 @@ export const EVENTS = {
     stPatrick: {
         title: "Luck of the Draw",
         stamp: "St. Patrick's Day",
+        mainDay: "St. Patrick's Day",
+        mainBonus: 17,
+        greeting: "Happy St. Patrick's Day!",
+        mainQuest: { key: "correct", goal: 5, label: "Find the pot of gold: pick 5 winners on St. Patrick's Day" },
         quests: [
             { key: "twists", goal: 5, label: "Find 5 four-leaf clovers" },
             { key: "upset", goal: 2, label: "Ride your luck to 2 upset picks" },
@@ -50,6 +72,10 @@ export const EVENTS = {
     aprilFools: {
         title: "Prank Week",
         stamp: "April Fools' Day",
+        mainDay: "April Fools' Day",
+        mainBonus: 15,
+        greeting: "Happy April Fools' Day! No joke.",
+        mainQuest: { key: "series", goal: 7, label: "Keep a straight face: play 7 series on April Fools' Day" },
         quests: [
             { key: "twists", goal: 6, label: "Fall for 6 pranks" },
             { key: "series", goal: 6, label: "Play 6 series" },
@@ -59,6 +85,10 @@ export const EVENTS = {
     easter: {
         title: "Egg Hunt",
         stamp: "Easter",
+        mainDay: "Easter Sunday",
+        mainBonus: 20,
+        greeting: "Happy Easter!",
+        mainQuest: { key: "correct", goal: 5, label: "Find the golden eggs: pick 5 winners on Easter Sunday" },
         quests: [
             { key: "twists", goal: 12, label: "Crack 12 eggs" },
             { key: "days", goal: 4, label: "Hunt on 4 different days" },
@@ -68,6 +98,10 @@ export const EVENTS = {
     midsummer: {
         title: "The Longest Day",
         stamp: "Midsummer",
+        mainDay: "Midsummer's Day",
+        mainBonus: 21,
+        greeting: "Happy Midsummer!",
+        mainQuest: { key: "series", goal: 8, label: "Chase the midnight sun: play 8 series on Midsummer's Day" },
         quests: [
             { key: "twists", goal: 10, label: "Light 10 bonfires" },
             { key: "series", goal: 8, label: "Play 8 series" },
@@ -77,6 +111,10 @@ export const EVENTS = {
     halloween: {
         title: "Haunted Arena",
         stamp: "Halloween",
+        mainDay: "Halloween",
+        mainBonus: 31,
+        greeting: "Happy Halloween!",
+        mainQuest: { key: "correct", goal: 5, label: "Trick or treat: pick 5 winners on Halloween night" },
         quests: [
             { key: "twists", goal: 10, label: "Survive 10 hauntings" },
             { key: "overtime", goal: 2, label: "Let the night drag on: 2 sets into overtime" },
@@ -94,6 +132,15 @@ export const runValue = (run, key) => (key === "days" ? run?.days?.length ?? 0 :
 export const runsOf = (progress) => progress?.festive?.runs ?? {};
 
 export const runOf = (progress, holiday) => (holiday ? runsOf(progress)[holiday.key] ?? null : null);
+
+export const emptyMain = () => ({ ...Object.fromEntries(MAIN_KEYS.map((key) => [key, 0])), bonusXp: 0, done: null });
+
+export const mainValue = (run, key) => run?.main?.[key] ?? 0;
+
+export const editionsOf = (progress, holidayId) =>
+    Object.values(runsOf(progress))
+        .filter((run) => run.id === holidayId && (run.complete || run.main?.done))
+        .sort((a, b) => a.year - b.year);
 
 export const albumOf = (progress) =>
     Object.values(runsOf(progress))

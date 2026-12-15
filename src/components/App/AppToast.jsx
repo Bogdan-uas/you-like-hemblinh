@@ -561,6 +561,7 @@ const PlainToast = ({ t, message }) => {
     return (
         <div
             className={`${css.toast} ${css[kind]} ${t.visible ? css.enter : css.exit}`}
+            style={t.accent ? { "--toast-accent": t.accent, "--toast-tint": `color-mix(in srgb, ${t.accent} 14%, #fff)` } : undefined}
             onClick={close}
             {...t.ariaProps}
         >

@@ -11,7 +11,7 @@ import { formatXp, useMinuteTick } from "./progressUi.js";
 import { activeHolidays, seasonOf } from "../../../festive/calendar.js";
 import { themeOf } from "../../../festive/themes.js";
 import { twistOf } from "../../../festive/twists.js";
-import { eventOf, runsOf } from "../../../festive/quests.js";
+import { eventOf, mainValue, runsOf } from "../../../festive/quests.js";
 import { useFestive } from "../../../festive/festiveState.js";
 
 const DAILY_TIERS = [
@@ -55,6 +55,16 @@ function DayFestive({ dayKeyValue, progress, eventsOn }) {
                 const upcoming = holiday.start > today;
                 const over = holiday.end < today;
                 const daysTo = Math.round((holiday.start - today) / 86400000);
+                const isMain = sameDay(holiday.main, date);
+                const mainStatus = !event?.mainQuest
+                    ? ""
+                    : run?.main?.done
+                        ? `${event.mainDay} stamp earned`
+                        : date < today
+                            ? "day quest not done"
+                            : sameDay(date, today)
+                                ? `day quest ${Math.min(event.mainQuest.goal, mainValue(run, event.mainQuest.key))}/${event.mainQuest.goal}`
+                                : `a one-day quest for the ${event.mainDay} stamp`;
                 const status = run?.complete
                     ? "Stamp earned"
                     : upcoming
@@ -65,10 +75,16 @@ function DayFestive({ dayKeyValue, progress, eventsOn }) {
                         <Icon aria-hidden="true" className={css.cal_festive_icon} />
                         <span>
                             <b>{look.name}</b>
-                            {sameDay(holiday.main, date) ? " · the main day" : ""} · {shortDay(holiday.start)} – {shortDay(holiday.end)}
+                            {isMain ? " · the main day" : ""} · {shortDay(holiday.start)} – {shortDay(holiday.end)}
                             {eventsOn && event ? (
                                 <span className={css.cal_festive_sub}>
                                     {event.title} event · {twistOf(holiday.id)?.name} twist · {status}
+                                </span>
+                            ) : null}
+                            {eventsOn && event?.mainBonus && isMain ? (
+                                <span className={`${css.cal_festive_sub} ${css.cal_festive_main}`}>
+                                    {event.mainDay}: +{event.mainBonus}% XP from everything · {mainStatus}
+                                    {run?.main?.bonusXp ? ` · +${formatXp(run.main.bonusXp)} bonus XP` : ""}
                                 </span>
                             ) : null}
                         </span>
@@ -332,7 +348,7 @@ export function DailyStreakSection({ progress }) {
                                 className={`${css.cal_day} ${cell.future ? css.cal_future : ""} ${cell.played ? css.cal_played : ""} ${cell.rest ? css.cal_rest : ""} ${cell.today ? css.cal_today : ""} ${selected === cell.key ? css.cal_selected : ""} ${cell.linkNext ? css.cal_link : ""}`}
                                 data-heat={cell.heat || undefined}
                                 onClick={() => setSelected(cell.key)}
-                                title={[...cell.bands.map((band) => themeOf(band.id).name), cell.seasonStart ? `${themeOf(cell.seasonStart).name} begins` : null, cell.played ? `${cell.entry.s} series${cell.entry.x != null ? ` · +${formatXp(cell.entry.x)} XP` : ""}` : cell.rest ? "Rest day" : null].filter(Boolean).join(" · ") || undefined}
+                                title={[...cell.bands.map((band) => themeOf(band.id).name), cell.mainOf && festive.eventsOn && eventOf(cell.mainOf.id)?.mainBonus ? `${eventOf(cell.mainOf.id).mainDay}: +${eventOf(cell.mainOf.id).mainBonus}% XP` : null, cell.seasonStart ? `${themeOf(cell.seasonStart).name} begins` : null, cell.played ? `${cell.entry.s} series${cell.entry.x != null ? ` · +${formatXp(cell.entry.x)} XP` : ""}` : cell.rest ? "Rest day" : null].filter(Boolean).join(" · ") || undefined}
                             >
                                 {cell.bands.length ? (
                                     <span className={css.cal_bands}>

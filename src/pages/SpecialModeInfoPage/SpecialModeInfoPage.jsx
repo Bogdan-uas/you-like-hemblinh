@@ -2294,6 +2294,12 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 Each event has 3 <b>quests</b> (like playing series, correct picks or upsets during the holiday), which give 350, 500 and 650 XP, and finishing all of them gives 1,200 XP more and the stamp of that holiday in the album. <br />
                 The daily streak calendar marks the seasons and the holidays too, also for the months ahead. Both the look and the events can be turned off in the Settings.
             </p>
+            <p className={css.info_text}>
+                The <b>main day</b> of every holiday (like Christmas Day, New Year&apos;s Day or Halloween) is special: the decorations get much denser, and a greeting welcomes me the first time I open the game that day.
+                For the whole day, every XP I earn gets a bonus, whatever it comes from (from +14% on Valentine&apos;s Day up to +31% on Halloween), which the event chip and the calendar show.
+                There is also a fourth, <b>one-day quest</b> (like 5 correct picks or 8 series on that day), which gives 900 XP and its own day stamp. It doesn&apos;t count for the holiday&apos;s own stamp. If I miss a main day, the game tells me the next time I come back. <br />
+                Every year&apos;s edition of a holiday can be earned again: the <b>Holiday album</b> keeps a row for every holiday with one stamp per year, each with its year on it and its own mix of pattern, frame and tilt (11 patterns and 3 frames, so the same look only comes back after 33 years), and the day stamp of that year sits on its corner like a postmark.
+            </p>
         </section>
         <section>
             <div id="official-skylines" style={{ marginTop: '24px' }} className={css.divider_container}>

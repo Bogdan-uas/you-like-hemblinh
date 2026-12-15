@@ -125,11 +125,24 @@ export const festiveOf = (date = new Date()) => {
             start: holiday.start,
             end: holiday.end,
             main: holiday.main,
+            isMain: between(today, holiday.main) === 0,
             daysLeft: between(today, holiday.end),
         },
         season,
         theme: holiday.id,
     };
+};
+
+export const missedMainDays = (from, to) => {
+    const after = dayOf(from);
+    const before = dayOf(to);
+    const found = [];
+    HOLIDAYS.forEach((holiday) => {
+        windowsAround(holiday, before).forEach((range) => {
+            if (range.main > after && range.main < before) found.push({ id: holiday.id, name: holiday.name, year: range.year, key: `${holiday.id}-${range.year}`, main: range.main });
+        });
+    });
+    return found.sort((a, b) => b.main - a.main);
 };
 
 export const upcomingHolidays = (date = new Date(), count = 3) => {
