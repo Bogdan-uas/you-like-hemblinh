@@ -6,6 +6,7 @@ import { getAnniversaryTheme, getTournamentNumberStyle } from "../logic/winnersA
 import { teamFill, formatHallDate, glowOf, anniversaryFrameOf } from "./hallCardStyle.js";
 import { PlaceMedal } from "../components/Trophies.jsx";
 import css from "./HallCard.module.css";
+import { SixSevenStamp } from "../components/SixSeven.jsx";
 
 const lengthTier = (name) => ((name ?? "").length > 9 ? "long" : (name ?? "").length > 6 ? "mid" : "short");
 
@@ -111,7 +112,7 @@ export function HallCard({ item, accent, tier, tierText, title, numberText, trop
                 <span className={css.pickem_text}>
                     <b className={css.pickem_title} data-morph-key="pickem-title">{won ? "Pick'em won" : "Pick'em lost"}</b>
                     <span data-morph-fade="">
-                        <b className={css.pickem_num}>{achieved}</b> achieved · <b className={css.pickem_num}>{needed}</b>
+                        <b className={css.pickem_num}>{achieved}</b>{item.pickemSixSeven ? <SixSevenStamp /> : null} achieved · <b className={css.pickem_num}>{needed}</b>
                         <span className={css.perk}>
                             <NeededPerkTag value={needed} cut={item.neededPerk ?? null} fallback={false} />
                         </span>{" "}

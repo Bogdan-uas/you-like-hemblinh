@@ -79,7 +79,42 @@ const FlameWing = ({ flip, gid }) => (
     </g>
 );
 
+const BISCUIT = (() => {
+    const p = (r, deg) => polar(r, deg).map((v) => v.toFixed(2)).join(" ");
+    return {
+        body: `M${p(52, 214)} A52 52 0 0 1 ${p(52, 300)} Q${p(62, 309)} ${p(70, 298)} A70 70 0 0 0 ${p(70, 220)} Q${p(63, 205)} ${p(52, 214)} Z`,
+        belly: `M${p(53, 232)} A53 53 0 0 1 ${p(53, 286)} A60 60 0 0 0 ${p(60, 232)} Z`,
+        stripes: [244, 256, 268].map((deg) => `M${p(60, deg)} L${p(69, deg + 2)}`),
+        tail: `M${p(58, 214)} Q${p(70, 196)} ${p(66, 178)} Q${p(62, 166)} ${p(70, 160)}`,
+        head: polar(62, 309),
+    };
+})();
+
 const EMBLEMS = {
+    wendelChest: () => {
+        const [hx, hy] = BISCUIT.head;
+        return (
+            <>
+                <path d={BISCUIT.tail} fill="none" stroke="#3d3a3f" strokeWidth="6.5" strokeLinecap="round" />
+                <path d={BISCUIT.body} fill="#3d3a3f" stroke="#1d1b20" strokeWidth="1.2" />
+                <path d={BISCUIT.belly} fill="#4c4850" />
+                {BISCUIT.stripes.map((d) => (
+                    <path key={d} d={d} stroke="#2a282d" strokeWidth="2.2" strokeLinecap="round" />
+                ))}
+                <g transform={`translate(${hx.toFixed(2)} ${hy.toFixed(2)}) rotate(28)`}>
+                    <path d="M-10 -5 L-9 -17 L-2 -9 Z M2 -9 L9 -17 L10 -5 Z" fill="#3d3a3f" stroke="#1d1b20" strokeWidth="1" strokeLinejoin="round" />
+                    <path d="M-8 -8 L-7.5 -13.5 L-4 -9.5 Z M4 -9.5 L7.5 -13.5 L8 -8 Z" fill="#d98a9a" />
+                    <circle r="11" fill="#3d3a3f" stroke="#1d1b20" strokeWidth="1" />
+                    <path d="M-7 0 Q-4.5 2.4 -2 0 M2 0 Q4.5 2.4 7 0" stroke="#a8a1ab" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+                    <circle cy="4" r="1.4" fill="#d98a9a" />
+                    <path d="M-5 5 L-13 4 M-5 6.5 L-13 8 M5 5 L13 4 M5 6.5 L13 8" stroke="#8a838c" strokeWidth="0.7" />
+                </g>
+                <text className={sc.twinkle} x={(hx + 10).toFixed(1)} y={(hy - 16).toFixed(1)} fontFamily="Georgia, serif" fontSize="11" fontWeight="700" fill="#e9e2f5">
+                    z
+                </text>
+            </>
+        );
+    },
     pantheon: () => (
         <>
             <circle r="55" fill="none" style={stroke("c", "#d8b24a")} strokeWidth="2.6" />

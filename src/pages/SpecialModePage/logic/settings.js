@@ -8,6 +8,10 @@ export const DEFAULT_SETTINGS = {
     holdToGamble: false,
     showGambleKey: true,
     gambleKeyProceeds: false,
+    gpGambleKey: null,
+    gpHoldToGamble: false,
+    gpShowGambleKey: true,
+    gpGambleKeyProceeds: false,
     closeWithEscape: true,
     commentaryToasts: true,
     fastExtendedRounds: false,
@@ -140,17 +144,15 @@ export const saveSettings = (settings) => {
 
 const SECRET_SETTING_KEYS = ["secretPanelKey", "secretLeftKey", "secretRightKey", "secretUnlock"];
 
-export const isDefaultSettings = (settings) =>
-    Object.keys(DEFAULT_SETTINGS)
-        .filter((key) => !SECRET_SETTING_KEYS.includes(key))
-        .every((key) => settings[key] === DEFAULT_SETTINGS[key]);
+export const GAMBLING_SETTING_KEYS = ["gpGambleKey", "gpHoldToGamble", "gpShowGambleKey", "gpGambleKeyProceeds", "closeWithEscape", "smoothScroll", "xpAllAtOnce", "dailyBadgePlace", "festiveLook"];
 
-export const resetSettingsKeepingSecret = (settings) => ({
-    ...DEFAULT_SETTINGS,
-    secretPanelKey: settings.secretPanelKey,
-    secretLeftKey: settings.secretLeftKey,
-    secretRightKey: settings.secretRightKey,
-    secretUnlock: settings.secretUnlock,
+const resettableKeys = (game) => (game === "gambling" ? GAMBLING_SETTING_KEYS : Object.keys(DEFAULT_SETTINGS).filter((key) => !SECRET_SETTING_KEYS.includes(key)));
+
+export const isDefaultSettings = (settings, game = "special") => resettableKeys(game).every((key) => settings[key] === DEFAULT_SETTINGS[key]);
+
+export const resetSettingsKeepingSecret = (settings, game = "special") => ({
+    ...settings,
+    ...Object.fromEntries(resettableKeys(game).map((key) => [key, DEFAULT_SETTINGS[key]])),
 });
 
 export const SettingsContext = createContext(DEFAULT_SETTINGS);
@@ -159,6 +161,8 @@ export const useSpecialModeSettings = () => useContext(SettingsContext);
 
 const isTypingTarget = (element) =>
     !!element && (element.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(element.tagName));
+
+const INPUT_KEY_CODES = /^(Digit|Numpad|Arrow)|^(Backspace|Delete|Home|End|Tab|Enter)$/;
 
 let gambleHeld = false;
 
@@ -193,14 +197,16 @@ export const useGambleKey = ({ code, hold, proceeds, enabled }) => {
             setTimeout(() => delete button.dataset.uiReleased, 320);
         };
 
-        const matches = (e) => e.code === code && !e.ctrlKey && !e.metaKey && !e.altKey && !isTypingTarget(e.target);
+        const typingBlocks = (target) => isTypingTarget(target) && !(target.hasAttribute("data-gamble-key-pass") && !INPUT_KEY_CODES.test(code));
+
+        const matches = (e) => e.code === code && !e.ctrlKey && !e.metaKey && !e.altKey && !typingBlocks(e.target);
 
         const onKeyDown = (e) => {
             if (!matches(e)) return;
             const button = findButton();
             if (!button) return;
             e.preventDefault();
-            if (e.repeat && (!hold || !button.hasAttribute("data-gamble-button"))) return;
+            if (e.repeat && (!hold || !button.hasAttribute("data-gamble-button") || button.hasAttribute("data-gamble-once"))) return;
             gambleHeld = e.repeat;
             if (button.disabled) return;
             press(button);

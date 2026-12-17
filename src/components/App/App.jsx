@@ -7,6 +7,7 @@ import GetOutPage from "../../pages/GetOutPage/GetOutPage";
 import GamblingPage from '../../pages/GamblingPage/GamblingPage'
 import SpecialModePage from "../../pages/SpecialModePage/SpecialModePage.jsx";
 import SpecialModeInfoPage from '../../pages/SpecialModeInfoPage/SpecialModeInfoPage'
+import GameShell from "../GameShell/GameShell.jsx";
 
 import { Toaster } from "react-hot-toast";
 import { AppToast } from "./AppToast.jsx";
@@ -34,8 +35,10 @@ function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/get-out" element={<GetOutPage />} />
-            <Route path="/gambling" element={<GamblingPage />} />
-            <Route path="/special-mode" element={<SpecialModePage />} />
+            <Route element={<GameShell />}>
+              <Route path="/special-mode" element={<SpecialModePage />} />
+              <Route path="/gambling" element={<GamblingPage />} />
+            </Route>
             <Route path="/special-mode-info" element={<SpecialModeInfoPage />} />
             <Route path="*" element={<HomePage />} />
           </Routes>

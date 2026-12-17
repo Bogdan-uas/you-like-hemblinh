@@ -1,3 +1,4 @@
+import { GAMBLING_ACHIEVEMENTS, GAMBLING_ACHIEVEMENT_CATEGORIES } from "./gamblingAchievements.js";
 import { COMEBACK_RULE_TEXT, comebackMaxFor } from "../logic/comebacks.js";
 import { STAT_KEYS } from "../logic/teamStats.js";
 
@@ -90,7 +91,7 @@ export const anniversaryRank = (level) => {
     return ANNIVERSARY_STEPS.some(([from, to, every]) => level >= from && level < to && level % every === 0) ? 1 : 0;
 };
 
-export const PROGRESS_VERSION = 8;
+export const PROGRESS_VERSION = 9;
 
 export const XP = {
     series: 40,
@@ -231,6 +232,28 @@ export const XP_SOURCE_GROUPS = [
     },
 ];
 
+export const GXP = {
+    betBatch: 10,
+    betBatchXp: 40,
+    betShare: 0.1,
+    jackpot: 220,
+    superJackpot: 700,
+    streakPerWin: 12,
+    streakMax: 600,
+    allIn: 60,
+    seriesWon: 60,
+    runLostShare: 0.15,
+    runLostMin: 40,
+    firstClear: 410,
+    comeback: 500,
+    daily: 250,
+    dailyWon: 600,
+    dailyStreak: 60,
+    dailyStreakMax: 10,
+    repeatWin: [1, 0.6, 0.4, 0.25, 0.15],
+    run: { Easy: 250, Normal: 400, Challenging: 550, Advanced: 750, Hard: 1000, Brutal: 1350, Insane: 1800, Impossible: 2500, "Tuff Luck": 3400, "LUCK GOD": 5000, "Eternal Madness": 8000 },
+};
+
 export const REWARD_XP = 3;
 
 export const DIFFICULTIES = {
@@ -264,6 +287,7 @@ export const ACHIEVEMENT_CATEGORIES = [
     { key: "milestones", label: "Milestones" },
     { key: "seasons", label: "Seasons" },
     { key: "benefits", label: "Skill Tree" },
+    ...GAMBLING_ACHIEVEMENT_CATEGORIES,
 ];
 
 const s = (n, one, many = `${one}s`) => (n === 1 ? one : many);
@@ -425,12 +449,21 @@ export const ACHIEVEMENTS = [
     { id: "dailyRitual", name: "Daily Ritual", category: "milestones", difficulty: "hard", since: 8, stat: "bestDailyStreak", tiers: [3, 7, 21, 60, 180], text: (n) => `Reach a daily streak of ${n} ${s(n, "day")} (play a series on ${n} days in a row)` },
     { id: "busyDay", name: "Busy Day", category: "milestones", difficulty: "medium", since: 8, flag: true, text: () => "Play 50 series on a single day" },
     { id: "dayOff", name: "Day Off", category: "benefits", difficulty: "easy", since: 8, flag: true, text: () => "Keep your daily streak alive with a Rest day" },
+    ...GAMBLING_ACHIEVEMENTS,
 ];
 
 export const SECRET_ID = "beyondTheVeil";
+export const SIX_SEVEN_ID = "sixSeven";
+export const SIX_SEVEN_TITLE = "ach:sixSeven";
+export const SIX_SEVEN_POINTS = 67;
+export const SIX_SEVEN_XP = 6700;
+export const isSixSevenPoints = (points) => Number.isFinite(points) && points > 0 && points % 100 === 67;
+export const isSixSevenXp = (xp) => Number.isFinite(xp) && /^6+7$/.test(String(xp));
+export const hasSixSeven = (state) => (state?.achievements?.[SIX_SEVEN_ID]?.tier ?? 0) > 0;
 
 export const SECRET_ACHIEVEMENTS = [
     { id: SECRET_ID, name: "Beyond the Veil", category: "secrets", difficulty: "secret", flag: true, secret: true, text: () => "Follow the rainbow, find Team Phantom and beat it" },
+    { id: SIX_SEVEN_ID, name: "Six Seven", category: "secrets", difficulty: "secret", flag: true, secret: true, hidden: true, xp: 6767, text: () => "Catch a 67 moment. It unlocks the \"67\" title in the Showman tab" },
 ];
 
 export const achievementById = Object.fromEntries([...ACHIEVEMENTS, ...SECRET_ACHIEVEMENTS].map((a) => [a.id, a]));
@@ -462,7 +495,7 @@ export const pantheonProgress = (achievements = {}) => {
     return { done, total: COMPLETIONIST_MASTER_STEPS, complete: done >= COMPLETIONIST_MASTER_STEPS };
 };
 
-export const achievementXp = (a, tierIndex = 0, legacy = false) => DIFFICULTIES[a.difficulty][legacy ? "oldXp" : "xp"] * (isTiered(a) ? TIERS[tierIndex].mult : 1);
+export const achievementXp = (a, tierIndex = 0, legacy = false) => a.xp ?? DIFFICULTIES[a.difficulty][legacy ? "oldXp" : "xp"] * (isTiered(a) ? TIERS[tierIndex].mult : 1);
 
 export const MAIN_TOURNAMENT_KINDS = ["official", "pemSmall", "pemBig", "gpl", "pbs", "pgxGm", "ess", "swc", "ewc"];
 
@@ -584,3 +617,9 @@ export const insurancePayout = (fullPoints, basePoints, pct, roundUp = false) =>
     const share = (missed * (pct || 50)) / 100;
     return roundUp ? Math.ceil(share) : Math.floor(share);
 };
+
+export const gameOfAchievement = (a) => a?.game ?? "special";
+
+export const achievementsOfGame = (game) => ACHIEVEMENTS.filter((a) => gameOfAchievement(a) === game);
+
+export const GAMBLING_DAY_BETS = 10;

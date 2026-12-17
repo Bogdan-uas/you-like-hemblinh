@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 // eslint-disable-next-line no-unused-vars
 import { motion } from "framer-motion";
-import { FaBookOpen, FaBullseye, FaCalendarDays, FaFlagCheckered, FaGamepad, FaRoute, FaSitemap, FaTrophy } from "react-icons/fa6";
+import { FaBookOpen, FaBullseye, FaCalendarDays, FaDice, FaFlagCheckered, FaGamepad, FaRoute, FaSitemap, FaTrophy } from "react-icons/fa6";
 import EpicTrophyIcon from "../../../components/EpicTrophyIcon/EpicTrophyIcon.jsx";
 import { lockPageScroll } from "../../../components/PageScrollbar/scrollLock.js";
 import page from "../SpecialModePage.module.css";
@@ -11,7 +11,9 @@ import { PANTHEON_SET, PANTHEON_SPECTRUM } from "./skillTreeData.js";
 import { formatXp } from "./progressUi.js";
 import { PantheonCrown } from "./Cosmetics.jsx";
 
-const CATEGORY_ICONS = { tournaments: FaTrophy, pickem: FaBullseye, matches: FaGamepad, stories: FaBookOpen, circuits: FaRoute, milestones: FaFlagCheckered, seasons: FaCalendarDays, benefits: FaSitemap };
+const CATEGORY_ICONS = { tournaments: FaTrophy, pickem: FaBullseye, matches: FaGamepad, stories: FaBookOpen, circuits: FaRoute, milestones: FaFlagCheckered, seasons: FaCalendarDays, benefits: FaSitemap, gambling: FaDice };
+
+const SEATS = [...ACHIEVEMENT_CATEGORIES.filter((category) => !category.game), { key: "gambling", label: "Gambling Page" }];
 
 const RING_RADIUS = 168;
 const MIN_SHOWN_MS = 3400;
@@ -59,9 +61,9 @@ export function PantheonCeremony({ award, onDone }) {
                 <motion.span className={pa.lock_ring} initial={{ opacity: 0, scale: 1.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7, delay: 1.45, ease: [0.3, 0, 0.2, 1] }} aria-hidden="true" />
                 <motion.span className={pa.lock_flash} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: [0, 0.95, 0], scale: [0.6, 1.25, 1.6] }} transition={{ duration: 1, delay: 1.9, times: [0, 0.2, 1] }} aria-hidden="true" />
                 <span className={pa.ring_turn}>
-                    {ACHIEVEMENT_CATEGORIES.map((category, i) => {
+                    {SEATS.map((category, i) => {
                         const Icon = CATEGORY_ICONS[category.key] ?? FaTrophy;
-                        const angle = (-90 + i * 45) * (Math.PI / 180);
+                        const angle = (-90 + (i * 360) / SEATS.length) * (Math.PI / 180);
                         const x = Math.cos(angle) * RING_RADIUS;
                         const y = Math.sin(angle) * RING_RADIUS;
                         const fromAngle = rand(i + 1) * Math.PI * 2;
@@ -70,7 +72,7 @@ export function PantheonCeremony({ award, onDone }) {
                             <motion.span
                                 key={category.key}
                                 className={pa.seat}
-                                style={{ "--seat": PANTHEON_SPECTRUM[i] }}
+                                style={{ "--seat": PANTHEON_SPECTRUM[i % PANTHEON_SPECTRUM.length] }}
                                 initial={{ x: Math.cos(fromAngle) * fromR, y: Math.sin(fromAngle) * fromR, rotate: rand(i + 21) * 540 - 270, scale: 0.4, opacity: 0 }}
                                 animate={{ x, y, rotate: 0, scale: [0.4, 1, 1.18, 1], opacity: 1 }}
                                 transition={{ duration: 1.1, delay: 0.25 + i * 0.09, ease: [0.22, 1, 0.36, 1], scale: { duration: 1.75, delay: 0.25 + i * 0.09, times: [0, 0.6, 0.8, 1] } }}
@@ -90,9 +92,9 @@ export function PantheonCeremony({ award, onDone }) {
                 <h2 className={pa.title}>{PANTHEON.name}</h2>
                 <span className={pa.date}>Earned on {dateOf(award.at)}</span>
                 <div className={pa.rewards}>
-                    <span>+{formatXp(PANTHEON.xp)} XP · {PANTHEON.levels} levels</span>
+                    <span>{award.again ? "The XP came with your first award" : `+${formatXp(PANTHEON.xp)} XP · ${PANTHEON.levels} levels`}</span>
                     <span>Title: {titleName}</span>
-                    <span>Pantheon set in the Showman tree</span>
+                    <span>Pantheon set in the Showman tab</span>
                     <span className={pa.reward_crown}>
                         <PantheonCrown className={pa.inline_crown} />
                         Crown on your Level badge
@@ -108,6 +110,7 @@ export function PantheonCeremony({ award, onDone }) {
 
 export function PantheonSection({ progress }) {
     const award = progress.pantheon;
+    const paid = !!progress.pantheonPaid;
     const { done, total } = pantheonProgress(progress.achievements);
     return (
         <div className={`${pa.shrine} ${award ? pa.shrine_earned : ""}`}>
@@ -122,14 +125,15 @@ export function PantheonSection({ progress }) {
                 <b>{PANTHEON.name}</b>
                 {award ? (
                     <span>
-                        You maxed every tier of every achievement (Completionist not counted) and earned the award on {dateOf(award.at)}. It gave you {formatXp(PANTHEON.xp)} XP ({PANTHEON.levels} levels), the title {titleName}, the
-                        Pantheon set in the Showman tree and the crown on your Level badge.
+                        You maxed every tier of every achievement (Completionist not counted) and earned the award on {dateOf(award.at)}. {award.again ? "Its XP came with your first award," : `It gave you ${formatXp(PANTHEON.xp)} XP (${PANTHEON.levels} levels),`} the title {titleName}, the
+                        Pantheon set in the Showman tab and the crown on your Level badge.
                     </span>
                 ) : (
                     <>
                         <span>
-                            Max every tier of every achievement (Completionist not counted) to earn it: {formatXp(PANTHEON.xp)} XP ({PANTHEON.levels} levels), the title {titleName}, a Pantheon set for the Showman tree that
-                            no skill points can buy, and a crown on your Level badge.
+                            Max every tier of every achievement (Completionist not counted) to earn it: {formatXp(PANTHEON.xp)} XP ({PANTHEON.levels} levels), the title {titleName}, a Pantheon set for the Showman tab that
+                            no skill points can buy, and a crown on your Level badge. The Gambling Page achievements count too.
+                            {paid ? " You already got its XP once, so earning it again gives back everything else, but not the XP." : ""}
                         </span>
                         <span className={pa.shrine_bar}>
                             <span style={{ transform: `scaleX(${done / total})` }} />

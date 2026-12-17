@@ -1,13 +1,15 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import CountUp from "react-countup";
 import { FaCheck, FaHeart, FaShieldHalved, FaStar } from "react-icons/fa6";
 import css from "../SpecialModePage.module.css";
 import s from "./PickemSummary.module.css";
 import { useProgress } from "../progress/progressStore.js";
 import { NeededPerkTag } from "../progress/HudPerks.jsx";
-import { BONUS_OPTIONS } from "../progress/progressConfig.js";
+import { BONUS_OPTIONS, isSixSevenPoints, SIX_SEVEN_POINTS } from "../progress/progressConfig.js";
 // eslint-disable-next-line no-unused-vars
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+import { createPortal } from "react-dom";
+import { SixSevenDigits, SixSevenStamp } from "../components/SixSeven.jsx";
 import { PickemAchievedCounter } from "../components/PickemAchievedCounter.jsx";
 
 const BONUS_ORDER = [...BONUS_OPTIONS.map((option) => option.type), "hotHand"];
@@ -24,6 +26,8 @@ const toneOf = ({ value, total, single }) => {
     if (total >= 4 ? value <= Math.floor(total / 4) : value === 0) return "awful";
     return null;
 };
+
+const SIX_STEPS = [1150, 2350, 3250];
 
 const rise = (seen, visible, delay = 0) => ({
     initial: seen ? false : { opacity: 0, y: 14 },
@@ -56,7 +60,11 @@ export function PickemSummary({ pickem, phase, actions }) {
     const items = buildPickemSummaryItems();
     const guessedTotal = items.reduce((sum, item) => sum + item.value, 0);
 
-    const final = finalPickemPoints ?? 0;
+    const base = finalPickemPoints ?? 0;
+    const sixSeven = isSixSevenPoints(base);
+    const final = sixSeven ? base + SIX_SEVEN_POINTS : base;
+    const [sixStep, setSixStep] = useState(0);
+    const [sixStarted, setSixStarted] = useState(false);
     const correctPoints = guessedCounts?.correct ?? 0;
     const perks = guessedCounts?.perks ?? {};
     const bonusPoints = perks.bonus ?? 0;
@@ -65,7 +73,8 @@ export function PickemSummary({ pickem, phase, actions }) {
     const allInLost = perks.allInLost ?? 0;
     const ledger = [
         { key: "correct", value: Math.max(0, correctPoints - bonusPoints - allInWon), text: "correct picks" },
-        { key: "sets", value: Math.max(0, final - correctPoints - insurancePoints - allInLost), text: "won sets in lost picks" },
+        { key: "sets", value: Math.max(0, base - correctPoints - insurancePoints - allInLost), text: "won sets in lost picks" },
+        { key: "sixSeven", value: sixSeven ? SIX_SEVEN_POINTS : 0, text: "six seven", bonus: true },
         { key: "insurance", value: insurancePoints, text: "Pick'em Insurance", bonus: true },
         { key: "bonus", value: bonusPoints, text: "bonus skills", bonus: true },
         { key: "allIn", value: allInWon + allInLost, text: "All-in", bonus: true },
@@ -83,6 +92,18 @@ export function PickemSummary({ pickem, phase, actions }) {
     const settled = seen || pickemCountSettled;
     const showResult = seen || showPickemResult;
     const showButtons = seen || showPickemButtons;
+    const sixLanded = sixSeven && (seen || sixStep >= 3);
+
+    useEffect(() => {
+        if (!sixStarted) return undefined;
+        const timers = SIX_STEPS.map((ms, i) => setTimeout(() => {
+            setSixStep(i + 2);
+            if (i === SIX_STEPS.length - 1) setPickemCountSettled(true);
+        }, ms));
+        setSixStep(1);
+        return () => timers.forEach(clearTimeout);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [sixStarted]);
 
     const scaleMax = Math.max(neededPickemPoints, final, 1);
     const fillRef = useRef(null);
@@ -90,7 +111,7 @@ export function PickemSummary({ pickem, phase, actions }) {
         const el = fillRef.current;
         if (!el) return;
         el.style.transition = animate ? "transform 700ms cubic-bezier(0.22, 1, 0.36, 1), background-color 600ms ease" : "background-color 600ms ease";
-        el.style.transform = `scaleX(${Math.max(0, Math.min(1, value / scaleMax))})`;
+        el.style.transform = `translateX(${(Math.max(0, Math.min(1, value / scaleMax)) - 1) * 100}%)`;
     };
 
     useLayoutEffect(() => {
@@ -130,7 +151,7 @@ export function PickemSummary({ pickem, phase, actions }) {
                                         </span>
                                     )}
                                     <span className={s.track}>
-                                        <span className={s.fill} style={{ transform: `scaleX(${visible ? ratio : 0})` }} />
+                                        <span className={s.fill} style={{ transform: `translateX(${((visible ? ratio : 0) - 1) * 100}%)` }} />
                                     </span>
                                 </motion.div>
                             );
@@ -181,9 +202,11 @@ export function PickemSummary({ pickem, phase, actions }) {
                                 <PickemAchievedCounter
                                     run={showAchieved}
                                     instant={seen}
-                                    finalPoints={finalPickemPoints}
+                                    finalPoints={base}
                                     neededPoints={neededPickemPoints}
-                                    onSettled={() => setPickemCountSettled(true)}
+                                    extra={sixSeven ? SIX_SEVEN_POINTS : 0}
+                                    extraRun={sixStep >= 2}
+                                    onSettled={() => (sixSeven && !seen ? setSixStarted(true) : setPickemCountSettled(true))}
                                     onProgress={(value) => setFill(value, false)}
                                     className={css.points}
                                     style={{
@@ -192,11 +215,38 @@ export function PickemSummary({ pickem, phase, actions }) {
                                         color: settled ? "#fff" : undefined,
                                         transition: "background-color 0.6s ease, color 0.6s ease",
                                     }}
-                                />
+                                >
+                                    <AnimatePresence>
+                                        {sixStep >= 1 && sixStep < 3 && !seen ? (
+                                            <motion.span
+                                                key="plus"
+                                                className={s.six_plus}
+                                                initial={{ opacity: 0, x: -12, scale: 0.6 }}
+                                                animate={{ opacity: 1, x: 0, scale: 1 }}
+                                                exit={{ opacity: 0, scale: 0.8 }}
+                                                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1], delay: 0.45 }}
+                                            >
+                                                +67
+                                            </motion.span>
+                                        ) : null}
+                                    </AnimatePresence>
+                                    {sixLanded ? (
+                                        <motion.span
+                                            className={s.six_stamp}
+                                            initial={seen ? false : { opacity: 0, scale: 2.4 }}
+                                            animate={{ opacity: 1, scale: 1 }}
+                                            transition={{ duration: 0.32, ease: [0.5, 0, 0.75, 0] }}
+                                        >
+                                            <SixSevenStamp />
+                                        </motion.span>
+                                    ) : null}
+                                </PickemAchievedCounter>
                             </div>
                         </div>
                         <div className={`${s.meter} ${settled ? (isPickemWin ? s.meter_won : s.meter_lost) : ""}`}>
-                            <span ref={fillRef} className={s.meter_fill} />
+                            <span className={s.meter_clip}>
+                                <span ref={fillRef} className={s.meter_fill} />
+                            </span>
                             <span className={s.meter_mark} style={{ left: `${(neededPickemPoints / scaleMax) * 100}%` }} title={`Needed: ${neededPickemPoints}`} />
                         </div>
                         <motion.span className={s.meter_note} initial={false} animate={{ opacity: settled ? 1 : 0 }} transition={{ duration: 0.6 }}>
@@ -209,6 +259,27 @@ export function PickemSummary({ pickem, phase, actions }) {
                             )}
                         </motion.span>
                     </motion.div>
+
+                    {sixSeven && !seen
+                        ? createPortal(
+                              <AnimatePresence>
+                                  {sixStep >= 1 && sixStep < 3 ? (
+                                      <motion.span
+                                          key="six-stage"
+                                          className={s.six_stage}
+                                          initial={{ opacity: 0, scale: 0.5 }}
+                                          animate={{ opacity: 1, scale: 1 }}
+                                          exit={{ opacity: 0, scale: 0.8 }}
+                                          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                                          aria-hidden="true"
+                                      >
+                                          <SixSevenDigits bob className={s.six_digits} />
+                                      </motion.span>
+                                  ) : null}
+                              </AnimatePresence>,
+                              document.body
+                          )
+                        : null}
 
                     <motion.div className={s.result} initial={false} animate={{ opacity: showResult ? 1 : 0 }} transition={{ duration: 0.8 }}>
                         <h1
@@ -247,7 +318,7 @@ export function PickemSummary({ pickem, phase, actions }) {
                                     Back to the start of Special Mode
                                 </button>
                                 <button className={css.gamble_button} onClick={handleBackToGambling}>
-                                    Back to normal Gambling
+                                    To Gambling Page
                                 </button>
                                 <button className={css.gamble_button} onClick={handleBackToHome}>
                                     To Home Page

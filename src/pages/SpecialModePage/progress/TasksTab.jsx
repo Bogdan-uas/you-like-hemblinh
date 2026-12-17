@@ -4,8 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { FaClock, FaDiceFive } from "react-icons/fa6";
 import { TaskFace } from "./TaskFace.jsx";
 import css from "./Progress.module.css";
-import { TASK_CATEGORIES, TASK_PERIOD, boostedTaskXp, canReroll, nextRefreshAt, rerollAllowance, rerollsLeft, taskInfo } from "./tasks.js";
-import { perksOf } from "./skillTree.js";
+import { DAILY_TASK_KEYS, TASK_CATEGORIES, TASK_PERIOD, boostedTaskXp, canReroll, isCrazyTasks, nextRefreshAt, rerollAllowance, rerollsLeft, taskBoostOf, taskCategoriesOf, taskInfo, taskRerollsExtra } from "./tasks.js";
 import { progressMarkTasksSeen, progressRefreshTasks, progressRerollTask, unseenTaskIds } from "./progressStore.js";
 import { TASK_LOOKS, formatXp } from "./progressUi.js";
 
@@ -36,7 +35,7 @@ const useNow = (interval = 1000) => {
 function TaskCard({ task, cat, tasks, fresh, boost, extraRerolls }) {
     const info = taskInfo(task);
     const xp = task.done ? task.earnedXp ?? info.xp : boostedTaskXp(info.xp, boost);
-    const xpTitle = xp > info.xp ? `${formatXp(info.xp)} XP + ${formatXp(xp - info.xp)} XP from your Diligence skill` : undefined;
+    const xpTitle = xp > info.xp ? `${formatXp(info.xp)} XP + ${formatXp(xp - info.xp)} XP from your ${cat.startsWith("g") ? "Bookkeeping" : "Diligence"} skill` : undefined;
     const ratio = Math.min(1, task.progress / task.target);
     const rerollable = TASK_CATEGORIES.find((c) => c.key === cat).rerolls > 0 && !task.done;
     const allowed = canReroll(tasks, cat, task, extraRerolls);
@@ -44,7 +43,7 @@ function TaskCard({ task, cat, tasks, fresh, boost, extraRerolls }) {
         ? ""
         : allowed
             ? "Re-roll this task: it is replaced by a random new one"
-            : task.rerolled && cat !== "daily"
+            : task.rerolled && !DAILY_TASK_KEYS.includes(cat)
                 ? "This task was already re-rolled once"
                 : "No re-rolls left right now";
 
@@ -95,15 +94,17 @@ function TaskCard({ task, cat, tasks, fresh, boost, extraRerolls }) {
     );
 }
 
-export function TasksTab({ progress, rootRef }) {
+export function TasksTab({ progress, rootRef, game = "special" }) {
     const now = useNow(1000);
     const tasks = progress.tasks || {};
-    const unseen = unseenTaskIds(progress);
+    const unseen = unseenTaskIds(progress, game);
+    const categories = taskCategoriesOf(game);
+    const gambling = game === "gambling";
     const [freshIds] = useState(() => new Set(unseen));
     const listRef = useRef(null);
     const unseenKey = unseen.join(",");
-    const boost = perksOf(progress).taskBoost;
-    const extraRerolls = perksOf(progress).taskRerolls;
+    const boost = taskBoostOf(progress, game);
+    const extraRerolls = taskRerollsExtra(progress, categories[0].key);
 
     useEffect(() => {
         progressRefreshTasks();
@@ -136,18 +137,20 @@ export function TasksTab({ progress, rootRef }) {
         };
     }, [rootRef, unseenKey]);
 
-    const totalXp = TASK_CATEGORIES.reduce((sum, { key }) => sum + (tasks[key]?.list || []).filter((t) => t.done).reduce((s, t) => s + (t.earnedXp ?? taskInfo(t).xp), 0), 0);
+    const totalXp = categories.reduce((sum, { key }) => sum + (tasks[key]?.list || []).filter((t) => t.done).reduce((s, t) => s + (t.earnedXp ?? taskInfo(t).xp), 0), 0);
 
     return (
         <div ref={listRef}>
             <p className={css.tasks_intro}>
-                Tasks come in four kinds and give XP once they are done. Every series and every tournament you finish counts for all of them at once.
+                {gambling
+                    ? "Tasks come in four kinds and give XP once they are done. Every bet, series and run on the Gambling Page counts for all of them at once."
+                    : "Tasks come in four kinds and give XP once they are done. Every series and every tournament you finish counts for all of them at once."}
                 <span className={css.tasks_intro_xp}>
-                    {formatXp(totalXp)} XP from tasks right now{boost ? ` · Diligence +${boost}%` : ""}
+                    {formatXp(totalXp)} XP from tasks right now{boost ? ` · ${gambling ? "Bookkeeping" : "Diligence"} +${boost}%` : ""}
                 </span>
             </p>
             <div className={css.timeline}>
-                {TASK_CATEGORIES.map((def) => {
+                {categories.map((def) => {
                     const group = tasks[def.key];
                     const look = TASK_LOOKS[def.key];
                     const Icon = look.icon;
@@ -157,7 +160,7 @@ export function TasksTab({ progress, rootRef }) {
                     const left = rerollsLeft(tasks, def.key, extraRerolls);
                     const allowance = rerollAllowance(def.key, extraRerolls);
                     const rerollIn = def.rerollPeriod ? nextRefreshAt(def.rerollPeriod, now) - now : 0;
-                    const crazy = def.key === "crazy";
+                    const crazy = isCrazyTasks(def.key);
                     return (
                         <section key={def.key} className={`${css.tl_section} ${crazy ? css.tl_crazy : ""}`} style={{ "--task-color": look.color }}>
                             <span className={css.tl_node} aria-hidden="true">
@@ -180,7 +183,7 @@ export function TasksTab({ progress, rootRef }) {
                                             <span
                                                 className={css.tl_timer}
                                                 title={
-                                                    `${def.key === "daily" ? `${allowance === 1 ? "One task" : `${allowance} tasks`} can be re-rolled every day` : `${allowance} re-rolls every week, and every task can be re-rolled only once`}${extraRerolls ? ` (${extraRerolls} of them from your level)` : ""}`
+                                                    `${DAILY_TASK_KEYS.includes(def.key) ? `${allowance === 1 ? "One task" : `${allowance} tasks`} can be re-rolled every day` : `${allowance} re-rolls every week, and every task can be re-rolled only once`}${extraRerolls ? ` (${extraRerolls} of them from your level)` : ""}`
                                                 }
                                             >
                                                 <FaDiceFive aria-hidden="true" /> Re-rolls <b>{left} / {allowance}</b>

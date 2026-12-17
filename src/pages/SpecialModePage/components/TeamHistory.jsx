@@ -23,7 +23,8 @@ import { darkenHex } from "../logic/colors.js";
 import { buildPlacingItems, EMPTY_TEAM_PLACINGS } from "../logic/placings.jsx";
 import { formatOrdinal } from "../logic/teamData.js";
 import { STAT_DEFINITIONS, DEFAULT_TEAM_STAT_VALUES } from "../logic/teamStats.js";
-import { StatFactorRow, StatAverageLine } from "./StatsPanels.jsx";
+import { StatFactorRow, StatAverageLine, FatigueMeter } from "./StatsPanels.jsx";
+import { fatigueOf } from "../logic/fatigue.js";
 import { UnbeatenStreakFire } from "./StreakBadges.jsx";
 import { useScreenLenis } from "../progress/progressUi.js";
 import { useSpecialModeSettings } from "../logic/settings.js";
@@ -972,6 +973,9 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
                     <div className={css.factors}>
                         <div className={css.factors_avg}>
                             <StatAverageLine statsNow={factorStats} statsBefore={null} />
+                        </div>
+                        <div className={css.factors_wide}>
+                            <FatigueMeter value={fatigueOf(team.id)} variant="profile" marginBottom="16px" />
                         </div>
                         {STAT_DEFINITIONS.map((def) => (
                             <StatFactorRow key={def.key} label={def.label} value={factorStats?.[def.key] ?? DEFAULT_TEAM_STAT_VALUES[def.key]} max={def.max} diff={null} limit={capFromInfo(profileOverload, def.key)} />

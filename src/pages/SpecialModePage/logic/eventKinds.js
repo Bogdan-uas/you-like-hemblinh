@@ -7,7 +7,7 @@ const roundsHoldersOf = (ev) => [
 
 const roundsEvent = (typeId, winsKey, rest) => ({ typeId, tier: "tier1", main: true, winsKey, recordKey: "eventState", holdersOf: roundsHoldersOf, ...rest });
 
-const LATE_POINTS = { sf: "GRAND FINAL POINT!!!", gf: "CHAMPIONSHIP POINT!!!" };
+const LATE_POINTS = { sf: "GRAND FINAL POINT!!!", tp: "THIRD PLACE POINT!!!", gf: "CHAMPIONSHIP POINT!!!" };
 
 export const OPS_EVENTS = {
     sdClash: {

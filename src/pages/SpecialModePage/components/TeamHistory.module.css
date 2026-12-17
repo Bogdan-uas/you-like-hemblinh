@@ -1233,3 +1233,7 @@
     width: 100%;
     height: 340px;
 }
+
+.factors_wide {
+    grid-column: 1 / -1;
+}

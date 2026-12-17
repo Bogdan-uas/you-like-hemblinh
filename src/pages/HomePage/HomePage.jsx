@@ -6,11 +6,11 @@ const HomePage = () => {
     const [isShrinking, setIsShrinking] = useState(false);
     const navigate = useNavigate();
 
-    const handleYepClick = (e) => {
+    const leaveTo = (path) => (e) => {
         e.preventDefault();
         setIsShrinking(true);
         setTimeout(() => {
-            navigate("/gambling");
+            navigate(path);
         }, 900);
     };
 
@@ -18,8 +18,11 @@ const HomePage = () => {
         <div className={`${css.home_container} ${isShrinking ? css.shrink : ""}`}>
             <h1 className={css.main_title}>You like gambling?</h1>
             <nav className={css.nav}>
-                <Link to="/gambling" className={css.link} onClick={handleYepClick}>
+                <Link to="/special-mode" className={css.link} onClick={leaveTo("/special-mode")}>
                     Yep!
+                </Link>
+                <Link to="/gambling" className={css.classic_link} onClick={leaveTo("/gambling")}>
+                    Yep, the classic way!
                 </Link>
                 <NavLink to="/get-out" className={css.pass_link}>
                     Nah, I'd pass

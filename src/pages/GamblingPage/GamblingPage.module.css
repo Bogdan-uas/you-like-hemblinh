@@ -1027,3 +1027,41 @@
         background-position: 100% 50%;
     }
 }
+.special_link {
+    margin-top: 14px;
+    margin-bottom: 24px;
+    padding: 6px 16px;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+    background-color: gold;
+    color: #fff;
+    border-radius: var(--ui-radius);
+    border: none;
+    transition: var(--ui-button-transition);
+    box-shadow: var(--ui-shadow);
+}
+
+.special_link:hover {
+    background-color: #ffaa00;
+    color: #fff;
+    translate: 0 -2px;
+    box-shadow: var(--ui-shadow-raised);
+}
+
+.gamble_key_hint {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 0 7px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 20px;
+    vertical-align: 2px;
+    color: inherit;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    transition: none;
+}

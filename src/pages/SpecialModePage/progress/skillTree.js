@@ -1,7 +1,9 @@
-import { ACHIEVEMENTS, NO_PERKS, levelInfo, totalXpForLevel } from "./progressConfig.js";
-import { COSMETICS, COSMETIC_CATEGORIES, COSMETIC_COST, PANTHEON_KEY, PANTHEON_SET, RESPEC_XP_PER_POINT, SKILL_BRANCHES, SKILL_NODES, levelUpPoints, pointsForLevel, rankCost } from "./skillTreeData.js";
+import { ACHIEVEMENTS, NO_PERKS, SIX_SEVEN_TITLE, hasSixSeven, levelInfo, totalXpForLevel } from "./progressConfig.js";
+import { CHEST_KEY, CHEST_PARTS, CHEST_POINTS, CHEST_SET, COSMETICS, COSMETIC_CATEGORIES, COSMETIC_COST, PANTHEON_KEY, PANTHEON_SET, RESPEC_XP_PER_POINT, SKILL_BRANCHES, SKILL_NODES, levelUpPoints, pointsForLevel, rankCost } from "./skillTreeData.js";
 
-export { COSMETICS, COSMETIC_CATEGORIES, PANTHEON_KEY, PANTHEON_SET, RESPEC_XP_PER_POINT, SKILL_BRANCHES, SKILL_NODES, levelUpPoints, rankCost };
+import { gBuySkill, gKeystoneTitles, gRefundStatus, gSkillById, gWithoutRank, gOwnedRanks, gTreeOf } from "./gamblingTree.js";
+
+export { CHEST_KEY, CHEST_PARTS, CHEST_POINTS, CHEST_SET, COSMETICS, COSMETIC_CATEGORIES, PANTHEON_KEY, PANTHEON_SET, RESPEC_XP_PER_POINT, SKILL_BRANCHES, SKILL_NODES, levelUpPoints, rankCost };
 
 export const RESPEC_MAX_PER_RANK = 12000;
 
@@ -80,7 +82,41 @@ export const spentPointsOf = (tree) =>
         let total = 0;
         for (let i = 0; i < owned; i++) total += rankCost(skill, i);
         return sum + total;
-    }, 0) + tree.cosmetics.filter((id) => cosmeticById[id]).length * COSMETIC_COST;
+    }, 0);
+
+export const SHOWMAN_PAGES = ["special", "gambling"];
+
+export const emptyShowman = () => ({ ledger: { special: 0, gambling: 0, gift: 0 }, shop: { day: null, today: 0, total: 0, days: 0, lastAt: 0, firstAt: 0, recent: [], traded: false, trades: 0, bought: 0, sold: 0, eggs: {} }, chest: { parts: {}, seen: {}, told: 0, opened: 0 } });
+
+export const showmanOf = (state) => {
+    const raw = state?.showman && typeof state.showman === "object" ? state.showman : {};
+    const base = emptyShowman();
+    const ledger = raw.ledger && typeof raw.ledger === "object" ? raw.ledger : {};
+    const shop = raw.shop && typeof raw.shop === "object" ? raw.shop : {};
+    const chest = raw.chest && typeof raw.chest === "object" ? raw.chest : {};
+    const parts = {};
+    const seen = {};
+    CHEST_PARTS.forEach((part) => {
+        if (chest.parts?.[part]) parts[part] = Number(chest.parts[part]) || 1;
+        if (chest.seen?.[part]) seen[part] = true;
+    });
+    return {
+        ledger: { special: Math.trunc(Number(ledger.special) || 0), gambling: Math.trunc(Number(ledger.gambling) || 0), gift: Math.max(0, Math.trunc(Number(ledger.gift) || 0)) },
+        shop: { ...base.shop, ...shop, recent: Array.isArray(shop.recent) ? shop.recent : [], eggs: shop.eggs && typeof shop.eggs === "object" ? shop.eggs : {} },
+        chest: { parts, seen, told: Number(chest.told) || 0, opened: Number(chest.opened) || 0 },
+    };
+};
+
+export const tradedPointsOf = (state, page) => showmanOf(state).ledger[page] ?? 0;
+
+export const ownedCosmeticCount = (tree) => tree.cosmetics.filter((id) => cosmeticById[id]).length;
+
+export const showmanPointsOf = (state) => {
+    const { ledger } = showmanOf(state);
+    const earned = ledger.special + ledger.gambling + ledger.gift;
+    const spent = ownedCosmeticCount(treeOf(state)) * COSMETIC_COST;
+    return { earned, spent, free: earned - spent };
+};
 
 export const pointsOf = (state) => {
     const tree = treeOf(state);
@@ -88,7 +124,8 @@ export const pointsOf = (state) => {
     const collector = ownedRanks(tree, "collector") > 0 ? collectorPointsOf(state) : 0;
     const earned = pointsForLevel(level) + collector;
     const spent = spentPointsOf(tree);
-    return { level, earned, collector, spent, free: earned - spent };
+    const traded = tradedPointsOf(state, "special");
+    return { level, earned, collector, spent, traded, free: earned - spent - traded };
 };
 
 const perksCache = new WeakMap();
@@ -191,6 +228,24 @@ const payXp = (state, xp) => {
     };
 };
 
+export const gRefundOf = (state, id) => gRefundStatus(state, id, refundCostOf, xpIntoLevel);
+
+export const gBuy = (state, id) => gBuySkill(state, id);
+
+export const gRefundSkill = (state, id) => {
+    const status = gRefundOf(state, id);
+    if (!status.can) return { state, xp: 0 };
+    const last = gOwnedRanks(gTreeOf(state), id) === 1;
+    let next = gWithoutRank(state, id);
+    const tree = treeOf(next);
+    if (last && tree.worn.title === `gks:${id}`) {
+        const worn = { ...tree.worn };
+        delete worn.title;
+        next = withTree(next, { ...tree, worn });
+    }
+    return { state: payXp(next, status.xp), xp: status.xp };
+};
+
 export const refundSkill = (state, id) => {
     const status = refundStatus(state, id);
     if (!status.can) return { state, xp: 0 };
@@ -209,7 +264,8 @@ export const cosmeticStatus = (state, category, key) => {
     const id = cosmeticId(category, key);
     const item = cosmeticById[id];
     const tree = treeOf(state);
-    const { level, free } = pointsOf(state);
+    const { level } = pointsOf(state);
+    const { free } = showmanPointsOf(state);
     const owned = tree.cosmetics.includes(id);
     const worn = tree.worn[category] === key;
     let reason = null;
@@ -249,6 +305,12 @@ export const keystoneTitles = (tree) =>
 
 export const pantheonItemOf = (category) => PANTHEON_SET.find((item) => item.category === category) ?? null;
 
+export const chestItemOf = (category) => CHEST_SET.find((item) => item.category === category) ?? null;
+
+export const chestOpened = (state) => !!showmanOf(state).chest.opened;
+
+export const ownsChestLook = (state, category, key) => key === CHEST_KEY && !!chestItemOf(category) && chestOpened(state);
+
 export const ownsPantheonLook = (state, category, key) => key === PANTHEON_KEY && !!state?.pantheon && !!pantheonItemOf(category);
 
 export const wearCosmetic = (state, category, key) => {
@@ -256,7 +318,7 @@ export const wearCosmetic = (state, category, key) => {
     const worn = { ...tree.worn };
     if (key == null) delete worn[category];
     else {
-        const ownedKey = ownsPantheonLook(state, category, key) || (category === "title" && String(key).startsWith("ks:") ? keystoneTitles(tree).some((title) => title.key === key) : tree.cosmetics.includes(cosmeticId(category, key)));
+        const ownedKey = ownsPantheonLook(state, category, key) || ownsChestLook(state, category, key) || (category === "title" && key === SIX_SEVEN_TITLE ? hasSixSeven(state) : category === "title" && String(key).startsWith("ks:") ? keystoneTitles(tree).some((title) => title.key === key) : category === "title" && String(key).startsWith("gks:") ? gKeystoneTitles(state).some((title) => title.key === key) : tree.cosmetics.includes(cosmeticId(category, key)));
         if (!ownedKey) return state;
         worn[category] = key;
     }
@@ -273,6 +335,18 @@ export const wornOf = (state) => {
             if (ownsPantheonLook(state, key, value)) worn[key] = value;
             return;
         }
+        if (value === CHEST_KEY) {
+            if (ownsChestLook(state, key, value)) worn[key] = value;
+            return;
+        }
+        if (key === "title" && value === SIX_SEVEN_TITLE) {
+            if (hasSixSeven(state)) worn.title = value;
+            return;
+        }
+        if (key === "title" && String(value).startsWith("gks:")) {
+            if (gKeystoneTitles(state).some((entry) => entry.key === value)) worn.title = value;
+            return;
+        }
         if (key === "title" && String(value).startsWith("ks:")) {
             const title = keystoneTitles(tree).find((entry) => entry.key === value);
             if (title) worn.title = value;
@@ -287,6 +361,9 @@ export const titleNameOf = (state) => {
     const value = wornOf(state).title;
     if (!value) return null;
     if (value === PANTHEON_KEY) return pantheonItemOf("title")?.name ?? null;
+    if (value === CHEST_KEY) return chestItemOf("title")?.name ?? null;
+    if (value === SIX_SEVEN_TITLE) return "67";
+    if (String(value).startsWith("gks:")) return gSkillById[value.slice(4)]?.title ?? null;
     if (String(value).startsWith("ks:")) return skillById[value.slice(3)]?.title ?? null;
     return cosmeticById[cosmeticId("title", value)]?.name ?? null;
 };
@@ -300,7 +377,7 @@ export const setFocus = (state, kind) => {
 export const resetTree = (state) => {
     const tree = treeOf(state);
     if (!tree.freeRespec) return state;
-    return withTree(state, { ...emptyTree(), worn: {}, freeRespec: false });
+    return withTree(state, { ...emptyTree(), cosmetics: tree.cosmetics, worn: Object.fromEntries(Object.entries(tree.worn).filter(([, value]) => !/^ks:/.test(String(value)))), freeRespec: false });
 };
 
 export const openedAtLevel = (level) => ({
@@ -354,4 +431,31 @@ export const skillRankCount = (state) => {
 
 export const branchOf = (key) => SKILL_BRANCHES.find((branch) => branch.key === key);
 
-export const hasSkillToBuy = (state) => pointsOf(state).free > 0 && (SKILL_NODES.some((skill) => skillStatus(state, skill.id).canBuy) || COSMETICS.some((item) => cosmeticStatus(state, item.category, item.key).canBuy));
+export const hasSkillToBuy = (state) => pointsOf(state).free > 0 && SKILL_NODES.some((skill) => skillStatus(state, skill.id).canBuy);
+
+export const hasShowmanToBuy = (state) => showmanPointsOf(state).free > 0 && COSMETICS.some((item) => cosmeticStatus(state, item.category, item.key).canBuy);
+
+const plainCosmetic = (category, value) => value != null && value !== PANTHEON_KEY && value !== CHEST_KEY && value !== SIX_SEVEN_TITLE && !(category === "title" && /^g?ks:/.test(String(value)));
+
+export const migrateShowman = (state) => {
+    if (state?.showman && typeof state.showman === "object") return state;
+    const tree = treeOf(state);
+    const count = ownedCosmeticCount(tree);
+    const worn = Object.fromEntries(Object.entries(tree.worn).filter(([category, value]) => !plainCosmetic(category, value)));
+    const showman = emptyShowman();
+    showman.ledger.special = count * COSMETIC_COST;
+    return { ...state, tree: state?.tree && typeof state.tree === "object" ? { ...state.tree, cosmetics: [], worn } : state?.tree, showman };
+};
+
+export const pageFreePoints = (state, page, gFree) => (page === "special" ? pointsOf(state).free : gFree);
+
+export const tradeShowman = (state, kind, page, amount, pageFree) => {
+    const n = Math.floor(Number(amount) || 0);
+    if (n < 1 || !SHOWMAN_PAGES.includes(page)) return state;
+    const current = showmanOf(state);
+    if (kind === "buy" && pageFree < n) return state;
+    if (kind === "sell" && showmanPointsOf(state).free < n) return state;
+    const ledger = { ...current.ledger, [page]: current.ledger[page] + (kind === "buy" ? n : -n) };
+    const shop = { ...current.shop, traded: true, trades: current.shop.trades + 1, [kind === "buy" ? "bought" : "sold"]: (current.shop[kind === "buy" ? "bought" : "sold"] || 0) + n };
+    return { ...state, showman: { ...current, ledger, shop } };
+};

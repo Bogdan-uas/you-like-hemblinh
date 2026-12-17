@@ -51,6 +51,7 @@ import hcss from "./HallCard.module.css";
 import { SummaryHero, ModernSectionTitle } from "./HallSummaryParts.jsx";
 import { isSecretUnlocked, useSpecialModeSettings } from "../logic/settings.js";
 import { matchDomKey } from "../logic/matchDomKey.js";
+import { SixSevenStamp } from "../components/SixSeven.jsx";
 
 const SEASON_PREVIEW_EVENT = {
     "PEM Small Tournament": "main",
@@ -159,6 +160,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
         setIsRestartModalOpen,
         setIsTerminateModalOpen,
         navigate,
+        pageLink,
         renderCstGroupStage,
         renderEclBracket,
         renderPemStage1Bracket,
@@ -1776,7 +1778,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                 <hr style={{ margin: "0", marginTop: "2px" }} className={css.divider} />
                 <i>
                     <span style={{ color: resultColor, fontWeight: 900 }}>
-                        {record.achievedPickemPoints}{" "}
+                        {record.achievedPickemPoints}{record.pickemSixSeven ? <SixSevenStamp style={{ marginRight: "0.3em" }} /> : null}{" "}
                     </span>
                     achieved Pick&apos;em point{record.achievedPickemPoints !== 1 ? "s" : ""}
                     <span style={{ color: resultColor, fontWeight: 800 }}>
@@ -2281,6 +2283,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                 isScoreBoardButtonLocked={true}
                 isScoreBoardResetButtonLocked={true}
                 onInfoPage={() => navigate("/special-mode-info")}
+                pageLink={pageLink}
             />
         );
 
@@ -2449,7 +2452,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                     <hr style={{ margin: "0", marginTop: "2px" }} className={css.divider} />
                                     <i>
                                         <span style={{ color: record.pickemWon ? "#2e7d32" : "#be3939", fontWeight: 900 }}>
-                                            {record.achievedPickemPoints}{" "}
+                                            {record.achievedPickemPoints}{record.pickemSixSeven ? <SixSevenStamp style={{ marginRight: "0.3em" }} /> : null}{" "}
                                         </span>
                                         achieved Pick&apos;em point{record.achievedPickemPoints !== 1 ? "s" : ""}
                                         <span style={{ color: record.pickemWon ? "#2e7d32" : "#be3939", fontWeight: 800 }}>
@@ -4129,7 +4132,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                     <hr style={{ margin: "0", marginTop: "2px" }} className={css.divider} />
                                     <i>
                                         <span style={{ color: record.pickemWon ? "#2e7d32" : "#be3939", fontWeight: 900 }}>
-                                            {record.achievedPickemPoints}{" "}
+                                            {record.achievedPickemPoints}{record.pickemSixSeven ? <SixSevenStamp style={{ marginRight: "0.3em" }} /> : null}{" "}
                                         </span>
                                         achieved Pick&apos;em point{record.achievedPickemPoints !== 1 ? "s" : ""}
                                         <span style={{ color: record.pickemWon ? "#2e7d32" : "#be3939", fontWeight: 800 }}>
@@ -4300,7 +4303,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                             fontWeight: 900,
                                         }}
                                     >
-                                        {record.achievedPickemPoints}{" "}
+                                        {record.achievedPickemPoints}{record.pickemSixSeven ? <SixSevenStamp style={{ marginRight: "0.3em" }} /> : null}{" "}
                                     </span>
                                     achieved Pick&apos;em point
                                     {record.achievedPickemPoints !== 1 ? "s" : ""}

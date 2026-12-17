@@ -16,6 +16,7 @@ import { pgxStageLabel } from "../logic/pgx.jsx";
 import { isSingleEclStage, eclStageLabel } from "../logic/ecl.jsx";
 import { FM_GROUP, NIGHTFALL_MASTERS_TYPE_ID } from "../logic/masters.jsx";
 import { isOpsEvent, opsEventOf, opsPartsOf, opsPointLabelOf } from "../logic/eventKinds.js";
+import { knockoutPointLabelOf, playoffsPointLabelOf } from "../logic/pointLabels.js";
 import { lotusRoundOfMatchId } from "../logic/lotus.jsx";
 import { SKYLINES_ROOF, SKYLINES_FLOOR_COUNT, skylinesStageLabel, getSkylinesFloorName } from "../logic/skylines.jsx";
 import { PENALTY_DISPLAY_CIRCLES } from "../logic/gameConstants.js";
@@ -64,6 +65,7 @@ import { HostBadge } from "../worldMap/HostCity.jsx";
 import { SkylinePlate, SkylineFloorFrame, SkylineStreak } from "./hud/SkylinesHud.jsx";
 import skyCss from "./hud/Skylines.module.css";
 import { TensionLayer } from "./TensionLayer.jsx";
+import { SixSevenCue } from "../components/SixSeven.jsx";
 import EpicTrophyIcon from "../../../components/EpicTrophyIcon/EpicTrophyIcon.jsx";
 import { PhantomIntro } from "../phantom/PhantomIntro.jsx";
 import { PhantomBackdrop } from "../phantom/PhantomBackdrop.jsx";
@@ -91,6 +93,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
         setIsLeaderboardOpen,
         setIsScoreBoardResetModalOpen,
         navigate,
+        pageLink,
     } = header;
     const { gambleKey, showGambleKey, broadcastIntro } = useSpecialModeSettings();
     const {
@@ -492,32 +495,21 @@ export function SeriesScreen({ header, series, labels, actions }) {
                 : "MATCH POINT!!!";
         }
 
-        if (seriesState.phase === "pmsShowdown") {
-            return seriesState.essStage === "sf" ? "SEASON FINAL POINT!!!" : "MATCH POINT!!!";
-        }
+        if (seriesState.phase === "pmsShowdown") return knockoutPointLabelOf(seriesState.essStage, { sf: "SEASON FINAL POINT!!!" });
 
-        if (seriesState.phase === "lotusCh") {
-            return seriesState.essStage === "sf" ? "QUALIFICATION POINT!!!" : "MATCH POINT!!!";
-        }
+        if (seriesState.phase === "lotusCh") return knockoutPointLabelOf(seriesState.essStage, { sf: "QUALIFICATION POINT!!!" });
 
         const opsPoint = opsPointLabelOf(seriesState.phase, seriesState.essStage);
         if (opsPoint) return opsPoint;
 
-        if (seriesState.phase === "nlMain" || seriesState.phase === "lotusMain") {
-            if (seriesState.essStage === "gf") return "CHAMPIONSHIP POINT!!!";
-            return seriesState.essStage === "sf" ? "GRAND FINAL POINT!!!" : "MATCH POINT!!!";
-        }
+        if (seriesState.phase === "nlMain" || seriesState.phase === "lotusMain") return knockoutPointLabelOf(seriesState.essStage);
 
         if (seriesState.phase === "sdClash") {
             if (seriesState.essStage === "gf") return "CHAMPIONSHIP POINT!!!";
             return seriesState.essStage === "uf" || seriesState.essStage === "cf" ? "GRAND FINAL POINT!!!" : "MATCH POINT!!!";
         }
 
-        if (seriesState.phase === "pmsFinal" || seriesState.phase === "pmWorld") {
-            if (seriesState.essStage === "gf") return "CHAMPIONSHIP POINT!!!";
-            if (seriesState.essStage === "sf") return "GRAND FINAL POINT!!!";
-            return seriesState.essStage === "uf" || seriesState.essStage === "qf" ? "SEMIFINAL POINT!!!" : "MATCH POINT!!!";
-        }
+        if (seriesState.phase === "pmsFinal" || seriesState.phase === "pmWorld") return knockoutPointLabelOf(seriesState.essStage, { uf: "SEMIFINAL POINT!!!" });
 
         if (seriesState.phase === "pmsGroups") {
             if (seriesState.essStage === "gf" || seriesState.essStage === "qm") return "SEASON FINAL POINT!!!";
@@ -526,31 +518,26 @@ export function SeriesScreen({ header, series, labels, actions }) {
 
         if (seriesState.phase === "ewcOq") {
             if (seriesState.essStage === "uf" || seriesState.essStage === "lr2") return "KNOCKOUT STAGE POINT!!!";
-            return seriesState.essStage === "qf" ? "QUALIFICATION POINT!!!" : "MATCH POINT!!!";
+            return knockoutPointLabelOf(seriesState.essStage, { qf: "QUALIFICATION POINT!!!" });
         }
 
         if (seriesState.phase === "ewcMain") {
             if (seriesState.essStage === "us" || seriesState.essStage === "lr2") return "PLAYOFFS POINT!!!";
-            if (seriesState.essStage === "sf") return "GRAND FINAL POINT!!!";
-            if (seriesState.essStage === "gf") return "CHAMPIONSHIP POINT!!!";
-            return "MATCH POINT!!!";
+            return knockoutPointLabelOf(seriesState.essStage);
         }
 
-        if (seriesState.phase === "swcSc") return seriesState.essStage === "f" ? "QUALIFICATION POINT!!!" : "MATCH POINT!!!";
+        if (seriesState.phase === "swcSc") return knockoutPointLabelOf(seriesState.essStage, { sf: "FINAL POINT!!!", f: "QUALIFICATION POINT!!!" });
 
         if (seriesState.phase === "swcMain") {
             if (seriesState.essStage === "uf" || seriesState.essStage === "lr2") return "PLAYOFFS POINT!!!";
-            if (seriesState.essStage === "sf") return "GRAND FINAL POINT!!!";
-            if (seriesState.essStage === "gf") return "CHAMPIONSHIP POINT!!!";
-            return "MATCH POINT!!!";
+            return knockoutPointLabelOf(seriesState.essStage);
         }
 
         if (seriesState.phase === "essLq") return seriesState.essStage === ESS_TOP_RUNG ? "QUALIFICATION POINT!!!" : "NEXT RUNG POINT!!!";
 
         if (seriesState.phase === "essCh") {
             if (seriesState.essStage === "uf" || seriesState.essStage === "lr2") return "PLAYOFFS POINT!!!";
-            if (seriesState.essStage === "sf") return "QUALIFICATION POINT!!!";
-            return "MATCH POINT!!!";
+            return knockoutPointLabelOf(seriesState.essStage, { sf: "QUALIFICATION POINT!!!" });
         }
 
         if (seriesState.phase === "essFin") {
@@ -574,16 +561,18 @@ export function SeriesScreen({ header, series, labels, actions }) {
         }
 
         if (seriesState.phase === "skyline") {
-            if (seriesState.skylineStage === "sf") return "GRAND FINAL POINT!!!";
             if (seriesState.skylineStage === "w" && seriesState.skylineFloor > 1) return "ELEVATOR POINT!!!";
-            return "MATCH POINT!!!";
+            return knockoutPointLabelOf(seriesState.skylineStage);
         }
 
         if (seriesState.phase === "ecl") {
+            if (seriesState.eclStage === "gf") return "CHAMPIONSHIP POINT!!!";
             return seriesState.eclStage === "uf" || seriesState.eclStage === "cf"
                 ? "GRAND FINAL POINT!!!"
                 : "MATCH POINT!!!";
         }
+
+        if (seriesState.phase === "playoffs") return playoffsPointLabelOf(seriesState.playoffsStage, isPbsPhase ? "pbs" : null);
 
         const pointNet = ["2:0", "2:1", "2:2"];
 
@@ -692,6 +681,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
         <>
             {phantom ? <PhantomBackdrop replay={!!phantom.replay} /> : null}
             <TensionLayer seriesState={seriesState} importance={importanceOf(labelParts?.big, seriesState.phase === "skyline" ? labelParts?.stage : null)} setsToWin={setsToWin} tier={tensionTier} disabled={quick} />
+            {seriesState.phase === "phantom" ? null : <SixSevenCue seriesState={seriesState} disabled={quick} />}
             {host ? <HostBadge host={host} title={hostTitle} className={css.host_corner} /> : null}
             <AnimatePresence>
                 {secret?.unlocked && secret.panelOpen ? (
@@ -858,6 +848,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                 showSecretButtons={!!secret?.unlocked}
                 hasAnyPlacings={hasAnyPlacings}
                 onInfoPage={() => navigate("/special-mode-info")}
+                pageLink={pageLink}
                 onLeaveExhibition={phantom ? () => (phantom.replay ? confirmTerminate() : setIsTerminateModalOpen(true)) : undefined}
             />
             <div style={{ marginTop: isBroadcastHud ? (setsToWin === 1 ? "-20px" : "-60px") : setsToWin === 1 ? "0px" : "-120px" }} className={css.series_container}>

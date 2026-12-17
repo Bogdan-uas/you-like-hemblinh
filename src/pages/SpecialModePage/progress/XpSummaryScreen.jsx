@@ -3,8 +3,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import css from "./Progress.module.css";
 import page from "../SpecialModePage.module.css";
-import { TIERS, achievementById, levelInfo } from "./progressConfig.js";
-import { progressCloseCatchUp, progressCloseSummary } from "./progressStore.js";
+import { TIERS, achievementById, isSixSevenXp, levelInfo } from "./progressConfig.js";
+import { progressCloseCatchUp, progressCloseSummary, progressSixSeven } from "./progressStore.js";
+import { SixSevenStamp } from "../components/SixSeven.jsx";
 import { AchievementMedal, LevelBar, LevelCircle, XpNumbers } from "./ProgressParts.jsx";
 import { TASK_LOOKS, formatXp, useScreenLenis } from "./progressUi.js";
 import { FaCheck } from "react-icons/fa6";
@@ -113,6 +114,11 @@ export function XpSummaryScreen({ mode, data, replay = false }) {
 
     const close = () => (isCatchUp ? progressCloseCatchUp() : progressCloseSummary());
     const total = endXp - startXp;
+    const sixSeven = !isCatchUp && isSixSevenXp(total);
+
+    useEffect(() => {
+        if (done && sixSeven) progressSixSeven("xp");
+    }, [done, sixSeven]);
     const worn = useWorn();
     const confetti = worn.confetti;
     const winRow = rows.findIndex((row) => row.gains.some((gain) => gain.source === "pickemWon"));
@@ -187,7 +193,19 @@ export function XpSummaryScreen({ mode, data, replay = false }) {
                         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                     >
                         <span className={css.summary_total_label}>{isCatchUp ? "Total XP from your history" : "Total XP earned"}</span>
-                        <motion.span className={`${css.chip_xp} ${css.summary_total_xp}`}>{totalText}</motion.span>
+                        <span className={css.summary_total_side}>
+                            {sixSeven ? (
+                                <motion.span
+                                    className={css.summary_six}
+                                    initial={{ opacity: 0, scale: 2.4 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    transition={{ duration: 0.32, delay: 1.45, ease: [0.5, 0, 0.75, 0] }}
+                                >
+                                    <SixSevenStamp />
+                                </motion.span>
+                            ) : null}
+                            <motion.span className={`${css.chip_xp} ${css.summary_total_xp}`}>{totalText}</motion.span>
+                        </span>
                     </motion.div>
                 ) : null}
                 {isCatchUp && done && data.unlocked.length ? (

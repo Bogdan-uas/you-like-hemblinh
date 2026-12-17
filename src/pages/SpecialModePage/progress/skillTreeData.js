@@ -348,6 +348,18 @@ export const PANTHEON_SET = [
     { category: "title", key: PANTHEON_KEY, name: "The Immortal", describe: "Nothing left undone" },
 ];
 
+export const CHEST_KEY = "wendelChest";
+
+export const CHEST_POINTS = 5;
+
+export const CHEST_PARTS = ["shop", "special", "gambling"];
+
+export const CHEST_SET = [
+    { category: "frame", key: CHEST_KEY, name: "Wendel's Hat", describe: "A starry wizard hat and a crescent moon around the level button" },
+    { category: "emblem", key: CHEST_KEY, name: "Biscuit", describe: "The shop cat, curled up asleep on your crest" },
+    { category: "title", key: CHEST_KEY, name: "Keeper of the Key", describe: "Opened the old chest in Wendel's Wonders" },
+];
+
 export const KEYSTONE_COST = 40;
 
 export const COST_KNOTS = [[1, 1], [60, 1], [120, 2], [250, 4], [500, 10], [1000, 24], [2000, 52], [3500, 82], [6000, 105], [10000, 115]];

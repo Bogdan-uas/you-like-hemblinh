@@ -1,4 +1,4 @@
-import { fatigueOf, fatigueLevelOf } from "../logic/fatigue.js";
+import { fatigueOf, fatigueLevelOf, fatiguePenalty, FATIGUE_MAX, FATIGUE_TIRED_AT, FATIGUE_REST_AT, FATIGUE_EVENT_RECOVERY, FATIGUE_SEASON_RECOVERY } from "../logic/fatigue.js";
 import { useState, useLayoutEffect, useRef } from "react";
 import css from "../SpecialModePage.module.css";
 // eslint-disable-next-line no-unused-vars
@@ -303,22 +303,79 @@ export const StatsTabLink = ({ side, tab, total, onClick, interactive = true }) 
     );
 };
 
-const FatigueLine = ({ teamId }) => {
-    const value = fatigueOf(teamId);
-    const level = fatigueLevelOf(value);
-    if (level === "fresh") return null;
+const FATIGUE_TONES = { fresh: "#2fae66", tired: "#f2994a", exhausted: "#e5484d" };
+const FATIGUE_NAMES = { fresh: "Fresh", tired: "Tired", exhausted: "Exhausted" };
+
+const formatPenalty = (value) => `−${fatiguePenalty(value).toFixed(3).replace(/0+$/, "").replace(/\.$/, "")}`;
+
+export const FatigueMeter = ({ value, variant = "panel", marginBottom = "10px" }) => {
+    const raw = Math.round(Math.max(0, Math.min(FATIGUE_MAX, Number(value) || 0)));
+    const level = fatigueLevelOf(raw);
+    const tone = FATIGUE_TONES[level];
+    const profile = variant === "profile";
+    const toneVars = { "--tone": tone, "--tone-hi": lightenHex(tone, 0.3), "--tone-lo": darkenHex(tone, 0.16) };
+    if (variant === "tag") {
+        return (
+            <span className={s.fatigue_tag} data-level={level} aria-label={`Fatigue ${raw}, ${FATIGUE_NAMES[level]}`}>
+                <span className={`${s.track} ${s.fatigue_mini}`} style={toneVars}>
+                    <span className={s.fatigue_zones} />
+                    <span className={s.clip}>
+                        <span className={`${s.fill} ${s.fill_animated}`} style={shiftTo((raw / FATIGUE_MAX) * 100)} />
+                    </span>
+                </span>
+                Fatigue <b>{raw}</b>
+            </span>
+        );
+    }
+    const effect =
+        level === "fresh"
+            ? profile
+                ? `No effect yet. A team gets tired at ${FATIGUE_TIRED_AT}.`
+                : `No effect below ${FATIGUE_TIRED_AT}`
+            : profile
+              ? `${formatPenalty(raw)} on every round roll${level === "exhausted" ? ". In the top 8 of the Leaderboard it may skip the Faceoff Elo Clash, Compass Crown, Fortune Cup or Clutch Island to rest" : `. Exhausted at ${FATIGUE_REST_AT}`}.`
+              : `${formatPenalty(raw)} on every round roll`;
+
     return (
-        <div
-            style={{
-                marginTop: "-6px",
-                marginBottom: "10px",
-                fontWeight: 800,
-                fontSize: "11px",
-                textAlign: "center",
-                color: level === "exhausted" ? "#c62828" : "#b26a00",
-            }}
-        >
-            {level === "exhausted" ? `Exhausted · fatigue ${value}` : `Tired · fatigue ${value}`}
+        <div className={`${s.fatigue} ${profile ? s.fatigue_profile : ""}`} data-level={level} style={{ marginBottom }}>
+            <div className={s.head} style={{ fontSize: `${profile ? 13 : STAT_ROW_FONT_PX}px` }}>
+                <span className={s.label}>
+                    Fatigue
+                    <span className={s.fatigue_chip}>{FATIGUE_NAMES[level]}</span>
+                </span>
+                <span className={s.right}>
+                    <span className={s.value}>
+                        <span className={s.value_num}>{raw}</span>
+                        <span className={s.value_max}>/{FATIGUE_MAX}</span>
+                    </span>
+                </span>
+            </div>
+            <div
+                className={s.track}
+                style={{ height: "8px", borderRadius: "4px", ...toneVars }}
+            >
+                <div className={s.fatigue_zones} />
+                <div className={s.clip}>
+                    <div className={`${s.fill} ${s.fill_animated}`} style={shiftTo((raw / FATIGUE_MAX) * 100)} />
+                </div>
+                {[FATIGUE_TIRED_AT, FATIGUE_REST_AT].map((at) => (
+                    <div key={at} className={s.fatigue_mark} style={{ left: `${(at / FATIGUE_MAX) * 100}%` }} />
+                ))}
+            </div>
+            {profile ? (
+                <div className={s.fatigue_scale}>
+                    <span style={{ left: 0 }}>0</span>
+                    <span style={{ left: `${FATIGUE_TIRED_AT}%` }}>Tired {FATIGUE_TIRED_AT}</span>
+                    <span style={{ left: `${FATIGUE_REST_AT}%` }}>Exhausted {FATIGUE_REST_AT}</span>
+                    <span style={{ right: 0 }}>{FATIGUE_MAX}</span>
+                </div>
+            ) : null}
+            <div className={s.fatigue_effect}>{effect}</div>
+            {profile && raw > 0 ? (
+                <div className={s.fatigue_effect}>
+                    Recovery: {raw} → {Math.round(raw * FATIGUE_EVENT_RECOVERY)} with the next tournament (before what it plays there), → {Math.round(raw * FATIGUE_SEASON_RECOVERY)} after the next Official.
+                </div>
+            ) : null}
         </div>
     );
 };
@@ -353,7 +410,7 @@ export const StatsFactorPanelBody = ({ team, statsNow, statsBefore, tab = 0 }) =
             >
                 <StatAverageLine statsNow={statsNow} statsBefore={statsBefore} />
             </div>
-            <FatigueLine teamId={team?.id} />
+            <FatigueMeter value={fatigueOf(team?.id)} />
             {defs.map((def) => {
                 const val = statsNow?.[def.key] ?? DEFAULT_TEAM_STAT_VALUES[def.key];
                 const beforeVal = statsBefore
@@ -376,7 +433,7 @@ export const StatsFactorPanelBody = ({ team, statsNow, statsBefore, tab = 0 }) =
     );
 };
 
-const MatchStatsSidePanel = ({ side, outset, team, opponent = null, open, statsNow, statsBefore, overload = null, rowNotes = null, tab: tabProp = null, onTabChange = null, form = null, formBefore = false, onOpenEntry = null, onOpenProfile = null }) => {
+const MatchStatsSidePanel = ({ side, outset, team, opponent = null, open, statsNow, statsBefore, overload = null, rowNotes = null, fatigue = null, tab: tabProp = null, onTabChange = null, form = null, formBefore = false, onOpenEntry = null, onOpenProfile = null }) => {
     const anchorProp = side === "left" ? "right" : "left";
     const [ownTab, setOwnTab] = useState(0);
     const hasH2h = !!form?.h2h;
@@ -454,10 +511,12 @@ const MatchStatsSidePanel = ({ side, outset, team, opponent = null, open, statsN
                     fontSize: "11px",
                     marginBottom: "10px",
                     textAlign: "center",
-                    opacity: 0.7,
                 }}
             >
-                <StatAverageLine statsNow={statsNow} statsBefore={statsBefore} />
+                <span style={{ opacity: 0.7 }}>
+                    <StatAverageLine statsNow={statsNow} statsBefore={statsBefore} />
+                </span>
+                {fatigue != null ? <FatigueMeter value={fatigue} variant="tag" /> : null}
             </div>
             <div
                 style={{
@@ -747,6 +806,8 @@ export const MatchStatsOverlay = ({
     rightRowNotes = null,
     leftOverload = null,
     rightOverload = null,
+    leftFatigue = null,
+    rightFatigue = null,
     panelTabs = null,
     onPanelTabChange = null,
     leftForm = null,
@@ -803,6 +864,7 @@ export const MatchStatsOverlay = ({
                 statsBefore={showDiff ? leftBefore : null}
                 overload={leftOverload}
                 rowNotes={leftRowNotes}
+                fatigue={leftFatigue}
                 tab={panelTabs?.left ?? null}
                 onTabChange={onPanelTabChange ? (next) => onPanelTabChange("left", next) : null}
                 form={leftForm}
@@ -820,6 +882,7 @@ export const MatchStatsOverlay = ({
                 statsBefore={showDiff ? rightBefore : null}
                 overload={rightOverload}
                 rowNotes={rightRowNotes}
+                fatigue={rightFatigue}
                 tab={panelTabs?.right ?? null}
                 onTabChange={onPanelTabChange ? (next) => onPanelTabChange("right", next) : null}
                 form={rightForm}

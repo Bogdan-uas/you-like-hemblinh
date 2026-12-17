@@ -9,6 +9,7 @@ import { ReactFitty } from "react-fitty";
 import { PenaltyCircles } from "../components/PenaltyCircles.jsx";
 import { SetBreakdownOverlay } from "../components/SetBreakdownOverlay.jsx";
 import { MatchStatsOverlay } from "../components/StatsPanels.jsx";
+import { fatigueOf } from "../logic/fatigue.js";
 import { MatchMultiplierStrip } from "../components/TeamHistory.jsx";
 import { BestOfBadge } from "../components/BestOfBadge.jsx";
 import { centerOverflowX } from "../../../rubber.js";
@@ -2604,6 +2605,8 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                     ? currentModalMatch?.statsMeta?.overload?.[statsRightTeam?.id] ?? null
                                     : overloadInfoOf(overloadState, statsRightTeam?.id)
                             }
+                            leftFatigue={isPlayedModal ? currentModalMatch?.statsMeta?.fatigue?.[statsLeftTeam?.id] ?? null : fatigueOf(statsLeftTeam?.id)}
+                            rightFatigue={isPlayedModal ? currentModalMatch?.statsMeta?.fatigue?.[statsRightTeam?.id] ?? null : fatigueOf(statsRightTeam?.id)}
                             leftRowNotes={buildStatRowNotes(statActivation?.left)}
                             rightRowNotes={buildStatRowNotes(statActivation?.right)}
                             panelTabs={statsPanelTabs}

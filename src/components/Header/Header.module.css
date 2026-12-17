@@ -150,3 +150,14 @@
         margin-left: 0 !important;
     }
 }
+.page_link {
+    background-color: gold;
+}
+
+.page_link:hover {
+    background-color: #ffaa00;
+}
+
+.page_link.locked {
+    background-color: #ccc;
+}

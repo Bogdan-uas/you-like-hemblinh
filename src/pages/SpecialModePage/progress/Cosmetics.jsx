@@ -37,6 +37,24 @@ const LaurelSide = ({ flip }) => (
 );
 
 const FRAME_SVGS = {
+    wendelChest: () => (
+        <svg viewBox="0 0 100 100" className={cos.frame_svg}>
+            <circle cx="50" cy="50" r="45" fill="none" stroke="#2b2560" strokeWidth="4.2" />
+            <circle cx="50" cy="50" r="45" fill="none" stroke="#5b4bd6" strokeWidth="1.2" strokeDasharray="2 5" />
+            <circle cx="50" cy="50" r="41" fill="none" stroke="#e8c36a" strokeWidth="1.1" />
+            {around(7, 45, 50, 50, -10).map(({ x, y, i }) => (
+                <path key={i} d={`M${x} ${y - 3.2} L${x + 0.9} ${y - 0.9} L${x + 3.2} ${y} L${x + 0.9} ${y + 0.9} L${x} ${y + 3.2} L${x - 0.9} ${y + 0.9} L${x - 3.2} ${y} L${x - 0.9} ${y - 0.9} Z`} fill="#ffe39a" className={cos.twinkle} style={{ animationDelay: `${(i * 0.31).toFixed(2)}s` }} />
+            ))}
+            <path d="M3 77 a10.5 10.5 0 1 0 12.5 -14 a8.4 8.4 0 1 1 -12.5 14 z" fill="#ffe39a" stroke="#c48a1f" strokeWidth="0.8" />
+            <g transform="translate(73 14) rotate(30)">
+                <path d="M-13 0 C -9 -8, -5 -17, 1 -25 C 4 -29, 9 -31, 13 -30 C 9 -27, 6 -23, 5 -18 C 7 -12, 10 -6, 13 0 Z" fill="#3b2f8f" stroke="#1f1850" strokeWidth="0.9" />
+                <path d="M-11 -3 C -4 -5, 5 -5, 12 -3 L 12.6 0 C 5 -2, -4 -2, -11.6 0 Z" fill="#e8c36a" />
+                <ellipse cx="0" cy="0.6" rx="17" ry="3.6" fill="#2b2560" stroke="#1f1850" strokeWidth="0.8" />
+                <path d="M-2 -12 a3.4 3.4 0 1 0 3 -5 a2.6 2.6 0 1 1 -3 5 z" fill="#ffe39a" />
+                <circle cx="13.5" cy="-30" r="2.2" fill="#ffe39a" className={cos.twinkle} />
+            </g>
+        </svg>
+    ),
     pantheon: () => (
         <svg viewBox="0 0 100 100" className={cos.frame_svg}>
             <circle cx="50" cy="50" r="41.6" fill="none" style={{ stroke: an("deep", "#d8b24a") }} strokeWidth="1.8" />

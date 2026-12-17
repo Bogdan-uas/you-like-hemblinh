@@ -12,7 +12,7 @@ import { PlaceMedal } from "../components/Trophies.jsx";
 import { achievementValue, recordName, recordTier } from "./progressEngine.js";
 import { levelInfo } from "./progressConfig.js";
 import { TASK_DIFF_COLORS, TASK_LOOKS, formatTaskDate, formatXp } from "./progressUi.js";
-import { TASK_CATEGORIES, TASK_LOG_LIMIT, taskEntryInfo } from "./tasks.js";
+import { TASK_CATEGORIES, TASK_LOG_LIMIT, taskCategoriesOf, taskEntryInfo } from "./tasks.js";
 
 const TIER_ORDER = Object.keys(TOURNAMENT_TIERS);
 const BIG_TIERS = ["official", "tier1"];
@@ -177,7 +177,7 @@ const teamStatsOfRecords = (records) => {
     };
 };
 
-function Tile({ label, value, sub, tone, bar, dot }) {
+export function Tile({ label, value, sub, tone, bar, dot }) {
     return (
         <span className={hcss.stat} data-tone={tone}>
             <span className={hcss.stat_label}>{label}</span>
@@ -195,11 +195,11 @@ function Tile({ label, value, sub, tone, bar, dot }) {
     );
 }
 
-function Strip({ children }) {
+export function Strip({ children }) {
     return <div className={`${hcss.stats} ${css.stats_strip}`}>{children}</div>;
 }
 
-function Rate({ part, total }) {
+export function Rate({ part, total }) {
     const value = pct(part, total);
     return (
         <span className={css.rate_cell}>
@@ -272,11 +272,11 @@ function TaskKind({ cat }) {
     );
 }
 
-function TaskLog({ history }) {
+function TaskLog({ history, cats }) {
     const [kind, setKind] = useState("all");
     const [shown, setShown] = useState(TASK_PAGE);
-    const list = useMemo(() => history.log.filter((entry) => kind === "all" || entry.c === kind).reverse(), [history.log, kind]);
-    const kinds = [{ key: "all", label: "All" }, ...TASK_CATEGORIES.filter(({ key }) => history.log.some((entry) => entry.c === key))];
+    const list = useMemo(() => history.log.filter((entry) => (kind === "all" ? cats.some((def) => def.key === entry.c) : entry.c === kind)).reverse(), [history.log, kind, cats]);
+    const kinds = [{ key: "all", label: "All" }, ...cats.filter(({ key }) => history.log.some((entry) => entry.c === key))];
     return (
         <>
             <div className={css.filters} style={{ marginTop: 18 }}>
@@ -334,9 +334,10 @@ function TaskLog({ history }) {
     );
 }
 
-function TaskSection({ history }) {
-    const total = TASK_CATEGORIES.reduce((sum, { key }) => sum + (history.done[key] ?? 0), 0);
-    const totalXp = TASK_CATEGORIES.reduce((sum, { key }) => sum + (history.xp[key] ?? 0), 0);
+export function TaskSection({ history, game = "special" }) {
+    const cats = taskCategoriesOf(game);
+    const total = cats.reduce((sum, { key }) => sum + (history.done[key] ?? 0), 0);
+    const totalXp = cats.reduce((sum, { key }) => sum + (history.xp[key] ?? 0), 0);
     return (
         <>
             <h3 className={css.section_title}>Tasks</h3>
@@ -346,11 +347,11 @@ function TaskSection({ history }) {
             </p>
             <Strip>
                 <Tile label="Tasks completed" value={total.toLocaleString("en-US")} sub={`${formatXp(totalXp)} XP`} />
-                {TASK_CATEGORIES.map(({ key, label }) => (
+                {cats.map(({ key, label }) => (
                     <Tile key={key} label={label} value={(history.done[key] ?? 0).toLocaleString("en-US")} dot={TASK_LOOKS[key].color} sub={`${formatXp(history.xp[key] ?? 0)} XP`} />
                 ))}
             </Strip>
-            {history.log.length ? <TaskLog history={history} /> : null}
+            {history.log.some((entry) => cats.some((def) => def.key === entry.c)) ? <TaskLog history={history} cats={cats} /> : null}
         </>
     );
 }

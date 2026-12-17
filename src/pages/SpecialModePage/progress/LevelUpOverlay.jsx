@@ -8,6 +8,7 @@ import { levelFx } from "./progressUi.js";
 import { LevelNumber, WaapiParticles } from "./ProgressParts.jsx";
 import { LevelUpTheme, LookNumber } from "./Cosmetics.jsx";
 import { annivTint, levelUpTextClassOf, levelUpTitleClassOf, useWorn } from "./cosmeticLooks.js";
+import { SixSevenDigits } from "../components/SixSeven.jsx";
 
 const SPARK_COUNT = 26;
 const CONFETTI_COLORS = ["#ffd700", "#747bff", "#ff4d6d", "#2ecc71", "#4fd8ff", "#ffffff", "#f2994a"];
@@ -211,6 +212,12 @@ export function LevelUpOverlay({ level, onDone }) {
                     {subtitleFor(level, rank)}
                 </motion.div>
                 <motion.div className={css.lvl_perks} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.6, duration: 0.4 }}>
+                    {level === 67 ? (
+                        <span className={css.lvl_six}>
+                            <SixSevenDigits bob className={css.lvl_six_digits} />
+                            Six seven!
+                        </span>
+                    ) : null}
                     <span className={css.lvl_point}>+{levelUpPoints(level)} skill {levelUpPoints(level) === 1 ? "point" : "points"}</span>
                     {unlockedPerks.map((line) => (
                         <span key={line}>{line}</span>

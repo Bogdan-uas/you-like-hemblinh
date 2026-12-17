@@ -64,10 +64,13 @@ export function StartPage({ intro, picker, actions }) {
 
     return (
         <>
-            <div className={css.header_row}>
-                <h2 className={css.title}>
-                    Are you intuitive enough to guess which team could win?
-                </h2>
+            <div className={`${css.header_row} ${css.intro_heading}`}>
+                <div className={css.intro_titles}>
+                    <h1 className={css.intro_name}>Special Mode</h1>
+                    <p className={css.intro_question}>
+                        Are you intuitive enough to guess which team could win?
+                    </p>
+                </div>
                 <button
                     aria-label="Special mode info"
                     className={css.info_button}
@@ -141,7 +144,7 @@ export function StartPage({ intro, picker, actions }) {
                     </button>
                 </div>
                 <Link className={`${css.gamble_button} ${css.back_button}`} to="/gambling">
-                    Back to Normal Gambling
+                    Gambling Page
                 </Link>
             </footer>
 

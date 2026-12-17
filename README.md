@@ -1,79 +1,31 @@
 # You like gambling?
 
-A browser game about luck, multipliers and nerves. You start with a handful of points, place bets and hope the random multiplier is on your side, until you either reach your goal or run out of points.
+A browser site about luck, multipliers and intuition, with two games:
 
-Next to the classic game, the site has a whole second game inside it: **Special Mode**, a tournament simulator with 64 teams, dozens of tournament formats, Seasons, a Leaderboard and a Hall of Fame.
+- **Special Mode**, the main game: a tournament simulator with 64 teams, dozens of tournament formats, Seasons, a Leaderboard and a Hall of Fame, where you try to guess who wins.
+- **The Gambling Page**, the classic game: you start with a handful of points, place bets and hope the random multiplier is on your side, until you either reach your goal or run out of points.
 
 ## Pages
 
-| Route                | Page         | What it is                                                                                                           |
-| -------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `/`                  | Home         | The question "You like gambling?" with two answers: **Yep!** leads to the game, **Nah, I'd pass** leads to the exit. |
-| `/gambling`          | Gambling     | The main game: pick a mode and a difficulty, then gamble your points.                                                |
-| `/special-mode`      | Special Mode | The tournament simulator.                                                                                            |
-| `/special-mode-info` | Info Page    | A complete, illustrated guide to Special Mode, split into tabs.                                                      |
-| `/get-out`           | Get Out      | Where you end up if you don't like gambling.                                                                         |
+| Route                | Page         | What it is                                                                                                                                                       |
+| -------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                  | Home         | The question "You like gambling?": **Yep!** leads to Special Mode, **Yep, the classic way!** leads to the Gambling Page and **Nah, I'd pass** leads to the exit. |
+| `/special-mode`      | Special Mode | The main game: the tournament simulator.                                                                                                                         |
+| `/special-mode-info` | Info Page    | A complete, illustrated guide to Special Mode, split into tabs.                                                                                                  |
+| `/gambling`          | Gambling     | The classic game: pick a mode and a difficulty, then gamble your points.                                                                                         |
+| `/get-out`           | Get Out      | Where you end up if you don't like gambling.                                                                                                                     |
 
----
-
-## The gambling game
-
-### Picking a mode
-
-Before the first bet, you choose how you want to play:
-
-- **Standard**: the classic game. Bet any amount of your points, get a multiplier, repeat.
-- **Extended**: the same difficulties, but every game is played as a **series** of sets instead of single bets.
-- **Special**: opens [Special Mode](#special-mode). It needs no difficulty and has no points or goal.
-
-### Difficulties
-
-Every difficulty sets how many points you start with, how many you need, and how good or bad your multipliers can get. The higher ones add jackpots, and their multipliers can even drop below zero, so a bet can cost you more than you put in.
-
-| Difficulty      | Start     | Goal                   | Multiplier   | Jackpot      | Super Jackpot  | Streak cap | Extended series |
-| --------------- | --------- | ---------------------- | ------------ | ------------ | -------------- | ---------- | --------------- |
-| Easy            | 500–1,000 | 5,000–10,000           | 0.30x–2.80x  | –            | –              | +1.0x      | Bo1             |
-| Normal          | 400–800   | 9,000–15,000           | 0.15x–2.75x  | –            | –              | +1.0x      | Bo1             |
-| Challenging     | 300–700   | 12,000–20,000          | 0.10x–2.60x  | –            | –              | +1.2x      | Bo1             |
-| Advanced        | 200–600   | 15,000–25,000          | 0.05x–2.50x  | 0.15%, 4–10x | –              | +1.4x      | Bo1             |
-| Hard            | 100–400   | 15,000–30,000          | 0.05x–2.25x  | 0.3%, 4–10x  | –              | +1.6x      | Bo3             |
-| Brutal          | 100–300   | 20,000–45,000          | 0.03x–2.10x  | 0.4%, 5–11x  | –              | +1.8x      | Bo3             |
-| Insane          | 100–250   | 25,000–50,000          | 0.025x–2.00x | 0.4%, 6–12x  | –              | +1.8x      | Bo3             |
-| Impossible      | 80–200    | 40,000–75,000          | 0x–2.00x     | 0.5%, 10–18x | 0.1%, 20–40x   | +1.9x      | Bo5             |
-| Tuff Luck       | 50–150    | 50,000–100,000         | −0.05x–2.00x | 0.5%, 8–20x  | 0.15%, 20–70x  | +2.0x      | Bo5             |
-| LUCK GOD        | 25        | 75,000–500,000         | −0.50x–2.50x | 0.6%, 5–25x  | 0.3%, 30–100x  | +2.0x      | Bo7             |
-| Eternal Madness | 25–100    | 500,000 and far beyond | −0.50x–2.50x | 1%, 10–50x   | 0.5%, 100–200x | none       | Bo9             |
-
-Multipliers don't fall evenly in their range: they follow a bell curve, and from Insane upwards the lower edge of that curve shifts with every bet, which makes the hard difficulties feel unpredictable. The start and the goal are rolled from their ranges when a game begins.
-
-### Win streaks and jackpots
-
-- After **5 wins in a row**, every next win adds **+0.20x** to your multiplier: +0.20x at 5 wins, +1.00x at 9 wins, and so on, up to the cap of your difficulty.
-- A **Jackpot** or **Super Jackpot** replaces the normal multiplier with a huge one, and it gets its own celebration.
-
-### Winning and losing
-
-You win once your points reach the goal and lose when they hit zero. The game-over screen then sums up your whole run: best and worst multiplier, number of bets, points earned and lost, jackpots, biggest win, longest win and loss streaks, and the highest number of points you ever had. If you leave that screen alone, the game restarts by itself after a while.
-
-### Extended mode: series
-
-In Extended mode, you don't type in a bet. Your points ride on a whole series, from a Best of 1 on the easy difficulties up to a Best of 9 on Eternal Madness:
-
-- Each gamble is a **mini-round**: the higher multiplier takes it.
-- The first to win 5 mini-rounds takes the **round**, and the first to win 13 rounds takes the **set**. At 12-12, the set goes into **overtime**.
-- When the series ends, your points change by a share that depends on the final score. A 2-0 in a Best of 3 gives **+250%**, a 0-2 costs **65%**, and a 5-0 in a Best of 9 gives **+800%**.
-
-Your game, statistics and series are saved in the browser, so a reload doesn't cost you anything.
+The two games link to each other: the Special Mode start page has a **Gambling Page** button, and so does the Special Mode header on every other screen, while the Gambling Page has its way back to Special Mode in its header and in its mode picker.
 
 ---
 
 ## Special Mode
 
-Special Mode drops the points and the goal: you aren't gambling your own points any more. Instead, you follow **64 teams**, each with its own color, country and home city, through a long chain of esports-style tournaments, and you try to predict who wins.
+Special Mode is the heart of the site. There are no points to gamble and no goal to reach: you follow **64 teams**, each with its own color, country and home city, through a long chain of esports-style tournaments, and you try to predict who wins.
 
 ### Matches
 
-Every match is played with the same multiplier duels as Extended mode, shown in a TV-style broadcast HUD:
+Every match is played with the same multiplier duels as the [Gambling Page](#the-gambling-page)'s Extended mode, shown in a TV-style broadcast HUD:
 
 - **Mini-rounds, rounds, sets**: both teams roll a multiplier, and the higher one takes the mini-round. Mini-rounds decide rounds, rounds decide sets, sets decide the series. Series run from Best of 1 up to Best of 9.
 - **Overtime**: a tied set goes into Overtime blocks. If it is still tied after Quadruple Overtime, every Extended Round is compared, and if even that is level, the set goes to penalties.
@@ -114,7 +66,7 @@ Tournaments are grouped into **Seasons**: a row of events in which no tournament
 - **Hall of Fame**: a card for every finished tournament with a full summary of its stages, its podium and your Pick'em result.
 - **Trophy room**: a room for every team, where all its trophies and medals stand on shelves.
 - **World map**: every team's country and headquarters, and the host city of every tournament.
-- **Levels, XP, Tasks and Achievements**: your own progress as a player, with level perks that unlock along the way.
+- **Levels, XP, Tasks and Achievements**: your own progress as a player, with a skill tree that unlocks along the way. The level and the daily streak are shared with the Gambling Page, while achievements, tasks, stats, settings and the skill tree are kept apart for each game (see [Shared progress](#shared-progress)).
 - **Settings**: smooth scrolling, Escape to close windows, simulation speed and modes, faster Extended Rounds, commentary toasts and more.
 
 Everything is stored in the browser: the running tournament in `localStorage`, the Hall of Fame in IndexedDB.
@@ -122,6 +74,99 @@ Everything is stored in the browser: the running tournament in `localStorage`, t
 ### The Info Page
 
 `/special-mode-info` explains all of this in detail, with hundreds of screenshots. It has one tab for the Official and the general mechanics, one for Seasons, and one for every tournament family.
+
+---
+
+## The Gambling Page
+
+### Picking a mode
+
+Before the first bet, you pick a mode and a difficulty on one screen: the modes sit on the left, the difficulty cards in the middle, and a run ticket on the right shows all the numbers of the difficulty you pick or hover over, together with your own record on it, above the button that starts the run. A briefing then shows your starting points, the goal and how many times over you need to multiply your points, next to the rules of the run.
+
+- **Standard**: the classic game. Bet any amount of your points, get a multiplier, repeat.
+- **Extended**: the same difficulties, but every game is played as a **series** of sets instead of single bets.
+- **Daily Challenge**: one Standard run a day. The difficulty, start, goal, first twist and every roll come from the date, so the day plays the same for everyone, and you only get one try.
+
+Only Easy and Normal are open at first. The harder difficulties unlock with your level (Tricky at Level 3, Advanced at 6, Hard at 10, Brutal at 15, Insane at 20, Impossible at 30, Tuff Luck at 40, LUCK GOD at 50, Eternal Madness at 60), or earlier once you win a run on the difficulty right below.
+
+### Difficulties
+
+Every difficulty sets how many points you start with, how many you need, and how good or bad your multipliers can get. The higher ones add jackpots, and their multipliers can even drop below zero, so a bet can cost you more than you put in.
+
+| Difficulty      | Start     | Goal                   | Multiplier   | Jackpot      | Super Jackpot  | Streak cap | Extended series | Skills |
+| --------------- | --------- | ---------------------- | ------------ | ------------ | -------------- | ---------- | --------------- | ------ |
+| Easy            | 500–1,000 | 5,000–10,000           | 0x–2.80x     | –            | –              | +1.0x      | Bo1             | 60%    |
+| Normal          | 400–800   | 9,000–15,000           | 0x–2.75x     | –            | –              | +1.0x      | Bo1             | 50%    |
+| Tricky          | 300–700   | 12,000–20,000          | 0x–2.60x     | –            | –              | +1.2x      | Bo1             | 42%    |
+| Advanced        | 200–600   | 15,000–25,000          | 0x–2.50x     | 0.15%, 4–10x | –              | +1.4x      | Bo1             | 36%    |
+| Hard            | 100–400   | 15,000–30,000          | −0.05x–2.40x | 0.3%, 4–10x  | –              | +1.6x      | Bo3             | 31%    |
+| Brutal          | 100–300   | 20,000–45,000          | −0.10x–2.30x | 0.4%, 5–11x  | –              | +1.8x      | Bo3             | 27%    |
+| Insane          | 100–250   | 25,000–50,000          | −0.20x–2.20x | 0.4%, 6–12x  | –              | +1.8x      | Bo3             | 24%    |
+| Impossible      | 80–200    | 40,000–75,000          | −0.30x–2.20x | 0.5%, 10–18x | 0.1%, 20–40x   | +1.9x      | Bo5             | 22%    |
+| Tuff Luck       | 50–150    | 50,000–100,000         | −0.40x–2.20x | 0.5%, 8–20x  | 0.15%, 20–70x  | +2.0x      | Bo5             | 20%    |
+| LUCK GOD        | 25        | 75,000–500,000         | −0.50x–2.50x | 0.6%, 5–25x  | 0.3%, 30–100x  | +2.0x      | Bo7             | 18%    |
+| Eternal Madness | 25–100    | 500,000 and far beyond | −0.50x–2.50x | 1%, 10–50x   | 0.5%, 100–200x | none       | Bo9             | 15%    |
+
+Multipliers don't fall evenly in their range: they follow a bell curve that sits close to 1.00x, a bit higher on the easy difficulties and lower on the hard ones, so no difficulty is free and going all-in can always wipe you out. From Insane upwards, the middle of that curve wobbles with every bet, which makes the hard difficulties feel unpredictable. The start and the goal are rolled from their ranges when a game begins.
+
+Your Gambling skills work at the **strength** of the difficulty, from 60% of their value on Easy down to 15% on Eternal Madness (see the Skills column). The XP and twist skills always work in full. A negative multiplier is meant to end a run, so Lifeline only saves you from one with a chance as high as that strength (31% on Hard, 15% on Eternal Madness), while it always saves you from a roll of 0x or more. The run ticket and the briefing show that strength, and the effects of every roll show the real, weakened numbers. A run that was already going before this rule keeps playing by the old rules.
+
+### The board
+
+During a run, the page stays in one fixed two-column layout that fits on the screen, so nothing jumps around while you play:
+
+- **On the left**: your points, the goal with a progress bar and a marker for the most points you've had, and a live points graph of the whole run, with the goal as a dashed line. The graph switches to a log scale when the goal is far beyond your points.
+- **On the right**: the result panel, where every roll shows your bet and, in big, the final multiplier that pays out. When skills, twists, the risk or a streak bonus changed it, the raw multiplier you rolled shows up small right next to it, with every bonus listed below. When a skill rescues a bet (Lifeline keeps you alive, Streak Shield keeps your streak, or your skill bonuses turn a losing roll into a win or stop a wipe-out), a **Skill save** card in the colour of its branch pops up in the corner of the panel. Below it sit the bet bar (type a bet, or use Clear, Half and Max) and the risk, boosters and twists.
+
+The Gambling Page Settings have a **Gambling Key** of their own, apart from the Special Mode one. Its press clicks the Gamble button, also while the bet box is focused, unless the box needs that key (a digit or Enter). Holding it keeps rolling only during an Extended series, while every normal bet takes its own press. The key can also press Start Game and close the result of a series, and it can show up as a small badge on the Gamble button.
+
+### Risk, boosters and twists
+
+Under the bet bar, every run has three more tools:
+
+- **Risk**: Safe, Normal or Wild, chosen for every bet. Safe pulls the multiplier toward 1.00x (losses more than wins) and turns jackpots off. Wild pushes it away from 1.00x (losses more than wins) and makes jackpots 1.5 times as likely.
+- **Boosters**, bought with your points for the next bet: a **Shield** halves a loss, a **Re-roll** rolls twice and keeps the better multiplier, and **Double Down** doubles the change, win or lose. They cost a share of your points that grows with every buy, only one can be armed at a time, and after using one, the next can be bought 3 bets later.
+- **Twists**: every 15 bets, you pick 1 of 3 twists that last until the run ends, up to 3 per run, like Hot Hands (the win streak bonus starts at 4 wins), Glass Cannon, Thick Skin, Cashback, Jackpot Fever or Big Stage (won series pay 25% more). The twist choice opens a moment after the bet that unlocked it, so you see that bet first. Under every result, each risk, twist and skill shows how much it changed the multiplier, like Glass Cannon −0.20x on a loss.
+
+### Win streaks and jackpots
+
+- After **5 wins in a row**, every next win adds **+0.20x** to your multiplier: +0.20x at 5 wins, +1.00x at 9 wins, and so on, up to the cap of your difficulty. The losing bet that ends a streak gets no bonus, unless a Streak Shield keeps the streak alive.
+- A **Jackpot** or **Super Jackpot** replaces the normal multiplier with a huge one, and it gets its own celebration.
+
+### Winning and losing
+
+You win once your points reach the goal and lose when they hit zero. The final bet plays out first, then a Goal reached! or Busted! card shows the result before the game-over screen sums up your whole run, with the result and its buttons on the left. Above the buttons, a line reacts to the run (a near miss, a quick wipe-out, a comeback, a lightning-fast win, a jackpot, a Daily Challenge…) or to the difficulty, and a tip points to what to try next. Its stats are: best and worst multiplier, number of bets, points earned and lost, jackpots, biggest win, longest win and loss streaks, the highest number of points you ever had and the points graph. If you leave that screen alone, the game restarts by itself after a while. Restarting a run before it ends takes back everything that run earned (XP, achievements, task progress, Gambling stats and the day it counted for the daily streak), while anything else done in the meantime, like skills bought or Special Mode games, stays.
+
+### Hall of Fame
+
+Every finished run, won or lost, lands in the Gambling **Hall of Fame**, which opens from the picker, the board and the game-over screen. It shows your totals (runs, wins, the hardest difficulty you've cleared, your highest points), your record on every difficulty, and a card for every run with its points graph. The cards can be filtered by result, mode (including Daily) and difficulty, and a click on one opens all the stats of that run. The runs are stored in the browser's IndexedDB, so there's room for as many of them as you like; runs saved by older versions in `localStorage` are moved over by themselves the first time the page loads.
+
+### Extended mode: series
+
+In Extended mode, you don't type in a bet. Your points ride on a whole series, from a Best of 1 on the easy difficulties up to a Best of 9 on Eternal Madness:
+
+- The series plays on its own green-felt table against **the House**. Above it, the series dock lists what every final score pays and dims the scores you can no longer reach. The table shows the rounds, the won rolls of the current round, the sets as chips, set or series point, every roll in the middle and a race bar toward the rounds that take the set. When a score reaches the rounds that take the set, it lights up with rings and sparks, and the score that wins the series sends poker chips flying.
+- Each gamble is a **mini-round**: a multiplier above 1.00x takes it. Every mini-round is a fair coin flip, and only your Showdown skills tip it a little your way.
+- The first to win 5 mini-rounds takes the **round**, and the first to win 13 rounds takes the **set**. At 12-12, the set goes into **overtime**.
+- When the series ends, your points change by a share that depends on the final score. The shares are about fair: a win multiplies your points about as much as the same loss divides them, and only a house edge, from none on Easy to 20% on Eternal Madness, takes a cut of the wins. On Hard, a 2-0 in a Best of 3 gives **+138%** and a 0-2 costs **60%**, and on Eternal Madness, a 5-0 in a Best of 9 gives **+400%**.
+
+Your game, statistics, series and Hall of Fame are saved in the browser, so a reload doesn't cost you anything: the last result stays on the board with its multiplier, bonuses and skill saves, a series goes on from the exact roll it stopped at, and a set, Overtime or series end that was still playing out is finished first.
+
+---
+
+## Shared progress
+
+Both games share one **level**, one pool of **XP**, the **daily streak**, the Showman cosmetics and The Pantheon. The level button and the Settings gear sit in the top-right corner of both pages.
+
+- **Daily streak**: a day counts after the first Special Mode series or, on the Gambling Page, after a finished game, a finished Extended series or 10 bets. Whichever comes first gives the Daily warm-up XP.
+- **Split per game**: the Achievements, Tasks and Stats tabs and the Settings only show what belongs to the page you are on.
+- **Two skill trees**: a switcher in the Level tab picks the Special Mode tree or the Gambling tree, and every level up gives its skill points to both.
+- **Showman tab and Wendel's Wonders**: the 203 cosmetics live in their own Showman tab, shared by both pages, and cost Showman points instead of skill points. Showman points only come from Wendel's Wonders, a medieval shop with an animated shopkeeper, Old Wendel, who sells them for Special Mode or Gambling Page skill points and buys them back for either, always one for one. He says a new line on every visit: a greeting on the first visit of the day, small talk, comments on your level and points, and lines for visiting too often or having no points at all. Almost everything in the shop can be clicked, and Old Wendel has lines about each thing, speaks up when you linger (and dozes off if you stay long enough), and the shop hides 12 little secrets with small prizes of XP or Showman points. The valley outside the shop window changes with the season, and with the seasonal and holiday look turned on, Old Wendel decorates the shop for the current holiday or season (garlands, a counter piece, and extras like stockings at Christmas or lanterns at Lunar New Year). There's also an old locked chest in the corner, and Old Wendel might tell you about it if you keep asking.
+- **Gambling XP**: every 10 bets worth at least 10% of your points, every 5 bets won in a row, Jackpots and Super Jackpots, all-in wins, won Extended series, every finished run (a won one gives 250 XP on Easy up to 8,000 XP on Eternal Madness, a lost one a small share, and every further win on the same difficulty on the same day gives less: 60%, then 40%, 25% and 15%), the first win on a difficulty, comeback runs and the Daily Challenge with its daily wins in a row.
+- **Gambling achievements**: Runs, Bets, Series, Risk, Boosters & Twists and Daily Challenge, built around the risk dial, the boosters, the twists and the Daily. They count toward The Pantheon, so a Pantheon from before them waits until they are maxed too, and earning it again doesn't pay its XP twice.
+- **Gambling tasks**: daily, weekly, monthly and crazy tasks of their own, with their own re-rolls.
+- **Gambling stats**: runs, every difficulty, bets, multipliers, Jackpots, series, risk, boosters, twists, the Daily Challenge and the Gambling tasks.
+- **The Gambling tree**: six branches with one keystone each, growing up to Level 10000 like the Special Mode tree. Bankroll (more starting points, lower goals, Interest on wins, a Lifeline, money back on losses), Fortune (Jackpot and Super Jackpot chances, a higher and faster win streak bonus, a Streak Shield, softer losses), Daredevil (bigger Wild and Safe wins, smaller losses, extra multiplier on big bets and all-ins), Showdown (bigger series wins and sweeps, cheaper series losses, an edge on series, Overtime and decider rolls), Tactician (cheaper and stronger boosters, shorter waits, more and bigger twist offers, a 4th twist, Director's Cut) and Bookkeeper (more Gambling XP from bets, runs, Jackpots, series and tasks, re-rolls, a 4th daily task). Its skills work in every run except the Daily Challenge.
 
 ---
 
@@ -137,11 +182,10 @@ Everything is stored in the browser: the running tournament in `localStorage`, t
 
 ```
 src/
-  components/          shared UI: App shell, Header, Layout, Loader, page scrollbar, trophy icons
+  components/          shared UI: App shell, the game shell (Settings and Level for both games), Header, Layout, Loader, page scrollbar, trophy icons
   pages/
     HomePage/          the landing question
-    GamblingPage/      the classic game: modes, difficulties, series
-    SpecialModePage/   the tournament simulator
+    SpecialModePage/   the main game: the tournament simulator
       logic/           tournament formats, Seasons, Pick'em, stats, saves
       series/          the series screen and every broadcast HUD
       matchModal/      the match window
@@ -155,6 +199,7 @@ src/
       quickSim/        fast simulation of whole stages
       components/      shared Special Mode parts (breakdowns, trophy room, settings…)
     SpecialModeInfoPage/   the illustrated guide
+    GamblingPage/      the classic game: logic (game hook, config, Hall of Fame), screens and components
     GetOutPage/        the exit
 assets/images/         screenshots used by the Info Page
 ```

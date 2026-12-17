@@ -320,7 +320,8 @@ function SecretUnlock({ onUnlock }) {
     );
 }
 
-export function SettingsPanel({ settings, onChange, open, setOpen }) {
+export function SettingsPanel({ game = "special", settings, onChange, open, setOpen }) {
+    const special = game === "special";
     const [capturing, setCapturing] = useState(null);
     const [secretRevealed, setSecretRevealed] = useState(false);
     const [secretVerified, setSecretVerified] = useState(false);
@@ -356,6 +357,7 @@ export function SettingsPanel({ settings, onChange, open, setOpen }) {
     };
 
     const handleTitleClick = () => {
+        if (!special) return;
         const now = Date.now();
         const recent = [...titleClicksRef.current.filter((at) => now - at < SECRET_REVEAL_WINDOW_MS), now];
         titleClicksRef.current = recent;
@@ -382,14 +384,15 @@ export function SettingsPanel({ settings, onChange, open, setOpen }) {
 
     const update = (key) => (next) => onChange({ ...settings, [key]: next });
     const hasKey = !!settings.gambleKey;
+    const hasPageKey = !!settings.gpGambleKey;
 
     const resetSettings = () => {
-        if (isDefaultSettings(settings)) {
+        if (isDefaultSettings(settings, game)) {
             toast.error("Your settings are already at their defaults!");
             return;
         }
         const previous = settings;
-        onChange(resetSettingsKeepingSecret(settings));
+        onChange(resetSettingsKeepingSecret(settings, game));
         toast.always((t) => (
             <span className={css.settings_undo_toast}>
                 Settings have been reset.
@@ -438,13 +441,15 @@ export function SettingsPanel({ settings, onChange, open, setOpen }) {
                             <div className={css.settings_container}>
                                 <div className={css.settings_main_content}>
                                     <h2 className={css.settings_title} onClick={handleTitleClick}>Settings</h2>
-                                    <p className={css.settings_description}>Make the Special Mode play the way you like it.</p>
+                                    <p className={css.settings_description}>{special ? "Make the Special Mode play the way you like it." : "Make the Gambling Page play the way you like it."}</p>
                                 </div>
                                 <button type="button" className={css.gamble_button} onClick={close}>
                                     Go back
                                 </button>
                             </div>
 
+                            {special ? (
+                            <>
                             <h3 className={css.settings_section_title}>Gambling</h3>
                             <div className={css.settings_row}>
                                 <KeySelect
@@ -569,8 +574,52 @@ export function SettingsPanel({ settings, onChange, open, setOpen }) {
                                 />
                             </div>
 
+                            </>
+                            ) : (
+                            <>
+                            <h3 className={css.settings_section_title}>Gambling</h3>
+                            <div className={css.settings_row}>
+                                <KeySelect
+                                    label="Gambling Key"
+                                    hint="Press this key to click the Gamble button. It also works while the bet box is focused, unless it's a key the box needs, like a digit or Enter."
+                                    value={settings.gpGambleKey}
+                                    onChange={update("gpGambleKey")}
+                                    capturing={capturing === "gpGamble"}
+                                    setCapturing={(on) => setCapturing(on ? "gpGamble" : null)}
+                                />
+                                <SettingsSwitch
+                                    id="settings-gp-gamble-key-proceeds"
+                                    label="The key also presses Start Game and Continue"
+                                    hint="Starts the run from its briefing and closes the result of an Extended series with the same key."
+                                    checked={settings.gpGambleKeyProceeds}
+                                    disabled={!hasPageKey}
+                                    onChange={update("gpGambleKeyProceeds")}
+                                />
+                            </div>
+                            <div className={css.settings_row}>
+                                <SettingsSwitch
+                                    id="settings-gp-hold-to-gamble"
+                                    label="Hold to keep gambling in a series"
+                                    hint="Holding the Gambling Key keeps rolling during an Extended series whenever the button is ready. Normal bets always take one press each."
+                                    checked={settings.gpHoldToGamble}
+                                    disabled={!hasPageKey}
+                                    onChange={update("gpHoldToGamble")}
+                                />
+                                <SettingsSwitch
+                                    id="settings-gp-show-gamble-key"
+                                    label="Show the key on the Gamble button"
+                                    hint="Adds a small key badge next to the Gamble text."
+                                    checked={settings.gpShowGambleKey}
+                                    disabled={!hasPageKey}
+                                    onChange={update("gpShowGambleKey")}
+                                />
+                            </div>
+                            </>
+                            )}
                             <div className={css.settings_divider} />
-                            <h3 className={css.settings_section_title}>Pace & Windows</h3>
+                            <h3 className={css.settings_section_title}>{special ? "Pace & Windows" : "Windows"}</h3>
+                            {special ? (
+                            <>
                             <div className={css.settings_row}>
                                 <SettingsSwitch
                                     id="settings-fast-extended-rounds"
@@ -603,7 +652,28 @@ export function SettingsPanel({ settings, onChange, open, setOpen }) {
                                     onChange={update("smoothScroll")}
                                 />
                             </div>
+                            </>
+                            ) : (
+                            <div className={css.settings_row}>
+                                <SettingsSwitch
+                                    id="settings-close-with-escape"
+                                    label="Close windows with Esc"
+                                    hint="Closes the Level window (Level, Achievements, Tasks and Stats) with the Escape key."
+                                    checked={settings.closeWithEscape}
+                                    onChange={update("closeWithEscape")}
+                                />
+                                <SettingsSwitch
+                                    id="settings-smooth-scroll"
+                                    label="Smooth scrolling"
+                                    hint="Smooth mouse wheel scrolling inside the Level window and the Settings. Turn it off for instant, native scrolling."
+                                    checked={settings.smoothScroll}
+                                    onChange={update("smoothScroll")}
+                                />
+                            </div>
+                            )}
 
+                            {special ? (
+                            <>
                             <div className={css.settings_divider} />
                             <h3 className={css.settings_section_title}>Broadcast HUD</h3>
                             <div className={css.settings_row}>
@@ -667,13 +737,15 @@ export function SettingsPanel({ settings, onChange, open, setOpen }) {
                                 </div>
                             ))}
 
+                            </>
+                            ) : null}
                             <div className={css.settings_divider} />
                             <h3 className={css.settings_section_title}>Level & XP</h3>
                             <div className={css.settings_row}>
                                 <SettingsSwitch
                                     id="settings-xp-all-at-once"
                                     label="All XP sources at once"
-                                    hint="After a series, every XP source flies into the bar at the same time instead of one after another."
+                                    hint={special ? "After a series, every XP source flies into the bar at the same time instead of one after another." : "Whenever you earn XP, every XP source flies into the bar at the same time instead of one after another."}
                                     checked={settings.xpAllAtOnce}
                                     onChange={update("xpAllAtOnce")}
                                 />
@@ -687,7 +759,7 @@ export function SettingsPanel({ settings, onChange, open, setOpen }) {
                             </div>
 
                             <div className={css.settings_divider} />
-                            <h3 className={css.settings_section_title}>Holidays & Seasons</h3>
+                            <h3 className={css.settings_section_title}>{special ? "Holidays & Seasons" : "Holidays"}</h3>
                             <div className={css.settings_row}>
                                 <SettingsSwitch
                                     id="settings-festive-look"
@@ -696,15 +768,17 @@ export function SettingsPanel({ settings, onChange, open, setOpen }) {
                                     checked={settings.festiveLook}
                                     onChange={update("festiveLook")}
                                 />
-                                <SettingsSwitch
+                                {special ? <SettingsSwitch
                                     id="settings-festive-events"
                                     label="Holiday events"
                                     hint="During a holiday, series get a themed twist and the event has its own quests, XP and album stamp. Turned off, series play as usual."
                                     checked={settings.festiveEvents}
                                     onChange={update("festiveEvents")}
-                                />
+                                /> : null}
                             </div>
 
+                            {special ? (
+                            <>
                             <div className={css.settings_divider} />
                             <h3 className={css.settings_section_title}>Winners&apos; Screen</h3>
                             <div className={css.settings_row}>
@@ -818,11 +892,13 @@ export function SettingsPanel({ settings, onChange, open, setOpen }) {
                                 )}
                             </AnimatePresence>
 
+                            </>
+                            ) : null}
                             <div className={css.settings_divider} />
                             <button type="button" className={css.confirm_button} onClick={resetSettings}>
                                 Reset settings
                             </button>
-                            <ResetEverything />
+                            {special ? <ResetEverything /> : null}
                             </ScrollBox>
                         </motion.div>
                     </motion.div>

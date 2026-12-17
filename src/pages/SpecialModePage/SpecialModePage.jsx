@@ -318,9 +318,8 @@ import {
 } from "./logic/gameConstants.js";
 import { readHallOfFame, saveHallTournament as writeHallTournament, deleteHallTournament, sortHallOfFame, hallRecordTime } from "./logic/hallOfFameDb.js";
 import { compactPlacings, placingsAtTime } from "./logic/placingsHistory.js";
-import { ProgressLayer } from "./progress/ProgressLayer.jsx";
 import { applyPickPerks, pickBonusesOf, pickPerkBreakdown, tallyPickPerks } from "./progress/pickPerks.js";
-import { isKnockoutContext, isKnockoutRoundContext, progressStageOf } from "./progress/progressConfig.js";
+import { isKnockoutContext, isKnockoutRoundContext, progressStageOf, isSixSevenPoints, SIX_SEVEN_POINTS } from "./progress/progressConfig.js";
 import {
     progressApplyNeededPerk as perkNeeded,
     progressUseEventSlot,
@@ -390,6 +389,7 @@ const OPS_STARTS = {
     [LOTUS_TYPE_ID]: { event: "lotusCh", from: LOTUS_CH_FROM, field: LOTUS_CH_FIELD, build: buildLotusChallenger, needed: getRandomLotusChallengerNeededPickemPoints, editionType: LOTUS_TYPE_ID, keep: (sorted) => ({ main: sorted.slice(0, LOTUS_DIRECT) }) },
 };
 import { isOpsEvent, opsEventOf, opsPointLabelOf } from "./logic/eventKinds.js";
+import { knockoutPointLabelOf, playoffsPointLabelOf } from "./logic/pointLabels.js";
 import { tensionTierOf } from "./series/tension.js";
 import { splitParallelField, parallelBreakReached, parallelBreakPassed, parallelTypeOf } from "./logic/parallel.js";
 import { getPemSeriesConfig, isPemSeriesType, pemHudOf, PEM_BIG_PLAYOFFS_BEST_OF, PEM_PLAYOFFS_BEST_OF } from "./logic/pemConfig.js";
@@ -513,7 +513,6 @@ import { OFFICIAL_TYPE_ID, hostOfLink, hostOfRecord, isHostRevealed, markHostRev
 import { officialHostOf, officialNameOf, lockOfficialHosts, officialHostField } from "./logic/officialHosts.js";
 import { planOffseason, applyOffseason } from "./logic/offseason.js";
 import { HALL_FOCUS_EVENT, setSeasonHallRecords, ensureSeasonState, getSeason, resetSeasons, upgradeSeasonHistory, reconcileSeasonWithRecords, loadSeasonHistory, seasonCancelLive, seasonOpenSummaryThen, seasonRecordSaved, seasonSlotRanking, seasonStartExhibition, seasonEndExhibition, seasonStartSlot, seasonOffseasonDue, seasonMarkOffseason, seasonSlotResting, seasonTagRecord } from "./logic/seasons.js";
-import { SeasonLayer } from "./seasons/SeasonLayer.jsx";
 import { getFestive } from "../../festive/festiveState.js";
 import { applyTwist } from "../../festive/twists.js";
 import { orderRatingsOf, rankingTeamsOf } from "./logic/seasonFields.js";
@@ -595,11 +594,21 @@ import { StartPage } from "./screens/StartPage.jsx";
 import { SwissTournamentView } from "./screens/SwissTournamentView.jsx";
 import { TournamentIntros } from "./screens/TournamentIntros.jsx";
 import { GameControlModals } from "./screens/GameControlModals.jsx";
-import { SettingsPanel } from "./components/SettingsPanel.jsx";
-import { SettingsContext, loadSettings, saveSettings, useGambleKey, useSecretKeys, useSimulateKey, isSecretUnlocked, useSpecialModeSettings, SECRET_EVENT } from "./logic/settings.js";
+import { useSettingsOpen } from "../../components/GameShell/activeGame.js";
+import { useGambleKey, useSecretKeys, useSimulateKey, isSecretUnlocked, useSpecialModeSettings, SECRET_EVENT } from "./logic/settings.js";
 import { DEFAULT_CHEAT_DRAFT, CHEAT_SCRIPTS, TIE_SCORE, buildCheatAnchor, getCheatMiniWinner, isCheatFinished, describeCheat, getMiniRoundOdds, getRoundOdds, normalizeCheatDraft, loadCheatDraft, saveCheatDraft } from "./logic/secretCheats.js";
 
-const saveHallTournament = (record) => {
+const withSixSeven = (record) => {
+    const achieved = Number(record?.achievedPickemPoints);
+    if (!record || record.pickemSixSeven || !isSixSevenPoints(achieved)) return record;
+    record.pickemSixSeven = true;
+    record.achievedPickemPoints = achieved + SIX_SEVEN_POINTS;
+    record.pickemWon = record.achievedPickemPoints >= (Number(record.neededPickemPoints) || 0);
+    return record;
+};
+
+const saveHallTournament = (input) => {
+    const record = withSixSeven(input);
     progressUseEventSlot(record?.event === "skylines" ? "skylines" : record?.parallel?.role === "twin" ? "twin" : "main");
     const withPerk = progressWithNeededPerk(seasonTagRecord(record));
     progressEventFinished(withPerk);
@@ -616,8 +625,8 @@ const SAVE_FLUSH_EVENT = "special-mode-save-flush";
 
 function SpecialModePage() {
     useGlobalTips();
-    const [settings, setSettings] = useState(loadSettings);
-    const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+    const settings = useSpecialModeSettings();
+    const { open: isSettingsOpen } = useSettingsOpen();
     const [freshStart] = useState(() => {
         try {
             return !localStorage.getItem(STORAGE_KEY);
@@ -630,11 +639,6 @@ function SpecialModePage() {
         if (!freshStart) return undefined;
         return schedulePristineCapture(PRISTINE_CAPTURE_MS, async () => progressIsPristine() && !(await readHallOfFame()).length);
     }, [freshStart]);
-
-    const updateSettings = useCallback((next) => {
-        setSettings(next);
-        saveSettings(next);
-    }, []);
 
     useGambleKey({
         code: settings.gambleKey,
@@ -660,12 +664,7 @@ function SpecialModePage() {
     }, [settings.commentaryToasts]);
 
     return (
-        <SettingsContext.Provider value={settings}>
-            <SpecialModeContent />
-            <SettingsPanel settings={settings} onChange={updateSettings} open={isSettingsOpen} setOpen={setIsSettingsOpen} />
-            <ProgressLayer />
-            <SeasonLayer />
-        </SettingsContext.Provider>
+        <SpecialModeContent />
     );
 }
 
@@ -7364,6 +7363,7 @@ function SpecialModeContent() {
                 }
                 : null,
             upset: buildStoredUpsetMeta(seriesState.matchCtx?.upset, leftTeam, rightTeam),
+            fatigue: seriesState.matchCtx?.fatigue ? { [leftTeam.id]: seriesState.matchCtx.fatigue.left ?? 0, [rightTeam.id]: seriesState.matchCtx.fatigue.right ?? 0 } : null,
         };
 
         const nextTeamStats = {
@@ -7506,6 +7506,7 @@ function SpecialModeContent() {
                 }
                 : null,
             upset: buildStoredUpsetMeta(seriesState.matchCtx?.upset, leftTeam, rightTeam),
+            fatigue: seriesState.matchCtx?.fatigue ? { [leftTeam.id]: seriesState.matchCtx.fatigue.left ?? 0, [rightTeam.id]: seriesState.matchCtx.fatigue.right ?? 0 } : null,
         };
 
         const nextTeamStats = {
@@ -7688,6 +7689,7 @@ function SpecialModeContent() {
                 }
                 : null,
             upset: buildStoredUpsetMeta(seriesState.matchCtx?.upset, leftTeam, rightTeam),
+            fatigue: seriesState.matchCtx?.fatigue ? { [leftTeam.id]: seriesState.matchCtx.fatigue.left ?? 0, [rightTeam.id]: seriesState.matchCtx.fatigue.right ?? 0 } : null,
         };
 
         const nextTeamStats = {
@@ -7825,6 +7827,7 @@ function SpecialModeContent() {
                 }
                 : null,
             upset: buildStoredUpsetMeta(seriesState.matchCtx?.upset, leftTeam, rightTeam),
+            fatigue: seriesState.matchCtx?.fatigue ? { [leftTeam.id]: seriesState.matchCtx.fatigue.left ?? 0, [rightTeam.id]: seriesState.matchCtx.fatigue.right ?? 0 } : null,
         };
 
         const nextTeamStats = {
@@ -9255,6 +9258,7 @@ function SpecialModeContent() {
                             }
                             : null,
                         upset: buildStoredUpsetMeta(seriesState.matchCtx?.upset, leftTeam, rightTeam),
+            fatigue: seriesState.matchCtx?.fatigue ? { [leftTeam.id]: seriesState.matchCtx.fatigue.left ?? 0, [rightTeam.id]: seriesState.matchCtx.fatigue.right ?? 0 } : null,
                     };
 
                     const nextTeamStatsPlayoffs = {
@@ -9529,6 +9533,7 @@ function SpecialModeContent() {
                         }
                         : null,
                     upset: buildStoredUpsetMeta(seriesState.matchCtx?.upset, leftTeam, rightTeam),
+            fatigue: seriesState.matchCtx?.fatigue ? { [leftTeam.id]: seriesState.matchCtx.fatigue.left ?? 0, [rightTeam.id]: seriesState.matchCtx.fatigue.right ?? 0 } : null,
                 };
 
                 const nextTeamStatsSwiss = {
@@ -10073,30 +10078,7 @@ function SpecialModeContent() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [showPickemSummary, pickemCountSettled]);
 
-    useEffect(() => {
-        if (!showPickemSummary || !showPickemResult || !pickemCountSettled || pickemSummarySeen) return;
-
-        const isSixtySeven =
-            (neededPickemPoints !== 67 && finalPickemPoints === 67) ||
-            (neededPickemPoints !== 167 && finalPickemPoints === 167) ||
-            (neededPickemPoints !== 267 && finalPickemPoints === 267) ||
-            (neededPickemPoints !== 367 && finalPickemPoints === 367);
-        if (!isSixtySeven) return;
-
-        toast("67?!...", { duration: 4000, icon: "🤯" });
-        const t = setTimeout(() => {
-            setNeededPickemPoints(67);
-            toast("67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67...", {
-                duration: 8000,
-                icon: "6️⃣7️⃣",
-            });
-        }, 4000);
-
-        return () => clearTimeout(t);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [showPickemSummary, showPickemResult]);
-
-    const isPickemWin = finalPickemPoints >= neededPickemPoints;
+    const isPickemWin = finalPickemPoints + (isSixSevenPoints(finalPickemPoints) ? SIX_SEVEN_POINTS : 0) >= neededPickemPoints;
 
     const handleBackToHome = () => {
         if (progressOpenSummaryThen(handleBackToHome)) return;
@@ -10117,6 +10099,13 @@ function SpecialModeContent() {
         resetSpecialModeState();
         navigate("/gambling");
     };
+
+    const handleOpenGambling = () => {
+        if (progressOpenSummaryThen(handleOpenGambling)) return;
+        if (seasonOpenSummaryThen(handleOpenGambling)) return;
+        navigate("/gambling");
+    };
+    const gamblingLink = { label: "Gambling Page", onClick: handleOpenGambling, locked: isCalculating || isLocked || isRestartModalOpen || isTerminateModalOpen };
 
     const buildPickemSummaryItems = () => {
         const counted = ({ key, label, total }) => ({ key, label, value: guessedCounts?.[key] ?? 0, total });
@@ -12196,7 +12185,8 @@ function SpecialModeContent() {
 
     const breakdownPointLabel = useMemo(() => {
         if (!modalContext) return "MATCH POINT!!!";
-        if (modalContext.type === "playoffs" || modalContext.type === "cstGroup" || modalContext.type === "gccLeague") return "MATCH POINT!!!";
+        if (modalContext.type === "playoffs") return playoffsPointLabelOf(modalContext.stage, modalContext.kind);
+        if (modalContext.type === "cstGroup" || modalContext.type === "gccLeague") return "MATCH POINT!!!";
         if (modalContext.type === "qualifier") {
             if (!QUALIFIER_QUALIFYING_STAGES.includes(modalContext.stage)) return "MATCH POINT!!!";
             return qualifierOwner ? "QUALIFICATION POINT!!!" : "MAIN EVENT POINT!!!";
@@ -12205,52 +12195,41 @@ function SpecialModeContent() {
             return PEM_GROUP_QUALIFYING_STAGES.includes(modalContext.stage) ? "PLAYOFFS POINT!!!" : "MATCH POINT!!!";
         }
         if (modalContext.type === "ecl") {
+            if (modalContext.stage === "gf") return "CHAMPIONSHIP POINT!!!";
             return modalContext.stage === "uf" || modalContext.stage === "cf" ? "GRAND FINAL POINT!!!" : "MATCH POINT!!!";
         }
-        if (modalContext.type === "pmsShowdown") {
-            return modalContext.stage === "sf" ? "SEASON FINAL POINT!!!" : "MATCH POINT!!!";
-        }
-        if (modalContext.type === "lotusCh") {
-            return modalContext.stage === "sf" ? "QUALIFICATION POINT!!!" : "MATCH POINT!!!";
-        }
+        if (modalContext.type === "pmsShowdown") return knockoutPointLabelOf(modalContext.stage, { sf: "SEASON FINAL POINT!!!" });
+        if (modalContext.type === "lotusCh") return knockoutPointLabelOf(modalContext.stage, { sf: "QUALIFICATION POINT!!!" });
         const opsPoint = opsPointLabelOf(modalContext.type, modalContext.stage);
         if (opsPoint) return opsPoint;
-        if (modalContext.type === "sdClash" || modalContext.type === "nlMain" || modalContext.type === "lotusMain") {
+        if (modalContext.type === "nlMain" || modalContext.type === "lotusMain") return knockoutPointLabelOf(modalContext.stage);
+        if (modalContext.type === "sdClash") {
             if (modalContext.stage === "gf") return "CHAMPIONSHIP POINT!!!";
             if (modalContext.stage === "uf" || modalContext.stage === "cf" || modalContext.stage === "sf") return "GRAND FINAL POINT!!!";
             return "MATCH POINT!!!";
         }
-        if (modalContext.type === "pmsFinal" || modalContext.type === "pmWorld") {
-            if (modalContext.stage === "gf") return "CHAMPIONSHIP POINT!!!";
-            if (modalContext.stage === "sf") return "GRAND FINAL POINT!!!";
-            return modalContext.stage === "uf" || modalContext.stage === "qf" ? "SEMIFINAL POINT!!!" : "MATCH POINT!!!";
-        }
+        if (modalContext.type === "pmsFinal" || modalContext.type === "pmWorld") return knockoutPointLabelOf(modalContext.stage, { uf: "SEMIFINAL POINT!!!" });
         if (modalContext.type === "pmsGroups") {
             if (modalContext.stage === "gf" || modalContext.stage === "qm") return "SEASON FINAL POINT!!!";
             return modalContext.stage === "uf" || modalContext.stage === "cf" ? "GROUP FINAL POINT!!!" : "MATCH POINT!!!";
         }
         if (modalContext.type === "ewcOq") {
             if (modalContext.stage === "uf" || modalContext.stage === "lr2") return "KNOCKOUT STAGE POINT!!!";
-            return modalContext.stage === "qf" ? "QUALIFICATION POINT!!!" : "MATCH POINT!!!";
+            return knockoutPointLabelOf(modalContext.stage, { qf: "QUALIFICATION POINT!!!" });
         }
         if (modalContext.type === "ewcMain") {
             if (modalContext.stage === "us" || modalContext.stage === "lr2") return "PLAYOFFS POINT!!!";
-            if (modalContext.stage === "sf") return "GRAND FINAL POINT!!!";
-            if (modalContext.stage === "gf") return "CHAMPIONSHIP POINT!!!";
-            return "MATCH POINT!!!";
+            return knockoutPointLabelOf(modalContext.stage);
         }
-        if (modalContext.type === "swcSc") return modalContext.stage === "f" ? "QUALIFICATION POINT!!!" : "MATCH POINT!!!";
+        if (modalContext.type === "swcSc") return knockoutPointLabelOf(modalContext.stage, { sf: "FINAL POINT!!!", f: "QUALIFICATION POINT!!!" });
         if (modalContext.type === "swcMain") {
             if (modalContext.stage === "uf" || modalContext.stage === "lr2") return "PLAYOFFS POINT!!!";
-            if (modalContext.stage === "sf") return "GRAND FINAL POINT!!!";
-            if (modalContext.stage === "gf") return "CHAMPIONSHIP POINT!!!";
-            return "MATCH POINT!!!";
+            return knockoutPointLabelOf(modalContext.stage);
         }
         if (modalContext.type === "essLq") return modalContext.stage === "top" ? "QUALIFICATION POINT!!!" : "NEXT RUNG POINT!!!";
         if (modalContext.type === "essCh") {
             if (modalContext.stage === "uf" || modalContext.stage === "lr2") return "PLAYOFFS POINT!!!";
-            if (modalContext.stage === "sf") return "QUALIFICATION POINT!!!";
-            return "MATCH POINT!!!";
+            return knockoutPointLabelOf(modalContext.stage, { sf: "QUALIFICATION POINT!!!" });
         }
         if (modalContext.type === "essFin") {
             if (modalContext.stage === "uf" || modalContext.stage === "cf") return "GRAND FINAL POINT!!!";
@@ -12270,9 +12249,8 @@ function SpecialModeContent() {
             return "MATCH POINT!!!";
         }
         if (modalContext.type === "skyline") {
-            if (modalContext.stage === "sf") return "GRAND FINAL POINT!!!";
             if (modalContext.stage === "w" && modalContext.floor > 1) return "ELEVATOR POINT!!!";
-            return "MATCH POINT!!!";
+            return knockoutPointLabelOf(modalContext.stage);
         }
         if (modalContext.type === "pemStage1") {
             return PEM_STAGE1_QUALIFYING_STAGES.includes(modalContext.stage) ? "STAGE II POINT!!!" : "MATCH POINT!!!";
@@ -12515,6 +12493,7 @@ function SpecialModeContent() {
                     setIsLeaderboardOpen,
                     setIsScoreBoardResetModalOpen,
                     navigate,
+                    pageLink: seriesState.phase === "phantom" ? undefined : gamblingLink,
                 }}
                 series={{
                     seriesState,
@@ -12776,6 +12755,7 @@ function SpecialModeContent() {
                         setIsRestartModalOpen,
                         setIsTerminateModalOpen,
                         navigate,
+                        pageLink: gamblingLink,
                         renderCstGroupStage,
                         renderEclBracket,
                         renderPemStage1Bracket,
@@ -12834,6 +12814,7 @@ function SpecialModeContent() {
                     hasAnyPlacings={hasAnyPlacings}
                     onInfoPage={() => navigate("/special-mode-info")}
                     onHallOfFame={() => setIsHallOfFameOpen(true)}
+                    pageLink={gamblingLink}
                     onWorldMap={() => {
                         setIsWorldMapOnTop(true);
                         setIsWorldMapOpen(true);
@@ -12905,6 +12886,7 @@ function SpecialModeContent() {
                 hasAnyPlacings={hasAnyPlacings}
                 onInfoPage={() => navigate("/special-mode-info")}
                 onHallOfFame={() => setIsHallOfFameOpen(true)}
+                pageLink={showIntro ? undefined : gamblingLink}
             />
 
             <div className={css.page_container} style={{ transition: "none" }}>

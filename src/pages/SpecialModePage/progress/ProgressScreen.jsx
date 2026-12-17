@@ -14,6 +14,9 @@ import {
     OVERLOAD_ALL_STATS,
     TIERS,
     FLAT_CURVE_FROM,
+    GAMBLING_DAY_BETS,
+    GXP,
+    gameOfAchievement,
     XP_SOURCE_GROUPS,
     achievementXp,
     isTiered,
@@ -25,8 +28,11 @@ import { openProgressScreen, progressMarkSeen, progressOpenLastSummary, unseenAc
 import { AchievementMedal, DifficultyChip, LevelBar, LevelCircle, LevelNumber, XpNumbers } from "./ProgressParts.jsx";
 import { formatXp, useScreenLenis } from "./progressUi.js";
 import { bridge } from "./progressMotion.js";
-import { SkillTreeSection } from "./SkillTree.jsx";
-import { hasSkillToBuy, skillById, titleNameOf, wornOf } from "./skillTree.js";
+import { GamblingTreeSection, ShowmanSection, SkillTreeSection } from "./SkillTree.jsx";
+import { GAMES, GAME_KEYS, useActiveGame } from "../../../components/GameShell/activeGame.js";
+import { hasShowmanToBuy, hasSkillToBuy, skillById, titleNameOf, wornOf } from "./skillTree.js";
+import { hasGSkillToBuy } from "./gamblingTree.js";
+import { GamblingStatsTab } from "./GamblingStatsTab.jsx";
 import { FlameLook, TitleRibbon } from "./Cosmetics.jsx";
 import { SceneDecor } from "./Showcase.jsx";
 import { backdropClassOf, badgeClassOf, streakClassOf, tabsClassOf } from "./cosmeticLooks.js";
@@ -52,7 +58,7 @@ const secretFound = (progress) => SECRET_ACHIEVEMENTS.some((a) => (progress.achi
 const difficultyKeysOf = (progress) => (secretFound(progress) ? DIFFICULTY_ORDER : PUBLIC_DIFFICULTIES);
 const CATEGORY_LABELS = Object.fromEntries(ACHIEVEMENT_CATEGORIES.map((category) => [category.key, category.label]));
 
-function LevelHead({ progress, displayXp }) {
+function LevelHead({ progress, displayXp, game }) {
     const xpMV = useMotionValue(displayXp);
     const barRef = useRef(null);
     const flashRef = useRef(null);
@@ -117,6 +123,24 @@ function LevelHead({ progress, displayXp }) {
                     <span ref={flashRef} className={sk.drain_flash} aria-hidden="true" />
                 </span>
                 <XpNumbers xpMV={xpMV} />
+                {game === "gambling" ? (
+                <div className={css.level_extras}>
+                    <span />
+                    <span
+                        className={`${css.level_streak} ${streakClassOf(wornOf(progress).flame)}`}
+                        title="Your won bets in a row on the Gambling Page. A losing bet ends the streak (unless a Streak Shield from the Gambling tree saves it)."
+                    >
+                        <FlameLook kind={wornOf(progress).flame} streak={progress.gstats?.streak ?? 0}>
+                            <UnbeatenStreakFire value={progress.gstats?.streak ?? 0} size={22} showZero />
+                        </FlameLook>
+                        <span>
+                            {(progress.gstats?.streak ?? 0) > 0 ? `Win streak: ${progress.gstats.streak} in a row` : "No win streak right now"}
+                            <span className={css.level_streak_best}>Best: {progress.gstats?.bestStreak ?? 0}</span>
+                        </span>
+                    </span>
+                </div>
+                ) : null}
+                {game === "special" ? (
                 <div className={css.level_extras}>
                     {progress.lastSummary ? (
                         <button type="button" className={page.cancel_button} onClick={progressOpenLastSummary}>
@@ -138,6 +162,7 @@ function LevelHead({ progress, displayXp }) {
                         </span>
                     </span>
                 </div>
+                ) : null}
             </div>
         </div>
     );
@@ -201,12 +226,27 @@ function OverloadSection() {
     );
 }
 
-function LevelTab({ progress }) {
+const GAMBLING_XP_ROWS = [
+    { source: "Bets", criteria: `Every ${GXP.betBatch} Standard bets worth ${Math.round(GXP.betShare * 100)}% of your points or more`, xp: `${formatXp(GXP.betBatchXp)} XP` },
+    { source: "Win streak", criteria: "Every 5 bets won in a row (5, 10, 15 …)", xp: `${GXP.streakPerWin} XP per bet in the streak, at most ${formatXp(GXP.streakMax)} XP` },
+    { source: "Jackpots", criteria: "Jackpot or Super Jackpot", xp: `${formatXp(GXP.jackpot)} / ${formatXp(GXP.superJackpot)} XP` },
+    { source: "All in", criteria: "Bet all your points and win", xp: `${formatXp(GXP.allIn)} XP` },
+    { source: "Series", criteria: "Win an Extended series against the House", xp: `${formatXp(GXP.seriesWon)} XP per set needed to win it` },
+    { source: "Run won", criteria: "Reach the goal, Extended runs give 25% more", xp: `${formatXp(GXP.run.Easy)} XP (Easy) up to ${formatXp(GXP.run["Eternal Madness"])} XP (Eternal Madness)` },
+    { source: "Run lost", criteria: "Lose all your points", xp: `${Math.round(GXP.runLostShare * 100)}% of the won-run XP, at least ${formatXp(GXP.runLostMin)} XP` },
+    { source: "First win", criteria: "Your first won run on a difficulty", xp: `${formatXp(GXP.firstClear)} XP` },
+    { source: "Comeback", criteria: "Win a run after dropping below 25% of your starting points", xp: `${formatXp(GXP.comeback)} XP` },
+    { source: "Daily Challenge", criteria: "Finish it / win it / win it on several days in a row", xp: `${formatXp(GXP.daily)} / +${formatXp(GXP.dailyWon)} / +${GXP.dailyStreak} XP per day in a row (at most ${GXP.dailyStreakMax})` },
+];
+
+function LevelTab({ progress, game }) {
     const level = levelInfo(progress.xp).level;
+    const [treeGame, setTreeGame] = useState(game);
+    const special = game === "special";
     return (
         <>
             <PantheonSection progress={progress} />
-            <PhantomShrine progress={progress} />
+            {special ? <PhantomShrine progress={progress} /> : null}
 
             <h3 className={css.section_title}>Daily streak</h3>
             <DailyStreakSection progress={progress} />
@@ -216,6 +256,11 @@ function LevelTab({ progress }) {
                     Skill tree at Level <LevelNumber level={level} className={css.title_level} sparkles={false} />
                 </span>
             </h3>
+            <div className={css.tree_switch}>
+                <QualifierGroupNav value={treeGame} onChange={setTreeGame} groups={GAME_KEYS} anchorId="tree-switch" labelOf={(key) => GAMES[key].label} />
+            </div>
+            {treeGame === "special" ? (
+            <>
             <SkillTreeSection progress={progress} />
             <p className={css.note} style={{ marginTop: 14 }}>
                 Every skill only changes your Pick&apos;em and your XP: the matches themselves are never touched, except for the Stats&apos; Overload below. The Pick&apos;em Insurance is switched on in the match modal, right before you start a
@@ -225,8 +270,14 @@ function LevelTab({ progress }) {
             </p>
 
             <OverloadSection />
+            </>
+            ) : (
+                <GamblingTreeSection progress={progress} />
+            )}
 
             <h3 className={css.section_title}>How to earn XP</h3>
+            {special ? (
+            <>
             <p className={css.note} style={{ marginBottom: 14 }}>
                 Up to Level {FLAT_CURVE_FROM}, every level needs more XP than the one before: Level 1 → 2 needs {formatXp(xpToNext(1))} XP and Level 10 → 11 {formatXp(xpToNext(10))} XP. From Level {FLAT_CURVE_FROM} on, every level needs the same {formatXp(xpToNext(FLAT_CURVE_FROM))} XP.
                 The XP counts for your level the moment you earn it, and at the end of every tournament, you see all of it once more.
@@ -257,6 +308,38 @@ function LevelTab({ progress }) {
                 and, for the ones with tiers, on the tier ({TIERS.map((t) => `${t.label} ×${t.mult}${t.key === "master" ? " (only Completionist)" : ""}`).join(", ")}). See the{" "}
                 <a style={{ color: "Highlight", fontStyle: "italic", cursor: "pointer" }} onClick={() => openProgressScreen("achievements")}>Achievements</a> tab.
             </p>
+            </>
+            ) : (
+                <>
+                <p className={css.note} style={{ marginBottom: 14 }}>
+                    Your level is the same on the Gambling Page and in the Special Mode, and so is your daily streak: the first game of a day on either of them keeps it going and gives the Daily warm-up XP.
+                    A day on the Gambling Page counts once you finish a run, finish an Extended series or place {GAMBLING_DAY_BETS} bets.
+                </p>
+                <table className={`${css.table} ${css.table_sources}`}>
+                    <thead>
+                        <tr>
+                            <th style={{ width: "20%" }}>Gambling Page</th>
+                            <th>Criteria</th>
+                            <th style={{ width: "32%" }}>XP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {GAMBLING_XP_ROWS.map((row) => (
+                            <tr key={row.source}>
+                                <td><b>{row.source}</b></td>
+                                <td>{row.criteria}</td>
+                                <td>{row.xp}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+                <p className={css.note}>
+                    The Gambling achievements and tasks give XP as well, just like in the Special Mode. See the{" "}
+                    <a style={{ color: "Highlight", fontStyle: "italic", cursor: "pointer" }} onClick={() => openProgressScreen("achievements")}>Achievements</a> and{" "}
+                    <a style={{ color: "Highlight", fontStyle: "italic", cursor: "pointer" }} onClick={() => openProgressScreen("tasks")}>Tasks</a> tabs.
+                </p>
+                </>
+            )}
 
         </>
     );
@@ -361,8 +444,10 @@ function AchievementCard({ a, record, progress, admin, showCategory = false, onR
     );
 }
 
-function AchievementsTab({ progress, rootRef }) {
-    const unseen = unseenAchievementIds(progress);
+function AchievementsTab({ progress, rootRef, game = "special" }) {
+    const LIST = useMemo(() => ACHIEVEMENTS.filter((a) => gameOfAchievement(a) === game), [game]);
+    const special = game === "special";
+    const unseen = unseenAchievementIds(progress, game);
     const [filter, setFilter] = useState(unseen.length ? "new" : "all");
     const [sort, setSort] = useState("default");
     const [difficulties, setDifficulties] = useState([]);
@@ -383,13 +468,13 @@ function AchievementsTab({ progress, rootRef }) {
     const [newIds] = useState(() => new Set(unseen));
     const [resetTarget, setResetTarget] = useState(null);
     const admin = isSecretUnlocked(useSpecialModeSettings());
-    const anyUnlocked = ACHIEVEMENTS.some((a) => (progress.achievements[a.id]?.tier ?? 0) > 0);
+    const anyUnlocked = LIST.some((a) => (progress.achievements[a.id]?.tier ?? 0) > 0);
     const gridRef = useRef(null);
-    const total = ACHIEVEMENTS.reduce((sum, a) => sum + (isTiered(a) ? a.tiers.length : 1), 0);
-    const reached = ACHIEVEMENTS.reduce((sum, a) => sum + (progress.achievements[a.id]?.tier ?? 0), 0);
+    const total = LIST.reduce((sum, a) => sum + (isTiered(a) ? a.tiers.length : 1), 0);
+    const reached = LIST.reduce((sum, a) => sum + (progress.achievements[a.id]?.tier ?? 0), 0);
     const xpFrom = useMemo(
-        () => ACHIEVEMENTS.reduce((sum, a) => sum + achievementEarnedXp(a, progress.achievements[a.id]), 0),
-        [progress.achievements],
+        () => LIST.reduce((sum, a) => sum + achievementEarnedXp(a, progress.achievements[a.id]), 0),
+        [progress.achievements, LIST],
     );
     const unseenKey = unseen.join(",");
 
@@ -422,6 +507,7 @@ function AchievementsTab({ progress, rootRef }) {
 
     const visible = (a) => {
         const tier = progress.achievements[a.id]?.tier ?? 0;
+        if (a.hidden && tier <= 0) return false;
         const maxed = isTiered(a) ? tier >= a.tiers.length : tier > 0;
         if (filter === "new") return newIds.has(a.id);
         if (filter === "obtained") return tier > 0;
@@ -448,7 +534,7 @@ function AchievementsTab({ progress, rootRef }) {
                     <button
                         type="button"
                         className={`${css.filter} ${css.filter_reset}`}
-                        onClick={() => setResetTarget({ all: true, ids: ACHIEVEMENTS.map((a) => a.id), title: "All achievements" })}
+                        onClick={() => setResetTarget({ all: true, ids: LIST.map((a) => a.id), title: "All achievements" })}
                         title="Reset all achievements (needs the identification code)"
                     >
                         <FaRotateLeft aria-hidden="true" />
@@ -490,7 +576,7 @@ function AchievementsTab({ progress, rootRef }) {
             <AchievementReset target={resetTarget} onClose={() => setResetTarget(null)} />
             {difficulties.length ? (
                 (() => {
-                    const list = [...ACHIEVEMENTS, ...(secretFound(progress) ? SECRET_ACHIEVEMENTS : [])].filter((a) => difficulties.includes(a.difficulty) && visible(a)).sort(bySort);
+                    const list = [...LIST, ...(special && secretFound(progress) ? SECRET_ACHIEVEMENTS : [])].filter((a) => difficulties.includes(a.difficulty) && visible(a)).sort(bySort);
                     return (
                         <section>
                             <h3 className={css.section_title}>
@@ -503,7 +589,7 @@ function AchievementsTab({ progress, rootRef }) {
             ) : (
                 <>
                     {ACHIEVEMENT_CATEGORIES.map((category) => {
-                        const list = ACHIEVEMENTS.filter((a) => a.category === category.key && visible(a)).sort(bySort);
+                        const list = LIST.filter((a) => a.category === category.key && visible(a)).sort(bySort);
                         if (!list.length) return null;
                         return (
                             <section key={category.key}>
@@ -512,7 +598,7 @@ function AchievementsTab({ progress, rootRef }) {
                             </section>
                         );
                     })}
-                    {SECRET_ACHIEVEMENTS.filter(visible).length ? (
+                    {special && SECRET_ACHIEVEMENTS.filter(visible).length ? (
                         <section>
                             <h3 className={css.section_title}>{secretFound(progress) ? "Secrets" : "???"}</h3>
                             <div className={`${css.cards} ${css.cards_full}`}>{SECRET_ACHIEVEMENTS.filter(visible).map((a) => renderCard(a))}</div>
@@ -524,13 +610,25 @@ function AchievementsTab({ progress, rootRef }) {
     );
 }
 
+function ShowmanTab({ progress }) {
+    return (
+        <div>
+            <h3 className={css.section_title}>Showman</h3>
+            <ShowmanSection progress={progress} />
+        </div>
+    );
+}
+
 export function ProgressScreen({ tab }) {
     const { progress, ui } = useProgress();
     const { smoothScroll } = useSpecialModeSettings();
     const { wrapperRef, contentRef, lenisRef } = useScreenLenis(smoothScroll);
-    const unseen = unseenAchievementIds(progress).length;
-    const unseenTasks = unseenTaskIds(progress).length;
-    const pointsReady = hasSkillToBuy(progress);
+    const game = useActiveGame();
+    const special = game === "special";
+    const unseen = unseenAchievementIds(progress, game).length;
+    const unseenTasks = unseenTaskIds(progress, game).length;
+    const pointsReady = special ? hasSkillToBuy(progress) : hasGSkillToBuy(progress);
+    const showmanReady = hasShowmanToBuy(progress);
     const worn = wornOf(progress);
 
     useEffect(() => {
@@ -548,7 +646,7 @@ export function ProgressScreen({ tab }) {
                 <QualifierGroupNav
                     value={tab}
                     onChange={openProgressScreen}
-                    groups={["level", "achievements", "tasks", "stats"]}
+                    groups={["level", "showman", "achievements", "tasks", "stats"]}
                     anchorId="progress-tabs"
                     labelOf={(key) => {
                         if (key === "level")
@@ -559,6 +657,13 @@ export function ProgressScreen({ tab }) {
                                 </span>
                             );
                         if (key === "stats") return "Stats";
+                        if (key === "showman")
+                            return (
+                                <span className={css.tab_label} title={showmanReady ? "Showman points to spend" : undefined}>
+                                    Showman
+                                    {showmanReady ? <span className={css.tab_points} aria-hidden="true" /> : null}
+                                </span>
+                            );
                         const count = key === "tasks" ? unseenTasks : unseen;
                         return (
                             <span className={css.tab_label}>
@@ -573,19 +678,21 @@ export function ProgressScreen({ tab }) {
                     <div className={css.screen_sticky_slot}>
                         <span className={`${page.second_header} ${css.screen_sticky_bg}`} aria-hidden="true" />
                         <div className={css.screen_sticky_head}>
-                            <LevelHead progress={progress} displayXp={ui.displayXp} />
+                            <LevelHead progress={progress} displayXp={ui.displayXp} game={game} />
                         </div>
                     </div>
                 ) : null}
                 </div>
                 {tab === "level" ? (
-                    <LevelTab progress={progress} />
+                    <LevelTab progress={progress} game={game} />
+                ) : tab === "showman" ? (
+                    <ShowmanTab key="showman" progress={progress} />
                 ) : tab === "tasks" ? (
-                    <TasksTab key="tasks" progress={progress} rootRef={wrapperRef} />
+                    <TasksTab key={`tasks-${game}`} progress={progress} rootRef={wrapperRef} game={game} />
                 ) : tab === "stats" ? (
-                    <StatsTab key="stats" progress={progress} />
+                    special ? <StatsTab key="stats" progress={progress} /> : <GamblingStatsTab key="gstats" progress={progress} />
                 ) : (
-                    <AchievementsTab key="achievements" progress={progress} rootRef={wrapperRef} />
+                    <AchievementsTab key={`achievements-${game}`} progress={progress} rootRef={wrapperRef} game={game} />
                 )}
             </div>
         </motion.div>

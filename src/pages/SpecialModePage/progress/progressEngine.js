@@ -37,9 +37,14 @@ import {
     PANTHEON,
     pantheonProgress,
     SECRET_ID,
+    achievementById,
+    SIX_SEVEN_POINTS,
+    SIX_SEVEN_XP,
 } from "./progressConfig.js";
 import { resolvePickPerks } from "./pickPerks.js";
-import { emptyTree, migrateTree, perksOf, skillRankCount } from "./skillTree.js";
+import { emptyShowman, emptyTree, migrateShowman, migrateTree, perksOf, skillRankCount } from "./skillTree.js";
+import { emptyGTree, gamblingPerksOf } from "./gamblingTree.js";
+import { emptyGStats, floorGStat, gStatValue, resetGStat } from "./gamblingStats.js";
 import { getTournamentTypeConfig, PEM_BIG_TYPE_ID, PEM_SMALL_TYPE_ID, FIVEFOLD_MASTERS_TYPE_ID, EWC_TYPE_ID, PREMIER_GROUPS_TYPE_ID, PREMIER_SHOWDOWN_TYPE_ID, PREMIER_WORLD_TYPE_ID } from "../logic/tournamentTypes.jsx";
 import { formatTournamentNumber, isCityNamedType, recordNameOf } from "../logic/tournamentNames.js";
 import { OFFICIAL_SEASON_TYPE, familyOfRecord, isFinalRecord, deriveSeasons } from "../logic/seasonRecords.js";
@@ -135,6 +140,7 @@ export const BACKFILL_STAT_KEYS_BY_VERSION = {
     ],
     7: ["premierSeasons"],
     8: [],
+    9: [],
 };
 
 export const BACKFILL_STAT_KEYS = [
@@ -172,6 +178,9 @@ export const emptyProgress = () => ({
     lastSummary: null,
     catchUpDone: false,
     taskHistory: emptyTaskHistory(),
+    gstats: emptyGStats(),
+    gtree: emptyGTree(),
+    showman: emptyShowman(),
 });
 
 const migrateRewards = (state) => {
@@ -219,7 +228,7 @@ export const normalizeProgress = (raw) => {
     const base = emptyProgress();
     if (!raw || typeof raw !== "object") return base;
     const legacyPending = raw.pendingSummary && typeof raw.pendingSummary === "object" ? raw.pendingSummary : null;
-    return migrateRewards(migrateTree(migrateCurve({
+    return migrateRewards(migrateShowman(migrateTree(migrateCurve({
         ...base,
         ...raw,
         phantomTrial: undefined,
@@ -232,7 +241,11 @@ export const normalizeProgress = (raw) => {
         lastSummary: legacyPending ?? raw.lastSummary ?? null,
         pendingSummary: legacyPending ? legacyPending.id : raw.pendingSummary ?? null,
         taskHistory: normalizeTaskHistory(raw.taskHistory, raw.tasks),
-    })));
+        gstats: { ...base.gstats, ...(raw.gstats && typeof raw.gstats === "object" ? raw.gstats : {}) },
+        gtree: raw.gtree && typeof raw.gtree === "object" ? raw.gtree : base.gtree,
+        showman: raw.showman && typeof raw.showman === "object" ? raw.showman : null,
+        ...((raw.v ?? 1) < 9 && raw.pantheon && !pantheonProgress(raw.achievements || {}).complete ? { pantheon: null, pantheonPaid: true } : {}),
+    }))));
 };
 
 let gainCounter = 0;
@@ -242,24 +255,24 @@ const newEvent = (xp) => ({ startXp: xp, gains: [], series: 0, correctCount: 0, 
 
 const withEvent = (state) => (state.event ? state : { ...state, event: newEvent(state.xp) });
 
-const pushGains = (state, gains) => {
+export const pushGains = (state, gains) => {
     if (!gains.length) return state;
     const xp = gains.reduce((sum, g) => sum + g.xp, 0);
     const event = state.event ? { ...state.event, gains: [...state.event.gains, ...gains] } : state.event;
     return { ...state, xp: state.xp + xp, event };
 };
 
-const withBoost = (gains, state, detail) => {
+export const withBoost = (gains, state, detail) => {
     const boost = perksOf(state).xpBoost;
     if (!boost || !gains.length) return gains;
     const extra = Math.round((gains.reduce((sum, g) => sum + g.xp, 0) * boost) / 100);
     return extra > 0 ? [...gains, makeGain("boost", `Experience (+${boost}%)`, extra, detail)] : gains;
 };
 
-const boostXpOf = (gains) => gains.filter((g) => g.source === "boost" || g.source === "achievementBoost").reduce((sum, g) => sum + g.xp, 0);
+export const boostXpOf = (gains) => gains.filter((g) => g.source === "boost" || g.source === "achievementBoost").reduce((sum, g) => sum + g.xp, 0);
 
 const achievementSteps = (achievements) =>
-    Object.entries(achievements).reduce((sum, [id, record]) => (id === "completionist" || id === SECRET_ID ? sum : sum + (record?.tier ?? 0)), 0);
+    Object.entries(achievements).reduce((sum, [id, record]) => (id === "completionist" || id === SECRET_ID || achievementById[id]?.hidden ? sum : sum + (record?.tier ?? 0)), 0);
 
 const WORLD_TOUR_TYPES = ["official", "pemSmall", "pemBig", "gpl", "pbs", "pgxGm", "ess"];
 
@@ -274,6 +287,7 @@ const statValue = (state, key) => {
     if (key === "level") return levelInfo(state.xp).level;
     if (key === "xpTotal") return state.xp;
     if (key === "achievementSteps") return achievementSteps(state.achievements);
+    if (key.startsWith("g:")) return gStatValue(state.gstats, key.slice(2));
     if (key.startsWith("tier:")) return stats.tierCounts?.[key.slice(5)] ?? 0;
     if (key.startsWith("kind:")) return stats.kindCounts?.[key.slice(5)] ?? 0;
     if (key.startsWith("event:")) return stats.eventCounts?.[key.slice(6)] ?? 0;
@@ -291,13 +305,14 @@ const unlockGain = (a, tierIndex) => {
     return { ...makeGain("achievement", `${a.name}${tier ? ` · ${tier.label}` : ""}`, achievementXp(a, tierIndex), "Achievement"), unlock: { id: a.id, tier: tier ? tierIndex : -1 } };
 };
 
-const gainXp = (list) => list.reduce((sum, g) => sum + g.xp, 0);
+export const gainXp = (list) => list.reduce((sum, g) => sum + g.xp, 0);
 
-const finishWithTasks = (evaluated, levelBefore, baseGains, facts) => {
+export const finishWithTasks = (evaluated, levelBefore, baseGains, facts) => {
+    const gambling = facts.game === "gambling";
     const run = applyTaskRun(evaluated.state, {
         ...facts,
-        taskBoost: perksOf(evaluated.state).taskBoost,
-        taskFocus: perksOf(evaluated.state).focusKind,
+        taskBoost: gambling ? gamblingPerksOf(evaluated.state).gTaskBoost : perksOf(evaluated.state).taskBoost,
+        taskFocus: gambling ? null : perksOf(evaluated.state).focusKind,
         xp: gainXp(baseGains) + gainXp(evaluated.gains),
         achSteps: evaluated.unlocked.length,
         levelUps: Math.max(0, levelInfo(evaluated.state.xp).level - levelBefore),
@@ -309,7 +324,7 @@ const finishWithTasks = (evaluated, levelBefore, baseGains, facts) => {
     return { state: again.state, gains: [...run.gains, ...evaluated.gains, ...again.gains], unlocked: [...evaluated.unlocked, ...again.unlocked] };
 };
 
-const evaluateAchievements = (input, flags) => {
+export const evaluateAchievements = (input, flags) => {
     let state = input;
     const unlocked = [];
     const gains = [];
@@ -344,9 +359,13 @@ const evaluateAchievements = (input, flags) => {
         gains.push(...passGains, ...boostGains);
     }
     if (!state.pantheon && pantheonProgress(state.achievements).complete) {
-        const award = makeGain("pantheon", PANTHEON.name, PANTHEON.xp, `${PANTHEON.name} award`);
-        state = pushGains({ ...state, pantheon: { at: new Date().toISOString(), seen: false } }, [award]);
-        gains.push(award);
+        if (state.pantheonPaid) {
+            state = { ...state, pantheon: { at: new Date().toISOString(), seen: false, again: true } };
+        } else {
+            const award = makeGain("pantheon", PANTHEON.name, PANTHEON.xp, `${PANTHEON.name} award`);
+            state = pushGains({ ...state, pantheon: { at: new Date().toISOString(), seen: false }, pantheonPaid: true }, [award]);
+            gains.push(award);
+        }
     }
     return { state, unlocked, gains };
 };
@@ -450,13 +469,15 @@ export const addDayLog = (stats, day, patch) => {
     return log;
 };
 
+export const playedOn = (entry) => (entry?.s ?? 0) > 0 || !!entry?.gd;
+
 export const rebuildDailyStreaks = (dayLog, today = null) => {
-    const days = Object.keys(dayLog || {}).filter((key) => (dayLog[key]?.s ?? 0) > 0 || dayLog[key]?.r).sort((a, b) => dayStart(a) - dayStart(b));
+    const days = Object.keys(dayLog || {}).filter((key) => playedOn(dayLog[key]) || dayLog[key]?.r).sort((a, b) => dayStart(a) - dayStart(b));
     let run = 0;
     let best = 0;
     let prev = null;
     days.forEach((key) => {
-        const played = (dayLog[key]?.s ?? 0) > 0;
+        const played = playedOn(dayLog[key]);
         run = prev && daysBetween(prev, key) === 1 ? run + (played ? 1 : 0) : played ? 1 : 0;
         best = Math.max(best, run);
         prev = key;
@@ -487,6 +508,32 @@ const PERK_LABELS = {
 };
 
 export const perkUseLabel = (type) => PERK_LABELS[type] ?? type;
+
+export const stepPlayedDay = (stats, day, perks, gains, detail, flags) => {
+    if (stats.lastDay === day) return false;
+    const daily = stepDailyStreak(stats, day, perks);
+    stats.lastDay = day;
+    stats.daysPlayed += 1;
+    stats.dailyStreak = daily.streak;
+    stats.bestDailyStreak = Math.max(stats.bestDailyStreak ?? 0, daily.streak);
+    if (daily.rests.length) {
+        const restUsed = { ...(stats.restUsed || {}) };
+        let log = stats.dayLog;
+        daily.rests.forEach((key) => {
+            restUsed[restPeriodOf(key, perks)] = (restUsed[restPeriodOf(key, perks)] ?? 0) + 1;
+            log = addDayLog({ dayLog: log }, key, { r: 1 });
+        });
+        stats.restUsed = restUsed;
+        stats.dayLog = log;
+        flags.add("dayOff");
+    }
+    const warmUp = dailyWarmUpXp(daily.streak);
+    gains.push(makeGain("daily", daily.streak > 1 ? `Daily warm-up (day ${daily.streak})` : "Daily warm-up", warmUp, detail));
+    const warmHands = perks.warmUpPct ? Math.round((warmUp * perks.warmUpPct) / 100) : 0;
+    if (warmHands > 0) gains.push(makeGain("warmHands", `Warm Hands (+${perks.warmUpPct}%)`, warmHands, detail));
+    stats.dayLog = addDayLog(stats, day, { w: warmUp, d: daily.streak });
+    return true;
+};
 
 export const applySeries = (input, seriesInfo) => {
     let state = withEvent(input);
@@ -635,29 +682,7 @@ export const applySeries = (input, seriesInfo) => {
 
     const day = dayKey(at);
     const seriesToday = stats.dayLog?.[day]?.s ?? 0;
-    if (stats.lastDay !== day) {
-        const daily = stepDailyStreak(stats, day, perks);
-        stats.lastDay = day;
-        stats.daysPlayed += 1;
-        stats.dailyStreak = daily.streak;
-        stats.bestDailyStreak = Math.max(stats.bestDailyStreak ?? 0, daily.streak);
-        if (daily.rests.length) {
-            const restUsed = { ...(stats.restUsed || {}) };
-            let log = stats.dayLog;
-            daily.rests.forEach((key) => {
-                restUsed[restPeriodOf(key, perks)] = (restUsed[restPeriodOf(key, perks)] ?? 0) + 1;
-                log = addDayLog({ dayLog: log }, key, { r: 1 });
-            });
-            stats.restUsed = restUsed;
-            stats.dayLog = log;
-            flags.add("dayOff");
-        }
-        const warmUp = dailyWarmUpXp(daily.streak);
-        gains.push(makeGain("daily", daily.streak > 1 ? `Daily warm-up (day ${daily.streak})` : "Daily warm-up", warmUp, detail));
-        const warmHands = perks.warmUpPct ? Math.round((warmUp * perks.warmUpPct) / 100) : 0;
-        if (warmHands > 0) gains.push(makeGain("warmHands", `Warm Hands (+${perks.warmUpPct}%)`, warmHands, detail));
-        stats.dayLog = addDayLog(stats, day, { w: warmUp, d: daily.streak });
-    }
+    stepPlayedDay(stats, day, perks, gains, detail, flags);
     const live = seriesInfo.at == null;
     const busy = live && perks.busyDay ? busyDayXp(seriesToday + 1) : 0;
     if (busy > 0) gains.push(makeGain("busyDay", `Busy day (${seriesToday + 1} series)`, busy, detail));
@@ -1010,7 +1035,8 @@ export const applyEventFinish = (input, record) => {
     if ((event.correctCount ?? 0) >= 40) flags.add("sharpEye");
     if ((event.upsets ?? 0) >= 3) flags.add("upsetNight");
 
-    const allGains = withBoost(withMomentum(withShareGains(gains, finishPerks, recordName(record)), finishPerks, recordName(record)), state, recordName(record));
+    const sixSeven = record.pickemSixSeven ? [makeGain("sixSeven", "6 7", SIX_SEVEN_XP, `${achieved - SIX_SEVEN_POINTS} + ${SIX_SEVEN_POINTS} Pick'em points`)] : [];
+    const allGains = [...withBoost(withMomentum(withShareGains(gains, finishPerks, recordName(record)), finishPerks, recordName(record)), state, recordName(record)), ...sixSeven];
     const levelBefore = levelInfo(state.xp).level;
     const xpBefore = state.xp;
     const finishDay = dayKey(Date.parse(record.finishedAt ?? "") || Date.now());
@@ -1198,17 +1224,19 @@ export const achievementEarnedXp = (a, record) => {
 export const resetAchievements = (input, ids) => {
     const achievements = { ...input.achievements };
     let stats = { ...input.stats };
+    let gstats = { ...emptyGStats(), ...(input.gstats || {}) };
     let removed = 0;
     ACHIEVEMENTS.filter((a) => ids.includes(a.id)).forEach((a) => {
         removed += achievementEarnedXp(a, achievements[a.id]);
         delete achievements[a.id];
-        if (isTiered(a)) stats = resetStat(stats, a.stat);
+        if (isTiered(a) && a.stat.startsWith("g:")) gstats = resetGStat(gstats, a.stat.slice(2));
+        else if (isTiered(a)) stats = resetStat(stats, a.stat);
     });
     const { pantheon, lost } = keepPantheon(input, achievements);
     removed += lost;
     const xp = Math.max(0, input.xp - removed);
     const event = input.event ? { ...input.event, startXp: Math.max(0, (input.event.startXp ?? input.xp) - removed) } : input.event;
-    return { state: { ...input, xp, stats, achievements, event, pantheon }, removed };
+    return { state: { ...input, xp, stats, gstats, achievements, event, pantheon, pantheonPaid: lost ? false : input.pantheonPaid }, removed };
 };
 
 const setStatFloor = (stats, key, value) => {
@@ -1227,12 +1255,14 @@ export const lowerAchievementTier = (input, id, toTier) => {
     let removed = 0;
     for (let t = toTier; t < record.tier; t++) removed += achievementXp(a, t);
     const achievements = { ...input.achievements, [id]: { ...record, tier: toTier, seen: true } };
-    const stats = setStatFloor({ ...input.stats }, a.stat, a.tiers[toTier - 1]);
+    const gambling = a.stat.startsWith("g:");
+    const stats = gambling ? input.stats : setStatFloor({ ...input.stats }, a.stat, a.tiers[toTier - 1]);
+    const gstats = gambling ? floorGStat({ ...emptyGStats(), ...(input.gstats || {}) }, a.stat.slice(2), a.tiers[toTier - 1]) : input.gstats;
     const { pantheon, lost } = keepPantheon(input, achievements);
     removed += lost;
     const xp = Math.max(0, input.xp - removed);
     const event = input.event ? { ...input.event, startXp: Math.max(0, (input.event.startXp ?? input.xp) - removed) } : input.event;
-    return { state: { ...input, xp, stats, achievements, event, pantheon }, removed };
+    return { state: { ...input, xp, stats, gstats, achievements, event, pantheon, pantheonPaid: lost ? false : input.pantheonPaid }, removed };
 };
 
 export const recheckAchievements = (input) => {

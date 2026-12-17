@@ -247,7 +247,7 @@ const Inspect = ({ item, team, onClose, onOpenTournament }) => {
             <span className={css.inspect_spot} aria-hidden="true" />
             <PanZoom>
                 {(crisp) => (
-                    <motion.span className={css.inspect_icon} initial={{ scale: 0.7, y: 40, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}>
+                    <motion.span className={css.inspect_icon} style={item.kind === "medal" ? { position: "relative", top: -64 * crisp } : undefined} initial={{ scale: 0.7, y: 40, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}>
                         <ItemIcon item={item} size={(item.kind === "medal" ? 340 : 440) * crisp} highlightShard={shard} />
                     </motion.span>
                 )}

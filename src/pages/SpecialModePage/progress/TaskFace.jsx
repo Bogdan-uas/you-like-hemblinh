@@ -3,6 +3,7 @@ import css from "./Progress.module.css";
 import { SealLook } from "./Cosmetics.jsx";
 import { useWorn } from "./cosmeticLooks.js";
 import { TASK_DIFF_COLORS as DIFF_COLORS, TASK_LOOKS, formatTaskDate as formatDoneDate, formatXp } from "./progressUi.js";
+import { isCrazyTasks } from "./tasks.js";
 
 export function TaskSeal() {
     const seal = useWorn().seal;
@@ -42,7 +43,7 @@ export function TaskFace({
 }) {
     return (
         <div
-            className={`${css.task_card} ${done ? css.task_done : ""} ${fresh ? css.card_new : ""} ${cat === "crazy" ? css.task_crazy : ""}`}
+            className={`${css.task_card} ${done ? css.task_done : ""} ${fresh ? css.card_new : ""} ${isCrazyTasks(cat) ? css.task_crazy : ""}`}
             style={{ "--task-color": TASK_LOOKS[cat]?.color ?? TASK_LOOKS.daily.color }}
             data-task-uid={uid}
         >

@@ -5,7 +5,7 @@ import { dailyWarmUpXp } from "./progressConfig.js";
 import { perksOf, wornOf } from "./skillTree.js";
 import { SunLook } from "./Cosmetics.jsx";
 import { calendarClassOf } from "./cosmeticLooks.js";
-import { dailyStreakStatus, dayKey, dayStart, daysBetween, restDaysLeft } from "./progressEngine.js";
+import { dailyStreakStatus, dayKey, dayStart, daysBetween, playedOn, restDaysLeft } from "./progressEngine.js";
 import { useProgress } from "./progressStore.js";
 import { formatXp, useMinuteTick } from "./progressUi.js";
 import { activeHolidays, seasonOf } from "../../../festive/calendar.js";
@@ -13,6 +13,7 @@ import { themeOf } from "../../../festive/themes.js";
 import { twistOf } from "../../../festive/twists.js";
 import { eventOf, mainValue, runsOf } from "../../../festive/quests.js";
 import { useFestive } from "../../../festive/festiveState.js";
+import { SixSevenDigits } from "../components/SixSeven.jsx";
 
 const DAILY_TIERS = [
     { min: 365, key: "eternal", label: "Eternal", a: "#fff2a8", b: "#ff8ad8", c: "#5fd8ff" },
@@ -138,7 +139,11 @@ export function DailyStreakBadge({ place = "ring", tint }) {
     return (
         <span className={`${css.daily_badge} ${BADGE_PLACES[place] ?? ""} ${status.today ? "" : css.daily_badge_waiting}`} data-tier={tier.key} style={{ ...tierVars(tier), ...annivVars(tint) }} aria-hidden="true">
             {sun ? <SunLook kind={sun} streak={status.streak} size={11} /> : <SunDial streak={status.streak} size={11} />}
-            <span className={css.daily_badge_value}>{status.streak}</span>
+            {status.streak === 67 ? (
+                <SixSevenDigits bob className={css.daily_badge_value} style={{ "--ss-six": "currentColor", "--ss-seven": "currentColor" }} />
+            ) : (
+                <span className={css.daily_badge_value}>{status.streak}</span>
+            )}
         </span>
     );
 }
@@ -150,13 +155,13 @@ const formatDay = (key) => new Date(dayStart(key)).toLocaleDateString("en-US", {
 
 const chainOf = (dayLog) => {
     const days = Object.keys(dayLog || {})
-        .filter((key) => (dayLog[key]?.s ?? 0) > 0 || dayLog[key]?.r)
+        .filter((key) => playedOn(dayLog[key]) || dayLog[key]?.r)
         .sort((a, b) => dayStart(a) - dayStart(b));
     const index = {};
     let run = 0;
     let prev = null;
     days.forEach((key) => {
-        const played = (dayLog[key]?.s ?? 0) > 0;
+        const played = playedOn(dayLog[key]);
         run = prev && daysBetween(prev, key) === 1 ? run + (played ? 1 : 0) : played ? 1 : 0;
         index[key] = run;
         prev = key;
@@ -170,15 +175,18 @@ function DayDetails({ dayKeyValue, entry, streakDay, isToday, isFuture, progress
     if (!dayKeyValue) return null;
     const series = entry?.s ?? 0;
     const correct = entry?.c ?? 0;
+    const gambled = !!entry?.gd;
+    const bets = entry?.b ?? 0;
+    const finished = (entry?.g ?? 0) + (entry?.gs ?? 0);
     return (
         <div className={css.cal_details}>
             <span className={css.cal_details_date}>{formatDay(dayKeyValue)}</span>
             <DayFestive dayKeyValue={dayKeyValue} progress={progress} eventsOn={eventsOn} />
-            {isFuture ? null : entry?.r && !series ? (
+            {isFuture ? null : entry?.r && !series && !gambled ? (
                 <span className={css.cal_details_rest}>
                     <FaUmbrella aria-hidden="true" /> Rest day: your Rest days skill kept the daily streak alive
                 </span>
-            ) : series ? (
+            ) : series || gambled ? (
                 <>
                     {streakDay ? (
                         <span className={css.cal_details_streak}>
@@ -187,9 +195,18 @@ function DayDetails({ dayKeyValue, entry, streakDay, isToday, isFuture, progress
                         </span>
                     ) : null}
                     <span className={css.cal_stats}>
-                        <span className={css.cal_stat}><b>{series}</b> {series === 1 ? "series" : "series"} played</span>
-                        <span className={css.cal_stat}><b>{correct}</b> correct {correct === 1 ? "pick" : "picks"} ({Math.round((correct / series) * 100)}%)</span>
-                        <span className={css.cal_stat}><b>{entry.p ?? 0}</b> Pick&apos;em points</span>
+                        {series ? (
+                            <>
+                                <span className={css.cal_stat}><b>{series}</b> {series === 1 ? "series" : "series"} played</span>
+                                <span className={css.cal_stat}><b>{correct}</b> correct {correct === 1 ? "pick" : "picks"} ({Math.round((correct / series) * 100)}%)</span>
+                                <span className={css.cal_stat}><b>{entry.p ?? 0}</b> Pick&apos;em points</span>
+                            </>
+                        ) : null}
+                        {gambled ? (
+                            <span className={css.cal_stat}>
+                                Gambling Page: <b>{bets}</b> {bets === 1 ? "bet" : "bets"}{finished ? <>, <b>{finished}</b> {finished === 1 ? "game or series" : "games and series"} finished</> : null}
+                            </span>
+                        ) : null}
                         {entry.x != null ? <span className={css.cal_stat}><b>+{formatXp(entry.x)}</b> XP</span> : null}
                         {entry.w ? <span className={css.cal_stat}><b>+{formatXp(entry.w)}</b> XP Daily warm-up</span> : null}
                     </span>
@@ -200,7 +217,7 @@ function DayDetails({ dayKeyValue, entry, streakDay, isToday, isFuture, progress
                     ) : null}
                 </>
             ) : (
-                <span className={css.note}>{isToday ? "No series played yet today." : "No series played on this day."}</span>
+                <span className={css.note}>{isToday ? "Nothing played yet today." : "Nothing played on this day."}</span>
             )}
         </div>
     );
@@ -257,8 +274,8 @@ export function DailyStreakSection({ progress }) {
         ...Array.from({ length: daysInMonth }, (_, i) => {
             const key = `${view.y}-${view.m + 1}-${i + 1}`;
             const entry = log[key];
-            const played = (entry?.s ?? 0) > 0;
-            const linked = (k) => (log[k]?.s ?? 0) > 0 || !!log[k]?.r;
+            const played = playedOn(entry);
+            const linked = (k) => playedOn(log[k]) || !!log[k]?.r;
             const next = dayKey(dayStart(key) + 36 * 3600000);
             const inChain = played || !!entry?.r;
             return {
@@ -271,7 +288,7 @@ export function DailyStreakSection({ progress }) {
                 future: dayStart(key) > dayStart(today),
                 today: key === today,
                 linkNext: inChain && linked(next) && (lead + i) % 7 !== 6 && i + 1 < daysInMonth,
-                heat: heatOf(entry?.s ?? 0),
+                heat: heatOf((entry?.s ?? 0) + (entry?.g ?? 0) + (entry?.gs ?? 0) + (entry?.gd && !entry?.s ? 1 : 0)),
                 bands: dayHolidays[i].map((h) => {
                     const key = `${h.id}-${h.year}`;
                     return { key, id: h.id, slot: Math.max(0, tracks.indexOf(key)) };
@@ -282,7 +299,7 @@ export function DailyStreakSection({ progress }) {
         }),
     ];
     const monthDays = cells.filter((cell) => !cell.blank && cell.played).length;
-    const daysPlayed = Math.max(stats.daysPlayed ?? 0, Object.values(log).filter((entry) => (entry?.s ?? 0) > 0).length);
+    const daysPlayed = Math.max(stats.daysPlayed ?? 0, Object.values(log).filter(playedOn).length);
     const selectedEntry = log[selected];
 
     return (
@@ -348,7 +365,7 @@ export function DailyStreakSection({ progress }) {
                                 className={`${css.cal_day} ${cell.future ? css.cal_future : ""} ${cell.played ? css.cal_played : ""} ${cell.rest ? css.cal_rest : ""} ${cell.today ? css.cal_today : ""} ${selected === cell.key ? css.cal_selected : ""} ${cell.linkNext ? css.cal_link : ""}`}
                                 data-heat={cell.heat || undefined}
                                 onClick={() => setSelected(cell.key)}
-                                title={[...cell.bands.map((band) => themeOf(band.id).name), cell.mainOf && festive.eventsOn && eventOf(cell.mainOf.id)?.mainBonus ? `${eventOf(cell.mainOf.id).mainDay}: +${eventOf(cell.mainOf.id).mainBonus}% XP` : null, cell.seasonStart ? `${themeOf(cell.seasonStart).name} begins` : null, cell.played ? `${cell.entry.s} series${cell.entry.x != null ? ` · +${formatXp(cell.entry.x)} XP` : ""}` : cell.rest ? "Rest day" : null].filter(Boolean).join(" · ") || undefined}
+                                title={[...cell.bands.map((band) => themeOf(band.id).name), cell.mainOf && festive.eventsOn && eventOf(cell.mainOf.id)?.mainBonus ? `${eventOf(cell.mainOf.id).mainDay}: +${eventOf(cell.mainOf.id).mainBonus}% XP` : null, cell.seasonStart ? `${themeOf(cell.seasonStart).name} begins` : null, cell.played ? `${[cell.entry.s ? `${cell.entry.s} series` : null, cell.entry.gd ? `${cell.entry.b ?? 0} Gambling ${cell.entry.b === 1 ? "bet" : "bets"}` : null].filter(Boolean).join(" · ")}${cell.entry.x != null ? ` · +${formatXp(cell.entry.x)} XP` : ""}` : cell.rest ? "Rest day" : null].filter(Boolean).join(" · ") || undefined}
                             >
                                 {cell.bands.length ? (
                                     <span className={css.cal_bands}>

@@ -1,14 +1,27 @@
 import { LONG_SHOT_CHANCE, PERFECT_ROUND_MIN, STREAK_STEP, UPSET_CHANCE } from "./progressConfig.js";
 import { perksOf } from "./skillTree.js";
+import { gamblingPerksOf } from "./gamblingTree.js";
 
 export const TASK_CATEGORIES = [
-    { key: "daily", label: "Daily", count: [3, 3], rerolls: 1, rerollPeriod: "day", once: false },
-    { key: "weekly", label: "Weekly", count: [6, 9], rerolls: 3, rerollPeriod: "week", once: true },
-    { key: "monthly", label: "Monthly", count: [6, 12], rerolls: 3, rerollPeriod: "week", once: true },
-    { key: "crazy", label: "Crazy", count: [1, 3], rerolls: 0, rerollPeriod: null, once: true },
+    { key: "daily", label: "Daily", count: [3, 3], rerolls: 1, rerollPeriod: "day", once: false, game: "special" },
+    { key: "weekly", label: "Weekly", count: [6, 9], rerolls: 3, rerollPeriod: "week", once: true, game: "special" },
+    { key: "monthly", label: "Monthly", count: [6, 12], rerolls: 3, rerollPeriod: "week", once: true, game: "special" },
+    { key: "crazy", label: "Crazy", count: [1, 3], rerolls: 0, rerollPeriod: null, once: true, game: "special" },
+    { key: "gDaily", label: "Daily", count: [3, 3], rerolls: 1, rerollPeriod: "day", once: false, game: "gambling" },
+    { key: "gWeekly", label: "Weekly", count: [6, 9], rerolls: 3, rerollPeriod: "week", once: true, game: "gambling" },
+    { key: "gMonthly", label: "Monthly", count: [6, 12], rerolls: 3, rerollPeriod: "week", once: true, game: "gambling" },
+    { key: "gCrazy", label: "Crazy", count: [1, 3], rerolls: 0, rerollPeriod: null, once: true, game: "gambling" },
 ];
 
-export const TASK_PERIOD = { daily: "day", weekly: "week", monthly: "month", crazy: "month" };
+export const CRAZY_TASK_KEYS = ["crazy", "gCrazy"];
+export const DAILY_TASK_KEYS = ["daily", "gDaily"];
+export const isCrazyTasks = (cat) => CRAZY_TASK_KEYS.includes(cat);
+export const taskGameOf = (cat) => TASK_CATEGORIES.find((def) => def.key === cat)?.game ?? "special";
+export const taskCategoriesOf = (game) => TASK_CATEGORIES.filter((def) => def.game === game);
+export const taskRerollsExtra = (state, cat) => (taskGameOf(cat) === "gambling" ? gamblingPerksOf(state).gTaskRerolls : perksOf(state).taskRerolls);
+export const taskBoostOf = (state, game) => (game === "gambling" ? gamblingPerksOf(state).gTaskBoost : perksOf(state).taskBoost);
+
+export const TASK_PERIOD = { daily: "day", weekly: "week", monthly: "month", crazy: "month", gDaily: "day", gWeekly: "week", gMonthly: "month", gCrazy: "month" };
 
 export const TASK_DIFFICULTIES = {
     daily: [{ key: "easy", label: "Easy", xp: 165 }, { key: "medium", label: "Medium", xp: 275 }, { key: "hard", label: "Hard", xp: 410 }],
@@ -16,6 +29,10 @@ export const TASK_DIFFICULTIES = {
     monthly: [{ key: "easy", label: "Easy", xp: 2200 }, { key: "medium", label: "Medium", xp: 3300 }, { key: "hard", label: "Hard", xp: 4950 }],
     crazy: [{ key: "wild", label: "Wild", xp: 8250 }, { key: "insane", label: "Insane", xp: 12400 }, { key: "unhinged", label: "Unhinged", xp: 17900 }],
 };
+TASK_DIFFICULTIES.gDaily = TASK_DIFFICULTIES.daily;
+TASK_DIFFICULTIES.gWeekly = TASK_DIFFICULTIES.weekly;
+TASK_DIFFICULTIES.gMonthly = TASK_DIFFICULTIES.monthly;
+TASK_DIFFICULTIES.gCrazy = TASK_DIFFICULTIES.crazy;
 
 const pct = (v) => `${Math.round(v * 100)}%`;
 const s = (n, one, many = `${one}s`) => (n === 1 ? one : many);
@@ -23,6 +40,9 @@ const fmt = (n) => Number(n).toLocaleString("en-US");
 
 const series = (f) => f.kind === "series";
 const event = (f) => f.kind === "event";
+const gBet = (f) => f.kind === "gBet";
+const gSeries = (f) => f.kind === "gSeries";
+const gRun = (f) => f.kind === "gRun";
 
 const METRICS = {
     play: (f) => (series(f) ? 1 : 0),
@@ -88,12 +108,48 @@ const METRICS = {
     seasonFinalePickem: (f) => (event(f) && f.seasonComplete && f.pickemWon ? 1 : 0),
     seasonStreak: (f) => (event(f) && f.seasonFinal ? f.seasonStreak : 0),
     seasonPoints: (f) => (event(f) && f.seasonFinal ? f.eventPoints : 0),
+    gBets: (f) => (gBet(f) ? 1 : 0),
+    gBetWins: (f) => (gBet(f) && f.won ? 1 : 0),
+    gBigBets: (f) => (gBet(f) && f.share >= 0.5 ? 1 : 0),
+    gAllIn: (f) => (gBet(f) && f.allIn && f.won ? 1 : 0),
+    gJackpots: (f) => (gBet(f) && f.jackpot ? 1 : 0),
+    gSuper: (f) => (gBet(f) && f.jackpot === "superjackpot" ? 1 : 0),
+    gHighX: (f) => (gBet(f) && f.x >= 2 ? 1 : 0),
+    gBestX: (f) => (gBet(f) ? Math.floor(f.x * 100) : 0),
+    gEarned: (f) => (gBet(f) ? Math.max(0, f.net) : 0),
+    gWinStreak: (f) => (gBet(f) ? f.streak : 0),
+    gWild: (f) => (gBet(f) && f.risk === "wild" ? 1 : 0),
+    gWildWins: (f) => (gBet(f) && f.risk === "wild" && f.won ? 1 : 0),
+    gSafeWins: (f) => (gBet(f) && f.risk === "safe" && f.won ? 1 : 0),
+    gBoosted: (f) => (gBet(f) && f.booster ? 1 : 0),
+    gShield: (f) => (gBet(f) && f.shieldSaved ? 1 : 0),
+    gDouble: (f) => (gBet(f) && f.booster === "double" && f.won ? 1 : 0),
+    gTwists: (f) => (f.kind === "gTwist" ? 1 : 0),
+    gSeries: (f) => (gSeries(f) ? 1 : 0),
+    gSeriesWon: (f) => (gSeries(f) && f.won ? 1 : 0),
+    gSeriesOt: (f) => (gSeries(f) ? f.overtimes : 0),
+    gSeriesSets: (f) => (gSeries(f) ? f.setsWon : 0),
+    gSweeps: (f) => (gSeries(f) && f.won && f.sweep ? 1 : 0),
+    gBo5Won: (f) => (gSeries(f) && f.won && f.bestOf >= 5 ? 1 : 0),
+    gRuns: (f) => (gRun(f) ? 1 : 0),
+    gRunsWon: (f) => (gRun(f) && f.won ? 1 : 0),
+    gHardWins: (f) => (gRun(f) && f.won && f.hard ? 1 : 0),
+    gExtendedWins: (f) => (gRun(f) && f.won && f.extended ? 1 : 0),
+    gTwistWins: (f) => (gRun(f) && f.won && f.twists >= 2 ? 1 : 0),
+    gQuickWin: (f) => (gRun(f) && f.won ? f.quick : 0),
+    gComeback: (f) => (gRun(f) && f.won && f.comeback ? 1 : 0),
+    gDaily: (f) => (gRun(f) && f.daily ? 1 : 0),
+    gDailyWon: (f) => (gRun(f) && f.daily && f.won ? 1 : 0),
+    gGoal: (f) => (gRun(f) && f.won ? f.goal : 0),
+    gXp: (f) => (f.game === "gambling" ? f.xp : 0),
     xp: (f) => f.xp,
     achSteps: (f) => f.achSteps,
     levelUps: (f) => f.levelUps,
 };
 
 const T = (key, metric, mode, text, targets) => ({ key, metric, mode, text, targets });
+const G = (key, metric, mode, text, [d, w, m, c]) => ({ key, metric, mode, text, targets: { ...(d ? { gDaily: d } : {}), ...(w ? { gWeekly: w } : {}), ...(m ? { gMonthly: m } : {}), ...(c ? { gCrazy: c } : {}) } });
+const xOf = (n) => `${(n / 100).toFixed(2)}x`;
 
 export const TASK_TEMPLATES = [
     T("play", "play", "sum", (n) => `Play ${n} ${s(n, "series", "series")}`, { daily: [3, 5, 8, 12, 16], weekly: [25, 40, 60], monthly: [100, 150, 220], crazy: [400, 600] }),
@@ -165,13 +221,47 @@ export const TASK_TEMPLATES = [
     T("seasonPoints", "seasonPoints", "sum", (n) => `Earn ${fmt(n)} Pick'em points in Season events (their main events)`, { daily: [40, 80], weekly: [100, 200], monthly: [400, 700], crazy: [1500, 2500] }),
     T("achSteps", "achSteps", "sum", (n) => `Reach ${n} new achievement ${s(n, "step")}`, { daily: [1, 2], weekly: [2, 4], monthly: [6, 10], crazy: [25, 35] }),
     T("levelUps", "levelUps", "sum", (n) => `Gain ${n} ${s(n, "level")}`, { daily: [1, 2], weekly: [2, 3], monthly: [4, 6], crazy: [12, 18] }),
+    G("gBets", "gBets", "sum", (n) => `Place ${fmt(n)} ${s(n, "bet")}`, [[20, 40, 60, 90], [200, 350, 500], [1000, 1600, 2500], [6000, 9000]]),
+    G("gBetWins", "gBetWins", "sum", (n) => `Win ${fmt(n)} ${s(n, "bet")}`, [[10, 20, 35, 50], [100, 180, 260], [500, 800, 1200], [3000, 4500]]),
+    G("gBigBets", "gBigBets", "sum", (n) => `Place ${n} ${s(n, "bet")} worth half of your points or more`, [[3, 6, 10], [20, 35], [80, 130], [300, 450]]),
+    G("gAllIn", "gAllIn", "sum", (n) => `Bet all your points and win ${n} ${s(n, "time")}`, [[1, 2], [3, 6], [12, 20], [45, 70]]),
+    G("gJackpots", "gJackpots", "sum", (n) => `Hit ${n} ${s(n, "Jackpot")} or Super ${s(n, "Jackpot")}`, [[1], [2, 3], [5, 8], [20, 30]]),
+    G("gSuper", "gSuper", "sum", (n) => `Hit ${n} Super ${s(n, "Jackpot")}`, [null, [1], [1, 2], [5, 8]]),
+    G("gHighX", "gHighX", "sum", (n) => `Roll ${n} ${s(n, "multiplier")} of 2.00x or more`, [[2, 4, 6], [15, 25], [60, 100], [250, 400]]),
+    G("gBestX", "gBestX", "max", (n) => `Roll a multiplier of ${xOf(n)} or more`, [[250, 300], [400, 600], [800, 1200], [2500, 4000]]),
+    G("gEarned", "gEarned", "sum", (n) => `Win ${fmt(n)} points with your bets`, [[2000, 5000, 10000], [50000, 150000], [500000, 1500000], [10000000, 50000000]]),
+    G("gWinStreak", "gWinStreak", "max", (n) => `Win ${n} bets in a row`, [[3, 4, 5], [6, 8], [10, 12], [16, 20]]),
+    G("gWild", "gWild", "sum", (n) => `Place ${n} ${s(n, "bet")} on Wild risk`, [[5, 10, 15], [40, 70], [150, 250], [600, 900]]),
+    G("gWildWins", "gWildWins", "sum", (n) => `Win ${n} ${s(n, "bet")} on Wild risk`, [[3, 6, 10], [25, 40], [90, 150], [350, 550]]),
+    G("gSafeWins", "gSafeWins", "sum", (n) => `Win ${n} ${s(n, "bet")} on Safe risk`, [[5, 10, 15], [40, 70], [150, 250], [600, 900]]),
+    G("gBoosted", "gBoosted", "sum", (n) => `Place ${n} ${s(n, "bet")} with a booster armed`, [[1, 2, 4], [8, 15], [30, 50], [120, 180]]),
+    G("gShield", "gShield", "sum", (n) => `Let a Shield halve ${n} ${s(n, "loss", "losses")}`, [[1, 2], [3, 6], [12, 20], [45, 70]]),
+    G("gDouble", "gDouble", "sum", (n) => `Win ${n} ${s(n, "bet")} with Double Down`, [[1, 2], [3, 6], [12, 20], [45, 70]]),
+    G("gTwists", "gTwists", "sum", (n) => `Pick ${n} ${s(n, "twist")}`, [[1, 2, 3], [5, 8], [15, 25], [60, 90]]),
+    G("gSeries", "gSeries", "sum", (n) => `Play ${n} ${s(n, "series", "series")} against the House`, [[1, 2, 3], [5, 8], [20, 30], [70, 100]]),
+    G("gSeriesWon", "gSeriesWon", "sum", (n) => `Win ${n} ${s(n, "series", "series")} against the House`, [[1, 2], [3, 5], [10, 18], [40, 60]]),
+    G("gSeriesOt", "gSeriesOt", "sum", (n) => `Play ${n} ${s(n, "Overtime")} against the House`, [[1], [2, 4], [8, 12], [25, 40]]),
+    G("gSeriesSets", "gSeriesSets", "sum", (n) => `Win ${n} ${s(n, "set")} against the House`, [[1, 2, 4], [6, 12], [25, 40], [90, 140]]),
+    G("gSweeps", "gSweeps", "sum", (n) => `Sweep the House in ${n} Best of 3 or longer ${s(n, "series", "series")}`, [null, [1, 2], [3, 6], [15, 25]]),
+    G("gBo5Won", "gBo5Won", "sum", (n) => `Win ${n} Best of 5 or longer ${s(n, "series", "series")}`, [null, [1], [2, 4], [10, 15]]),
+    G("gRuns", "gRuns", "sum", (n) => `Finish ${n} ${s(n, "run")}`, [[1, 2, 3], [5, 8, 12], [20, 35], [80, 120]]),
+    G("gRunsWon", "gRunsWon", "sum", (n) => `Win ${n} ${s(n, "run")}`, [[1, 2], [3, 5, 7], [12, 20], [50, 75]]),
+    G("gHardWins", "gHardWins", "sum", (n) => `Win ${n} ${s(n, "run")} on Hard or harder`, [[1], [1, 2, 3], [5, 8], [20, 30]]),
+    G("gExtendedWins", "gExtendedWins", "sum", (n) => `Win ${n} Extended ${s(n, "run")}`, [[1], [2, 3], [5, 8], [20, 30]]),
+    G("gTwistWins", "gTwistWins", "sum", (n) => `Win ${n} ${s(n, "run")} with 2 twists or more`, [[1], [1, 2], [4, 6], [15, 25]]),
+    G("gComeback", "gComeback", "sum", (n) => `Win ${n} ${s(n, "run")} after dropping below 25% of your starting points`, [[1], [1, 2], [3, 5], [10, 15]]),
+    G("gQuickWin", "gQuickWin", "max", (n) => `Win a run in ${30 - n} bets or fewer`, [[5, 10], [15], [20], [25]]),
+    G("gDaily", "gDaily", "sum", (n) => `Finish ${n} Daily ${s(n, "Challenge")}`, [[1], [3, 5], [12, 20], [28]]),
+    G("gDailyWon", "gDailyWon", "sum", (n) => `Win ${n} Daily ${s(n, "Challenge")}`, [null, [2, 3, 4], [8, 12], [20, 25]]),
+    G("gGoal", "gGoal", "max", (n) => `Win a run with a goal of ${fmt(n)} points or more`, [[5000, 15000], [50000, 150000], [500000, 2000000], [20000000, 100000000]]),
+    G("gXp", "gXp", "sum", (n) => `Earn ${fmt(n)} XP on the Gambling Page`, [[300, 600, 1000, 1500], [3000, 5000], [15000, 25000], [60000, 90000]]),
 ];
 
 const templateByKey = Object.fromEntries(TASK_TEMPLATES.map((t) => [t.key, t]));
 
 const difficultyIndex = (i, length, cat, order) => {
     if (length === 1) return 1;
-    if (length === 2) return cat === "crazy" || order % 2 === 1 ? i + 1 : i;
+    if (length === 2) return isCrazyTasks(cat) || order % 2 === 1 ? i + 1 : i;
     return Math.min(2, Math.round((i / (length - 1)) * 2));
 };
 
@@ -260,12 +350,13 @@ export const ensureTasks = (state, now = Date.now()) => {
             }
         }
     });
-    const daily = next.daily;
-    if (daily && daily.list.length === 3 && perksOf(state).extraDaily) {
+    [["daily", perksOf(state).extraDaily], ["gDaily", gamblingPerksOf(state).gExtraDaily]].forEach(([cat, extra]) => {
+        const daily = next[cat];
+        if (!daily || daily.list.length !== 3 || !extra) return;
         const used = new Set(daily.list.map((t) => t.template));
-        next.daily = { ...daily, list: [...daily.list, makeTask("daily", pickFrom("daily", used))] };
+        next[cat] = { ...daily, list: [...daily.list, makeTask(cat, pickFrom(cat, used))] };
         changed = true;
-    }
+    });
     return changed ? { ...state, tasks: next } : state;
 };
 
@@ -290,7 +381,7 @@ export const canReroll = (tasks, cat, task, extra = 0) => {
 export const rerollTask = (state, cat, taskUid) => {
     const group = state.tasks?.[cat];
     const task = group?.list.find((t) => t.uid === taskUid);
-    const extra = perksOf(state).taskRerolls;
+    const extra = taskRerollsExtra(state, cat);
     if (!task || !canReroll(state.tasks, cat, task, extra)) return state;
     const exclude = new Set(group.list.map((t) => t.template));
     const fresh = { ...makeTask(cat, pickFrom(cat, exclude)), rerolled: true };
@@ -342,9 +433,10 @@ export const applyTaskRun = (state, facts) => {
     const gains = [];
     const at = new Date().toISOString();
     const entries = [];
-    TASK_CATEGORIES.forEach(({ key }) => {
+    const game = facts.game ?? "special";
+    TASK_CATEGORIES.forEach(({ key, game: catGame }) => {
         const group = tasks[key];
-        if (!group) return;
+        if (!group || catGame !== game) return;
         let touched = false;
         const list = group.list.map((task) => {
             if (task.done) return task;
@@ -376,8 +468,8 @@ export const applyTaskRun = (state, facts) => {
     return { state: { ...state, tasks, taskHistory: recordTaskHistory(state.taskHistory, entries) }, gains };
 };
 
-export const unseenTaskIds = (state) =>
-    TASK_CATEGORIES.flatMap(({ key }) => (state.tasks?.[key]?.list || []).filter((t) => t.done && t.seen === false).map((t) => t.uid));
+export const unseenTaskIds = (state, game = null) =>
+    TASK_CATEGORIES.filter((def) => !game || def.game === game).flatMap(({ key }) => (state.tasks?.[key]?.list || []).filter((t) => t.done && t.seen === false).map((t) => t.uid));
 
 export const markTasksSeen = (state, uids) => {
     if (!state.tasks) return state;

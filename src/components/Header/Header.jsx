@@ -24,6 +24,7 @@ const Header = ({
     onWorldMap,
     isWorldMapOpen = false,
     onLeaveExhibition,
+    pageLink,
 }) => {
     if (onLeaveExhibition) {
         return (
@@ -132,6 +133,17 @@ const Header = ({
                     >
                         <FaEarthEurope className={css.world_icon} aria-hidden="true" />
                         World map
+                    </button>
+                ) : null}
+
+                {pageLink ? (
+                    <button
+                        className={`${css.gamble_button} ${css.page_link} ${pageLink.locked ? css.locked : ""}`}
+                        onClick={pageLink.onClick}
+                        disabled={!!pageLink.locked}
+                        style={{ pointerEvents: isGameWon ? "none" : "auto" }}
+                    >
+                        {pageLink.label}
                     </button>
                 ) : null}
 

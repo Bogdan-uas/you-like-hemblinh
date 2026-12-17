@@ -27,7 +27,8 @@
 }
 
 .link,
-.pass_link {
+.pass_link,
+.classic_link {
     border-radius: var(--ui-radius);
     padding: 8px 16px;
     color: #fff;
@@ -41,7 +42,8 @@
 }
 
 .link:hover,
-.pass_link:hover {
+.pass_link:hover,
+.classic_link:hover {
     color: #fff;
     translate: 0 -2px;
     box-shadow: var(--ui-shadow-raised);
@@ -53,6 +55,14 @@
 
 .link:hover {
     background-color: #0d6aff;
+}
+
+.classic_link {
+    background-color: gold;
+}
+
+.classic_link:hover {
+    background-color: #ffaa00;
 }
 
 .pass_link {

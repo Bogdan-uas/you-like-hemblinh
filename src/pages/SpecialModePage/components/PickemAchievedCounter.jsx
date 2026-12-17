@@ -13,12 +13,14 @@ import {
     PICKEM_INTRO_MOVE_S,
 } from "../logic/winnersAndPickem.js";
 
-export const PickemAchievedCounter = ({ run, instant, finalPoints, neededPoints, onSettled, onProgress, className, style }) => {
+const EXTRA_COUNT_MS = 900;
+
+export const PickemAchievedCounter = ({ run, instant, finalPoints, neededPoints, onSettled, onProgress, className, style, extra = 0, extraRun = false, children = null }) => {
     const anchorRef = useRef(null);
     const controls = useAnimation();
     const onSettledRef = useRef(onSettled);
     const onProgressRef = useRef(onProgress);
-    const [display, setDisplay] = useState(() => (instant ? finalPoints : 0));
+    const [display, setDisplay] = useState(() => (instant ? finalPoints + extra : 0));
 
     useEffect(() => {
         onSettledRef.current = onSettled;
@@ -26,8 +28,31 @@ export const PickemAchievedCounter = ({ run, instant, finalPoints, neededPoints,
     });
 
     useEffect(() => {
-        if (run && instant) setDisplay(finalPoints);
-    }, [run, instant, finalPoints]);
+        if (run && instant) setDisplay(finalPoints + extra);
+    }, [run, instant, finalPoints, extra]);
+
+    useEffect(() => {
+        if (!extraRun || !extra || instant) return undefined;
+        const from = finalPoints;
+        const startTime = performance.now();
+        let rafId = 0;
+        let last = -1;
+        const tick = (now) => {
+            const p = Math.min(1, (now - startTime) / EXTRA_COUNT_MS);
+            const eased = 1 - Math.pow(1 - p, 3);
+            const value = from + extra * eased;
+            onProgressRef.current?.(value);
+            const shown = Math.round(value);
+            if (shown !== last) {
+                last = shown;
+                setDisplay(shown);
+            }
+            if (p < 1) rafId = requestAnimationFrame(tick);
+        };
+        rafId = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(rafId);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [extraRun]);
 
     useEffect(() => {
         if (!run) {
@@ -38,7 +63,7 @@ export const PickemAchievedCounter = ({ run, instant, finalPoints, neededPoints,
 
         if (instant) {
             controls.set({ opacity: 1, x: 0, y: 0, scale: 1 });
-            setDisplay(finalPoints);
+            setDisplay(finalPoints + extra);
             onSettledRef.current?.();
             return undefined;
         }
@@ -148,7 +173,7 @@ export const PickemAchievedCounter = ({ run, instant, finalPoints, neededPoints,
     }, [run]);
 
     return (
-        <span ref={anchorRef} style={{ display: "inline-block" }}>
+        <span ref={anchorRef} style={{ display: "inline-block", position: "relative" }}>
             <motion.span
                 animate={controls}
                 initial={{ opacity: instant ? 1 : 0, x: 0, y: 0, scale: 1 }}
@@ -158,12 +183,13 @@ export const PickemAchievedCounter = ({ run, instant, finalPoints, neededPoints,
                     position: "relative",
                     zIndex: 1000,
                     fontVariantNumeric: "tabular-nums",
-                    minWidth: `${String(finalPoints).length}ch`,
+                    minWidth: `${String(finalPoints + extra).length}ch`,
                     ...style,
                 }}
             >
                 {display}
             </motion.span>
+            {children}
         </span>
     );
 };

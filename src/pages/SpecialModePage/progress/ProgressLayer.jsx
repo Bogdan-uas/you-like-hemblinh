@@ -2,17 +2,21 @@ import { useEffect, useMemo, useRef, useState } from "react";
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion, useMotionValue } from "framer-motion";
 import css from "./Progress.module.css";
+
+const SIX_SEVEN_LEVEL = 67;
 import { DailyStreakBadge } from "./DailyStreak.jsx";
 import { FestiveGreeter } from "../../../festive/FestiveGreeter.jsx";
 import { PROGRESS_VERSION, TIERS, achievementById, isTiered, levelInfo } from "./progressConfig.js";
 import { getOverload, openOverloadScreen, setOverloadPerks, useOverload } from "./overload.js";
-import { hasSkillToBuy, perksOf, titleNameOf, wornOf } from "./skillTree.js";
+import { hasShowmanToBuy, hasSkillToBuy, perksOf, titleNameOf, wornOf } from "./skillTree.js";
+import { hasGSkillToBuy } from "./gamblingTree.js";
 import { FrameDecor, LookNumber, PantheonCrown } from "./Cosmetics.jsx";
 import { PantheonCeremony } from "./PantheonAward.jsx";
 import { PhantomArena } from "../phantom/PhantomArena.jsx";
 import { RainbowGlint } from "../phantom/RainbowClue.jsx";
 import { achPopClassOf, annivTint, badgeClassOf, chipClassOf, trailClassesOf, useWorn, widgetClassOf } from "./cosmeticLooks.js";
 import { OverloadScreen } from "./OverloadScreen.jsx";
+import { useActiveGame } from "../../../components/GameShell/activeGame.js";
 import {
     closeProgressScreen,
     getProgress,
@@ -33,11 +37,13 @@ import { LevelUpOverlay } from "./LevelUpOverlay.jsx";
 import { TaskPop } from "./TaskPop.jsx";
 import { ProgressScreen } from "./ProgressScreen.jsx";
 import { XpSummaryScreen } from "./XpSummaryScreen.jsx";
+import { ChestNotice } from "./ChestNotice.jsx";
 import { readHallOfFame } from "../logic/hallOfFameDb.js";
 import { useSpecialModeSettings } from "../logic/settings.js";
 import { barTargetOf, bridge, centerOf, flyToken, launchSouls, tweenXp, wait } from "./progressMotion.js";
 
 const SOURCE_LABELS = {
+    sixSeven: "Six seven",
     series: "Series played",
     pickem: "Pick'em points",
     upset: "Upset pick",
@@ -345,9 +351,17 @@ export function ProgressLayer() {
     const xpMV = useMotionValue(ui.displayXp);
     const level = useLevelOf(xpMV);
     const levelTint = annivTint(levelFx(level));
+    const [sixBob, setSixBob] = useState(false);
+    const lastLevelRef = useRef(level);
+    useEffect(() => {
+        const prev = lastLevelRef.current;
+        lastLevelRef.current = level;
+        if (prev < SIX_SEVEN_LEVEL && level >= SIX_SEVEN_LEVEL) setSixBob(true);
+    }, [level]);
     const worn = useMemo(() => wornOf(progress), [progress]);
     const wornTitle = useMemo(() => titleNameOf(progress), [progress]);
-    const pointsReady = useMemo(() => hasSkillToBuy(progress), [progress]);
+    const game = useActiveGame();
+    const pointsReady = useMemo(() => (game === "gambling" ? hasGSkillToBuy(progress) : hasSkillToBuy(progress)) || hasShowmanToBuy(progress), [progress, game]);
     const [widget, setWidget] = useState(false);
     const [chips, setChips] = useState([]);
     const [achievement, setAchievement] = useState(null);
@@ -355,15 +369,15 @@ export function ProgressLayer() {
     const [levelUp, setLevelUp] = useState(null);
     const barRef = useRef(null);
     const chipRefs = useRef([]);
-    const unseenAch = unseenAchievementIds(progress).length;
-    const unseenTasks = unseenTaskIds(progress).length;
+    const unseenAch = unseenAchievementIds(progress, game).length;
+    const unseenTasks = unseenTaskIds(progress, game).length;
     const unseen = unseenAch + unseenTasks;
     const overload = useOverload();
     const realLevel = levelInfo(progress.xp).level;
     const treePerks = perksOf(progress);
     const overloadKey = `${treePerks.overloadTeams}|${treePerks.overloadStats}|${treePerks.overloadPct}`;
     const pantheonCanOpen = !!progress.pantheon && !progress.pantheon.seen && !ui.arena && !levelUp && !ui.queue.length && !ui.summary && !ui.catchUp && !overload.ui.open && progress.catchUpDone;
-    const overloadCanOpen = overload.needsChoice && !pantheonCanOpen && !ui.arena && !overload.ui.open && !levelUp && !ui.queue.length && !ui.summary && !ui.catchUp && !ui.screen && progress.catchUpDone;
+    const overloadCanOpen = game === "special" && overload.needsChoice && !pantheonCanOpen && !ui.arena && !overload.ui.open && !levelUp && !ui.queue.length && !ui.summary && !ui.catchUp && !ui.screen && progress.catchUpDone;
 
     useEffect(() => {
         setOverloadPerks(perksOf(progress), realLevel);
@@ -418,9 +432,13 @@ export function ProgressLayer() {
     return (
         <>
             <FestiveGreeter />
+            <ChestNotice />
             <button
                 type="button"
-                className={`${css.level_button} ${ui.screen ? css.level_button_open : ""}`}
+                className={`${css.level_button} ${ui.screen ? css.level_button_open : ""} ${sixBob ? css.level_button_six : ""}`}
+                onAnimationEnd={(e) => {
+                    if (e.target === e.currentTarget) setSixBob(false);
+                }}
                 aria-label={`Level ${level}${unseen ? `, ${unseen} new` : ""}. Open the Level, Achievements, Tasks and Stats`}
                 title={`${wornTitle ? `${wornTitle} · ` : ""}${
                     unseen

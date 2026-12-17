@@ -16,14 +16,23 @@ import {
     achievementById,
     achievementXp,
     SECRET_ID,
+    SIX_SEVEN_ID,
+    hasSixSeven,
+    gameOfAchievement,
 } from "./progressConfig.js";
 import { eggOf, rainbowStep } from "../phantom/phantomQuest.js";
 import { applyFestiveSeries, applyMainDayBonus, festiveFactsOf } from "./festiveProgress.js";
 import { getFestive } from "../../../festive/festiveState.js";
 import { missedMainDays } from "../../../festive/calendar.js";
 import { eventOf as festiveEventOf } from "../../../festive/quests.js";
-import { buyCosmetic, buySkill, cosmeticRefundStatus, perksOf, refundCosmetic, refundSkill, refundStatus, resetTree, setFocus, skillStatus, wearCosmetic } from "./skillTree.js";
+import { gBuy, gRefundSkill, buyCosmetic, buySkill, cosmeticRefundStatus, perksOf, refundCosmetic, refundSkill, refundStatus, pointsOf, resetTree, setFocus, showmanOf, skillStatus, tradeShowman, wearCosmetic } from "./skillTree.js";
+import { gPointsOf } from "./gamblingTree.js";
+import { isHardOrHarder } from "./gamblingStats.js";
+import { CHEST_PARTS, CHEST_POINTS } from "./skillTreeData.js";
+import { chooseLine, recordVisit, shopContextOf } from "./shopkeeper.js";
+import { eggById } from "./shopTalk.js";
 import { ensureTasks, markTasksSeen, mergeTasksOnRestore, rerollTask, unseenTaskIds as unseenTaskIdsOf } from "./tasks.js";
+import { applyGamblingEvent, seedGamblingStats } from "./gamblingEngine.js";
 import { applyEventFinish, applySeries, computeBackfill, computeCatchUp, emptyProgress, lowerAchievementTier, makeGain, normalizeProgress, recheckAchievements, resetAchievements } from "./progressEngine.js";
 
 const read = (key) => {
@@ -87,7 +96,23 @@ export const useHudPerksShown = () => {
     return !!(state.activePick?.insured || state.activePick?.allIn || state.activePick?.bonus || state.activePick?.bonuses?.length);
 };
 
+export const progressSixSeven = (kind) => {
+    if (hasSixSeven(progress)) return false;
+    const a = achievementById[SIX_SEVEN_ID];
+    const before = progress.xp;
+    const gain = { ...makeGain("achievement", a.name, achievementXp(a), "Achievement"), unlock: { id: a.id, tier: -1 } };
+    setProgress({ ...progress, xp: progress.xp + gain.xp, achievements: { ...progress.achievements, [SIX_SEVEN_ID]: { tier: 1, at: new Date().toISOString(), seen: false, via: kind } } });
+    enqueue(before, [gain]);
+    publish();
+    return true;
+};
+
+const SIX_SEVEN_MARK = 67;
+
+const sixSevenLater = (kind) => setTimeout(() => progressSixSeven(kind), 0);
+
 const enqueue = (fromXp, gains) => {
+    if (levelInfo(fromXp).level < SIX_SEVEN_MARK && levelInfo(progress.xp).level >= SIX_SEVEN_MARK) sixSevenLater("level");
     const plain = gains.filter((g) => g.source !== "achievement" && g.source !== "task" && g.source !== "pantheon");
     const awards = gains.filter((g) => g.source === "pantheon");
     const tasks = gains.filter((g) => g.source === "task");
@@ -127,6 +152,7 @@ const enqueue = (fromXp, gains) => {
 
 export const progressSeriesFinished = (info) => {
     const before = progress.xp;
+    const streakBefore = progress.stats.dailyStreak ?? 0;
     const result = applySeries(progress, info);
     let state = result.state;
     let gains = result.gains;
@@ -147,6 +173,170 @@ export const progressSeriesFinished = (info) => {
         setUi({ eggGlint: { ...rainbow.glint, key: Date.now() } });
     }
     publish();
+    const rounds = (info.sets || []).reduce((sum, set) => sum + (set.left ?? 0) + (set.right ?? 0), 0);
+    if (rounds === SIX_SEVEN_MARK) sixSevenLater("rounds");
+    if (streakBefore !== SIX_SEVEN_MARK && progress.stats.dailyStreak === SIX_SEVEN_MARK) sixSevenLater("streak");
+};
+
+export const progressSeedGambling = (hall) => {
+    if (progress.gstats?.hallSeeded) return;
+    const before = progress.xp;
+    const result = seedGamblingStats(progress, hall);
+    setProgress(result.state);
+    if (result.gains.length) enqueue(before, result.gains);
+    publish();
+};
+
+const RUN_LEDGER_KEY = "gamblingRunLedger";
+let runLedger = read(RUN_LEDGER_KEY);
+
+const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+const keysOf = (...objects) => [...new Set(objects.flatMap((o) => (o && typeof o === "object" ? Object.keys(o) : [])))];
+const isNum = (v) => typeof v === "number" && Number.isFinite(v);
+const LEDGER_SKIP = new Set(["xp", "achievements", "tasks", "taskHistory", "stats", "event", "eventStash"]);
+
+const noteChanges = (bucket, a, b, keys) =>
+    keys.forEach((k) => {
+        if (same(a?.[k], b?.[k])) return;
+        bucket[k] = { prev: k in bucket ? bucket[k].prev : a?.[k] ?? null, after: b?.[k] ?? null };
+    });
+
+const undoChanges = (bucket, target) => {
+    const out = { ...(target || {}) };
+    Object.entries(bucket || {}).forEach(([k, { prev, after }]) => {
+        if (isNum(prev ?? 0) && isNum(after) && isNum(out[k] ?? 0)) {
+            out[k] = (out[k] ?? 0) - (after - (prev ?? 0));
+            return;
+        }
+        if (!same(out[k], after)) return;
+        if (prev == null) delete out[k];
+        else out[k] = prev;
+    });
+    return out;
+};
+
+const noteRun = (before, after) => {
+    if (!runLedger) return;
+    const ledger = runLedger;
+    ledger.xp += after.xp - before.xp;
+    noteChanges(ledger.keys, before, after, keysOf(before, after).filter((k) => !LEDGER_SKIP.has(k)));
+    noteChanges(ledger.ach, before.achievements, after.achievements, keysOf(before.achievements, after.achievements));
+    noteChanges(ledger.stats, before.stats, after.stats, keysOf(before.stats, after.stats).filter((k) => k !== "dayLog"));
+    keysOf(after.stats?.dayLog).forEach((day) => {
+        const a = before.stats?.dayLog?.[day] || {};
+        const b = after.stats.dayLog[day] || {};
+        keysOf(a, b).forEach((field) => {
+            const d = (isNum(b[field]) ? b[field] : 0) - (isNum(a[field]) ? a[field] : 0);
+            if (!d) return;
+            ledger.days[day] = { ...(ledger.days[day] || {}), [field]: (ledger.days[day]?.[field] ?? 0) + d };
+        });
+    });
+    keysOf(after.tasks).forEach((cat) => {
+        (after.tasks[cat]?.list || []).forEach((task) => {
+            const old = (before.tasks?.[cat]?.list || []).find((t) => t.uid === task.uid) ?? null;
+            if (same(old, task)) return;
+            const key = `${cat}:${task.uid}`;
+            ledger.tasks[key] = { prev: key in ledger.tasks ? ledger.tasks[key].prev : old, after: task };
+        });
+    });
+    const oldLog = new Set(before.taskHistory?.log || []);
+    ledger.history.push(...(after.taskHistory?.log || []).filter((entry) => !oldLog.has(entry)));
+    if (before.event && after.event && isNum(before.event.startXp) && isNum(after.event.startXp) && after.event.startXp !== before.event.startXp) {
+        ledger.eventShift += after.event.startXp - before.event.startXp;
+        ledger.eventAfter = after.event.startXp;
+    }
+    write(RUN_LEDGER_KEY, ledger);
+};
+
+export const progressStartGamblingRun = (runId) => {
+    runLedger = { runId, xp: 0, keys: {}, ach: {}, stats: {}, days: {}, tasks: {}, history: [], eventShift: 0, eventAfter: null };
+    write(RUN_LEDGER_KEY, runLedger);
+};
+
+export const progressEndGamblingRun = () => {
+    runLedger = null;
+    write(RUN_LEDGER_KEY, null);
+};
+
+export const progressRollbackGamblingRun = () => {
+    const ledger = runLedger;
+    progressEndGamblingRun();
+    if (!ledger) return null;
+    const touched = ledger.xp || keysOf(ledger.keys, ledger.ach, ledger.stats, ledger.days, ledger.tasks).length || ledger.history.length;
+    if (!touched) return null;
+    const next = undoChanges(ledger.keys, progress);
+    next.xp = Math.max(0, progress.xp - ledger.xp);
+    next.achievements = undoChanges(ledger.ach, progress.achievements);
+    const stats = undoChanges(ledger.stats, progress.stats);
+    const dayLog = { ...(progress.stats?.dayLog || {}) };
+    Object.entries(ledger.days).forEach(([day, fields]) => {
+        if (!dayLog[day]) return;
+        const entry = { ...dayLog[day] };
+        Object.entries(fields).forEach(([field, d]) => {
+            if (!isNum(entry[field])) return;
+            entry[field] -= d;
+            if (!entry[field]) delete entry[field];
+        });
+        if (Object.values(entry).some(Boolean)) dayLog[day] = entry;
+        else delete dayLog[day];
+    });
+    next.stats = { ...stats, dayLog };
+    const tasks = { ...(progress.tasks || {}) };
+    Object.entries(ledger.tasks).forEach(([key, { prev, after }]) => {
+        const cut = key.indexOf(":");
+        const cat = key.slice(0, cut);
+        const uid = key.slice(cut + 1);
+        if (!tasks[cat]?.list) return;
+        tasks[cat] = {
+            ...tasks[cat],
+            list: tasks[cat].list.map((task) => {
+                if (String(task.uid) !== uid || !same(task, after)) return task;
+                return prev ?? { ...task, progress: 0, done: false, doneAt: null, seen: true };
+            }),
+        };
+    });
+    next.tasks = tasks;
+    if (ledger.history.length && progress.taskHistory) {
+        const left = [...ledger.history];
+        const log = [];
+        [...progress.taskHistory.log].reverse().forEach((entry) => {
+            const i = left.findIndex((item) => same(item, entry));
+            if (i >= 0) left.splice(i, 1);
+            else log.unshift(entry);
+        });
+        const done = { ...progress.taskHistory.done };
+        const xp = { ...progress.taskHistory.xp };
+        ledger.history.forEach((entry) => {
+            done[entry.c] = Math.max(0, (done[entry.c] ?? 0) - 1);
+            xp[entry.c] = Math.max(0, (xp[entry.c] ?? 0) - entry.x);
+        });
+        Object.keys(done).forEach((c) => {
+            if (!done[c]) delete done[c];
+        });
+        Object.keys(xp).forEach((c) => {
+            if (!xp[c]) delete xp[c];
+        });
+        next.taskHistory = { ...progress.taskHistory, log, done, xp };
+    }
+    if (ledger.eventShift && progress.event && progress.event.startXp === ledger.eventAfter) next.event = { ...progress.event, startXp: Math.max(0, progress.event.startXp - ledger.eventShift) };
+    setProgress(next);
+    setUi({ queue: [], displayXp: progress.xp });
+    publish();
+    return { xp: ledger.xp };
+};
+
+export const progressGamblingEvent = (ev) => {
+    const before = progress.xp;
+    const streakBefore = progress.stats.dailyStreak ?? 0;
+    const stateBefore = progress;
+    const result = applyGamblingEvent(progress, ev);
+    setProgress(result.state);
+    if (ev.kind === "run") progressEndGamblingRun();
+    else noteRun(stateBefore, progress);
+    if (result.gains.length) enqueue(before, result.gains);
+    if (ev.kind === "run" && ev.won && isHardOrHarder(ev.difficulty)) giveChestPart("gambling");
+    publish();
+    if (streakBefore !== SIX_SEVEN_MARK && progress.stats.dailyStreak === SIX_SEVEN_MARK) sixSevenLater("streak");
 };
 
 export const progressPatchEgg = (patch) => {
@@ -226,12 +416,15 @@ const keepSecret = (state, current) => {
 export const progressEventFinished = (record) => {
     if (!record) return;
     const before = progress.xp;
+    const champion = !!record.pickemWon && !!record.results?.winner && !!(progress.event?.finalCorrect ?? progress.event?.lastCorrect);
     const result = applyEventFinish(progress, record);
     const mainBonus = applyMainDayBonus(result.state, getFestive().event, result.gains);
     const summary = mainBonus.state.lastSummary;
     setProgress(mainBonus.gains.length && summary ? { ...mainBonus.state, lastSummary: { ...summary, endXp: mainBonus.state.xp, gains: [...summary.gains, ...mainBonus.gains] } } : mainBonus.state);
     enqueue(before, [...result.gains, ...mainBonus.gains]);
+    if (champion) giveChestPart("special");
     publish();
+    if (record.pickemSixSeven) sixSevenLater("pickem");
 };
 
 export const progressCompleteQueueItem = (key) => {
@@ -519,7 +712,7 @@ export const progressRunBackfill = (records) => {
     publish();
 };
 
-export const unseenTaskIds = (state = progress) => unseenTaskIdsOf(state);
+export const unseenTaskIds = (state = progress, game = null) => unseenTaskIdsOf(state, game);
 
 export const progressRefreshTasks = () => {
     const next = ensureTasks(progress);
@@ -542,8 +735,10 @@ export const progressMarkTasksSeen = (uids) => {
     publish();
 };
 
-export const unseenAchievementIds = (state = progress) =>
-    Object.entries(state.achievements || {}).filter(([, record]) => record?.seen === false).map(([id]) => id);
+export const unseenAchievementIds = (state = progress, game = null) =>
+    Object.entries(state.achievements || {})
+        .filter(([id, record]) => record?.seen === false && (!game || gameOfAchievement(achievementById[id]) === game))
+        .map(([id]) => id);
 
 export const progressResetAchievements = (ids) => {
     const result = resetAchievements(progress, ids);
@@ -600,6 +795,24 @@ export const progressBuySkill = (id) => {
     return true;
 };
 
+export const progressBuyGSkill = (id) => {
+    const next = gBuy(progress, id);
+    if (next === progress) return false;
+    setProgress(next);
+    publish();
+    return true;
+};
+
+export const progressRefundGSkill = (id) => {
+    const result = gRefundSkill(progress, id);
+    if (result.state === progress) return null;
+    const from = progress.xp;
+    setProgress(result.state);
+    setUi({ displayXp: progress.xp, queue: [] });
+    publish();
+    return { xp: result.xp, from, to: progress.xp };
+};
+
 export const progressRefundSkill = (id) => {
     const result = refundSkill(progress, id);
     if (result.state === progress) return null;
@@ -632,6 +845,104 @@ export const progressWearCosmetic = (category, key) => {
     const next = wearCosmetic(progress, category, key);
     if (next === progress) return;
     setProgress(next);
+    publish();
+};
+
+export const progressVisitShop = () => {
+    const festive = getFestive();
+    const ctx = shopContextOf(progress, { now: Date.now(), dayKey: festive.dayKey, holiday: festive.event?.name ?? null, holidayId: festive.event?.id ?? null });
+    const line = chooseLine(ctx);
+    return { ...line, ctx };
+};
+
+export const progressRecordShopVisit = (visit) => {
+    if (!visit?.ctx) return;
+    setProgress(recordVisit(progress, visit.ctx, visit));
+    publish();
+};
+
+export const progressTradeShowman = (kind, page, amount) => {
+    const pageFree = page === "special" ? pointsOf(progress).free : gPointsOf(progress).free;
+    const next = tradeShowman(progress, kind, page, amount, pageFree);
+    if (next === progress) return false;
+    setProgress(next);
+    publish();
+    return true;
+};
+
+const heldShop = { from: null, gains: [] };
+
+export const progressShopEgg = (id) => {
+    const egg = eggById[id];
+    if (!egg) return null;
+    const showman = showmanOf(progress);
+    if (showman.shop.eggs[id]) return null;
+    const shop = { ...showman.shop, eggs: { ...showman.shop.eggs, [id]: Date.now() } };
+    const ledger = egg.prize.points ? { ...showman.ledger, gift: showman.ledger.gift + egg.prize.points } : showman.ledger;
+    const xp = egg.prize.xp ?? 0;
+    if (xp > 0) {
+        if (heldShop.from === null) heldShop.from = progress.xp;
+        heldShop.gains.push(makeGain(`shop:${id}`, egg.name, xp, "Wendel's Wonders"));
+    }
+    setProgress({ ...progress, xp: progress.xp + xp, showman: { ...showman, ledger, shop } });
+    publish();
+    return egg;
+};
+
+const chestListeners = new Set();
+
+export const onChestPart = (listener) => {
+    chestListeners.add(listener);
+    return () => chestListeners.delete(listener);
+};
+
+const withChest = (patch) => {
+    const showman = showmanOf(progress);
+    setProgress({ ...progress, showman: { ...showman, chest: { ...showman.chest, ...patch(showman.chest) } } });
+};
+
+const giveChestPart = (part, seen = false) => {
+    const chest = showmanOf(progress).chest;
+    if (!CHEST_PARTS.includes(part) || chest.parts[part] || chest.opened) return false;
+    withChest((c) => ({ parts: { ...c.parts, [part]: Date.now() }, seen: seen ? { ...c.seen, [part]: true } : c.seen }));
+    if (!seen) setTimeout(() => chestListeners.forEach((listener) => listener(part)), 1800);
+    return true;
+};
+
+export const progressChestPart = (part) => {
+    if (!giveChestPart(part, true)) return false;
+    publish();
+    return true;
+};
+
+export const progressChestSeen = () => {
+    const chest = showmanOf(progress).chest;
+    if (Object.keys(chest.parts).every((part) => chest.seen[part])) return;
+    withChest((c) => ({ seen: Object.fromEntries(Object.keys(c.parts).map((part) => [part, true])) }));
+    publish();
+};
+
+export const progressChestTold = () => {
+    if (showmanOf(progress).chest.told) return;
+    withChest(() => ({ told: Date.now() }));
+    publish();
+};
+
+export const progressOpenChest = () => {
+    const showman = showmanOf(progress);
+    if (showman.chest.opened || !CHEST_PARTS.every((part) => showman.chest.parts[part])) return false;
+    setProgress({ ...progress, showman: { ...showman, ledger: { ...showman.ledger, gift: showman.ledger.gift + CHEST_POINTS }, chest: { ...showman.chest, opened: Date.now() } } });
+    publish();
+    return true;
+};
+
+export const progressFlushShopPrizes = () => {
+    if (!heldShop.gains.length) return;
+    const from = heldShop.from;
+    const gains = heldShop.gains;
+    heldShop.from = null;
+    heldShop.gains = [];
+    enqueue(from, gains);
     publish();
 };
 

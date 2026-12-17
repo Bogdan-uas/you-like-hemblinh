@@ -1,0 +1,118 @@
+.digits {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.04em;
+    font-weight: 900;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.six,
+.seven {
+    display: inline-block;
+    will-change: transform;
+}
+
+.six {
+    color: var(--ss-six, #747bff);
+}
+
+.seven {
+    color: var(--ss-seven, #ff8a1f);
+}
+
+.digits[data-bob] .six {
+    animation: ss_six 0.86s ease-in-out infinite;
+}
+
+.digits[data-bob] .seven {
+    animation: ss_seven 0.86s ease-in-out infinite;
+}
+
+.digits[data-bob="once"] .six,
+.digits[data-bob="once"] .seven {
+    animation-iteration-count: 4;
+}
+
+@keyframes ss_six {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    25% {
+        transform: translateY(-0.2em);
+    }
+    75% {
+        transform: translateY(0.2em);
+    }
+}
+
+@keyframes ss_seven {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    25% {
+        transform: translateY(0.2em);
+    }
+    75% {
+        transform: translateY(-0.2em);
+    }
+}
+
+.stamp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 0.35em;
+    padding: 0.1em 0.36em 0.08em;
+    border: 0.12em solid #e2552b;
+    border-radius: 0.32em;
+    background-color: #fff4ec;
+    box-shadow: inset 0 0 0 0.07em #ffffff, 0 1px 3px rgba(46, 47, 66, 0.16);
+    font-size: 0.82em;
+    font-style: normal;
+    line-height: 1;
+    vertical-align: middle;
+    rotate: -8deg;
+}
+
+.stamp .six {
+    color: #5a62e6;
+}
+
+.stamp .seven {
+    color: #e2552b;
+}
+
+.cue {
+    position: fixed;
+    top: 22vh;
+    left: 50%;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-left: -120px;
+    width: 240px;
+    pointer-events: none;
+}
+
+.cue_digits {
+    font-size: 112px;
+    filter: drop-shadow(0 6px 0 rgba(46, 47, 66, 0.22)) drop-shadow(0 0 18px rgba(255, 255, 255, 0.9));
+    -webkit-text-stroke: 3px #ffffff;
+    paint-order: stroke fill;
+}
+
+.cue_label {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background-color: rgba(46, 47, 66, 0.86);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}

@@ -1,8 +1,25 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { SIX_SEVEN_TITLE, hasSixSeven } from "./progressConfig.js";
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "framer-motion";
 import {
     FaAnchor,
+    FaRainbow,
+    FaTemperatureArrowUp,
+    FaParachuteBox,
+    FaHammer,
+    FaSeedling,
+    FaHelmetSafety,
+    FaSkull,
+    FaSnowflake,
+    FaMoneyBillWave,
+    FaCouch,
+    FaHouse,
+    FaMicrophone,
+    FaHeartPulse,
+    FaShieldHeart,
+    FaAnglesUp,
+    FaSkullCrossbones,
     FaArrowRotateRight,
     FaArrowTrendUp,
     FaArrowUpRightDots,
@@ -72,12 +89,37 @@ import {
     FaPanorama,
     FaReceipt,
     FaWindowMaximize,
+    FaSackDollar,
+    FaFlagCheckered,
+    FaLifeRing,
+    FaHandHoldingDollar,
+    FaLandmark,
+    FaRoute,
+    FaClover,
+    FaBolt,
+    FaFeather,
+    FaDice,
+    FaTags,
+    FaStopwatch,
+    FaWandSparkles,
+    FaSquarePlus,
+    FaToolbox,
+    FaFilm,
+    FaBookOpen,
+    FaCalendarCheck,
+    FaIndustry,
+    FaPiggyBank,
+    FaChessRook,
+    FaBook,
 } from "react-icons/fa6";
 import css from "./Progress.module.css";
 import sk from "./SkillTree.module.css";
+import shop from "./ShowmanShop.module.css";
 import page from "../SpecialModePage.module.css";
 import { FadeOut } from "../components/FadeOut.jsx";
 import {
+    CHEST_KEY,
+    CHEST_SET,
     COSMETICS,
     COSMETIC_CATEGORIES,
     FOCUS_KINDS,
@@ -87,6 +129,7 @@ import {
     RESPEC_XP_PER_POINT,
     SKILL_BRANCHES,
     SKILL_NODES,
+    chestOpened,
     cosmeticId,
     cosmeticRefundStatus,
     cosmeticStatus,
@@ -94,13 +137,18 @@ import {
     ownedRanks,
     pointsOf,
     rankCost,
+    showmanPointsOf,
     refundStatus,
     skillById,
     skillStatus,
     treeOf,
     wornOf,
 } from "./skillTree.js";
-import { progressBuyCosmetic, progressBuySkill, progressRefundCosmetic, progressRefundSkill, progressResetTree, progressSetFocus, progressWearCosmetic } from "./progressStore.js";
+import { ShowmanShop } from "./ShowmanShop.jsx";
+import { SHOPKEEPER, SHOP_NAME } from "./shopkeeper.js";
+import { progressVisitShop, progressBuyCosmetic, progressBuyGSkill, progressBuySkill, progressRefundCosmetic, progressRefundGSkill, progressRefundSkill, progressResetTree, progressSetFocus, progressWearCosmetic } from "./progressStore.js";
+import { GAMBLING_BRANCHES, GAMBLING_NODES, gKeystoneTitles, gOwnedRanks, gPointsOf, gSkillById, gSkillStatus, gSpentPointsOf, gTreeOf } from "./gamblingTree.js";
+import { gRefundOf } from "./skillTree.js";
 import { barTargetOf, bridge, centerOf, playXpDrain } from "./progressMotion.js";
 import { formatXp } from "./progressUi.js";
 import { CosmeticPreview } from "./Cosmetics.jsx";
@@ -152,6 +200,57 @@ const SKILL_ICONS = {
     overloadPct: FaArrowUpWideShort,
     specialist: FaMicrochip,
     wideNet: FaNetworkWired,
+    gStart: FaSackDollar,
+    gInterest: FaPercent,
+    gSuperLuck: FaRainbow,
+    gStreakStep: FaTemperatureArrowUp,
+    gWildWin: FaMeteor,
+    gWildLoss: FaParachuteBox,
+    gBigBet: FaHammer,
+    gAllInEdge: FaDiceFive,
+    gSafeWin: FaSeedling,
+    gSafeLoss: FaHelmetSafety,
+    gDaredevil: FaSkull,
+    gIceCold: FaSnowflake,
+    gSeriesPay: FaMoneyBillWave,
+    gSweepPay: FaBroom,
+    gSeriesCushion: FaCouch,
+    gDecider: FaScaleBalanced,
+    gHomeEdge: FaHouse,
+    gOvertimeEdge: FaClock,
+    gHeadliner: FaMicrophone,
+    gSurvivor: FaHeartPulse,
+    gShieldPower: FaShieldHeart,
+    gDoublePower: FaAnglesUp,
+    gRunXp: FaBell,
+    gThrillXp: FaTicket,
+    gSeriesXp: FaTrophy,
+    gGoal: FaFlagCheckered,
+    gLifeline: FaLifeRing,
+    gHouseMoney: FaHandHoldingDollar,
+    gOldMoney: FaLandmark,
+    gShortcut: FaRoute,
+    gJackpot: FaClover,
+    gStreakCap: FaFire,
+    gStreakStart: FaBolt,
+    gStreakShield: FaShield,
+    gSoftLanding: FaFeather,
+    gLuckySeven: FaDice,
+    gBigSpender: FaGem,
+    gBoosterCost: FaTags,
+    gCooldown: FaStopwatch,
+    gTwistEvery: FaWandSparkles,
+    gTwistChoice: FaLayerGroup,
+    gTwistSlot: FaSquarePlus,
+    gArmory: FaToolbox,
+    gDirector: FaFilm,
+    gXpBoost: FaBookOpen,
+    gDailyXp: FaCalendarCheck,
+    gTaskBoost: FaListCheck,
+    gTaskRerolls: FaShuffle,
+    gExtraDaily: FaCalendarPlus,
+    gGrinder: FaIndustry,
+    gBanker: FaPiggyBank,
 };
 
 const BRANCH_ICONS = {
@@ -160,6 +259,12 @@ const BRANCH_ICONS = {
     scholar: FaGraduationCap,
     engineer: FaGears,
     showman: FaWandMagicSparkles,
+    bankroll: FaSackDollar,
+    fortune: FaClover,
+    tactician: FaChessRook,
+    bookkeeper: FaBook,
+    daredevil: FaSkullCrossbones,
+    showdown: FaHandFist,
 };
 
 const CATEGORY_ICONS = {
@@ -188,6 +293,11 @@ const CATEGORY_ICONS = {
 const PCT_PLUS = new Set(["xpBoost", "giantSlayer", "marathon", "podium", "achievementBoost", "taskBoost", "warmUpPct", "freshPct", "momentum", "overloadPct"]);
 
 const shortValue = (skill, v) => {
+    if (skill.unit === "pct") return `+${v}%`;
+    if (skill.unit === "minusPct") return `−${v}%`;
+    if (skill.unit === "plainPct") return `${v}%`;
+    if (skill.unit === "x") return `+${Number(v).toFixed(2)}x`;
+    if (skill.unit === "times") return `×${Number(v).toFixed(2)}`;
     if (skill.group === "bonus") return `+${v}`;
     if (PCT_PLUS.has(skill.perk)) return `+${v}%`;
     if (skill.perk === "needed") return `−${v}%`;
@@ -536,11 +646,11 @@ function Link({ from, to, lit, ready, linkRef }) {
     );
 }
 
-const skillReasonText = (status) => {
+const skillReasonText = (status, byId = skillById) => {
     const { reason, skill, owned, nextGate, cost, free, blockedBy } = status;
     if (reason === "maxed") return skill.ranks.length > 1 ? "Every rank is equipped." : null;
     if (reason === "exclusive") return `Only one keystone per branch: unequip ${blockedBy.name} first.`;
-    if (reason === "requires") return `Equip ${skill.requires.map((id) => skillById[id]?.name).join(" and ")} first.`;
+    if (reason === "requires") return `Equip ${skill.requires.map((id) => byId[id]?.name).join(" and ")} first.`;
     if (reason === "level") return `${skill.ranks.length > 1 ? `Rank ${owned + 1}` : "It"} opens at Level ${nextGate.toLocaleString("en-US")}.`;
     if (reason === "points") return `Needs ${plural(cost, "skill point")}, you have ${free.toLocaleString("en-US")}.`;
     return null;
@@ -553,14 +663,14 @@ const refundReasonText = (refund) => {
     return null;
 };
 
-function SkillCard({ status, refund, side, position, focus, onEquip, onUnequip, onClose }) {
+function SkillCard({ status, refund, side, position, focus, onEquip, onUnequip, onClose, byId }) {
     const { skill, owned, maxed, cost, canBuy } = status;
     const Icon = SKILL_ICONS[skill.id] ?? FaStar;
     const current = owned ? skill.ranks[owned - 1][1] : null;
     const next = maxed ? null : skill.ranks[owned][1];
     const [showRanks, setShowRanks] = useState(false);
     const kindLabel = skill.kind === "keystone" ? "Keystone · one of two" : skill.kind === "unlock" ? "Unlock" : `Skill · ${plural(skill.ranks.length, "rank")}`;
-    const reason = skillReasonText(status);
+    const reason = skillReasonText(status, byId);
     const refundReason = owned ? refundReasonText(refund) : null;
     return (
         <motion.div
@@ -647,7 +757,27 @@ function SkillCard({ status, refund, side, position, focus, onEquip, onUnequip, 
     );
 }
 
-function BranchTree({ branch, progress, layerRef }) {
+const SPECIAL_TREE = {
+    nodes: SKILL_NODES,
+    byId: skillById,
+    status: skillStatus,
+    refund: refundStatus,
+    owned: (progress, id) => ownedRanks(treeOf(progress), id),
+    buy: progressBuySkill,
+    sell: progressRefundSkill,
+};
+
+const GAMBLING_TREE = {
+    nodes: GAMBLING_NODES,
+    byId: gSkillById,
+    status: gSkillStatus,
+    refund: gRefundOf,
+    owned: (progress, id) => gOwnedRanks(gTreeOf(progress), id),
+    buy: progressBuyGSkill,
+    sell: progressRefundGSkill,
+};
+
+function BranchTree({ branch, progress, layerRef, api = SPECIAL_TREE }) {
     const wrapRef = useRef(null);
     const width = useWidth(wrapRef);
     const nodeRefs = useRef({});
@@ -656,24 +786,24 @@ function BranchTree({ branch, progress, layerRef }) {
     const tree = treeOf(progress);
 
     const layout = useMemo(() => {
-        const nodes = SKILL_NODES.filter((skill) => skill.branch === branch.key);
+        const nodes = api.nodes.filter((skill) => skill.branch === branch.key);
         const cols = Math.max(...nodes.map((skill) => skill.path)) + 1;
         const rows = Math.max(...nodes.map((skill) => skill.row)) + 1;
         const edges = nodes.flatMap((skill) => skill.requires.map((id) => ({ from: id, to: skill.id })));
         return { nodes, cols, rows, edges };
-    }, [branch.key]);
+    }, [branch.key, api]);
 
     const colW = Math.min(COL_W, (width || COL_W * layout.cols) / layout.cols);
     const innerW = colW * layout.cols;
     const offset = Math.max(0, ((width || innerW) - innerW) / 2);
     const height = layout.rows * ROW_H + TOP_PAD;
     const pos = (skill) => ({ x: offset + (skill.path + 0.5) * colW, y: TOP_PAD / 2 + (skill.row + 0.5) * ROW_H - 10 });
-    const statuses = Object.fromEntries(layout.nodes.map((skill) => [skill.id, skillStatus(progress, skill.id)]));
+    const statuses = Object.fromEntries(layout.nodes.map((skill) => [skill.id, api.status(progress, skill.id)]));
 
     const incoming = (id) => layout.edges.filter((edge) => edge.to === id);
 
     const equip = (id) => {
-        if (!progressBuySkill(id)) return;
+        if (!api.buy(id)) return;
         const links = incoming(id);
         requestAnimationFrame(() => {
             links.forEach((edge) => {
@@ -687,8 +817,8 @@ function BranchTree({ branch, progress, layerRef }) {
     const unequip = (id) => {
         const el = nodeRefs.current[id];
         crackNode(el);
-        const owned = ownedRanks(tree, id);
-        const result = progressRefundSkill(id);
+        const owned = api.owned(progress, id);
+        const result = api.sell(id);
         if (!result) return;
         if (owned === 1) {
             incoming(id).forEach((edge) => {
@@ -723,10 +853,10 @@ function BranchTree({ branch, progress, layerRef }) {
                 ))}
             </span>
             {layout.edges.map((edge) => {
-                const a = pos(skillById[edge.from]);
-                const b = pos(skillById[edge.to]);
+                const a = pos(api.byId[edge.from]);
+                const b = pos(api.byId[edge.to]);
                 const key = `${edge.from}>${edge.to}`;
-                const lit = ownedRanks(tree, edge.to) > 0;
+                const lit = api.owned(progress, edge.to) > 0;
                 const ready = !lit && statuses[edge.from].owned > 0;
                 return (
                     <Link
@@ -763,7 +893,8 @@ function BranchTree({ branch, progress, layerRef }) {
                     <SkillCard
                         key={chosen.skill.id}
                         status={chosen}
-                        refund={refundStatus(progress, chosen.skill.id)}
+                        refund={api.refund(progress, chosen.skill.id)}
+                        byId={api.byId}
                         side={side}
                         position={cardPosition}
                         focus={tree.focus}
@@ -820,8 +951,9 @@ function ShowmanTree({ branch, progress, layerRef }) {
     const worn = wornOf(progress);
     const nodeRefs = useRef({});
     const [selected, setSelected] = useState(null);
-    const titles = keystoneTitles(tree);
-    const allKeystones = SKILL_NODES.filter((skill) => skill.kind === "keystone" && skill.title);
+    const titles = [...keystoneTitles(tree), ...gKeystoneTitles(progress)];
+    const allKeystones = [...SKILL_NODES, ...GAMBLING_NODES].filter((skill) => skill.kind === "keystone" && skill.title);
+    const titleKey = (skill) => `${skill.game === "gambling" ? "gks" : "ks"}:${skill.id}`;
 
     const equip = (category, key) => {
         if (!progressBuyCosmetic(category, key)) return;
@@ -856,6 +988,29 @@ function ShowmanTree({ branch, progress, layerRef }) {
                             }}
                         >
                             {label}: {item.name}
+                        </button>
+                    );
+                })}
+            </div>
+            <div className={`${sk.ks_titles} ${sk.pantheon_row}`}>
+                <span>{chestOpened(progress) ? "Wendel's chest:" : "Locked chest:"}</span>
+                {CHEST_SET.map((item) => {
+                    const label = COSMETIC_CATEGORIES.find((category) => category.key === item.category)?.label ?? item.category;
+                    const open = chestOpened(progress);
+                    const on = worn[item.category] === CHEST_KEY;
+                    return (
+                        <button
+                            key={item.category}
+                            type="button"
+                            className={`${css.filter} ${on ? css.filter_active : ""} ${open ? "" : sk.ks_locked}`}
+                            disabled={!open}
+                            title={open ? item.describe : "Something lies inside the old chest in Wendel's Wonders"}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                progressWearCosmetic(item.category, on ? null : CHEST_KEY);
+                            }}
+                        >
+                            {label}: {open ? item.name : "???"}
                         </button>
                     );
                 })}
@@ -944,23 +1099,38 @@ function ShowmanTree({ branch, progress, layerRef }) {
                                 <span>Keystone titles:</span>
                                 {allKeystones.map((skill) => {
                                     const entry = titles.find((title) => title.keystone === skill.id);
-                                    const on = worn.title === `ks:${skill.id}`;
+                                    const on = worn.title === titleKey(skill);
                                     return (
                                         <button
                                             key={skill.id}
                                             type="button"
                                             className={`${css.filter} ${on ? css.filter_active : ""} ${entry ? "" : sk.ks_locked}`}
                                             disabled={!entry}
-                                            title={entry ? undefined : `Equip the ${skill.name} keystone`}
+                                            title={entry ? undefined : `Equip the ${skill.name} keystone${skill.game === "gambling" ? " in the Gambling tree" : ""}`}
                                             onClick={(e) => {
                                                 e.stopPropagation();
-                                                progressWearCosmetic("title", on ? null : `ks:${skill.id}`);
+                                                progressWearCosmetic("title", on ? null : titleKey(skill));
                                             }}
                                         >
                                             {skill.title}
                                         </button>
                                     );
                                 })}
+                            </div>
+                        ) : null}
+                        {category.key === "title" && hasSixSeven(progress) ? (
+                            <div className={sk.ks_titles}>
+                                <span>Secret titles:</span>
+                                <button
+                                    type="button"
+                                    className={`${css.filter} ${worn.title === SIX_SEVEN_TITLE ? css.filter_active : ""}`}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        progressWearCosmetic("title", worn.title === SIX_SEVEN_TITLE ? null : SIX_SEVEN_TITLE);
+                                    }}
+                                >
+                                    67
+                                </button>
                             </div>
                         ) : null}
                     </div>
@@ -970,8 +1140,13 @@ function ShowmanTree({ branch, progress, layerRef }) {
     );
 }
 
+const TREE_BRANCHES = SKILL_BRANCHES.filter((entry) => entry.key !== "showman");
+
+const SHOWMAN_BRANCH = SKILL_BRANCHES.find((entry) => entry.key === "showman");
+
+const tradedNote = (traded) => (traded > 0 ? ` · ${traded.toLocaleString("en-US")} traded to the shop` : traded < 0 ? ` · ${(-traded).toLocaleString("en-US")} from the shop` : "");
+
 const branchSpent = (tree, key) => {
-    if (key === "showman") return tree.cosmetics.filter((id) => COSMETICS.some((item) => cosmeticId(item.category, item.key) === id)).length;
     return SKILL_NODES.filter((skill) => skill.branch === key).reduce((sum, skill) => {
         let total = 0;
         for (let i = 0; i < ownedRanks(tree, skill.id); i++) total += rankCost(skill, i);
@@ -980,9 +1155,70 @@ const branchSpent = (tree, key) => {
 };
 
 const branchReady = (progress, key) => {
-    if (key === "showman") return COSMETICS.some((item) => cosmeticStatus(progress, item.category, item.key).canBuy);
     return SKILL_NODES.some((skill) => skill.branch === key && skillStatus(progress, skill.id).canBuy);
 };
+
+const gBranchSpent = (progress, key) => {
+    const tree = gTreeOf(progress);
+    return GAMBLING_NODES.filter((skill) => skill.branch === key).reduce((sum, skill) => {
+        let total = 0;
+        for (let i = 0; i < gOwnedRanks(tree, skill.id); i++) total += rankCost(skill, i);
+        return sum + total;
+    }, 0);
+};
+
+export function GamblingTreeSection({ progress }) {
+    const [branchKey, setBranchKey] = useState(GAMBLING_BRANCHES[0].key);
+    const layerRef = useRef(null);
+    const points = gPointsOf(progress);
+    const branch = GAMBLING_BRANCHES.find((entry) => entry.key === branchKey) ?? GAMBLING_BRANCHES[0];
+    return (
+        <>
+            <div className={sk.head}>
+                <div className={sk.points}>
+                    <span className={sk.points_label}>Skill points</span>
+                    <PointsCounter value={points.free} />
+                    <span className={sk.points_sub}>
+                        {gSpentPointsOf(gTreeOf(progress)).toLocaleString("en-US")} of {points.earned.toLocaleString("en-US")} spent
+                        {tradedNote(points.traded)}
+                    </span>
+                </div>
+                <p className={`${css.note} ${sk.head_note}`}>
+                    Every level up gives its skill points to both trees, so spending them here never takes anything from your Special Mode tree. The skills work in every run except the Daily Challenge, which stays the same for everybody, and only the XP skills count there. Harder difficulties weaken them, from 60% of their value on Easy to 15% on Eternal Madness, while the XP and twist skills always work in full. Unequipping costs {formatXp(RESPEC_XP_PER_POINT)} XP per point
+                    (at most {formatXp(RESPEC_MAX_PER_RANK)} XP per rank), just like in the Special Mode tree. The Showman cosmetics have their own tab with their own points from the shop.
+                </p>
+            </div>
+            <div className={sk.branches} data-six>
+                {GAMBLING_BRANCHES.map((entry) => {
+                    const Icon = BRANCH_ICONS[entry.key];
+                    const active = entry.key === branch.key;
+                    return (
+                        <button
+                            key={entry.key}
+                            type="button"
+                            className={`${sk.branch} ${active ? sk.branch_active : ""}`}
+                            style={{ "--branch": entry.color, "--glow": entry.glow }}
+                            onClick={() => setBranchKey(entry.key)}
+                        >
+                            <span className={sk.branch_icon}>
+                                <Icon aria-hidden="true" />
+                            </span>
+                            <span className={sk.branch_text}>
+                                <b>{entry.label}</b>
+                                <span>
+                                    {entry.tagline} · {plural(gBranchSpent(progress, entry.key), "point")}
+                                </span>
+                            </span>
+                            {GAMBLING_NODES.some((skill) => skill.branch === entry.key && gSkillStatus(progress, skill.id).canBuy) ? <span className={sk.branch_dot} aria-hidden="true" /> : null}
+                        </button>
+                    );
+                })}
+            </div>
+            <BranchTree key={`g-${branch.key}`} branch={branch} progress={progress} layerRef={layerRef} api={GAMBLING_TREE} />
+            <div ref={layerRef} className={sk.fx_layer} aria-hidden="true" />
+        </>
+    );
+}
 
 export function SkillTreeSection({ progress }) {
     const [branchKey, setBranchKey] = useState("strategist");
@@ -990,7 +1226,7 @@ export function SkillTreeSection({ progress }) {
     const layerRef = useRef(null);
     const tree = treeOf(progress);
     const points = pointsOf(progress);
-    const branch = SKILL_BRANCHES.find((entry) => entry.key === branchKey) ?? SKILL_BRANCHES[0];
+    const branch = TREE_BRANCHES.find((entry) => entry.key === branchKey) ?? TREE_BRANCHES[0];
 
     const resetAll = () => {
         setConfirmReset(false);
@@ -1008,6 +1244,7 @@ export function SkillTreeSection({ progress }) {
                     <span className={sk.points_sub}>
                         {points.spent.toLocaleString("en-US")} of {points.earned.toLocaleString("en-US")} spent
                         {points.collector ? ` · ${points.collector} from Collector` : ""}
+                        {tradedNote(points.traded)}
                     </span>
                 </div>
                 <p className={`${css.note} ${sk.head_note}`}>
@@ -1023,8 +1260,8 @@ export function SkillTreeSection({ progress }) {
                     </button>
                 </div>
             ) : null}
-            <div className={sk.branches}>
-                {SKILL_BRANCHES.map((entry) => {
+            <div className={sk.branches} data-four>
+                {TREE_BRANCHES.map((entry) => {
                     const Icon = BRANCH_ICONS[entry.key];
                     const active = entry.key === branch.key;
                     return (
@@ -1049,11 +1286,7 @@ export function SkillTreeSection({ progress }) {
                     );
                 })}
             </div>
-            {branch.key === "showman" ? (
-                <ShowmanTree key="showman" branch={branch} progress={progress} layerRef={layerRef} />
-            ) : (
-                <BranchTree key={branch.key} branch={branch} progress={progress} layerRef={layerRef} />
-            )}
+            <BranchTree key={branch.key} branch={branch} progress={progress} layerRef={layerRef} />
             <div ref={layerRef} className={sk.fx_layer} aria-hidden="true" />
             <FadeOut>
                 {confirmReset ? (
@@ -1070,6 +1303,81 @@ export function SkillTreeSection({ progress }) {
                     </div>
                 ) : null}
             </FadeOut>
+        </>
+    );
+}
+
+const ShowmanTreeMemo = memo(ShowmanTree);
+
+function ShopSign() {
+    const points = Array.from({ length: 10 }, (_, i) => {
+        const a = (Math.PI / 5) * i - Math.PI / 2;
+        const r = i % 2 ? 6.3 : 14;
+        return `${(32 + Math.cos(a) * r).toFixed(1)},${(38 + Math.sin(a) * r).toFixed(1)}`;
+    }).join(" ");
+    return (
+        <svg className={shop.door_sign} viewBox="0 0 64 64" aria-hidden="true">
+            <line x1="12" y1="2" x2="16" y2="16" stroke="#1d1109" strokeWidth="2.5" />
+            <line x1="52" y1="2" x2="48" y2="16" stroke="#1d1109" strokeWidth="2.5" />
+            <rect x="6" y="14" width="52" height="46" rx="7" fill="#7a4a28" stroke="#1d1109" strokeWidth="3" />
+            <rect x="11" y="19" width="42" height="36" rx="4" fill="none" stroke="#c99b4f" strokeWidth="1.2" opacity="0.8" />
+            <polygon className={shop.door_star} points={points} />
+        </svg>
+    );
+}
+
+export function ShowmanSection({ progress }) {
+    const layerRef = useRef(null);
+    const [line, setLine] = useState(null);
+    const [treeLive, setTreeLive] = useState(true);
+    const frozenRef = useRef(progress);
+    if (treeLive) frozenRef.current = progress;
+    const own = showmanPointsOf(progress);
+    const special = Math.max(0, pointsOf(progress).free);
+    const gambling = Math.max(0, gPointsOf(progress).free);
+
+    const openShop = () => {
+        setTreeLive(false);
+        setLine(progressVisitShop());
+    };
+
+    return (
+        <>
+            <div className={sk.head}>
+                <div className={sk.points}>
+                    <span className={sk.points_label}>Showman points</span>
+                    <PointsCounter value={own.free} />
+                    <span className={sk.points_sub}>
+                        {own.spent.toLocaleString("en-US")} of {own.earned.toLocaleString("en-US")} spent
+                    </span>
+                </div>
+                <div className={`${sk.points} ${shop.pages_points}`}>
+                    <span className={sk.points_label}>Skill points</span>
+                    <PointsCounter value={gambling + special} />
+                    <span className={sk.points_sub}>
+                        {plural(gambling, "Gambling Page skill point")} + {plural(special, "Special Mode skill point")}
+                    </span>
+                </div>
+                <p className={`${css.note} ${sk.head_note}`}>
+                    Showman points don&apos;t come from level ups: you get them only in {SHOP_NAME}, where {SHOPKEEPER} trades them one for one for the skill points of either page, and buys them back the same way whenever you like. Every cosmetic costs 1 Showman point and
+                    opens at its level. Unequipping gives the point back but costs {formatXp(RESPEC_XP_PER_POINT)} XP, taken only from the XP inside your current level. Everything you wear shows up on both pages.
+                </p>
+            </div>
+            <div className={shop.door}>
+                <ShopSign />
+                <span className={shop.door_text}>
+                    <b>{SHOP_NAME}</b>
+                    <span>
+                        {SHOPKEEPER} sells Showman points for Gambling Page or Special Mode skill points and buys them back for either, always one for one.
+                    </span>
+                </span>
+                <button type="button" className={page.gamble_button} onClick={openShop}>
+                    Enter the shop
+                </button>
+            </div>
+            <ShowmanTreeMemo key="showman" branch={SHOWMAN_BRANCH} progress={frozenRef.current} layerRef={layerRef} />
+            <div ref={layerRef} className={sk.fx_layer} aria-hidden="true" />
+            <AnimatePresence onExitComplete={() => setTreeLive(true)}>{line ? <ShowmanShop key="shop" progress={progress} line={line} onClose={() => setLine(null)} Counter={PointsCounter} /> : null}</AnimatePresence>
         </>
     );
 }

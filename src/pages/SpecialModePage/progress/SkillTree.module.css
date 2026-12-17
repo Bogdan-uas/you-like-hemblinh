@@ -74,6 +74,14 @@
     margin-bottom: 14px;
 }
 
+.branches[data-four] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.branches[data-six] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .branch {
     position: relative;
     display: flex;

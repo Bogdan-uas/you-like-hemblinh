@@ -334,3 +334,130 @@
         animation: none;
     }
 }
+
+.fatigue {
+    white-space: normal;
+}
+
+.fatigue_chip {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 6px;
+    padding: 0 6px;
+    height: 15px;
+    border-radius: 8px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #1e9a4c;
+    background: rgba(34, 179, 94, 0.13);
+}
+
+.fatigue[data-level="tired"] .fatigue_chip {
+    color: #b26a00;
+    background: rgba(242, 153, 74, 0.18);
+}
+
+.fatigue[data-level="exhausted"] .fatigue_chip {
+    color: #d93036;
+    background: rgba(229, 72, 77, 0.13);
+}
+
+.fatigue_zones {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+        90deg,
+        rgba(242, 153, 74, 0) 40%,
+        rgba(242, 153, 74, 0.28) 40%,
+        rgba(242, 153, 74, 0.28) 60%,
+        rgba(229, 72, 77, 0.28) 60%
+    );
+}
+
+.fatigue_mark {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1.5px;
+    margin-left: -0.75px;
+    background: rgba(255, 255, 255, 0.9);
+    z-index: 2;
+    pointer-events: none;
+}
+
+.fatigue_effect {
+    margin-top: 4px;
+    color: #8a8d99;
+    font-size: 10.5px;
+    font-weight: 600;
+    font-style: italic;
+    line-height: 1.3;
+}
+
+.fatigue[data-level="exhausted"] .fatigue_effect:first-of-type {
+    color: #c0393d;
+}
+
+.fatigue_scale {
+    position: relative;
+    height: 13px;
+    margin-top: 3px;
+    color: #a3a6b6;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.fatigue_scale span {
+    position: absolute;
+    top: 0;
+    white-space: nowrap;
+}
+
+.fatigue_scale span:nth-child(2),
+.fatigue_scale span:nth-child(3) {
+    transform: translateX(-50%);
+}
+
+.fatigue_profile .fatigue_effect {
+    font-size: 12px;
+}
+
+.fatigue_tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 4px;
+    padding: 0 5px;
+    height: 15px;
+    border-radius: 8px;
+    vertical-align: 1px;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #1e9a4c;
+    background: rgba(34, 179, 94, 0.13);
+}
+
+.fatigue_tag b {
+    font-weight: 900;
+}
+
+.fatigue_tag[data-level="tired"] {
+    color: #b26a00;
+    background: rgba(242, 153, 74, 0.18);
+}
+
+.fatigue_tag[data-level="exhausted"] {
+    color: #d93036;
+    background: rgba(229, 72, 77, 0.13);
+}
+
+.fatigue_mini {
+    display: block;
+    flex-shrink: 0;
+    width: 14px;
+    height: 5px;
+    border-radius: 3px;
+}

@@ -895,6 +895,7 @@
 
 .button_new {
     position: absolute;
+    z-index: 5;
     top: -5px;
     right: -5px;
     min-width: 17px;
@@ -6597,3 +6598,59 @@
         color-mix(in srgb, color-mix(in srgb, var(--festive-accent) 13%, #ffffff) 70%, transparent);
     box-shadow: 0 -8px 20px rgba(46, 47, 66, 0.08);
 }
+
+.summary_total_side {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.summary_six {
+    display: inline-flex;
+    font-size: 26px;
+}
+
+.level_button_six {
+    animation: level_six_sway 0.44s ease-in-out 4;
+}
+
+@keyframes level_six_sway {
+    0%,
+    100% {
+        rotate: 0deg;
+    }
+    25% {
+        rotate: -10deg;
+    }
+    75% {
+        rotate: 10deg;
+    }
+}
+
+.lvl_six {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 900;
+}
+
+.lvl_perks .lvl_six_digits,
+.lvl_perks .lvl_six_digits span {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.lvl_six_digits {
+    font-size: 34px;
+    -webkit-text-stroke: 2px #ffffff;
+    paint-order: stroke fill;
+}
+
+.tree_switch {
+    display: flex;
+    justify-content: center;
+    margin: -4px 0 18px;
+}
+

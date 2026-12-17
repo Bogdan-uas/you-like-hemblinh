@@ -1919,7 +1919,7 @@ export function createTournamentRenderers({
                         Back to the start of Special Mode
                     </button>
                     <button className={css.gamble_button} onClick={handleBackToGambling}>
-                        Back to normal Gambling
+                        To Gambling Page
                     </button>
                 </>
             )}
