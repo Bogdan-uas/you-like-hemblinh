@@ -33,6 +33,7 @@ const fillTip = (tip, text) => {
 const GAP = 8;
 const EDGE = 6;
 const SMALL_FONT_PX = 12.5;
+const SCROLL_QUIET_MS = 140;
 
 const relativeFontPx = (el) => {
     const own = parseFloat(getComputedStyle(el).fontSize) || 16;
@@ -49,6 +50,7 @@ export function useGlobalTips() {
 
         const ours = new WeakSet();
         let current = null;
+        let scrolledAt = -Infinity;
 
         const place = () => {
             if (!current || !current.isConnected) {
@@ -132,6 +134,7 @@ export function useGlobalTips() {
         observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["title"] });
 
         const onOver = (e) => {
+            if (performance.now() - scrolledAt < SCROLL_QUIET_MS) return;
             const target = e.target instanceof Element ? e.target.closest("[data-tip], [title]") : null;
             if (target?.hasAttribute("title")) convert(target);
             if (target === current) return;
@@ -146,7 +149,8 @@ export function useGlobalTips() {
         };
 
         const onScroll = () => {
-            if (current) place();
+            scrolledAt = performance.now();
+            if (current) hide();
         };
 
         document.addEventListener("pointerover", onOver, true);

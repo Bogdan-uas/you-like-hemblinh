@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { SIX_SEVEN_TITLE, hasSixSeven } from "./progressConfig.js";
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "framer-motion";
@@ -949,31 +949,181 @@ function CosmeticPanel({ category, item, progress, onEquip, onUnequip }) {
     );
 }
 
+const ALL_KEYSTONES = [...SKILL_NODES, ...GAMBLING_NODES].filter((skill) => skill.kind === "keystone" && skill.title);
+const titleKey = (skill) => `${skill.game === "gambling" ? "gks" : "ks"}:${skill.id}`;
+
+const ROWS_FIRST = 4;
+const ROWS_PER_FRAME = 3;
+
+const CosmeticRow = memo(function CosmeticRow({ category, level, progress, wornKey, chosenKey, nodeRefs, onSelect, onEquip, onUnequip, ready }) {
+    const items = COSMETICS.filter((item) => item.category === category.key);
+    const Icon = CATEGORY_ICONS[category.key] ?? FaStar;
+    const open = items.filter((item) => level >= item.level).length;
+    const next = items[open];
+    const prev = items[open - 1];
+    const part = prev && next ? (level - prev.level) / (next.level - prev.level) : 0;
+    const lit = items.length > 1 ? Math.min(1, Math.max(0, open - 1 + part) / (items.length - 1)) : 0;
+    const chosen = chosenKey ? items.find((item) => item.key === chosenKey) : null;
+    const titles = category.key === "title" ? [...keystoneTitles(treeOf(progress)), ...gKeystoneTitles(progress)] : [];
+    return (
+        <div className={sk.cos_row}>
+            <div className={sk.cos_head}>
+                <span className={sk.cos_label}>
+                    <Icon aria-hidden="true" />
+                    <b>{category.label}</b>
+                    <span>{category.note}</span>
+                </span>
+                <div className={sk.cos_track}>
+                    <span className={sk.cos_line}>
+                        <span className={sk.cos_line_lit} style={{ transform: `scaleX(${lit})` }} />
+                    </span>
+                    {(ready ? items : []).map((item, i) => {
+                        const id = cosmeticId(category.key, item.key);
+                        const status = cosmeticStatus(progress, category.key, item.key);
+                        const stateClass = status.owned ? sk.node_owned : status.canBuy ? sk.node_ready : !status.open ? sk.node_locked : sk.node_closed;
+                        const isWorn = wornKey === item.key;
+                        return (
+                            <button
+                                key={item.key}
+                                type="button"
+                                ref={(node) => {
+                                    nodeRefs.current[id] = node;
+                                }}
+                                className={`${sk.cnode} ${category.key === "title" ? sk.cnode_title : ""} ${stateClass} ${chosen?.key === item.key ? sk.node_selected : ""}`}
+                                style={{ left: `${items.length > 1 ? (i / (items.length - 1)) * 100 : 50}%` }}
+                                title={item.name}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onSelect(category.key, item.key);
+                                }}
+                            >
+                                <span className={sk.face} data-face>
+                                    <span className={sk.shape} />
+                                    <span className={sk.ring} />
+                                    <span className={sk.cpv}>
+                                        <CosmeticPreview category={category.key} kind={item.key} still />
+                                    </span>
+                                    {!status.open ? (
+                                        <span className={sk.lock}>
+                                            <FaLock aria-hidden="true" />
+                                        </span>
+                                    ) : null}
+                                    <Crack />
+                                </span>
+                                {isWorn ? (
+                                    <span className={sk.worn}>
+                                        <FaCheck aria-hidden="true" />
+                                    </span>
+                                ) : status.canBuy ? (
+                                    <span className={sk.plus}>+</span>
+                                ) : null}
+                                <span className={sk.rank}>{item.level.toLocaleString("en-US")}</span>
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
+            <AnimatePresence>
+                {chosen ? (
+                    <CosmeticPanel
+                        key={chosen.key}
+                        category={category}
+                        item={chosen}
+                        progress={progress}
+                        onEquip={() => onEquip(category.key, chosen.key)}
+                        onUnequip={() => onUnequip(category.key, chosen.key)}
+                    />
+                ) : null}
+            </AnimatePresence>
+            {category.key === "title" ? (
+                <div className={sk.ks_titles}>
+                    <span>Keystone titles:</span>
+                    {ALL_KEYSTONES.map((skill) => {
+                        const entry = titles.find((title) => title.keystone === skill.id);
+                        const on = wornKey === titleKey(skill);
+                        return (
+                            <button
+                                key={skill.id}
+                                type="button"
+                                className={`${css.filter} ${on ? css.filter_active : ""} ${entry ? "" : sk.ks_locked}`}
+                                disabled={!entry}
+                                title={entry ? undefined : `Equip the ${skill.name} keystone${skill.game === "gambling" ? " in the Gambling tree" : ""}`}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    progressWearCosmetic("title", on ? null : titleKey(skill));
+                                }}
+                            >
+                                {skill.title}
+                            </button>
+                        );
+                    })}
+                </div>
+            ) : null}
+            {category.key === "title" && hasSixSeven(progress) ? (
+                <div className={sk.ks_titles}>
+                    <span>Secret titles:</span>
+                    <button
+                        type="button"
+                        className={`${css.filter} ${wornKey === SIX_SEVEN_TITLE ? css.filter_active : ""}`}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            progressWearCosmetic("title", wornKey === SIX_SEVEN_TITLE ? null : SIX_SEVEN_TITLE);
+                        }}
+                    >
+                        67
+                    </button>
+                </div>
+            ) : null}
+        </div>
+    );
+
+});
+
 function ShowmanTree({ branch, progress, layerRef }) {
-    const tree = treeOf(progress);
     const { level } = pointsOf(progress);
     const worn = wornOf(progress);
     const nodeRefs = useRef({});
+    const treeRef = useRef(null);
     const [selected, setSelected] = useState(null);
-    const titles = [...keystoneTitles(tree), ...gKeystoneTitles(progress)];
-    const allKeystones = [...SKILL_NODES, ...GAMBLING_NODES].filter((skill) => skill.kind === "keystone" && skill.title);
-    const titleKey = (skill) => `${skill.game === "gambling" ? "gks" : "ks"}:${skill.id}`;
+    const [readyRows, setReadyRows] = useState(ROWS_FIRST);
 
-    const equip = (category, key) => {
+    useEffect(() => {
+        if (readyRows >= COSMETIC_CATEGORIES.length) return undefined;
+        const frame = requestAnimationFrame(() => setReadyRows((n) => n + ROWS_PER_FRAME));
+        return () => cancelAnimationFrame(frame);
+    }, [readyRows]);
+
+    useEffect(() => {
+        const rows = treeRef.current?.querySelectorAll(`.${sk.cos_row}`);
+        if (!rows?.length) return undefined;
+        const observer = new IntersectionObserver(
+            (entries) => entries.forEach((entry) => entry.target.toggleAttribute("data-off", !entry.isIntersecting)),
+            { rootMargin: "200px 0px" }
+        );
+        rows.forEach((row) => observer.observe(row));
+        return () => observer.disconnect();
+    }, []);
+
+    const select = useCallback((category, key) => setSelected((cur) => (cur?.category === category && cur.key === key ? null : { category, key })), []);
+
+    const equip = useCallback((category, key) => {
         if (!progressBuyCosmetic(category, key)) return;
         requestAnimationFrame(() => popNode(nodeRefs.current[cosmeticId(category, key)]));
-    };
+    }, []);
 
-    const unequip = (category, key) => {
-        const el = nodeRefs.current[cosmeticId(category, key)];
-        crackNode(el);
-        const result = progressRefundCosmetic(category, key);
-        if (!result) return;
-        playUnequip(layerRef.current, el, result);
-    };
+    const unequip = useCallback(
+        (category, key) => {
+            const el = nodeRefs.current[cosmeticId(category, key)];
+            crackNode(el);
+            const result = progressRefundCosmetic(category, key);
+            if (!result) return;
+            playUnequip(layerRef.current, el, result);
+        },
+        [layerRef]
+    );
 
     return (
-        <div className={`${sk.tree} ${sk.tree_cos}`} style={{ "--branch": branch.color, "--glow": branch.glow }} onClick={() => setSelected(null)}>
+        <div ref={treeRef} className={`${sk.tree} ${sk.tree_cos}`} style={{ "--branch": branch.color, "--glow": branch.glow }} onClick={() => setSelected(null)}>
             <div className={`${sk.ks_titles} ${sk.pantheon_row}`}>
                 <span>Pantheon set:</span>
                 {PANTHEON_SET.map((item) => {
@@ -1019,127 +1169,21 @@ function ShowmanTree({ branch, progress, layerRef }) {
                     );
                 })}
             </div>
-            {COSMETIC_CATEGORIES.map((category) => {
-                const items = COSMETICS.filter((item) => item.category === category.key);
-                const Icon = CATEGORY_ICONS[category.key] ?? FaStar;
-                const open = items.filter((item) => level >= item.level).length;
-                const next = items[open];
-                const prev = items[open - 1];
-                const part = prev && next ? (level - prev.level) / (next.level - prev.level) : 0;
-                const lit = items.length > 1 ? Math.min(1, Math.max(0, open - 1 + part) / (items.length - 1)) : 0;
-                const chosen = selected?.category === category.key ? items.find((item) => item.key === selected.key) : null;
-                return (
-                    <div key={category.key} className={sk.cos_row}>
-                        <div className={sk.cos_head}>
-                            <span className={sk.cos_label}>
-                                <Icon aria-hidden="true" />
-                                <b>{category.label}</b>
-                                <span>{category.note}</span>
-                            </span>
-                            <div className={sk.cos_track}>
-                                <span className={sk.cos_line}>
-                                    <span className={sk.cos_line_lit} style={{ transform: `scaleX(${lit})` }} />
-                                </span>
-                                {items.map((item, i) => {
-                                    const id = cosmeticId(category.key, item.key);
-                                    const status = cosmeticStatus(progress, category.key, item.key);
-                                    const stateClass = status.owned ? sk.node_owned : status.canBuy ? sk.node_ready : !status.open ? sk.node_locked : sk.node_closed;
-                                    const isWorn = worn[category.key] === item.key;
-                                    return (
-                                        <button
-                                            key={item.key}
-                                            type="button"
-                                            ref={(node) => {
-                                                nodeRefs.current[id] = node;
-                                            }}
-                                            className={`${sk.cnode} ${category.key === "title" ? sk.cnode_title : ""} ${stateClass} ${chosen?.key === item.key ? sk.node_selected : ""}`}
-                                            style={{ left: `${items.length > 1 ? (i / (items.length - 1)) * 100 : 50}%` }}
-                                            title={item.name}
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                setSelected((cur) => (cur?.category === category.key && cur.key === item.key ? null : { category: category.key, key: item.key }));
-                                            }}
-                                        >
-                                            <span className={sk.face} data-face>
-                                                <span className={sk.shape} />
-                                                <span className={sk.ring} />
-                                                <span className={sk.cpv}>
-                                                    <CosmeticPreview category={category.key} kind={item.key} still />
-                                                </span>
-                                                {!status.open ? (
-                                                    <span className={sk.lock}>
-                                                        <FaLock aria-hidden="true" />
-                                                    </span>
-                                                ) : null}
-                                                <Crack />
-                                            </span>
-                                            {isWorn ? (
-                                                <span className={sk.worn}>
-                                                    <FaCheck aria-hidden="true" />
-                                                </span>
-                                            ) : status.canBuy ? (
-                                                <span className={sk.plus}>+</span>
-                                            ) : null}
-                                            <span className={sk.rank}>{item.level.toLocaleString("en-US")}</span>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                        <AnimatePresence>
-                            {chosen ? (
-                                <CosmeticPanel
-                                    key={chosen.key}
-                                    category={category}
-                                    item={chosen}
-                                    progress={progress}
-                                    onEquip={() => equip(category.key, chosen.key)}
-                                    onUnequip={() => unequip(category.key, chosen.key)}
-                                />
-                            ) : null}
-                        </AnimatePresence>
-                        {category.key === "title" ? (
-                            <div className={sk.ks_titles}>
-                                <span>Keystone titles:</span>
-                                {allKeystones.map((skill) => {
-                                    const entry = titles.find((title) => title.keystone === skill.id);
-                                    const on = worn.title === titleKey(skill);
-                                    return (
-                                        <button
-                                            key={skill.id}
-                                            type="button"
-                                            className={`${css.filter} ${on ? css.filter_active : ""} ${entry ? "" : sk.ks_locked}`}
-                                            disabled={!entry}
-                                            title={entry ? undefined : `Equip the ${skill.name} keystone${skill.game === "gambling" ? " in the Gambling tree" : ""}`}
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                progressWearCosmetic("title", on ? null : titleKey(skill));
-                                            }}
-                                        >
-                                            {skill.title}
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        ) : null}
-                        {category.key === "title" && hasSixSeven(progress) ? (
-                            <div className={sk.ks_titles}>
-                                <span>Secret titles:</span>
-                                <button
-                                    type="button"
-                                    className={`${css.filter} ${worn.title === SIX_SEVEN_TITLE ? css.filter_active : ""}`}
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        progressWearCosmetic("title", worn.title === SIX_SEVEN_TITLE ? null : SIX_SEVEN_TITLE);
-                                    }}
-                                >
-                                    67
-                                </button>
-                            </div>
-                        ) : null}
-                    </div>
-                );
-            })}
+            {COSMETIC_CATEGORIES.map((category, i) => (
+                <CosmeticRow
+                    key={category.key}
+                    category={category}
+                    level={level}
+                    progress={progress}
+                    wornKey={worn[category.key]}
+                    chosenKey={selected?.category === category.key ? selected.key : null}
+                    nodeRefs={nodeRefs}
+                    onSelect={select}
+                    onEquip={equip}
+                    onUnequip={unequip}
+                    ready={i < readyRows}
+                />
+            ))}
         </div>
     );
 }
@@ -1322,41 +1366,47 @@ const WINDOW_STAR = Array.from({ length: 10 }, (_, i) => {
 
 const StoreWindow = memo(function StoreWindow({ theme }) {
     return (
-        <svg className={shop.store_window} viewBox="0 0 200 132" aria-hidden="true">
-            <defs>
-                <radialGradient id="storeGlow" cx="50%" cy="62%" r="70%">
-                    <stop offset="0%" stopColor="#fff3cc" />
-                    <stop offset="45%" stopColor="#f7c25e" />
-                    <stop offset="100%" stopColor="#a8571c" />
-                </radialGradient>
-            </defs>
-            <path d="M8 126 V50 Q8 10 100 10 Q192 10 192 50 V126 Z" fill="#3a2212" stroke="#2e1b0d" strokeWidth="3" />
-            <path d="M17 124 V52 Q17 20 100 20 Q183 20 183 52 V124 Z" fill="url(#storeGlow)" />
-            <g fill="#7a3c14" opacity="0.5">
-                <rect x="22" y="86" width="156" height="4" rx="1" />
-                <rect x="30" y="72" width="7" height="14" rx="2" />
-                <circle cx="46" cy="80" r="6" />
-                <rect x="152" y="70" width="6" height="16" rx="2" />
-                <rect x="163" y="76" width="9" height="10" rx="2" />
-                <rect x="34" y="104" width="40" height="5" rx="1" />
-                <rect x="126" y="104" width="40" height="5" rx="1" />
-            </g>
-            <circle cx="46" cy="80" r="3" fill="#f472b6" opacity="0.75" />
-            <rect x="153.5" y="74" width="3" height="10" rx="1" fill="#6fd3a8" opacity="0.8" />
-            <rect x="165" y="78" width="5" height="6" rx="1" fill="#8fb6ff" opacity="0.8" />
-            <path d="M76 86 Q100 80 124 86 Q113 72 106 50 Q102 34 96 30 Q98 48 90 64 Q84 78 76 86 Z" fill="#3b2366" />
-            <path d="M74 87 Q100 79 126 87 Q100 92 74 87 Z" fill="#2c1a4f" />
-            <path d="M91 70 Q100 66 110 70" stroke="#e8c36a" strokeWidth="2.4" fill="none" />
-            <polygon className={shop.door_star} points={WINDOW_STAR} />
-            <path d="M100 20 V124 M17 74 H183" stroke="#3a2212" strokeWidth="4" />
-            <path d="M34 112 L70 30" stroke="#ffffff" strokeWidth="5" opacity="0.14" strokeLinecap="round" />
-            {theme ? (
-                <g transform="translate(20 22) scale(0.55)">
-                    <WindowGarland theme={theme} x0={4} x1={290} y={4} sag={22} />
+        <span className={shop.store_window} aria-hidden="true">
+            <svg viewBox="0 0 200 132">
+                <defs>
+                    <radialGradient id="storeGlow" cx="50%" cy="62%" r="70%">
+                        <stop offset="0%" stopColor="#fff3cc" />
+                        <stop offset="45%" stopColor="#f7c25e" />
+                        <stop offset="100%" stopColor="#a8571c" />
+                    </radialGradient>
+                </defs>
+                <path d="M8 126 V50 Q8 10 100 10 Q192 10 192 50 V126 Z" fill="#3a2212" stroke="#2e1b0d" strokeWidth="3" />
+                <path d="M17 124 V52 Q17 20 100 20 Q183 20 183 52 V124 Z" fill="url(#storeGlow)" />
+                <g fill="#7a3c14" opacity="0.5">
+                    <rect x="22" y="86" width="156" height="4" rx="1" />
+                    <rect x="30" y="72" width="7" height="14" rx="2" />
+                    <circle cx="46" cy="80" r="6" />
+                    <rect x="152" y="70" width="6" height="16" rx="2" />
+                    <rect x="163" y="76" width="9" height="10" rx="2" />
+                    <rect x="34" y="104" width="40" height="5" rx="1" />
+                    <rect x="126" y="104" width="40" height="5" rx="1" />
                 </g>
-            ) : null}
-            <rect x="2" y="122" width="196" height="9" rx="2" fill="#8a5a32" stroke="#2e1b0d" strokeWidth="2" />
-        </svg>
+                <circle cx="46" cy="80" r="3" fill="#f472b6" opacity="0.75" />
+                <rect x="153.5" y="74" width="3" height="10" rx="1" fill="#6fd3a8" opacity="0.8" />
+                <rect x="165" y="78" width="5" height="6" rx="1" fill="#8fb6ff" opacity="0.8" />
+                <path d="M76 86 Q100 80 124 86 Q113 72 106 50 Q102 34 96 30 Q98 48 90 64 Q84 78 76 86 Z" fill="#3b2366" />
+                <path d="M74 87 Q100 79 126 87 Q100 92 74 87 Z" fill="#2c1a4f" />
+                <path d="M91 70 Q100 66 110 70" stroke="#e8c36a" strokeWidth="2.4" fill="none" />
+            </svg>
+            <svg className={shop.door_star} viewBox="91 37.27 18 18">
+                <polygon points={WINDOW_STAR} />
+            </svg>
+            <svg viewBox="0 0 200 132">
+                <path d="M100 20 V124 M17 74 H183" stroke="#3a2212" strokeWidth="4" />
+                <path d="M34 112 L70 30" stroke="#ffffff" strokeWidth="5" opacity="0.14" strokeLinecap="round" />
+                {theme ? (
+                    <g transform="translate(20 22) scale(0.55)">
+                        <WindowGarland theme={theme} x0={4} x1={290} y={4} sag={22} />
+                    </g>
+                ) : null}
+                <rect x="2" y="122" width="196" height="9" rx="2" fill="#8a5a32" stroke="#2e1b0d" strokeWidth="2" />
+            </svg>
+        </span>
     );
 });
 

@@ -828,6 +828,11 @@
     border-top: 1px dashed rgba(46, 47, 66, 0.08);
 }
 
+.cos_row[data-off] .ring,
+.cos_row[data-off] .plus {
+    animation: none;
+}
+
 .cos_row:first-child {
     border-top: none;
 }
