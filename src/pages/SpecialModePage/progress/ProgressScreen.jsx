@@ -192,24 +192,44 @@ function OverloadSection() {
                         {teams.length && stats.length ? "" : " Nothing is overloaded yet: choose the teams and the stats."}
                     </p>
                     {teams.length ? (
-                        <div className={css.perk_now} style={{ marginBottom: 8 }}>
-                            {shownTeams.map((id) => (
-                                <span key={id} className={`${css.perk_chip} ${css.overload_chip}`}>
-                                    <span className={css.overload_dot} style={{ background: ranked.byId[id]?.color, width: 10, height: 10 }} />
-                                    Team {ranked.byId[id]?.name}
-                                </span>
-                            ))}
+                        <div className={css.overload_set}>
+                            <span className={css.overload_set_head}>
+                                Teams
+                                <b className={css.overload_set_count}>
+                                    {teams.length} / {allowance.teams}
+                                </b>
+                            </span>
+                            <div className={css.perk_now}>
+                                {shownTeams.map((id) => (
+                                    <span key={id} className={`${css.perk_chip} ${css.overload_chip}`}>
+                                        <span className={css.overload_dot} style={{ background: ranked.byId[id]?.color, width: 10, height: 10 }} />
+                                        Team {ranked.byId[id]?.name}
+                                    </span>
+                                ))}
+                            </div>
                         </div>
                     ) : null}
                     {stats.length ? (
-                        <div className={css.perk_now}>
-                            {allowance.allStats ? (
-                                <span className={`${css.perk_chip} ${css.overload_chip}`}>All {OVERLOAD_ALL_STATS} stats</span>
-                            ) : (
-                                stats.map((key) => (
-                                    <span key={key} className={`${css.perk_chip} ${css.overload_chip}`}>{labelOf[key]}</span>
-                                ))
-                            )}
+                        <div className={`${css.overload_set} ${css.overload_set_stats}`}>
+                            <span className={css.overload_set_head}>
+                                Stats
+                                <b className={css.overload_set_count}>{allowance.allStats ? `all ${OVERLOAD_ALL_STATS}` : `${stats.length} / ${allowance.stats}`}</b>
+                            </span>
+                            <div className={css.perk_now}>
+                                {allowance.allStats ? (
+                                    <span className={`${css.perk_chip} ${css.overload_stat_chip}`}>
+                                        <FaBolt aria-hidden="true" />
+                                        All {OVERLOAD_ALL_STATS} stats
+                                    </span>
+                                ) : (
+                                    stats.map((key) => (
+                                        <span key={key} className={`${css.perk_chip} ${css.overload_stat_chip}`}>
+                                            <FaBolt aria-hidden="true" />
+                                            {labelOf[key]}
+                                        </span>
+                                    ))
+                                )}
+                            </div>
                         </div>
                     ) : null}
                     <button type="button" className={`${page.gamble_button} ${css.overload_launch}`} onClick={() => openOverloadScreen("manual")}>

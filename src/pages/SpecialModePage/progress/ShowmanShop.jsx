@@ -1058,10 +1058,10 @@ function TradeModal({ kind, own, free, onClose, onTrade }) {
                         : `You give ${plural(value, "Showman point")} and get ${plural(value, `${target.label} skill point`)}.`}
                 </p>
                 <div className={page.restart_buttons}>
-                    <button type="button" className={page.cancel_button} onClick={onClose}>
+                    <button type="button" className={shop.plank} onClick={onClose}>
                         Cancel
                     </button>
-                    <button type="button" className={page.confirm_button} disabled={max < 1} onClick={() => onTrade(pageKey, value)}>
+                    <button type="button" className={shop.plank} data-tone="brass" disabled={max < 1} onClick={() => onTrade(pageKey, value)}>
                         {kind === "buy" ? "Buy" : "Sell"}
                     </button>
                 </div>
@@ -1099,7 +1099,7 @@ function BoosterShelf({ progress, free, onClose, onBuy }) {
                                     <small>{b.text}</small>
                                     <em>{note}</em>
                                 </span>
-                                <button type="button" className={page.confirm_button} disabled={!status.can} onClick={() => onBuy(key)}>
+                                <button type="button" className={shop.plank} data-tone="brass" disabled={!status.can} onClick={() => onBuy(key)}>
                                     {status.owned ? "Owned" : "Buy"}
                                 </button>
                             </div>
@@ -1107,7 +1107,7 @@ function BoosterShelf({ progress, free, onClose, onBuy }) {
                     })}
                 </div>
                 <div className={page.restart_buttons}>
-                    <button type="button" className={page.cancel_button} onClick={onClose}>
+                    <button type="button" className={shop.plank} onClick={onClose}>
                         Close
                     </button>
                 </div>
@@ -1642,7 +1642,7 @@ export function ShowmanShop(props) {
                     ) : null}
                 </AnimatePresence>
 
-                <button type="button" className={`${page.cancel_button} ${shop.leave}`} onClick={onClose}>
+                <button type="button" className={`${shop.plank} ${shop.leave}`} onClick={onClose}>
                     Leave the shop
                 </button>
 
@@ -1659,13 +1659,13 @@ export function ShowmanShop(props) {
                         </span>
                     </div>
                     <div className={shop.trade_buttons}>
-                        <button type="button" className={page.gamble_button} disabled={!canBuy} title={canBuy ? undefined : "You have no free skill points on either page"} onClick={() => setModal("buy")}>
+                        <button type="button" className={shop.plank} disabled={!canBuy} title={canBuy ? undefined : "You have no free skill points on either page"} onClick={() => setModal("buy")}>
                             Buy Showman points
                         </button>
-                        <button type="button" className={page.gamble_button} disabled={!canSell} title={canSell ? undefined : "You have no free Showman points"} onClick={() => setModal("sell")}>
+                        <button type="button" className={shop.plank} disabled={!canSell} title={canSell ? undefined : "You have no free Showman points"} onClick={() => setModal("sell")}>
                             Sell Showman points
                         </button>
-                        <button type="button" className={page.gamble_button} onClick={() => setModal("shelf")}>
+                        <button type="button" className={shop.plank} onClick={() => setModal("shelf")}>
                             Booster shelf
                         </button>
                     </div>

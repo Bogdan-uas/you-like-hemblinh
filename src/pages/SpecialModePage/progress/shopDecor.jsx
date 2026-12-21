@@ -475,6 +475,28 @@ export const DecorShelf = memo(function DecorShelf({ theme }) {
     );
 });
 
+export const WindowGarland = memo(function WindowGarland({ theme, x0, x1, y, sag }) {
+    const g = GARLANDS[theme];
+    if (!g) return null;
+    const mid = (x0 + x1) / 2;
+    const low = y + sag * 2;
+    const count = g.kind === "fir" || g.kind === "tinsel" ? 2 : 3;
+    const points = Array.from({ length: count }, (_, k) => {
+        const t = (k + 1) / (count + 1);
+        return { x: (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * mid + t * t * x1, y: (1 - t) * (1 - t) * y + 2 * (1 - t) * t * low + t * t * y, t, i: k + 1 };
+    });
+    return (
+        <g>
+            <Rope kind={g.kind} d={`M${x0} ${y} Q${mid} ${low} ${x1} ${y}`} />
+            {points.map((p) => (
+                <g key={p.i} style={HANG_ORIGIN}>
+                    <Ornament g={g} p={p} />
+                </g>
+            ))}
+        </g>
+    );
+});
+
 export const DecorFront = memo(function DecorFront({ theme }) {
     if (!theme) return null;
     return (

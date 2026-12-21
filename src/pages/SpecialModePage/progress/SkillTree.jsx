@@ -145,6 +145,8 @@ import {
     wornOf,
 } from "./skillTree.js";
 import { ShowmanShop } from "./ShowmanShop.jsx";
+import { WindowGarland } from "./shopDecor.jsx";
+import { useFestive } from "../../../festive/festiveState.js";
 import { SHOPKEEPER, SHOP_NAME } from "./shopkeeper.js";
 import { progressVisitShop, progressBuyCosmetic, progressBuyGSkill, progressBuySkill, progressRefundCosmetic, progressRefundGSkill, progressRefundSkill, progressResetTree, progressSetFocus, progressWearCosmetic } from "./progressStore.js";
 import { GAMBLING_BRANCHES, GAMBLING_NODES, gKeystoneTitles, gOwnedRanks, gPointsOf, gSkillById, gSkillStatus, gSpentPointsOf, gTreeOf } from "./gamblingTree.js";
@@ -1312,22 +1314,51 @@ export function SkillTreeSection({ progress }) {
 
 const ShowmanTreeMemo = memo(ShowmanTree);
 
-function ShopSign() {
-    const points = Array.from({ length: 10 }, (_, i) => {
-        const a = (Math.PI / 5) * i - Math.PI / 2;
-        const r = i % 2 ? 6.3 : 14;
-        return `${(32 + Math.cos(a) * r).toFixed(1)},${(38 + Math.sin(a) * r).toFixed(1)}`;
-    }).join(" ");
+const WINDOW_STAR = Array.from({ length: 10 }, (_, i) => {
+    const a = (Math.PI / 5) * i - Math.PI / 2;
+    const r = i % 2 ? 3.4 : 7.6;
+    return `${(100 + Math.cos(a) * r).toFixed(1)},${(47 + Math.sin(a) * r).toFixed(1)}`;
+}).join(" ");
+
+const StoreWindow = memo(function StoreWindow({ theme }) {
     return (
-        <svg className={shop.door_sign} viewBox="0 0 64 64" aria-hidden="true">
-            <line x1="12" y1="2" x2="16" y2="16" stroke="#1d1109" strokeWidth="2.5" />
-            <line x1="52" y1="2" x2="48" y2="16" stroke="#1d1109" strokeWidth="2.5" />
-            <rect x="6" y="14" width="52" height="46" rx="7" fill="#7a4a28" stroke="#1d1109" strokeWidth="3" />
-            <rect x="11" y="19" width="42" height="36" rx="4" fill="none" stroke="#c99b4f" strokeWidth="1.2" opacity="0.8" />
-            <polygon className={shop.door_star} points={points} />
+        <svg className={shop.store_window} viewBox="0 0 200 132" aria-hidden="true">
+            <defs>
+                <radialGradient id="storeGlow" cx="50%" cy="62%" r="70%">
+                    <stop offset="0%" stopColor="#fff3cc" />
+                    <stop offset="45%" stopColor="#f7c25e" />
+                    <stop offset="100%" stopColor="#a8571c" />
+                </radialGradient>
+            </defs>
+            <path d="M8 126 V50 Q8 10 100 10 Q192 10 192 50 V126 Z" fill="#3a2212" stroke="#2e1b0d" strokeWidth="3" />
+            <path d="M17 124 V52 Q17 20 100 20 Q183 20 183 52 V124 Z" fill="url(#storeGlow)" />
+            <g fill="#7a3c14" opacity="0.5">
+                <rect x="22" y="86" width="156" height="4" rx="1" />
+                <rect x="30" y="72" width="7" height="14" rx="2" />
+                <circle cx="46" cy="80" r="6" />
+                <rect x="152" y="70" width="6" height="16" rx="2" />
+                <rect x="163" y="76" width="9" height="10" rx="2" />
+                <rect x="34" y="104" width="40" height="5" rx="1" />
+                <rect x="126" y="104" width="40" height="5" rx="1" />
+            </g>
+            <circle cx="46" cy="80" r="3" fill="#f472b6" opacity="0.75" />
+            <rect x="153.5" y="74" width="3" height="10" rx="1" fill="#6fd3a8" opacity="0.8" />
+            <rect x="165" y="78" width="5" height="6" rx="1" fill="#8fb6ff" opacity="0.8" />
+            <path d="M76 86 Q100 80 124 86 Q113 72 106 50 Q102 34 96 30 Q98 48 90 64 Q84 78 76 86 Z" fill="#3b2366" />
+            <path d="M74 87 Q100 79 126 87 Q100 92 74 87 Z" fill="#2c1a4f" />
+            <path d="M91 70 Q100 66 110 70" stroke="#e8c36a" strokeWidth="2.4" fill="none" />
+            <polygon className={shop.door_star} points={WINDOW_STAR} />
+            <path d="M100 20 V124 M17 74 H183" stroke="#3a2212" strokeWidth="4" />
+            <path d="M34 112 L70 30" stroke="#ffffff" strokeWidth="5" opacity="0.14" strokeLinecap="round" />
+            {theme ? (
+                <g transform="translate(20 22) scale(0.55)">
+                    <WindowGarland theme={theme} x0={4} x1={290} y={4} sag={22} />
+                </g>
+            ) : null}
+            <rect x="2" y="122" width="196" height="9" rx="2" fill="#8a5a32" stroke="#2e1b0d" strokeWidth="2" />
         </svg>
     );
-}
+});
 
 export function ShowmanSection({ progress }) {
     const layerRef = useRef(null);
@@ -1338,6 +1369,8 @@ export function ShowmanSection({ progress }) {
     const own = showmanPointsOf(progress);
     const special = Math.max(0, pointsOf(progress).free);
     const gambling = Math.max(0, gPointsOf(progress).free);
+    const festive = useFestive();
+    const decor = festive.look ? festive.theme : null;
 
     const openShop = () => {
         setTreeLive(false);
@@ -1347,14 +1380,14 @@ export function ShowmanSection({ progress }) {
     return (
         <>
             <div className={sk.head}>
-                <div className={sk.points}>
+                <div className={sk.points} data-wood>
                     <span className={sk.points_label}>Showman points</span>
                     <PointsCounter value={own.free} />
                     <span className={sk.points_sub}>
                         {own.spent.toLocaleString("en-US")} of {own.earned.toLocaleString("en-US")} spent
                     </span>
                 </div>
-                <div className={`${sk.points} ${shop.pages_points}`}>
+                <div className={`${sk.points} ${shop.pages_points}`} data-wood>
                     <span className={sk.points_label}>Skill points</span>
                     <PointsCounter value={gambling + special} />
                     <span className={sk.points_sub}>
@@ -1367,15 +1400,20 @@ export function ShowmanSection({ progress }) {
                 </p>
             </div>
             <div className={shop.door}>
-                <ShopSign />
+                <span className={shop.awning} aria-hidden="true" />
+                <StoreWindow theme={decor} />
                 <span className={shop.door_text}>
                     <b>{SHOP_NAME}</b>
                     <span>
                         {SHOPKEEPER} sells Showman points for Gambling Page or Special Mode skill points and buys them back for either, always one for one.
                     </span>
                 </span>
-                <button type="button" className={page.gamble_button} onClick={openShop}>
-                    Enter the shop
+                <button type="button" className={shop.door_enter} onClick={openShop}>
+                    <span className={shop.door_leaf}>
+                        <span className={shop.door_pane} aria-hidden="true" />
+                        <span className={shop.door_label}>Enter the shop</span>
+                        <span className={shop.door_knob} aria-hidden="true" />
+                    </span>
                 </button>
             </div>
             <ShowmanTreeMemo key="showman" branch={SHOWMAN_BRANCH} progress={frozenRef.current} layerRef={layerRef} />

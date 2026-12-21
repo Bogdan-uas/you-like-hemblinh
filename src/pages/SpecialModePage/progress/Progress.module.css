@@ -3890,6 +3890,55 @@
     color: #0077b6;
 }
 
+.overload_set {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.overload_set > .perk_now {
+    flex: 1;
+    min-width: 0;
+}
+
+.overload_set_stats {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 2px dashed #d7ecf8;
+}
+
+.overload_set_head {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 64px;
+    padding-top: 4px;
+    color: #8a8da3;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.overload_set_count {
+    align-self: flex-start;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #e3f5ff;
+    color: #0077b6;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.overload_stat_chip {
+    background: #00a6f0;
+    color: #ffffff;
+}
+
+.overload_stat_chip svg {
+    font-size: 11px;
+}
+
 .overload_count {
     order: 2;
     padding: 3px 12px;
@@ -6652,5 +6701,9 @@
     display: flex;
     justify-content: center;
     margin: -4px 0 18px;
+}
+
+.tree_switch > div {
+    background: none;
 }
 
