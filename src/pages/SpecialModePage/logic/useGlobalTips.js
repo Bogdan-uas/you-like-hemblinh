@@ -1,24 +1,23 @@
 import { useEffect } from "react";
 import css from "./GlobalTips.module.css";
 import { NUMBERED_TOURNAMENT_TYPES } from "./tournamentTypes.jsx";
-import { getAnniversaryTheme, getTournamentNumberStyle } from "./winnersAndPickem.js";
+import { getAnniversaryTheme, getTournamentNumberStyle, TOURNAMENT_NUMBER_PATTERN, tournamentNumberValueOf } from "./winnersAndPickem.js";
 
-const NUMBER_PATTERN = /(#\d+|Season \d+)/;
-const TOURNAMENT_NAMES = [...new Set(NUMBERED_TOURNAMENT_TYPES.flatMap((type) => [type.label, type.longLabel]).filter(Boolean))];
+const TOURNAMENT_NAMES = [...new Set([...NUMBERED_TOURNAMENT_TYPES.flatMap((type) => [type.label, type.longLabel]), "PEM ", "Pro Extreme Masters", "Elo Clash"].filter(Boolean))];
 
 const fillTip = (tip, text) => {
     const named = TOURNAMENT_NAMES.some((name) => text.includes(name));
-    if (!named || !NUMBER_PATTERN.test(text)) {
+    if (!named || !TOURNAMENT_NUMBER_PATTERN.test(text)) {
         tip.textContent = text;
         return;
     }
     tip.textContent = "";
-    text.split(NUMBER_PATTERN).forEach((part, i) => {
+    text.split(TOURNAMENT_NUMBER_PATTERN).forEach((part, i) => {
         if (i % 2 === 0) {
             if (part) tip.appendChild(document.createTextNode(part));
             return;
         }
-        const style = getTournamentNumberStyle(getAnniversaryTheme(Number(part.replace(/\D/g, ""))));
+        const style = getTournamentNumberStyle(getAnniversaryTheme(tournamentNumberValueOf(part)));
         if (!style) {
             tip.appendChild(document.createTextNode(part));
             return;
