@@ -6,12 +6,10 @@ import { lockPageScroll } from "../../../components/PageScrollbar/scrollLock.js"
 import { fmtShort } from "../logic/look.js";
 import {
     BOOSTERS,
-    BOOSTER_KEYS,
     twistOf,
-    RISKS,
+    riskOf,
     RISK_KEYS,
     nextTwistIn,
-    perkedBoosterPrice,
     twistChoicesOf,
     twistEveryOf,
     twistMaxOf,
@@ -22,7 +20,6 @@ export const KitBar = ({ g }) => {
         risk,
         setRisk,
         armedBooster,
-        boosterBuys,
         boosterCooldown,
         buyBooster,
         modifiers,
@@ -33,15 +30,20 @@ export const KitBar = ({ g }) => {
         isButtonLocked,
         isGameWon,
         runPerks,
+        rules,
+        boosterSlots,
+        boosterPriceOf,
+        boosterBlock,
+        outOfBets,
     } = g;
     const [hint, setHint] = useState(null);
     const slots = twistMaxOf(runPerks);
-    const off = isSeriesActive || isGameWon;
+    const off = isSeriesActive || isGameWon || g.outOfBets;
     const locked = off || isButtonLocked || !!modifierOffer;
     const twistIn = nextTwistIn(runBets, modifiers.length, runPerks);
     const idleHint = armedBooster
         ? `${BOOSTERS[armedBooster].label} is armed: ${BOOSTERS[armedBooster].text}`
-        : `${RISKS[risk].label} risk: ${RISKS[risk].text}`;
+        : `${riskOf(risk, rules).label} risk: ${riskOf(risk, rules).text}`;
     const hover = (text) => ({ onMouseEnter: () => setHint(text), onMouseLeave: () => setHint(null) });
     return (
         <div className={ui.kit_bar} data-dim={off || undefined} data-four={slots > 3 || undefined}>
@@ -55,11 +57,11 @@ export const KitBar = ({ g }) => {
                             type="button"
                             className={ui.risk_option}
                             data-on={risk === k || undefined}
-                            disabled={locked}
+                            disabled={locked || (!!armedBooster && risk !== k)}
                             onClick={() => setRisk(k)}
-                            {...hover(`${RISKS[k].label} risk: ${RISKS[k].text}`)}
+                            {...hover(armedBooster && risk !== k ? `The risk stays ${riskOf(risk, rules).label} while ${BOOSTERS[armedBooster].label} is armed.` : `${riskOf(k, rules).label} risk: ${riskOf(k, rules).text}`)}
                         >
-                            {RISKS[k].label}
+                            {riskOf(k, rules).label}
                         </button>
                     ))}
                 </div>
@@ -67,13 +69,14 @@ export const KitBar = ({ g }) => {
             <div className={ui.kit_group}>
                 <span className={ui.section_label}>Boosters</span>
                 <div className={ui.booster_row}>
-                    {BOOSTER_KEYS.map((k) => {
+                    {boosterSlots.map((k) => {
                         const b = BOOSTERS[k];
-                        const price = perkedBoosterPrice(k, currentPoints, boosterBuys[k] ?? 0, runPerks);
+                        const price = boosterPriceOf(k);
                         const armed = armedBooster === k;
                         const poor = price >= currentPoints;
                         const cooling = boosterCooldown > 0 && !armedBooster;
-                        const line = armed ? "Armed" : cooling ? `Ready in ${boosterCooldown}` : `${fmtShort(price)} pts`;
+                        const block = armed ? null : boosterBlock(k);
+                        const line = armed ? "Armed" : cooling ? `Ready in ${boosterCooldown}` : block ? "Not now" : `${fmtShort(price)} pts`;
                         return (
                             <button
                                 key={k}
@@ -81,9 +84,9 @@ export const KitBar = ({ g }) => {
                                 className={ui.booster}
                                 data-armed={armed || undefined}
                                 data-poor={(poor && !armed) || undefined}
-                                disabled={locked || armed || !!armedBooster || cooling || poor}
+                                disabled={locked || armed || !!armedBooster || cooling || poor || !!block || outOfBets}
                                 onClick={() => buyBooster(k)}
-                                {...hover(`${b.label}: ${b.text} Costs ${fmtShort(price)} points, gets pricier with every buy.`)}
+                                {...hover(block ? `${b.label}: ${b.text} ${block}.` : `${b.label}: ${b.text} Costs ${fmtShort(price)} points, gets pricier with every buy.`)}
                             >
                                 <span className={ui.booster_icon}>{b.icon}</span>
                                 <span className={ui.booster_text}>

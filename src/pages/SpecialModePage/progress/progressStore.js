@@ -27,6 +27,7 @@ import { missedMainDays } from "../../../festive/calendar.js";
 import { eventOf as festiveEventOf } from "../../../festive/quests.js";
 import { gBuy, gRefundSkill, buyCosmetic, buySkill, cosmeticRefundStatus, perksOf, refundCosmetic, refundSkill, refundStatus, pointsOf, resetTree, setFocus, showmanOf, skillStatus, tradeShowman, wearCosmetic } from "./skillTree.js";
 import { gPointsOf } from "./gamblingTree.js";
+import { gBuyBooster, gSetBoosterSlots } from "./gamblingBoosters.js";
 import { isHardOrHarder } from "./gamblingStats.js";
 import { CHEST_PARTS, CHEST_POINTS } from "./skillTreeData.js";
 import { chooseLine, recordVisit, shopContextOf } from "./shopkeeper.js";
@@ -859,6 +860,22 @@ export const progressRecordShopVisit = (visit) => {
     if (!visit?.ctx) return;
     setProgress(recordVisit(progress, visit.ctx, visit));
     publish();
+};
+
+export const progressBuyBooster = (key) => {
+    const next = gBuyBooster(progress, key, gPointsOf(progress).free);
+    if (next === progress) return false;
+    setProgress(next);
+    publish();
+    return true;
+};
+
+export const progressSetBoosterSlots = (slots) => {
+    const next = gSetBoosterSlots(progress, slots);
+    if (next === progress) return false;
+    setProgress(next);
+    publish();
+    return true;
 };
 
 export const progressTradeShowman = (kind, page, amount) => {

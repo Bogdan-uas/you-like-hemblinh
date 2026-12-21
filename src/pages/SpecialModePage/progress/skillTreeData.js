@@ -379,7 +379,7 @@ export const costAtLevel = (level) => {
 export const rankCost = (skill, index) => {
     if (skill.kind === "keystone") return KEYSTONE_COST;
     const level = skill.ranks[index]?.[0] ?? 1;
-    return Math.max(1, Math.round(costAtLevel(level) / (skill.cheap ? 4 : 1)));
+    return Math.max(1, Math.round((costAtLevel(level) * (skill.costScale ?? 1)) / (skill.cheap ? 4 : 1)));
 };
 
 export const COSMETIC_COST = 1;

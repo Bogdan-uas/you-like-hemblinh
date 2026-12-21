@@ -1,11 +1,32 @@
-import { useState, useRef, useEffect, useSyncExternalStore } from "react";
+import { useState, useRef, useEffect, useMemo, useSyncExternalStore } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { randomUniform } from "d3-random";
 import css from "../GamblingPage.module.css";
 import { progressGamblingEvent, progressEndGamblingRun, progressRollbackGamblingRun, progressSeedGambling, progressStartGamblingRun } from "../../SpecialModePage/progress/progressStore.js";
 import { NO_GAMBLING_PERKS, gamblingPerksOf } from "../../SpecialModePage/progress/gamblingTree.js";
-import { STORAGE_KEY, DIFFICULTIES, STREAK_BONUS_CAPS, SERIES_REWARDS_BO1, SERIES_REWARDS_BO1_CHALLENGING_ADVANCED, SERIES_REWARDS_BO3, SERIES_REWARDS_BO5, SERIES_REWARDS_BO7, SERIES_REWARDS_BO9, SERIES_APPLY_DELAY, RULES_VERSION, SERIES_EDGE_WEIGHT, difficultyName } from "./config.js";
+import { gBoostOf } from "../../SpecialModePage/progress/gamblingBoosters.js";
+import { boosterBlockOf, boosterCostOf } from "./boosters.js";
+import { STORAGE_KEY, DIFFICULTIES, STREAK_BONUS_CAPS, RULES_VERSION, difficultyName } from "./config.js";
+import {
+    MAX_ROUNDS,
+    MIN_STAKE,
+    OT_MAX_ROUNDS,
+    SERIES_APPLY_DELAY,
+    SERIES_COOLDOWN,
+    SERIES_END_PAUSE,
+    SERIES_PAUSE,
+    SERIES_RESULT_LINGER,
+    SERIES_ROLL_DELAY,
+    newSeries,
+    rollChanceOf,
+    seriesOutcomeOf,
+    seriesRollMessage,
+    seriesRollX,
+    seriesView,
+    setsToWinOf,
+    stepSeries,
+} from "./series.js";
 import { DIFFICULTY_LOADING_MESSAGES } from "./messages.js";
 import { fmt, fmtX } from "./look.js";
 import { downsample, hallOfFameReady, newRunId, peekHallOfFame, preloadHallOfFame, saveRunToHall, subscribeHallOfFame } from "./hallOfFame.js";
@@ -16,9 +37,11 @@ import { dayKey } from "../../SpecialModePage/progress/progressEngine.js";
 import {
     RISKS,
     riskJackpotOf,
-    seriesPercentOf,
     boosterCooldownOf,
-    perkedBoosterPrice,
+    BOOSTERS,
+    EXTRA_TIME_BETS,
+    MAGNET_POWER,
+    PARACHUTE_FLOOR,
     twistChoicesOf,
     twistEveryOf,
     twistMaxOf,
@@ -36,8 +59,8 @@ import {
     curveOf,
     difficultyPerks,
     skillStrengthOf,
-    seriesTableOf,
-    seriesWinOf,
+    betLimitOf,
+    bigBetEdgesOn,
 } from "./mechanics.js";
 
 const RUN_END_DELAY = 5000;
@@ -94,27 +117,35 @@ const useGamblingGame = () => {
     const [hoveredMode, setHoveredMode] = useState(null);
     const [seriesModeDraft, setSeriesModeDraft] = useState(null);
 
-    const [isSeriesActive, setIsSeriesActive] = useState(false);
-    const [setsToWin, setSetsToWin] = useState(0);
-    const [playerWonSets, setPlayerWonSets] = useState(0);
-    const [playerLostSets, setPlayerLostSets] = useState(0);
-    const [loserOpacity, setLoserOpacity] = useState(null);
-
-    const [roundWins, setRoundWins] = useState(0);
-    const [roundLosses, setRoundLosses] = useState(0);
-    const [roundNumber, setRoundNumber] = useState(1);
-    const [isOvertime, setIsOvertime] = useState(false);
-    const [overtimeBlock, setOvertimeBlock] = useState(0);
-    const [otWins, setOtWins] = useState(0);
-    const [otLosses, setOtLosses] = useState(0);
-    const [miniWins, setMiniWins] = useState(0);
-    const [miniLosses, setMiniLosses] = useState(0);
-
-    const [seriesBanner, setSeriesBanner] = useState(null);
+    const [series, setSeries] = useState(null);
     const [seriesResult, setSeriesResult] = useState(null);
-    const [seriesInitialPoints, setSeriesInitialPoints] = useState(0);
+    const [seriesPayout, setSeriesPayout] = useState(null);
+    const [betsSinceSeries, setBetsSinceSeries] = useState(0);
+    const {
+        isSeriesActive,
+        setsToWin,
+        playerWonSets,
+        playerLostSets,
+        roundWins,
+        roundLosses,
+        miniWins,
+        miniLosses,
+        isOvertime,
+        overtimeBlock,
+        roundNumber,
+        overtimeTarget,
+        setHistory,
+        seriesStake,
+        seriesRolls,
+        seriesBanner,
+        loserOpacity,
+        isSetPointWins,
+        isSetPointLosses,
+        isSeriesPointWins,
+        isSeriesPointLosses,
+        seriesBusy,
+    } = seriesView(series);
 
-    const [setHistory, setSetHistory] = useState([]);
     const [pointsHistory, setPointsHistory] = useState([]);
     const [startPoints, setStartPoints] = useState(null);
     const [runId, setRunId] = useState(null);
@@ -143,12 +174,32 @@ const useGamblingGame = () => {
     const [lifelineUsed, setLifelineUsed] = useState(false);
     const [directorUsed, setDirectorUsed] = useState(false);
     const [rules, setRules] = useState(RULES_VERSION);
+    const [betLimit, setBetLimit] = useState(null);
     const { progress } = useProgress();
+    const gboost = progress.gboost;
+    const boosterSlots = useMemo(() => gBoostOf({ gboost }).slots, [gboost]);
     const playerLevel = levelInfo(progress.xp).level;
     const gPerks = gamblingPerksOf(progress);
     const runPerks = difficultyPerks(dailyKey ? NO_GAMBLING_PERKS : gPerks, difficulty, rules);
     const todayWins = difficulty ? todayWinsOf(progress.gstats ?? {}, difficulty, dayKey(Date.now())) : 0;
     const winXpShare = dailyKey ? 1 : repeatWinShare(todayWins);
+    const betsLeft = betLimit ? Math.max(0, betLimit - runBets) : null;
+    const outOfBets = betsLeft === 0;
+    const boosterCtx = difficulty
+        ? {
+              difficulty,
+              risk,
+              jackpotMul: riskJackpotOf(risk, runPerks) * (modifiers.includes("fever") ? twistValuesOf(rules).fever : 1) * (1 + (runPerks.gJackpot ?? 0) / 100),
+              superMul: 1 + (runPerks.gSuperLuck ?? 0) / 100,
+              wins: consecutiveWins,
+              start: Math.max(1, streakStartOf(modifiers, rules) - (runPerks.gStreakStart ?? 0)),
+              step: 0.2 + (runPerks.gStreakStep ?? 0),
+              cap: (STREAK_BONUS_CAPS[difficulty] ?? 1) + (runPerks.gStreakCap ?? 0),
+              betLimit,
+          }
+        : null;
+    const boosterPriceOf = (key) => boosterCostOf(key, currentPoints, boosterBuys[key] ?? 0, runPerks, boosterCtx);
+    const boosterBlock = (key) => boosterBlockOf(key, boosterCtx);
 
     useEffect(() => {
         let live = true;
@@ -178,9 +229,7 @@ const useGamblingGame = () => {
     const dropdownRef = useRef(null);
     const dropdownCoords = useRef({});
     const tooltipRef = useRef(null);
-    const seriesApplyTimeoutRef = useRef(null);
-    const seriesResetTimeoutRef = useRef(null);
-    const seriesResultTimeoutRef = useRef(null);
+    const settleSeriesRef = useRef(null);
     const selectedLabel = difficulty || "Select difficulty";
 
     useEffect(() => {
@@ -213,23 +262,12 @@ const useGamblingGame = () => {
                 setWinStreakBonus(parsed.winStreakBonus || 0);
                 setMaxPointsReached(parsed.maxPointsReached || 0);
                 setSeriesMode(parsed.seriesMode || null);
-                setIsSeriesActive(parsed.isSeriesActive || false);
-                setSetsToWin(parsed.setsToWin || 2);
-                setPlayerWonSets(parsed.playerWonSets || 0);
-                setPlayerLostSets(parsed.playerLostSets || 0);
-                setRoundWins(parsed.roundWins || 0);
-                setRoundLosses(parsed.roundLosses || 0);
-                setRoundNumber(parsed.roundNumber || 1);
-                setIsOvertime(parsed.isOvertime || false);
-                setOvertimeBlock(parsed.overtimeBlock || 0);
-                setOtWins(parsed.otWins || 0);
-                setOtLosses(parsed.otLosses || 0);
-                setSeriesBanner(parsed.seriesBanner || null);
-                setSeriesResult(parsed.seriesResult || null);
-                setSetHistory(parsed.setHistory || []);
-                setMiniLosses(parsed.miniLosses || 0);
-                setMiniWins(parsed.miniWins || 0);
-                setSeriesInitialPoints(parsed.seriesInitialPoints || 0);
+                const savedSeries = parsed.series && typeof parsed.series === "object" ? parsed.series : null;
+                const restoredSeries = savedSeries?.phase === "pause" && savedSeries.resume ? savedSeries.resume : savedSeries?.phase === "over" ? { ...savedSeries, phase: "done" } : savedSeries;
+                setSeries(restoredSeries);
+                setSeriesResult(parsed.seriesResult && restoredSeries ? parsed.seriesResult : null);
+                setSeriesPayout(parsed.seriesPayout ?? null);
+                setBetsSinceSeries(Number.isFinite(parsed.betsSinceSeries) ? parsed.betsSinceSeries : SERIES_COOLDOWN);
                 setPointsHistory(Array.isArray(parsed.pointsHistory) && parsed.pointsHistory.length ? parsed.pointsHistory : [parsed.currentPoints]);
                 setStartPoints(parsed.startPoints ?? null);
                 setRunId(parsed.runId ?? newRunId());
@@ -250,6 +288,7 @@ const useGamblingGame = () => {
                 setLifelineUsed(!!parsed.lifelineUsed);
                 setDirectorUsed(!!parsed.directorUsed);
                 setRules(parsed.rules ?? 1);
+                setBetLimit(Number.isFinite(parsed.betLimit) ? parsed.betLimit : null);
                 const last = parsed.lastResult;
                 if (last && Number.isFinite(last.multiplier)) {
                     setMultiplier(last.multiplier);
@@ -270,51 +309,18 @@ const useGamblingGame = () => {
                 } catch {
                     pending = null;
                 }
-                const sets = parsed.setsToWin || 0;
-                const seriesOver = sets > 0 && ((parsed.playerWonSets || 0) >= sets || (parsed.playerLostSets || 0) >= sets);
-                if (parsed.isSeriesActive && seriesOver) setIsSeriesActive(false);
-                if (parsed.isSeriesActive && !seriesOver) {
-                    const rw = parsed.roundWins || 0;
-                    const rl = parsed.roundLosses || 0;
-                    const block = parsed.overtimeBlock || 0;
-                    const target = baseRoundsToWin + block * 3;
-                    const clearRound = () => {
-                        setRoundNumber(1);
-                        setMiniWins(0);
-                        setMiniLosses(0);
-                        setOtWins(0);
-                        setOtLosses(0);
-                    };
-                    if (!parsed.isOvertime && rw === baseRoundsToWin - 1 && rl === baseRoundsToWin - 1) {
-                        clearRound();
-                        setIsOvertime(true);
-                        setOvertimeBlock(block ? block + 1 : 1);
-                    } else if (parsed.isOvertime && (parsed.otWins || 0) === 3 && (parsed.otLosses || 0) === 3) {
-                        clearRound();
-                        setOvertimeBlock(block + 1);
-                    } else if (rw >= target || rl >= target || (!parsed.isOvertime && rw + rl >= baseMaxRounds)) {
-                        const won = rw > rl;
-                        const history = Array.isArray(parsed.setHistory) ? parsed.setHistory : [];
-                        clearRound();
-                        setPlayerWonSets((parsed.playerWonSets || 0) + (won ? 1 : 0));
-                        setPlayerLostSets((parsed.playerLostSets || 0) + (won ? 0 : 1));
-                        setSetHistory([...history, { set: history.length + 1, wins: rw, losses: rl, won }]);
-                        setRoundWins(0);
-                        setRoundLosses(0);
-                        setIsOvertime(false);
-                        setOvertimeBlock(0);
-                    }
+                localStorage.removeItem("pendingSeriesApply");
+                localStorage.removeItem("seriesEndTime");
+                if (pending && Number.isFinite(pending.newPoints)) {
+                    setCurrentPoints(pending.newPoints);
+                    setPointsHistory((h) => [...h, pending.newPoints]);
+                    setMaxPointsReached((m) => Math.max(m, pending.newPoints));
                 }
+                if (parsed.isSeriesActive && !savedSeries && !pending) toast("Series work differently now, so your unfinished series was called off. You didn't lose any points.", { icon: "🔄", duration: 6000 });
                 const points = pending && Number.isFinite(pending.newPoints) ? pending.newPoints : parsed.currentPoints;
-                const finished = parsed.goalPoints > 0 && (!parsed.isSeriesActive || seriesOver) && (points >= parsed.goalPoints || points <= 0);
+                const finished = parsed.goalPoints > 0 && (!restoredSeries || restoredSeries.phase === "done") && !parsed.seriesPayout && (points >= parsed.goalPoints || points <= 0);
                 if (finished) {
-                    if (pending) {
-                        localStorage.removeItem("pendingSeriesApply");
-                        setCurrentPoints(points);
-                        setPointsHistory((h) => [...h, points]);
-                        setMaxPointsReached((m) => Math.max(m, points));
-                    }
-                    setIsSeriesActive(false);
+                    setSeries(null);
                     setSeriesResult(null);
                     setIsWin(points >= parsed.goalPoints);
                     setCloseOnLoad(true);
@@ -367,17 +373,9 @@ const useGamblingGame = () => {
         longestWinStreak,
         longestLossStreak,
         winStreakBonus,
-        playerWonSets,
-        playerLostSets,
-        roundWins,
-        roundLosses,
-        roundNumber,
-        overtimeBlock,
-        otWins,
-        otLosses,
-        miniWins,
-        miniLosses,
-        setHistory,
+        series,
+        seriesPayout,
+        betsSinceSeries,
         pointsHistory,
         runId,
         seriesPlayed,
@@ -386,6 +384,7 @@ const useGamblingGame = () => {
         armedBooster,
         armedPrice,
         boosterBuys,
+        boosterSlots,
         boosterSpent,
         boosterCooldown,
         modifiers,
@@ -401,16 +400,12 @@ const useGamblingGame = () => {
         lastEffects,
         lastSaves,
         isCalculating,
-        isSeriesActive,
-        setsToWin,
         seriesMode,
-        isOvertime,
-        seriesBanner,
         seriesResult,
-        seriesInitialPoints,
         maxPointsReached,
         startPoints,
         rules,
+        betLimit,
     ]);
 
     const saveGameState = (newState = {}) => {
@@ -436,23 +431,10 @@ const useGamblingGame = () => {
             winStreakBonus,
             maxPointsReached,
             seriesMode,
-            isSeriesActive,
-            setsToWin,
-            playerWonSets,
-            playerLostSets,
-            roundWins,
-            roundLosses,
-            roundNumber,
-            isOvertime,
-            overtimeBlock,
-            otWins,
-            otLosses,
-            seriesBanner,
+            series,
             seriesResult,
-            setHistory,
-            miniWins,
-            miniLosses,
-            seriesInitialPoints,
+            seriesPayout,
+            betsSinceSeries,
             pointsHistory,
             startPoints,
             runId,
@@ -462,6 +444,7 @@ const useGamblingGame = () => {
             armedBooster,
             armedPrice,
             boosterBuys,
+            boosterSlots,
             boosterSpent,
             boosterCooldown,
             modifiers,
@@ -473,6 +456,7 @@ const useGamblingGame = () => {
             lifelineUsed,
             directorUsed,
             rules,
+            betLimit,
             lastResult:
                 multiplier !== null && !isCalculating
                     ? { multiplier, raw: rawRoll, effects: lastEffects, saves: lastSaves, bet: gambledAmount, message: resultMessage, jackpot: jackpotType, change: pointsChange }
@@ -530,6 +514,7 @@ const useGamblingGame = () => {
         boosterSpent,
         riskBets,
         runBets,
+        betLimit,
     });
 
     const runEvent = () => {
@@ -597,40 +582,53 @@ const useGamblingGame = () => {
 
     useEffect(() => {
         if (showGameOverScreen || showIntro || showDifficultyOverlay || closeOnLoad || !difficulty) return;
-        if (goalPoints <= 0 || isSeriesActive) return;
-        if (currentPoints < goalPoints && currentPoints > 0) return;
+        if (goalPoints <= 0 || isSeriesActive || seriesPayout) return;
+        if (currentPoints < goalPoints && currentPoints > 0 && !outOfBets) return;
         const timeout = setTimeout(() => {
-            if (localStorage.getItem("pendingSeriesApply")) return;
             setIsWin(currentPoints >= goalPoints);
             setSeriesResult(null);
             setShowGameOverScreen(true);
         }, RUN_END_DELAY + 500);
         return () => clearTimeout(timeout);
-    }, [currentPoints, goalPoints, isSeriesActive, showGameOverScreen, showIntro, showDifficultyOverlay, closeOnLoad, difficulty]);
+    }, [currentPoints, goalPoints, outOfBets, isSeriesActive, seriesPayout, showGameOverScreen, showIntro, showDifficultyOverlay, closeOnLoad, difficulty]);
 
     useEffect(() => {
-        if (!isSeriesActive && !showGameOverScreen && seriesResult) {
-            const timeout = setTimeout(() => {
-                if (currentPoints >= goalPoints) {
-                    setIsWin(true);
-                    setShowGameOverScreen(true);
-                } else if (currentPoints <= 0) {
-                    setIsWin(false);
-                    setShowGameOverScreen(true);
-                }
-            }, SERIES_APPLY_DELAY + 500);
-            return () => clearTimeout(timeout);
-        }
-    }, [isSeriesActive, showGameOverScreen, seriesResult, currentPoints, goalPoints]);
+        if (!seriesResult) return;
+        const timer = setTimeout(() => setSeriesResult(null), SERIES_RESULT_LINGER);
+        return () => clearTimeout(timer);
+    }, [seriesResult]);
 
     useEffect(() => {
-        if (seriesResult) {
-            const timer = setTimeout(() => {
-                setSeriesResult(null);
-            }, 15000);
+        if (series?.phase !== "pause") return;
+        const timer = setTimeout(() => {
+            setSeries((cur) => (cur?.phase === "pause" && cur.resume ? cur.resume : cur));
+            setResultMessage("");
+            setMultiplier(null);
+        }, SERIES_PAUSE);
+        return () => clearTimeout(timer);
+    }, [series?.phase, series?.rolls]);
 
-            return () => clearTimeout(timer);
-        }
+    useEffect(() => {
+        if (series?.phase !== "over") return;
+        const timer = setTimeout(() => setSeries((cur) => (cur?.phase === "over" ? { ...cur, phase: "done" } : cur)), SERIES_END_PAUSE);
+        return () => clearTimeout(timer);
+    }, [series?.phase]);
+
+    useEffect(() => {
+        if (!seriesPayout) return;
+        const timer = setTimeout(() => settleSeriesRef.current?.(), Math.max(0, seriesPayout.settleAt - Date.now()));
+        return () => clearTimeout(timer);
+    }, [seriesPayout]);
+
+    useEffect(() => {
+        if (!seriesResult) return;
+        const handleClick = () => {
+            settleSeriesRef.current?.();
+            setSeriesResult(null);
+            setSeries((cur) => (cur?.phase === "over" ? { ...cur, phase: "done" } : cur));
+        };
+        window.addEventListener("click", handleClick);
+        return () => window.removeEventListener("click", handleClick);
     }, [seriesResult]);
 
     useEffect(() => {
@@ -666,64 +664,6 @@ const useGamblingGame = () => {
         setSeriesMode(null);
     };
 
-    const currentRewardsTable = () => {
-        if (rules >= 2) return seriesTableOf(difficulty);
-        if (difficulty === "LUCK GOD") return SERIES_REWARDS_BO7;
-        if (difficulty === "Eternal Madness") return SERIES_REWARDS_BO9;
-        if (["Impossible", "Tuff Luck"].includes(difficulty)) return SERIES_REWARDS_BO5;
-        if (["Challenging", "Advanced"].includes(difficulty)) return SERIES_REWARDS_BO1_CHALLENGING_ADVANCED;
-        if (["Easy", "Normal"].includes(difficulty)) return SERIES_REWARDS_BO1;
-        return SERIES_REWARDS_BO3;
-    };
-
-    const baseMaxRounds = 24;
-    const baseRoundsToWin = 13;
-    const otMaxRounds = 6;
-    const otRoundsToWin = 4;
-
-    const resetSet = () => {
-        setRoundWins(0);
-        setRoundLosses(0);
-        setRoundNumber(1);
-        setMiniWins(0);
-        setMiniLosses(0);
-        setIsOvertime(false);
-        setOvertimeBlock(0);
-    };
-
-    const endSet = (playerWon, finalWins, finalLosses, isFinal = false) => {
-        if (playerWon) setPlayerWonSets(v => v + 1);
-        else setPlayerLostSets(v => v + 1);
-
-        if (isFinal) {
-            setTimeout(() => resetSet(), 6000);
-        } else {
-            resetSet();
-        }
-
-        setSetHistory(prev => {
-            const updated = [
-                ...prev,
-                {
-                    set: prev.length + 1,
-                    wins: finalWins,
-                    losses: finalLosses,
-                    won: playerWon,
-                },
-            ];
-            saveGameState({ setHistory: updated });
-            return updated;
-        });
-    };
-
-    const seriesKey = (p, o) => `${p}-${o}`;
-
-    const maybeEndSeries = (pSets, oSets) => {
-        const need = setsToWin;
-        if (pSets >= need || oSets >= need) return true;
-        return false;
-    };
-
     const rollStartAndGoal = (diff) => {
         const { start, goal } = DIFFICULTIES[diff];
         const startGen = randomUniform(start[0], start[1]);
@@ -732,12 +672,13 @@ const useGamblingGame = () => {
         const goalPts = Math.round(goalGen());
         const p = difficultyPerks(gPerks, diff, RULES_VERSION);
         return {
+            limit: betLimitOf(goalPts, starter),
             starter: Math.round(starter * (1 + p.gStart / 100) * (1 + (p.gOldMoney ?? 0))),
             goalPts: Math.round(goalPts * (1 - p.gGoal / 100) * (1 - 0.2 * (p.gShortcut ?? 0))),
         };
     };
 
-    const beginRun = ({ diff, starter, goalPts, daily: dailyRun = null, mods = [] }) => {
+    const beginRun = ({ diff, starter, goalPts, limit, daily: dailyRun = null, mods = [] }) => {
         prevPointsRef.current = 0;
         prevGoalRef.current = 0;
         firstGambleRef.current = false;
@@ -747,8 +688,6 @@ const useGamblingGame = () => {
         setMaxPointsReached(starter);
         setPointsHistory([starter]);
         setStartPoints(starter);
-        if (seriesApplyTimeoutRef.current) clearTimeout(seriesApplyTimeoutRef.current);
-        localStorage.removeItem("pendingSeriesApply");
         setIsLocked(false);
         const freshRunId = newRunId();
         progressStartGamblingRun(freshRunId);
@@ -781,23 +720,17 @@ const useGamblingGame = () => {
         setWinStreakBonus(0);
         setSumOfStreakBonuses(0);
         previousStreakBonusRef.current = 0;
-        setIsSeriesActive(false);
-        setPlayerWonSets(0);
-        setPlayerLostSets(0);
-        resetSet();
-        setSeriesBanner(null);
+        setSeries(null);
         setSeriesResult(null);
-        setLoserOpacity(null);
-        setSetHistory([]);
-        setMiniWins(0);
-        setMiniLosses(0);
-        setSeriesInitialPoints(currentPoints);
+        setSeriesPayout(null);
+        setBetsSinceSeries(0);
 
         setRisk("normal");
         setArmedBooster(null);
         setBoosterBuys({});
         setBoosterSpent(0);
         setBoosterCooldown(0);
+        const slots = gBoostOf(progress).slots;
         setModifiers(mods);
         setModifierOffer(null);
         setRunBets(0);
@@ -809,6 +742,7 @@ const useGamblingGame = () => {
         setLifelineUsed(false);
         setDirectorUsed(false);
         setRules(RULES_VERSION);
+        setBetLimit(limit);
 
         saveGameState({
             difficulty: diff,
@@ -819,6 +753,10 @@ const useGamblingGame = () => {
             runId: freshRunId,
             seriesPlayed: 0,
             seriesWon: 0,
+            series: null,
+            seriesResult: null,
+            seriesPayout: null,
+            betsSinceSeries: 0,
             risk: "normal",
             armedBooster: null,
             boosterBuys: {},
@@ -832,6 +770,9 @@ const useGamblingGame = () => {
             streakShields: 0,
             lifelineUsed: false,
             directorUsed: false,
+            boosterSlots: slots,
+            rules: RULES_VERSION,
+            betLimit: limit,
         });
     };
 
@@ -841,7 +782,7 @@ const useGamblingGame = () => {
         setDifficulty(setup.difficulty);
         setSeriesMode("normal");
         setDaily(saveDailyEntry(setup.dayKey, { status: "playing", difficulty: setup.difficulty, goal: setup.goal }));
-        beginRun({ diff: setup.difficulty, starter: setup.start, goalPts: setup.goal, daily: setup.dayKey, mods: [setup.modifier] });
+        beginRun({ diff: setup.difficulty, starter: setup.start, goalPts: setup.goal, limit: betLimitOf(setup.goal, setup.start), daily: setup.dayKey, mods: [setup.modifier] });
         saveGameState({ seriesMode: "normal", difficulty: setup.difficulty });
     };
 
@@ -872,70 +813,125 @@ const useGamblingGame = () => {
         }
     };
 
+    const seriesLock = (() => {
+        if (seriesMode !== "extended" || !difficulty) return "off";
+        if (outOfBets) return "bets";
+        if (currentPoints < MIN_STAKE) return "points";
+        if (betsSinceSeries < SERIES_COOLDOWN) return "cooldown";
+        const stake = parseInt(bet, 10);
+        if (!Number.isFinite(stake) || stake < MIN_STAKE || stake > currentPoints) return "stake";
+        return null;
+    })();
+
     const startSeries = () => {
-        if (!difficulty) return toast.error("Select difficulty first!");
-        const modeToUse = seriesMode;
-        if (modeToUse !== "extended") {
-            toast("Normal mode selected — series not started.", { duration: 2500 });
-            return;
-        }
-        if (isSeriesActive) return;
-
-        if (difficulty === "Eternal Madness") {
-            setSetsToWin(5);
-            setSeriesMode("extended");
-        } else if (difficulty === "LUCK GOD") {
-            setSetsToWin(4);
-            setSeriesMode("extended");
-        } else if (["Impossible", "Tuff Luck"].includes(difficulty)) {
-            setSetsToWin(3);
-            setSeriesMode("extended");
-        } else if (["Hard", "Brutal", "Insane"].includes(difficulty)) {
-            setSetsToWin(2);
-            setSeriesMode("extended");
-        } else if (["Easy", "Normal", "Challenging", "Advanced"].includes(difficulty)) {
-            setSetsToWin(1);
-            setSeriesMode("extended");
-        } else {
-            setSetsToWin(0);
-            setSeriesMode("standard");
-        }
-
-        setIsSeriesActive(true);
-        setPlayerWonSets(0);
-        setPlayerLostSets(0);
-        resetSet();
-        setSeriesBanner(null);
+        if (isSeriesActive || seriesResult || seriesPayout || isCalculating || modifierOffer) return;
+        if (seriesLock === "off" || seriesLock === "bets") return;
+        if (seriesLock === "points") return toast.error(`You need at least ${MIN_STAKE} points for a series!`);
+        if (seriesLock === "cooldown") return toast(`Place ${SERIES_COOLDOWN - betsSinceSeries} more ${SERIES_COOLDOWN - betsSinceSeries === 1 ? "bet" : "bets"} before your next series.`, { icon: "⏳" });
+        if (seriesLock === "stake") return toast.error(`Type a stake between ${MIN_STAKE} and ${fmt(currentPoints)} points first!`);
+        const stake = parseInt(bet, 10);
+        setSeries(newSeries(setsToWinOf(difficulty), stake));
         setSeriesResult(null);
-        setLoserOpacity(null);
-        setSetHistory([]);
-        setSeriesInitialPoints(currentPoints);
+        setBetsSinceSeries(0);
+        setBet("");
         setResultMessage("");
         setMultiplier(null);
-
-        toast("🏆 Series started! Win sets by taking rounds!", { icon: "🎯", duration: 4000 });
+        toast(`🏆 Series started with ${fmt(stake)} points at stake! Win sets by taking rounds!`, { icon: "🎯", duration: 4000 });
     };
+
+    const seriesOverToast = (won, ot) =>
+        toast(`${series.setsToWin === 1 ? "This match has" : "These series have"} been ${won ? "WON" : "LOST"}${ot ? ` in Overtime${ot > 1 ? ` #${ot}` : ""}` : ""}! ${won ? "🏆🔥" : ""}`, { icon: won ? "🎉" : "😢", duration: SERIES_APPLY_DELAY });
+
+    const finishSeries = (done) => {
+        const outcome = seriesOutcomeOf(done, difficulty, { modifiers, perks: runPerks });
+        setSeriesResult(outcome);
+        setSeriesPayout({ change: outcome.change, settleAt: Date.now() + SERIES_APPLY_DELAY });
+        setSeriesPlayed((n) => n + 1);
+        if (outcome.isWin) setSeriesWon((n) => n + 1);
+        const last = done.history[done.history.length - 1];
+        progressGamblingEvent({
+            kind: "series",
+            won: outcome.isWin,
+            bestOf: done.setsToWin * 2 - 1,
+            setsWon: done.won,
+            setsLost: done.lost,
+            overtimes: done.history.filter((set) => set.wins + set.losses > MAX_ROUNDS).length,
+            bagel: done.history.some((set) => set.won && set.losses === 0),
+            reverse: outcome.isWin && done.setsToWin >= 3 && done.history.length >= 4 && !done.history[0].won && !done.history[1].won,
+            stake: done.stake,
+            change: outcome.change,
+            lastSet: last,
+        });
+    };
+
+    const rollSeries = () => {
+        if (!series || series.phase !== "live" || isCalculating) return;
+        const won = Math.random() < rollChanceOf(series, runPerks);
+        const x = seriesRollX(won, DIFFICULTIES[difficulty].multiplier);
+        setIsCalculating(true);
+        setTimeout(() => {
+            const { state, event, took, wonSet } = stepSeries(series, won);
+            setMultiplier(x);
+            setResultMessage(seriesRollMessage(x));
+            setSeries(state);
+            const ot = series.ot;
+            if (event === "round") toast(`The ${ot ? "OT " : ""}round has been ${took ? "won" : "lost"}!`, { icon: took ? "😜" : "🥺", duration: 2000 });
+            if (event === "overtime") toast(`Overtime coming in for this ${series.setsToWin === 1 ? "match" : "set"}! 🔥`, { icon: "⚔️", duration: 4000 });
+            if (event === "otTie") {
+                const msg =
+                    ot === 1
+                        ? "Overtime is tied 3-3! Starting new overtime block..."
+                        : ot === 2
+                          ? "Another overtime block tied 3-3! Starting new overtime block..."
+                          : ot === 3
+                            ? "That's a tough battle we got here! Yet another overtime block tied 3-3! Starting new overtime block..."
+                            : "A tie again! Impressing! Starting new overtime block...";
+                toast(msg, { icon: "🔄", duration: 4000 });
+            }
+            if (event === "set") {
+                toast(`The set ${series.won + series.lost + 1} has been ${wonSet ? "won" : "lost"}${ot ? ` in overtime${ot > 1 ? ` #${ot}` : ""}` : ""}!`, { icon: wonSet ? "🤯" : "😞", duration: 4000 });
+            }
+            if (event === "series") {
+                seriesOverToast(wonSet, ot);
+                finishSeries(state);
+            }
+            setIsCalculating(false);
+        }, SERIES_ROLL_DELAY);
+    };
+
+    const settleSeries = () => {
+        if (!seriesPayout) return;
+        const { change } = seriesPayout;
+        const next = Math.max(0, currentPoints + change);
+        setSeriesPayout(null);
+        setCurrentPoints(next);
+        recordPoints(next);
+        setPointsChange(change);
+        setMaxPointsReached((m) => Math.max(m, next));
+        if (change >= 0) {
+            setTotalEarned((e) => e + change);
+            setBiggestWin((b) => Math.max(b, change));
+        } else setTotalLost((l) => l - change);
+        saveGameState({ currentPoints: next, seriesPayout: null });
+    };
+    settleSeriesRef.current = settleSeries;
 
     const inSeries = isSeriesActive && seriesMode === "extended";
 
     const handleGamble = () => {
-        if (!inSeries && !bet) return toast.error("Please enter a bet amount!");
-
         if (seriesResult && !isSeriesActive) {
-            applyPendingSeriesChange();
+            settleSeriesRef.current?.();
             setSeriesResult(null);
-            setSeriesBanner(null);
-            setLoserOpacity(null);
             return;
         }
+        if (inSeries) return rollSeries();
+        if (!bet) return toast.error("Please enter a bet amount!");
+        if (modifierOffer) return toast("Pick a twist for your run first!", { icon: "🃏" });
+        if (outOfBets) return;
 
-        if (!inSeries && modifierOffer) return toast("Pick a twist for your run first!", { icon: "🃏" });
-
-        const betAmount = inSeries ? 1 : parseInt(bet, 10);
-        if (!inSeries) {
-            if (betAmount === 0) return toast.error("You can't gamble with 0 points!");
-            if (betAmount > currentPoints) return toast.error("You don't have enough points!");
-        }
+        const betAmount = parseInt(bet, 10);
+        if (betAmount === 0) return toast.error("You can't gamble with 0 points!");
+        if (betAmount > currentPoints) return toast.error("You don't have enough points!");
 
         firstGambleRef.current = true;
         setJackpotType(null);
@@ -949,8 +945,8 @@ const useGamblingGame = () => {
         } while (randomLoadingMsg === lastLoadingMessageRef.current && availableMessages.length > 1);
         lastLoadingMessageRef.current = randomLoadingMsg;
 
-        if (!inSeries) setGambledAmount(betAmount);
-        if (!inSeries) setBet("");
+        setGambledAmount(betAmount);
+        setBet("");
 
         setResultMessage(randomLoadingMsg);
         setMultiplier(null);
@@ -959,17 +955,22 @@ const useGamblingGame = () => {
 
         const config = DIFFICULTIES[difficulty];
         const [min] = config.multiplier;
-        const rng = dailyKey && !inSeries ? seededRng(`${dailyKey}:${runBets}`) : Math.random;
-        const jackpotMul = riskJackpotOf(risk, runPerks) * (modifiers.includes("fever") ? twistValuesOf(rules).fever : 1) * (inSeries ? 1 : 1 + runPerks.gJackpot / 100);
-        const superMul = inSeries ? 1 : 1 + runPerks.gSuperLuck / 100;
+        const rng = dailyKey ? seededRng(`${dailyKey}:${runBets}`) : Math.random;
+        const jackpotMul = riskJackpotOf(risk, runPerks) * (modifiers.includes("fever") ? twistValuesOf(rules).fever : 1) * (1 + runPerks.gJackpot / 100);
+        const superMul = 1 + runPerks.gSuperLuck / 100;
         const effects = [];
-        const deciding = setsToWin > 1 && playerWonSets === setsToWin - 1 && playerLostSets === setsToWin - 1;
-        const edge = inSeries ? runPerks.gHomeEdge + (isOvertime ? runPerks.gOvertimeEdge : 0) + (deciding ? runPerks.gDecider : 0) : 0;
-        const rollOptions = { inSeries, rng, jackpotMul, superMul, rules, curve: curveOf(difficulty), seriesWin: seriesWinOf(difficulty) + edge * SERIES_EDGE_WEIGHT };
+        const magnet = armedBooster === "magnet";
+        if (magnet) effects.push(`Magnet ${MAGNET_POWER}× jackpot chance`);
+        const rollOptions = { rng, jackpotMul: jackpotMul * (magnet ? MAGNET_POWER : 1), superMul, rules, curve: curveOf(difficulty) };
         let roll = rollMultiplier(config, rollOptions);
+        if (armedBooster === "steady") {
+            const rolls = [roll, rollMultiplier(config, rollOptions), rollMultiplier(config, rollOptions)];
+            effects.push(`Steady Aim ${rolls.map((r) => `${r.raw.toFixed(2)}x`).join(" / ")}`);
+            roll = [...rolls].sort((a, b) => a.raw - b.raw)[1];
+        }
         let rerollSaved = false;
         let rerollOverpaid = false;
-        if (!inSeries && armedBooster === "reroll") {
+        if (armedBooster === "reroll") {
             const second = rollMultiplier(config, rollOptions);
             effects.push(`Re-roll ${roll.raw.toFixed(2)}x / ${second.raw.toFixed(2)}x`);
             if (second.raw > roll.raw) {
@@ -984,16 +985,12 @@ const useGamblingGame = () => {
         const rolledRaw = Math.round(roll.raw * 100) / 100;
         let rawMultiplier = rolledRaw;
         const jackpotTypeLocal = roll.jackpotType;
-        if (inSeries && edge && rules < 2) {
-            rawMultiplier += edge;
-            effects.push(`Series edge +${edge.toFixed(2)}x`);
-        }
-        if (!inSeries && jackpotTypeLocal && runPerks.gBigSpender) {
+        if (jackpotTypeLocal && runPerks.gBigSpender) {
             const boost = 1 + 0.5 * runPerks.gBigSpender;
             rawMultiplier *= boost;
             effects.push(`Big Spender ×${boost.toFixed(2)}`);
         }
-        if (!inSeries && !jackpotTypeLocal) {
+        if (!jackpotTypeLocal) {
             rawMultiplier = shapeMultiplier(
                 rawMultiplier,
                 { risk, modifiers, min, betShare: betAmount / Math.max(currentPoints, 1), betIndex: runBets + 1, perks: runPerks, rules },
@@ -1010,6 +1007,11 @@ const useGamblingGame = () => {
                 if (landed > beforeLanding) effects.push(`Soft Landing +${(landed - beforeLanding).toFixed(2)}x`);
                 rawMultiplier = landed;
             }
+            const beforeChute = Math.round(rawMultiplier * 100) / 100;
+            if (armedBooster === "parachute" && beforeChute < PARACHUTE_FLOOR) {
+                effects.push(`Parachute +${(PARACHUTE_FLOOR - beforeChute).toFixed(2)}x`);
+                rawMultiplier = PARACHUTE_FLOOR;
+            }
         }
 
         if (jackpotTypeLocal === "jackpot") setTotalJackpots((p) => p + 1);
@@ -1017,7 +1019,7 @@ const useGamblingGame = () => {
 
         const roundedMultiplier = Math.round(rawMultiplier * 100) / 100;
         const saves = [];
-        if (!inSeries && !jackpotTypeLocal) {
+        if (!jackpotTypeLocal) {
             const helpers = SAVE_SKILLS.filter(([label]) => effects.some((e) => e.startsWith(label))).map(([, id]) => id);
             if (helpers.length) {
                 const bare = Math.round(shapeMultiplier(rolledRaw, { risk, modifiers, min, betShare: betAmount / Math.max(currentPoints, 1), betIndex: runBets + 1, perks: {}, rules }, []) * 100) / 100;
@@ -1031,25 +1033,27 @@ const useGamblingGame = () => {
         let streakBonusToApply = 0;
 
         if (roundedMultiplier > 1.0) {
-            newConsecutiveWins += 1;
+            newConsecutiveWins += armedBooster === "kindling" ? 3 : 1;
+            if (armedBooster === "kindling") effects.push("Kindling +2 wins");
             newConsecutiveLosses = 0;
-            if (!inSeries) {
-                const difficultyCap = (STREAK_BONUS_CAPS[difficulty] ?? 1) + runPerks.gStreakCap;
-                const streakStart = Math.max(1, streakStartOf(modifiers, rules) - runPerks.gStreakStart);
-                let streakBonus = newConsecutiveWins >= streakStart ? (0.2 + runPerks.gStreakStep) * (newConsecutiveWins - streakStart + 1) : 0;
-                streakBonus = Math.min(streakBonus, difficultyCap);
-                previousStreakBonusRef.current = streakBonus;
-                streakBonusToApply = streakBonus;
-            }
+            const difficultyCap = (STREAK_BONUS_CAPS[difficulty] ?? 1) + runPerks.gStreakCap;
+            const streakStart = Math.max(1, streakStartOf(modifiers, rules) - runPerks.gStreakStart);
+            let streakBonus = newConsecutiveWins >= streakStart ? (0.2 + runPerks.gStreakStep) * (newConsecutiveWins - streakStart + 1) : 0;
+            streakBonus = Math.min(streakBonus, difficultyCap);
+            previousStreakBonusRef.current = streakBonus;
+            streakBonusToApply = streakBonus;
         } else if (roundedMultiplier < 1.0) {
             newConsecutiveLosses += 1;
-            if (!inSeries && consecutiveWins >= 3 && streakShields < runPerks.gStreakShield) {
+            if (armedBooster === "guard" && consecutiveWins >= 1) {
+                streakBonusToApply = previousStreakBonusRef.current;
+                effects.push(`Streak Guard: ${consecutiveWins}-win streak kept`);
+            } else if (consecutiveWins >= 3 && streakShields < runPerks.gStreakShield) {
                 streakBonusToApply = previousStreakBonusRef.current;
                 setStreakShields((n) => n + 1);
                 effects.push("Streak Shield");
                 saves.push({ ids: ["gStreakShield"], text: `kept your ${consecutiveWins}-win streak and its bonus alive` });
             } else {
-                if (!inSeries && previousStreakBonusRef.current > 0) {
+                if (previousStreakBonusRef.current > 0) {
                     if (rules < 2) streakBonusToApply = previousStreakBonusRef.current;
                     previousStreakBonusRef.current = 0;
                 }
@@ -1057,64 +1061,59 @@ const useGamblingGame = () => {
             }
         }
 
-        setWinStreakBonus(!inSeries ? streakBonusToApply : 0);
+        setWinStreakBonus(streakBonusToApply);
 
         const effectiveMultiplierRaw = roundedMultiplier + streakBonusToApply;
         const effectiveMultiplier = Math.round(effectiveMultiplierRaw * 100) / 100;
 
         setTimeout(() => {
             setMultiplier(effectiveMultiplier);
-            let winnings;
-            if (inSeries) {
-                winnings = Math.round(betAmount * effectiveMultiplier);
-            } else {
-                winnings = Math.round(betAmount * effectiveMultiplier);
-            }
+            const winnings = Math.round(betAmount * effectiveMultiplier);
             let netChange = winnings - betAmount;
-            const shieldSaved = !inSeries && armedBooster === "shield" && netChange < 0;
-            if (!inSeries) {
-                if (armedBooster === "shield" && netChange < 0) {
-                    const block = runPerks.gShieldPower || 50;
-                    netChange = Math.ceil(netChange * (1 - block / 100));
-                    effects.push(block === 50 ? "Shield: half the loss" : `Shield: ${block}% blocked`);
-                }
-                if (armedBooster === "double") {
-                    const times = netChange > 0 && runPerks.gDoublePower ? runPerks.gDoublePower : 2;
-                    netChange = Math.round(netChange * times);
-                    effects.push(times === 2 ? "Double Down" : `Double Down ×${times.toFixed(2)}`);
-                }
-                if (runPerks.gInterest && netChange > 0) {
-                    const more = Math.round((netChange * runPerks.gInterest) / 100);
-                    netChange += more;
-                    if (more > 0) effects.push(`Interest +${more}`);
-                }
-                if (modifiers.includes("cashback") && netChange < 0) {
-                    const back = Math.min(Math.round(betAmount * twistValuesOf(rules).cashback), -netChange);
-                    netChange += back;
-                    effects.push(`Cashback +${back}`);
-                }
-                if (runPerks.gHouseMoney && netChange < 0) {
-                    const back = Math.min(Math.round((betAmount * runPerks.gHouseMoney) / 100), -netChange);
-                    netChange += back;
-                    if (back > 0) effects.push(`House Money +${back}`);
-                }
-                const lifelineMiss = rules >= 3 && effectiveMultiplier < 0 && Math.random() >= skillStrengthOf(difficulty, rules);
-                if (runPerks.gLifeline && !lifelineUsed && previousPoints + netChange <= 0 && lifelineMiss) effects.push("Lifeline: no luck against a negative roll");
-                if (runPerks.gLifeline && !lifelineUsed && previousPoints + netChange <= 0 && !lifelineMiss) {
-                    const keep = Math.max(1, Math.round((betAmount * runPerks.gLifeline) / 100));
-                    netChange = keep - previousPoints;
-                    setLifelineUsed(true);
-                    effects.push(`Lifeline: kept ${keep}`);
-                    saves.unshift({ ids: ["gLifeline"], text: `kept ${fmt(keep)} ${keep === 1 ? "point" : "points"} instead of none` });
-                }
+            const shieldSaved = armedBooster === "shield" && netChange < 0;
+            if (armedBooster === "shield" && netChange < 0) {
+                const block = runPerks.gShieldPower || 50;
+                netChange = Math.ceil(netChange * (1 - block / 100));
+                effects.push(block === 50 ? "Shield: half the loss" : `Shield: ${block}% blocked`);
+            }
+            if (armedBooster === "double") {
+                const times = netChange > 0 && runPerks.gDoublePower ? runPerks.gDoublePower : 2;
+                netChange = Math.round(netChange * times);
+                effects.push(times === 2 ? "Double Down" : `Double Down ×${times.toFixed(2)}`);
+            }
+            if (runPerks.gInterest && netChange > 0) {
+                const more = Math.round((netChange * runPerks.gInterest) / 100);
+                netChange += more;
+                if (more > 0) effects.push(`Interest +${more}`);
+            }
+            if (modifiers.includes("cashback") && netChange < 0) {
+                const back = Math.min(Math.round(betAmount * twistValuesOf(rules).cashback), -netChange);
+                netChange += back;
+                effects.push(`Cashback +${back}`);
+            }
+            if (runPerks.gHouseMoney && netChange < 0) {
+                const back = Math.min(Math.round((betAmount * runPerks.gHouseMoney) / 100), -netChange);
+                netChange += back;
+                if (back > 0) effects.push(`House Money +${back}`);
+            }
+            if (armedBooster === "mulligan" && netChange < 0) {
+                effects.push(`Mulligan +${fmt(-netChange)}`);
+                netChange = 0;
+            }
+            const lifelineMiss = rules >= 3 && effectiveMultiplier < 0 && Math.random() >= skillStrengthOf(difficulty, rules);
+            if (runPerks.gLifeline && !lifelineUsed && previousPoints + netChange <= 0 && lifelineMiss) effects.push("Lifeline: no luck against a negative roll");
+            if (runPerks.gLifeline && !lifelineUsed && previousPoints + netChange <= 0 && !lifelineMiss) {
+                const keep = Math.max(1, Math.round((betAmount * runPerks.gLifeline) / 100));
+                netChange = keep - previousPoints;
+                setLifelineUsed(true);
+                effects.push(`Lifeline: kept ${keep}`);
+                saves.unshift({ ids: ["gLifeline"], text: `kept ${fmt(keep)} ${keep === 1 ? "point" : "points"} instead of none` });
             }
             const newPoints = Math.max(previousPoints + netChange, 0);
 
-            if (!inSeries) {
-                setCurrentPoints(newPoints);
-                setPointsChange(netChange);
-                setMaxPointsReached((prev) => Math.max(prev, newPoints));
-            }
+            setCurrentPoints(newPoints);
+            setPointsChange(netChange);
+            setMaxPointsReached((prev) => Math.max(prev, newPoints));
 
             let message;
             if (jackpotTypeLocal === "superjackpot") {
@@ -1139,14 +1138,6 @@ const useGamblingGame = () => {
                 message = "Congratulations👏!";
             }
 
-            if (inSeries) {
-                if (effectiveMultiplier < 0) message = "💀 That's a complete disaster, but at least it's only in the series!";
-                else if (effectiveMultiplier === 0) message = "☠️ Total wipeout — but lucky it's only in the series!";
-                else if (effectiveMultiplier <= 0.1) message = "Imagine, you get it on your whole score 😭!";
-                else if (effectiveMultiplier < 1.0) message = "That's a loss 😢!";
-                else if (effectiveMultiplier === 1.0) message = "Neither win nor loss 😐!";
-                else message = "That's a win👏!";
-            }
 
             setResultMessage(message);
             setJackpotType(jackpotTypeLocal);
@@ -1155,413 +1146,11 @@ const useGamblingGame = () => {
             setLastSaves(saves.filter((save) => !save.wipe || winnings > 0));
 
             setTotalBets((prev) => prev + 1);
-            if (inSeries) progressGamblingEvent({ kind: "seriesBet" });
             setSumOfMultipliers((prev) => prev + roundedMultiplier);
             setBestMultiplier((prev) => (prev === null ? roundedMultiplier : Math.max(prev, roundedMultiplier)));
             setWorstMultiplier((prev) => (prev === null ? roundedMultiplier : Math.min(prev, roundedMultiplier)));
 
             try {
-                if (inSeries) {
-                    const playerWonGamble = effectiveMultiplier > 1.0;
-                    const playerLostGamble = effectiveMultiplier < 1.0;
-
-                    if (playerWonGamble) setTotalWins((w) => w + 1);
-
-                    if (isOvertime) {
-                        let nextMiniWins = miniWins;
-                        let nextMiniLosses = miniLosses;
-
-                        if (playerWonGamble) nextMiniWins++;
-                        else if (playerLostGamble) nextMiniLosses++;
-
-                        if (nextMiniWins < 5 && nextMiniLosses < 5) {
-                            setMiniWins(nextMiniWins);
-                            setMiniLosses(nextMiniLosses);
-                            return;
-                        }
-
-                        const wonOtRound = nextMiniWins >= 5;
-
-                        const updatedOtWins = wonOtRound ? otWins + 1 : otWins;
-                        const updatedOtLosses = wonOtRound ? otLosses : otLosses + 1;
-
-                        const updatedRoundWins = wonOtRound ? roundWins + 1 : roundWins;
-                        const updatedRoundLosses = wonOtRound ? roundLosses : roundLosses + 1;
-
-                        const otTiedBlock = updatedOtWins === 3 && updatedOtLosses === 3;
-
-                        setOtWins(updatedOtWins);
-                        setOtLosses(updatedOtLosses);
-                        setRoundWins(updatedRoundWins);
-                        setRoundLosses(updatedRoundLosses);
-                        setRoundNumber((n) => n + 1);
-                        setMiniWins(0);
-                        setMiniLosses(0);
-
-                        const otDecided =
-                            updatedOtWins === otRoundsToWin ||
-                            updatedOtLosses === otRoundsToWin;
-
-                        if (otDecided) {
-                            const playerWonSet = updatedOtWins > updatedOtLosses;
-                            const nextPlayerWonSets = playerWonSet ? playerWonSets + 1 : playerWonSets;
-                            const nextPlayerLostSets = playerWonSet ? playerLostSets : playerLostSets + 1;
-                            const isSeriesOver =
-                                maybeEndSeries(nextPlayerWonSets, nextPlayerLostSets) ||
-                                (setsToWin === 1 && (nextPlayerWonSets === 1 || nextPlayerLostSets === 1));
-
-                            setIsLocked(true);
-                            if (isSeriesOver) {
-                                toast(
-                                    `${setsToWin === 1 ? 'This match has' : 'These series have'} been ${playerWonSet ? 'WON' : 'LOST'} in Overtime ${overtimeBlock <= 1 ? '!' : ` #${overtimeBlock}!`} 🏆🔥`,
-                                    { icon: playerWonSet ? "🎉" : "😢", duration: SERIES_APPLY_DELAY }
-                                );
-                            } else {
-                                toast(
-                                    `The set ${playerWonSets + playerLostSets + 1} has been ${playerWonSet ? 'won' : 'lost'} in overtime ${overtimeBlock <= 1 ? '!' : ` #${overtimeBlock}!`}`,
-                                    { icon: playerWonSet ? "🤯" : "😞", duration: 4000 }
-                                );
-                            }
-
-                            if (!isSeriesOver) {
-                                setTimeout(() => {
-                                    endSet(playerWonSet, updatedRoundWins, updatedRoundLosses, false);
-                                    setIsOvertime(false);
-                                    setOvertimeBlock(0);
-                                    setOtWins(0);
-                                    setOtLosses(0);
-                                    setIsLocked(false);
-                                    setResultMessage("");
-                                    setMultiplier(null);
-                                }, 4000);
-                            } else {
-                                endSet(playerWonSet, updatedRoundWins, updatedRoundLosses, true);
-                                setIsOvertime(false);
-                                setOvertimeBlock(0);
-                                setOtWins(0);
-                                setOtLosses(0);
-                                setIsLocked(false);
-                                setResultMessage("");
-                                setMultiplier(null);
-
-                                const k = seriesKey(nextPlayerWonSets, nextPlayerLostSets);
-                                const table = currentRewardsTable();
-                                const basePercent = table[k] ?? 0;
-                                const percent = seriesPercentOf(basePercent, { modifiers, perks: runPerks, sweep: setsToWin >= 2 && nextPlayerLostSets === 0 });
-                                const base = seriesInitialPoints || currentPoints;
-                                const change = Math.round((base * percent) / 100);
-                                const newPoints = base + change;
-
-                                setSeriesResult({ isWin: nextPlayerWonSets > nextPlayerLostSets, percent, change });
-                                setSeriesBanner(nextPlayerWonSets > nextPlayerLostSets ? "YOU WON!" : "YOU LOST!");
-                                setLoserOpacity(nextPlayerWonSets > nextPlayerLostSets ? "loss" : "win");
-                                setTimeout(() => setIsSeriesActive(false), 3000);
-
-                                seriesResultTimeoutRef.current = setTimeout(() => {
-                                    setSeriesResult({ isWin: nextPlayerWonSets > nextPlayerLostSets, percent, change });
-                                }, 4000);
-
-                                const timestamp = Date.now();
-                                localStorage.setItem(
-                                    "pendingSeriesApply",
-                                    JSON.stringify({
-                                        newPoints,
-                                        change,
-                                        percent,
-                                        isWin: nextPlayerWonSets > nextPlayerLostSets,
-                                        timestamp,
-                                        delayEndsAt: timestamp + SERIES_APPLY_DELAY,
-                                    })
-                                );
-
-                                if (seriesApplyTimeoutRef.current) clearTimeout(seriesApplyTimeoutRef.current);
-                                seriesApplyTimeoutRef.current = setTimeout(() => {
-                                    const pending = JSON.parse(localStorage.getItem("pendingSeriesApply") || "null");
-                                    if (!pending) return;
-
-                                    setCurrentPoints(pending.newPoints);
-                recordPoints(pending.newPoints);
-                                    setPointsChange(pending.change);
-                                    setMaxPointsReached((m) => Math.max(m, pending.newPoints));
-                                    if (pending.change >= 0) {
-                                        setTotalEarned((e) => e + pending.change);
-                                        setBiggestWin((b) => Math.max(b, pending.change));
-                                        setConsecutiveWins((cw) => {
-                                            const nw = cw + 1;
-                                            setLongestWinStreak((lw) => Math.max(lw, nw));
-                                            return nw;
-                                        });
-                                        setConsecutiveLosses(0);
-                                    } else {
-                                        setTotalLost((l) => l + Math.abs(pending.change));
-                                        setConsecutiveLosses((cl) => {
-                                            const nl = cl + 1;
-                                            setLongestLossStreak((ll) => Math.max(ll, nl));
-                                            return nl;
-                                        });
-                                        setConsecutiveWins(0);
-                                    }
-
-                                    setSumOfMultipliers((s) => s + 1);
-
-                                    saveGameState({
-                                        currentPoints: pending.newPoints,
-                                        maxPointsReached,
-                                        pointsChange: pending.change,
-                                        totalEarned: pending.change >= 0 ? totalEarned + pending.change : totalEarned,
-                                        totalLost: pending.change < 0 ? totalLost + Math.abs(pending.change) : totalLost,
-                                        biggestWin: pending.change >= 0 ? Math.max(biggestWin, pending.change) : biggestWin,
-                                        bestMultiplier,
-                                        worstMultiplier,
-                                        sumOfMultipliers,
-                                        sumOfStreakBonuses,
-                                        totalJackpots,
-                                        totalSuperJackpots,
-                                        consecutiveWins,
-                                        consecutiveLosses,
-                                        longestWinStreak,
-                                        longestLossStreak,
-                                    });
-
-                                    if (pending.newPoints >= goalPoints) {
-                                        setIsWin(true);
-                                        setTimeout(() => setShowGameOverScreen(true), RUN_END_DELAY);
-                                    } else if (pending.newPoints <= 0) {
-                                        setIsWin(false);
-                                        setTimeout(() => setShowGameOverScreen(true), RUN_END_DELAY);
-                                    }
-
-                                    localStorage.removeItem("pendingSeriesApply");
-                                    seriesApplyTimeoutRef.current = null;
-                                }, SERIES_APPLY_DELAY);
-
-                                localStorage.setItem("seriesEndTime", String(Date.now()));
-                                seriesEvent(updatedRoundWins, updatedRoundLosses, playerWonSet, nextPlayerWonSets, nextPlayerLostSets);
-                                setSeriesPlayed((n) => n + 1);
-                                if (nextPlayerWonSets > nextPlayerLostSets) setSeriesWon((n) => n + 1);
-                            }
-                            return;
-                            
-                        }
-
-                        const playerWonOtRound = nextMiniWins >= 5;
-
-                        toast(`The OT round has been ${playerWonOtRound ? "won" : "lost"}!`, {
-                            icon: playerWonOtRound ? "😜" : "🥺",
-                            duration: 2000
-                        });
-
-                        if (otTiedBlock) {
-                            setIsLocked(true);
-                            const msg =
-                                overtimeBlock === 1 ? "Overtime is tied 3-3! Starting new overtime block..." :
-                                    overtimeBlock === 2 ? "Another overtime block tied 3-3! Starting new overtime block..." :
-                                        overtimeBlock === 3 ? "That's a tough battle we got here! Yet another overtime block tied 3-3! Starting new overtime block..." :
-                                            "A tie again! Impressing! Starting new overtime block...";
-                            toast(msg, { icon: "🔄", duration: 4000 });
-                            setTimeout(() => {
-                                setOvertimeBlock((b) => b + 1);
-                                setRoundNumber(1);
-                                setOtWins(0);
-                                setOtLosses(0);
-                                setIsOvertime(true);
-                                setIsLocked(false);
-                                setResultMessage("");
-                                setMultiplier(null);
-                                setMiniWins(0);
-                                setMiniLosses(0);
-                            }, 4000);
-                            return;
-                        }
-
-                        return;
-                    }
-
-                    let nextMiniWins = miniWins;
-                    let nextMiniLosses = miniLosses;
-
-                    if (playerWonGamble) nextMiniWins++;
-                    else if (playerLostGamble) nextMiniLosses++;
-
-                    const awardRound = nextMiniWins >= 5 || nextMiniLosses >= 5;
-                    if (awardRound) {
-                        const playerWonRound = nextMiniWins >= 5;
-                        const updatedRoundWins = playerWonRound ? roundWins + 1 : roundWins;
-                        const updatedRoundLosses = playerWonRound ? roundLosses : roundLosses + 1;
-
-                        setRoundWins(updatedRoundWins);
-                        setRoundLosses(updatedRoundLosses);
-                        setRoundNumber((n) => n + 1);
-                        setMiniWins(0);
-                        setMiniLosses(0);
-
-                        if (updatedRoundWins === 12 && updatedRoundLosses === 12) {
-                            setIsLocked(true);
-                            toast(`Overtime coming in for this ${setsToWin === 1 ? 'match' : 'set'}! 🔥`, { icon: "⚔️", duration: 4000 });
-                            setTimeout(() => {
-                                setIsOvertime(true);
-                                setOvertimeBlock((b) => (b ? b + 1 : 1));
-                                setOtWins(0);
-                                setOtLosses(0);
-                                setRoundNumber(1);
-                                setIsLocked(false);
-                                setResultMessage("");
-                                setMultiplier(null);
-                                setMiniWins(0);
-                                setMiniLosses(0);
-                            }, 4000);
-                            return;
-                        }
-
-                        const setShouldEnd =
-                            updatedRoundWins >= baseRoundsToWin ||
-                            updatedRoundLosses >= baseRoundsToWin ||
-                            (updatedRoundWins + updatedRoundLosses) >= baseMaxRounds;
-
-                        if (setShouldEnd) {
-                            const playerWonSet = updatedRoundWins > updatedRoundLosses;
-                            const nextPlayerWonSets = playerWonSet ? playerWonSets + 1 : playerWonSets;
-                            const nextPlayerLostSets = playerWonSet ? playerLostSets : playerLostSets + 1;
-                            const isSeriesOver =
-                                maybeEndSeries(nextPlayerWonSets, nextPlayerLostSets) ||
-                                (setsToWin === 1 && (nextPlayerWonSets === 1 || nextPlayerLostSets === 1));
-
-                            setIsLocked(true);
-                            if (isSeriesOver) {
-                                toast(
-                                    `${setsToWin === 1 ? 'This match has' : 'These series have'} been ${playerWonSet ? 'WON! 🏆🔥' : 'LOST!'}`,
-                                    { icon: playerWonSet ? "🎉" : "😢", duration: SERIES_APPLY_DELAY }
-                                );
-                            } else {
-                                toast(
-                                    `The set ${playerWonSets + playerLostSets + 1} has been ${playerWonSet ? 'won' : 'lost'}!`,
-                                    { icon: playerWonSet ? "🤯" : "😞", duration: 4000 }
-                                );
-                            }
-
-                            if (!isSeriesOver) {
-                                setTimeout(() => {
-                                    endSet(playerWonSet, updatedRoundWins, updatedRoundLosses, false);
-                                    setIsLocked(false);
-                                    setResultMessage("");
-                                    setMultiplier(null);
-                                }, 4000);
-                            } else {
-                                endSet(playerWonSet, updatedRoundWins, updatedRoundLosses, true);
-                                setIsLocked(false);
-                                setResultMessage("");
-                                setMultiplier(null);
-
-                                const k = seriesKey(nextPlayerWonSets, nextPlayerLostSets);
-                                const table = currentRewardsTable();
-                                const basePercent = table[k] ?? 0;
-                                const percent = seriesPercentOf(basePercent, { modifiers, perks: runPerks, sweep: setsToWin >= 2 && nextPlayerLostSets === 0 });
-                                const base = seriesInitialPoints || currentPoints;
-                                const change = Math.round((base * percent) / 100);
-                                const newPoints = base + change;
-
-                                setSeriesResult({ isWin: nextPlayerWonSets > nextPlayerLostSets, percent, change });
-                                setSeriesBanner(nextPlayerWonSets > nextPlayerLostSets ? "YOU WON!" : "YOU LOST!");
-                                setLoserOpacity(nextPlayerWonSets > nextPlayerLostSets ? "loss" : "win");
-                                setTimeout(() => setIsSeriesActive(false), 4000);
-
-                                seriesResultTimeoutRef.current = setTimeout(() => {
-                                    setSeriesResult({ isWin: nextPlayerWonSets > nextPlayerLostSets, percent, change });
-                                }, 4000);
-
-                                const timestamp = Date.now();
-                                localStorage.setItem(
-                                    "pendingSeriesApply",
-                                    JSON.stringify({
-                                        newPoints,
-                                        change,
-                                        percent,
-                                        isWin: nextPlayerWonSets > nextPlayerLostSets,
-                                        timestamp,
-                                        delayEndsAt: timestamp + SERIES_APPLY_DELAY,
-                                    })
-                                );
-
-                                if (seriesApplyTimeoutRef.current) clearTimeout(seriesApplyTimeoutRef.current);
-                                seriesApplyTimeoutRef.current = setTimeout(() => {
-                                    const pending = JSON.parse(localStorage.getItem("pendingSeriesApply") || "null");
-                                    if (!pending) return;
-
-                                    setCurrentPoints(pending.newPoints);
-                recordPoints(pending.newPoints);
-                                    setPointsChange(pending.change);
-                                    setMaxPointsReached((m) => Math.max(m, pending.newPoints));
-                                    if (pending.change >= 0) {
-                                        setTotalEarned((e) => e + pending.change);
-                                        setBiggestWin((b) => Math.max(b, pending.change));
-                                        setConsecutiveWins((cw) => {
-                                            const nw = cw + 1;
-                                            setLongestWinStreak((lw) => Math.max(lw, nw));
-                                            return nw;
-                                        });
-                                        setConsecutiveLosses(0);
-                                    } else {
-                                        setTotalLost((l) => l + Math.abs(pending.change));
-                                        setConsecutiveLosses((cl) => {
-                                            const nl = cl + 1;
-                                            setLongestLossStreak((ll) => Math.max(ll, nl));
-                                            return nl;
-                                        });
-                                        setConsecutiveWins(0);
-                                    }
-
-                                    setSumOfMultipliers((s) => s + 1);
-
-                                    saveGameState({
-                                        currentPoints: pending.newPoints,
-                                        maxPointsReached,
-                                        pointsChange: pending.change,
-                                        totalEarned: pending.change >= 0 ? totalEarned + pending.change : totalEarned,
-                                        totalLost: pending.change < 0 ? totalLost + Math.abs(pending.change) : totalLost,
-                                        biggestWin: pending.change >= 0 ? Math.max(biggestWin, pending.change) : biggestWin,
-                                        bestMultiplier,
-                                        worstMultiplier,
-                                        sumOfMultipliers,
-                                        sumOfStreakBonuses,
-                                        totalJackpots,
-                                        totalSuperJackpots,
-                                        consecutiveWins,
-                                        consecutiveLosses,
-                                        longestWinStreak,
-                                        longestLossStreak,
-                                    });
-
-                                    if (pending.newPoints >= goalPoints) {
-                                        setIsWin(true);
-                                        setTimeout(() => setShowGameOverScreen(true), RUN_END_DELAY);
-                                    } else if (pending.newPoints <= 0) {
-                                        setIsWin(false);
-                                        setTimeout(() => setShowGameOverScreen(true), RUN_END_DELAY);
-                                    }
-
-                                    localStorage.removeItem("pendingSeriesApply");
-                                    seriesApplyTimeoutRef.current = null;
-                                }, SERIES_APPLY_DELAY);
-
-                                localStorage.setItem("seriesEndTime", String(Date.now()));
-                                seriesEvent(updatedRoundWins, updatedRoundLosses, playerWonSet, nextPlayerWonSets, nextPlayerLostSets);
-                                setSeriesPlayed((n) => n + 1);
-                                if (nextPlayerWonSets > nextPlayerLostSets) setSeriesWon((n) => n + 1);
-                            }
-                            return;
-                        }
-
-                        toast(`The round has been ${playerWonRound ? "won" : "lost"}!`, {
-                            icon: playerWonRound ? "😜" : "🥺",
-                            duration: 2000
-                        });
-                    } else {
-                        setMiniWins(nextMiniWins);
-                        setMiniLosses(nextMiniLosses);
-                    }
-
-                    return;
-                }
 
                 setMaxPointsReached((prev) => Math.max(prev, newPoints));
                 setPointsChange(netChange);
@@ -1597,7 +1186,7 @@ const useGamblingGame = () => {
                     x: roundedMultiplier,
                     net: netChange,
                     share: betAmount / Math.max(previousPoints, 1),
-                    allIn: betAmount === previousPoints,
+                    allIn: betAmount === previousPoints && bigBetEdgesOn(risk, rules),
                     jackpot: jackpotTypeLocal,
                     risk,
                     booster: armedBooster,
@@ -1610,13 +1199,15 @@ const useGamblingGame = () => {
                 const nextRunBets = runBets + 1;
                 setRunBets(nextRunBets);
                 setRiskBets((r) => ({ ...r, [risk]: (r[risk] ?? 0) + 1 }));
+                setBetsSinceSeries((n) => n + 1);
                 if (armedBooster) {
                     setArmedBooster(null);
                     setBoosterCooldown(boosterCooldownOf(runPerks));
                 } else {
                     setBoosterCooldown((c) => Math.max(0, c - 1));
                 }
-                if (newPoints > 0 && newPoints < goalPoints && modifiers.length < twistMaxOf(runPerks) && nextRunBets % twistEveryOf(runPerks) === 0) {
+                const lastBet = !!betLimit && nextRunBets >= betLimit;
+                if (!lastBet && newPoints > 0 && newPoints < goalPoints && modifiers.length < twistMaxOf(runPerks) && nextRunBets % twistEveryOf(runPerks) === 0) {
                     setModifierOffer(
                         offerModifiers(`${dailyKey ?? runId}:${modifiers.length}`, modifiers, difficulty, seriesMode === "extended" ? "extended" : "standard", twistChoicesOf(runPerks))
                     );
@@ -1625,7 +1216,7 @@ const useGamblingGame = () => {
                 if (newPoints >= goalPoints) {
                     setIsWin(true);
                     setTimeout(() => setShowGameOverScreen(true), RUN_END_DELAY);
-                } else if (newPoints <= 0) {
+                } else if (newPoints <= 0 || lastBet) {
                     setIsWin(false);
                     setTimeout(() => setShowGameOverScreen(true), RUN_END_DELAY);
                 }
@@ -1635,12 +1226,15 @@ const useGamblingGame = () => {
                 setIsCalculating(false);
                 betInputRef.current?.focus();
             }
-        }, isSeriesActive ? 50 : 2000);
+        }, 2000);
     };
 
     const buyBooster = (key) => {
-        if (inSeries || isCalculating || isLocked || armedBooster || boosterCooldown > 0 || modifierOffer) return;
-        const price = perkedBoosterPrice(key, currentPoints, boosterBuys[key] ?? 0, runPerks);
+        if (!boosterSlots.includes(key)) return;
+        if (inSeries || isCalculating || isLocked || armedBooster || boosterCooldown > 0 || modifierOffer || outOfBets) return;
+        const block = boosterBlock(key);
+        if (block) return toast.error(`${block}!`);
+        const price = boosterPriceOf(key);
         if (price >= currentPoints) return toast.error("You don't have enough points for this booster!");
         const next = currentPoints - price;
         firstGambleRef.current = true;
@@ -1649,8 +1243,14 @@ const useGamblingGame = () => {
         setPointsChange(-price);
         setBoosterBuys((b) => ({ ...b, [key]: (b[key] ?? 0) + 1 }));
         setBoosterSpent((v) => v + price);
-        setArmedBooster(key);
-        setArmedPrice(price);
+        if (BOOSTERS[key].instant) {
+            setBetLimit((limit) => limit + EXTRA_TIME_BETS);
+            setBoosterCooldown(boosterCooldownOf(runPerks));
+            toast(`+${EXTRA_TIME_BETS} bets for this run!`, { icon: BOOSTERS[key].icon, duration: 3000 });
+        } else {
+            setArmedBooster(key);
+            setArmedPrice(price);
+        }
         progressGamblingEvent({ kind: "booster", key, price });
     };
 
@@ -1669,31 +1269,15 @@ const useGamblingGame = () => {
         setDirectorUsed(true);
     };
 
-    const seriesEvent = (finalWins, finalLosses, playerWonSet, wonSets, lostSets) => {
-        const sets = [...setHistory, { wins: finalWins, losses: finalLosses, won: playerWonSet }];
-        progressGamblingEvent({
-            kind: "series",
-            won: wonSets > lostSets,
-            bestOf: Math.max(1, setsToWin * 2 - 1),
-            setsWon: wonSets,
-            setsLost: lostSets,
-            overtimes: sets.filter((set) => set.wins + set.losses > 24).length,
-            bagel: sets.some((set) => set.won && set.losses === 0),
-            reverse: wonSets > lostSets && setsToWin >= 3 && sets.length >= 4 && !sets[0].won && !sets[1].won,
-        });
-    };
-
     const confirmRestartRun = () => {
         if (dailyKey && !showGameOverScreen) setDaily(saveDailyEntry(dailyKey, { status: "abandoned", final: currentPoints, bets: runBets }));
         confirmRestart();
     };
 
     const confirmRestart = () => {
-        const decided = goalPoints > 0 && (currentPoints >= goalPoints || currentPoints <= 0);
+        const decided = goalPoints > 0 && (currentPoints >= goalPoints || currentPoints <= 0 || outOfBets);
         if (decided) progressEndGamblingRun();
         const undone = decided ? null : progressRollbackGamblingRun();
-        if (seriesApplyTimeoutRef.current) clearTimeout(seriesApplyTimeoutRef.current);
-        localStorage.removeItem("pendingSeriesApply");
         setIsLocked(false);
 
         if (undone) toast(undone.xp > 0 ? `The run was reset, so its ${undone.xp.toLocaleString("en-US")} XP, achievements and task progress were taken back.` : "The run was reset, so everything it earned was taken back.", { icon: "↩️", duration: 5000 });
@@ -1717,16 +1301,10 @@ const useGamblingGame = () => {
         setMaxPointsReached(0);
 
         setSeriesMode(null);
-        setIsSeriesActive(false);
-        setPlayerWonSets(0);
-        setPlayerLostSets(0);
-        setRoundWins(0);
-        setRoundLosses(0);
-        setRoundNumber(1);
-        setIsOvertime(false);
-        setOvertimeBlock(0);
-        setSeriesBanner(null);
+        setSeries(null);
         setSeriesResult(null);
+        setSeriesPayout(null);
+        setBetsSinceSeries(0);
     };
 
     confirmRestartRef.current = confirmRestart;
@@ -1736,62 +1314,8 @@ const useGamblingGame = () => {
         navigate("/");
     };
 
-    const resetSeriesState = () => {
-        setPlayerWonSets(0);
-        setPlayerLostSets(0);
-        setRoundWins(0);
-        setRoundLosses(0);
-        setOtWins(0);
-        setOtLosses(0);
-        setRoundNumber(1);
-        setIsOvertime(false);
-        setOvertimeBlock(0);
-        setSeriesResult(null);
-        setSeriesBanner(null);
-        setLoserOpacity(null);
-        setSeriesBanner("");
-        setLoserOpacity("");
-        setMiniWins(0);
-        setMiniLosses(0);
-    };
-
-    const settleSeriesPayout = (pending) => {
-        setCurrentPoints(pending.newPoints);
-        recordPoints(pending.newPoints);
-        setPointsChange(pending.change);
-        setMaxPointsReached((prev) => Math.max(prev, pending.newPoints));
-        if (pending.change >= 0) {
-            setTotalEarned((e) => e + pending.change);
-            setBiggestWin((b) => Math.max(b, pending.change));
-            setConsecutiveWins((cw) => {
-                const nw = cw + 1;
-                setLongestWinStreak((lw) => Math.max(lw, nw));
-                return nw;
-            });
-            setConsecutiveLosses(0);
-        } else {
-            setTotalLost((l) => l + Math.abs(pending.change));
-            setConsecutiveLosses((cl) => {
-                const nl = cl + 1;
-                setLongestLossStreak((ll) => Math.max(ll, nl));
-                return nl;
-            });
-            setConsecutiveWins(0);
-        }
-        setSumOfMultipliers((v) => v + 1);
-        localStorage.removeItem("pendingSeriesApply");
-    };
-
-    const applyPendingSeriesChange = () => {
-        const pending = JSON.parse(localStorage.getItem("pendingSeriesApply") || "null");
-        if (!pending) return;
-        if (seriesApplyTimeoutRef.current) clearTimeout(seriesApplyTimeoutRef.current);
-        seriesApplyTimeoutRef.current = null;
-        settleSeriesPayout(pending);
-    };
-
     const isButtonLocked = isCalculating || isRestartModalOpen || isTerminateModalOpen || isLocked;
-    const isGambleButtonLocked = isCalculating || isRestartModalOpen || isTerminateModalOpen || isLocked || (!!modifierOffer && !inSeries);
+    const isGambleButtonLocked = isCalculating || isRestartModalOpen || isTerminateModalOpen || isLocked || (!!modifierOffer && !inSeries) || (inSeries && seriesBusy) || (outOfBets && !inSeries);
 
     const getMultiplierClass = (rawMultiplier) => {
         if (inSeries) {
@@ -2016,110 +1540,6 @@ const useGamblingGame = () => {
         }
     }, [isGameWon]);
 
-    useEffect(() => {
-        const handleClick = () => {
-            if (!seriesResult && (seriesBanner === "YOU WON!" || seriesBanner === "YOU LOST!")) {
-                applyPendingSeriesChange();
-                clearTimeout(seriesResultTimeoutRef.current);
-                clearTimeout(seriesResetTimeoutRef.current);
-                resetSeriesState();
-                setIsSeriesActive(false);
-                setIsLocked(false);
-                setHistory([]);
-                return;
-            }
-
-            if (seriesResult) {
-                setSeriesResult(null);
-                clearTimeout(seriesResetTimeoutRef.current);
-                resetSeriesState();
-                setIsSeriesActive(false);
-                setIsLocked(false);
-                setHistory([]);
-            }
-        };
-
-        window.addEventListener("click", handleClick);
-        return () => window.removeEventListener("click", handleClick);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [seriesResult, seriesBanner]);
-
-    useEffect(() => {
-        const pending = JSON.parse(localStorage.getItem("pendingSeriesApply") || "null");
-        if (pending) {
-            const now = Date.now();
-            const remaining = Math.max(0, (pending.delayEndsAt ?? (pending.timestamp + SERIES_APPLY_DELAY)) - now);
-            if (remaining === 0) {
-                settleSeriesPayout(pending);
-            } else {
-                if (seriesApplyTimeoutRef.current) clearTimeout(seriesApplyTimeoutRef.current);
-                seriesApplyTimeoutRef.current = setTimeout(() => {
-                    const still = JSON.parse(localStorage.getItem("pendingSeriesApply") || "null");
-                    seriesApplyTimeoutRef.current = null;
-                    if (still) settleSeriesPayout(still);
-                }, remaining);
-            }
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
-    const overtimeTarget = baseRoundsToWin + overtimeBlock * 3;
-    const threshold = overtimeTarget - 1;
-
-    const isSetPointWins = roundWins === threshold && roundLosses < threshold;
-    const isSetPointLosses = roundLosses === threshold && roundWins < threshold;
-
-    const isSeriesPointWins =
-        isSetPointWins && playerWonSets === setsToWin - 1;
-    const isSeriesPointLosses =
-        isSetPointLosses && playerLostSets === setsToWin - 1;
-
-    const extendedLabel = (() => {
-        switch (hoveredDifficulty) {
-            case "Easy":
-            case "Normal":
-            case "Challenging":
-            case "Advanced":
-                return "Best-of-1";
-            case "Hard":
-            case "Brutal":
-            case "Insane":
-                return "Best-of-3";
-            case "Impossible":
-            case "Tuff Luck":
-                return "Best-of-5";
-            case "LUCK GOD":
-                return "Best-of-7";
-            case "Eternal Madness":
-                return "Best-of-9";
-            default:
-                return "Best-of-3";
-        }
-    })();
-
-    const seriesLabel = (() => {
-        switch (difficulty) {
-            case "Easy":
-            case "Normal":
-            case "Challenging":
-            case "Advanced":
-                return "Best-of-1";
-            case "Hard":
-            case "Brutal":
-            case "Insane":
-                return "Best-of-3";
-            case "Impossible":
-            case "Tuff Luck":
-                return "Best-of-5";
-            case "LUCK GOD":
-                return "Best-of-7";
-            case "Eternal Madness":
-                return "Best-of-9";
-            default:
-                return "Best-of-3";
-        }
-    })();
-
     return {
         difficulty,
         setDifficulty,
@@ -2200,41 +1620,28 @@ const useGamblingGame = () => {
         seriesModeDraft,
         setSeriesModeDraft,
         isSeriesActive,
-        setIsSeriesActive,
         setsToWin,
-        setSetsToWin,
         playerWonSets,
-        setPlayerWonSets,
         playerLostSets,
-        setPlayerLostSets,
         loserOpacity,
-        setLoserOpacity,
         roundWins,
-        setRoundWins,
         roundLosses,
-        setRoundLosses,
         roundNumber,
-        setRoundNumber,
         isOvertime,
-        setIsOvertime,
         overtimeBlock,
-        setOvertimeBlock,
-        otWins,
-        setOtWins,
-        otLosses,
-        setOtLosses,
         miniWins,
-        setMiniWins,
         miniLosses,
-        setMiniLosses,
         seriesBanner,
-        setSeriesBanner,
         seriesResult,
         setSeriesResult,
-        seriesInitialPoints,
-        setSeriesInitialPoints,
+        seriesStake,
+        seriesRolls,
+        seriesBusy,
+        seriesLock,
+        betsSinceSeries,
+        seriesCooldown: SERIES_COOLDOWN,
+        minStake: MIN_STAKE,
         setHistory,
-        setSetHistory,
         navigate,
         prevPointsRef,
         prevGoalRef,
@@ -2248,22 +1655,12 @@ const useGamblingGame = () => {
         dropdownRef,
         dropdownCoords,
         tooltipRef,
-        seriesApplyTimeoutRef,
-        seriesResetTimeoutRef,
-        seriesResultTimeoutRef,
         selectedLabel,
         saveGameState,
         toggleDropdown,
         handleSelectDifficulty,
-        currentRewardsTable,
-        baseMaxRounds,
-        baseRoundsToWin,
-        otMaxRounds,
-        otRoundsToWin,
-        resetSet,
-        endSet,
-        seriesKey,
-        maybeEndSeries,
+        baseMaxRounds: MAX_ROUNDS,
+        otMaxRounds: OT_MAX_ROUNDS,
         startGame,
         restartSameDifficulty,
         handleBetChange,
@@ -2273,8 +1670,6 @@ const useGamblingGame = () => {
         handleGamble,
         confirmRestart: confirmRestartRun,
         confirmTerminate,
-        resetSeriesState,
-        applyPendingSeriesChange,
         isButtonLocked,
         isGambleButtonLocked,
         getMultiplierClass,
@@ -2289,13 +1684,10 @@ const useGamblingGame = () => {
         avgMultiplierWithBonus,
         isGameWon,
         overtimeTarget,
-        threshold,
         isSetPointWins,
         isSetPointLosses,
         isSeriesPointWins,
         isSeriesPointLosses,
-        extendedLabel,
-        seriesLabel,
         pointsHistory,
         startPoints,
         runId,
@@ -2316,6 +1708,12 @@ const useGamblingGame = () => {
         modifierOffer,
         chooseModifier,
         runBets,
+        boosterSlots,
+        boosterPriceOf,
+        boosterBlock,
+        betLimit,
+        betsLeft,
+        outOfBets,
         dailyKey,
         lastEffects,
         rawRoll,

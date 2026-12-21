@@ -1,5 +1,5 @@
 import { randomUniform, randomNormal } from "d3-random";
-import { BEST_OF, DIFFICULTIES, ROLL_CURVES, RULES_VERSION, SERIES_HOUSE_EDGE, SERIES_ROLL_WIN, SERIES_WINS_V2, SKILL_STRENGTH } from "./config.js";
+import { BEST_OF, DIFFICULTIES, ROLL_CURVES, RULES_VERSION, SKILL_STRENGTH } from "./config.js";
 
 export const hashString = (text) => {
     let h = 2166136261;
@@ -22,20 +22,47 @@ export const seededRng = (seed) => {
 };
 
 export const RISKS = {
-    safe: { label: "Safe", win: 0.6, loss: 0.45, jackpot: 0, text: "Wins and losses shrink toward 1.00x, losses even more. No jackpots." },
+    safe: { label: "Safe", win: 0.5, loss: 0.55, jackpot: 0, text: "Wins and losses shrink about halfway toward 1.00x. No jackpots or big-bet bonuses." },
     normal: { label: "Normal", win: 1, loss: 1, jackpot: 1, text: "The multiplier just as the difficulty rolls it." },
     wild: { label: "Wild", win: 1.4, loss: 1.7, jackpot: 1.5, text: "Wins and losses grow away from 1.00x, losses even more. 1.5× jackpot chances." },
 };
 
 export const RISK_KEYS = Object.keys(RISKS);
 
+const OLD_SAFE = { win: 0.6, loss: 0.45, text: "Wins and losses shrink toward 1.00x, losses even more. No jackpots." };
+
+export const riskOf = (key, rules = RULES_VERSION) => {
+    const r = RISKS[key] ?? RISKS.normal;
+    return key === "safe" && rules < 4 ? { ...r, ...OLD_SAFE } : r;
+};
+
+export const bigBetEdgesOn = (risk, rules = RULES_VERSION) => rules < 4 || risk !== "safe";
+
+export const BET_LIMIT_BASE = 60;
+export const BET_LIMIT_PER_DOUBLING = 8;
+
+export const betLimitOf = (goal, start) => Math.round((BET_LIMIT_BASE + BET_LIMIT_PER_DOUBLING * Math.log2(Math.max(goal / Math.max(start, 1), 1))) / 5) * 5;
+
 export const BOOSTERS = {
     shield: { label: "Shield", icon: "🛡️", share: 0.06, text: "Your next bet loses only half as much." },
     reroll: { label: "Re-roll", icon: "🎲", share: 0.1, text: "Your next bet rolls twice and keeps the better multiplier." },
     double: { label: "Double Down", icon: "⏫", share: 0.04, text: "Your next bet doubles its change, win or lose." },
+    parachute: { label: "Parachute", icon: "🪂", share: 0.02, text: "Your next bet can't roll below 0.50x.", unlock: { level: 10, cost: 5 } },
+    guard: { label: "Streak Guard", icon: "🧷", share: 0.03, text: "If your next bet loses, your win streak and its bonus stay alive.", unlock: { level: 20, cost: 10 } },
+    kindling: { label: "Kindling", icon: "🪵", share: 0.03, text: "If your next bet wins, it adds 3 wins to your streak instead of 1.", unlock: { level: 35, cost: 20 } },
+    magnet: { label: "Magnet", icon: "🧲", share: 0.02, text: "Your next bet is 3× as likely to hit a Jackpot or Super Jackpot.", unlock: { level: 50, cost: 40 } },
+    steady: { label: "Steady Aim", icon: "⚖️", share: 0.03, text: "Your next bet rolls three times and keeps the middle multiplier.", unlock: { level: 100, cost: 80 } },
+    extra: { label: "Extra Time", icon: "⏳", share: 0.15, text: "Adds 5 bets to this run's bet limit right away.", unlock: { level: 250, cost: 150 }, instant: true },
+    mulligan: { label: "Mulligan", icon: "🎟️", share: 0.05, text: "If your next bet loses, you get all the lost points back.", unlock: { level: 1000, cost: 400 } },
 };
 
 export const BOOSTER_KEYS = Object.keys(BOOSTERS);
+export const STARTER_BOOSTERS = ["shield", "reroll", "double"];
+export const UNLOCKABLE_BOOSTERS = BOOSTER_KEYS.filter((key) => BOOSTERS[key].unlock);
+export const BOOSTER_SLOTS = 3;
+export const EXTRA_TIME_BETS = 5;
+export const MAGNET_POWER = 3;
+export const PARACHUTE_FLOOR = 0.5;
 export const BOOSTER_COOLDOWN = 3;
 
 export const boosterPrice = (key, points, buys = 0) =>
@@ -46,7 +73,7 @@ export const MODIFIERS = {
     steady: { label: "Steady Hand", icon: "🎯", text: "Every multiplier is pulled 10% closer to 1.00x." },
     glass: { label: "Glass Cannon", icon: "💥", text: "Winning multipliers get +0.25x, losing ones −0.20x." },
     thick: { label: "Thick Skin", icon: "🪨", text: "No normal multiplier can fall below 0.10x." },
-    roller: { label: "High Roller", icon: "💰", text: "Bets of at least 75% of your points get +0.08x." },
+    roller: { label: "High Roller", icon: "💰", text: "Bets of at least 75% of your points get +0.08x, but not on Safe." },
     compound: { label: "Compound", icon: "📈", text: "Every 10th bet of the run gets +0.20x." },
     cashback: { label: "Cashback", icon: "💸", text: "Every losing bet gives 4% of it back." },
     fever: { label: "Jackpot Fever", icon: "🎰", text: "Jackpot and Super Jackpot chances are 1.5× as high.", needsJackpot: true },
@@ -66,7 +93,8 @@ const OLD_TWIST_TEXT = {
 export const twistOf = (key, rules = RULES_VERSION) => {
     const m = MODIFIERS[key];
     if (!m) return null;
-    return rules < 2 && OLD_TWIST_TEXT[key] ? { ...m, text: OLD_TWIST_TEXT[key] } : m;
+    if (rules < 2 && OLD_TWIST_TEXT[key]) return { ...m, text: OLD_TWIST_TEXT[key] };
+    return rules < 4 && key === "roller" ? { ...m, text: "Bets of at least 75% of your points get +0.08x." } : m;
 };
 
 const TWIST_VALUES = {
@@ -108,18 +136,13 @@ export const perkedBoosterPrice = (key, points, buys, perks) => Math.max(5, Math
 export const nextTwistIn = (runBets, owned, perks = null) =>
     owned >= twistMaxOf(perks) ? null : twistEveryOf(perks) - (runBets % twistEveryOf(perks));
 
-export const rollMultiplier = (config, { inSeries = false, rng = Math.random, jackpotMul = 1, superMul = 1, rules = 1, curve = null, seriesWin = 0.5 } = {}) => {
+export const rollMultiplier = (config, { rng = Math.random, jackpotMul = 1, superMul = 1, rules = 1, curve = null } = {}) => {
     const {
         multiplier: [min, max],
         unstableMin,
         jackpot,
         superjackpot,
     } = config;
-    if (inSeries && rules >= 2) {
-        const won = rng() < Math.min(0.9, Math.max(0.1, seriesWin));
-        return { raw: won ? 1.01 + rng() * (max - 1.01) : min + rng() * (0.99 - min), jackpotType: null };
-    }
-    if (inSeries) return { raw: min + rng() * (max - min), jackpotType: null };
     if (superjackpot && rng() < superjackpot.chance * jackpotMul * superMul) {
         const [a, b] = superjackpot.range;
         return { raw: a + rng() * (b - a), jackpotType: "superjackpot" };
@@ -158,7 +181,8 @@ export const shapeMultiplier = (raw, { risk, modifiers, min, betShare, betIndex,
     const tv = twistValuesOf(rules);
     let x = raw;
     let before = x;
-    const r = RISKS[risk] ?? RISKS.normal;
+    const r = riskOf(risk, rules);
+    const edges = bigBetEdgesOn(risk, rules);
     if (r.win !== 1 || r.loss !== 1) {
         const loss = risk === "wild" && perks.gDaredevil ? r.loss - (r.loss - 1) * perks.gDaredevil : r.loss;
         x = 1 + (x - 1) * (x > 1 ? r.win : loss);
@@ -184,15 +208,15 @@ export const shapeMultiplier = (raw, { risk, modifiers, min, betShare, betIndex,
         x = r2(x > 1 ? x + tv.glassWin : x - tv.glassLoss);
         effects.push(`Glass Cannon ${signedX(x - before)}`);
     }
-    if (modifiers.includes("roller") && betShare >= tv.rollerAt) {
+    if (edges && modifiers.includes("roller") && betShare >= tv.rollerAt) {
         x += tv.roller;
         effects.push(`High Roller ${signedX(tv.roller)}`);
     }
-    if (perks.gBigBet && betShare >= 0.5) {
+    if (edges && perks.gBigBet && betShare >= 0.5) {
         x += perks.gBigBet;
         effects.push(`Heavy Hitter +${perks.gBigBet.toFixed(2)}x`);
     }
-    if (perks.gAllInEdge && betShare >= 1) {
+    if (edges && perks.gAllInEdge && betShare >= 1) {
         x += perks.gAllInEdge;
         effects.push(`All or Nothing +${perks.gAllInEdge.toFixed(2)}x`);
     }
@@ -208,18 +232,6 @@ export const shapeMultiplier = (raw, { risk, modifiers, min, betShare, betIndex,
 };
 
 export const riskJackpotOf = (risk, perks = {}) => (risk === "safe" && perks.gIceCold ? perks.gIceCold : RISKS[risk]?.jackpot ?? 1);
-
-export const seriesPercentOf = (base, { modifiers = [], perks = {}, sweep = false } = {}) => {
-    if (base > 0) {
-        const more = (modifiers.includes("bigstage") ? 0.25 : 0) + (perks.gHeadliner ?? 0) * 0.25 + (perks.gSeriesPay ?? 0) / 100 + (sweep ? (perks.gSweepPay ?? 0) / 100 : 0);
-        return Math.round(base * (1 + more));
-    }
-    if (base < 0) {
-        const cut = Math.min(0.9, (perks.gSeriesCushion ?? 0) / 100 + (perks.gSurvivor ?? 0) * 0.5);
-        return Math.round(base * (1 - cut) * 10) / 10;
-    }
-    return base;
-};
 
 const UNSCALED_PERKS = new Set(["gXpBoost", "gDailyXp", "gRunXp", "gThrillXp", "gSeriesXp", "gTaskBoost", "gTaskRerolls", "gExtraDaily", "gGrinder", "gBanker", "gTwistEvery", "gTwistChoice", "gTwistSlot", "gDirector", "gArmory"]);
 const COUNT_PERKS = new Set(["gStreakStart", "gStreakShield", "gCooldown"]);
@@ -240,28 +252,7 @@ export const difficultyPerks = (perks, difficulty, rules = 2) => {
     );
 };
 
-const lossMirror = (win) => -Math.round((1 - 1 / (1 + win / 100)) * 1000) / 10;
-
-export const seriesTableOf = (difficulty) => {
-    const bo = BEST_OF[difficulty] ?? 3;
-    const wins = SERIES_WINS_V2[bo] ?? SERIES_WINS_V2[3];
-    const keep = 1 - (SERIES_HOUSE_EDGE[difficulty] ?? 0);
-    const table = {};
-    Object.entries(wins).forEach(([k, w]) => {
-        table[k] = Math.round(w * keep);
-    });
-    Object.entries(wins)
-        .reverse()
-        .forEach(([k, w]) => {
-            const [a, b] = k.split("-");
-            table[`${b}-${a}`] = lossMirror(w);
-        });
-    return table;
-};
-
 export const curveOf = (difficulty) => ROLL_CURVES[difficulty] ?? null;
-
-export const seriesWinOf = (difficulty) => SERIES_ROLL_WIN[difficulty] ?? 0.5;
 
 export const streakStartOf = (modifiers, rules = RULES_VERSION) => (modifiers.includes("hothands") ? twistValuesOf(rules).hotStart : 5);
 

@@ -6,7 +6,9 @@ import page from "../SpecialModePage.module.css";
 import { lockPageScroll } from "../../../components/PageScrollbar/scrollLock.js";
 import { CHEST_PARTS, CHEST_POINTS, CHEST_SET, pointsOf, showmanOf, showmanPointsOf } from "./skillTree.js";
 import { gPointsOf } from "./gamblingTree.js";
-import { progressChestPart, progressChestSeen, progressChestTold, progressFlushShopPrizes, progressOpenChest, progressRecordShopVisit, progressShopEgg, progressTradeShowman } from "./progressStore.js";
+import { gBoosterStatus } from "./gamblingBoosters.js";
+import { BOOSTERS, UNLOCKABLE_BOOSTERS } from "../../GamblingPage/logic/mechanics.js";
+import { progressBuyBooster, progressChestPart, progressChestSeen, progressChestTold, progressFlushShopPrizes, progressOpenChest, progressRecordShopVisit, progressShopEgg, progressTradeShowman } from "./progressStore.js";
 import { SHOPKEEPER, SHOP_NAME } from "./shopkeeper.js";
 import { EGGS, MAGIC_WORD, prizeText, talk } from "./shopTalk.js";
 import { DecorBack, DecorFront, DecorShelf, SeasonView } from "./shopDecor.jsx";
@@ -1068,6 +1070,52 @@ function TradeModal({ kind, own, free, onClose, onTrade }) {
     );
 }
 
+function BoosterShelf({ progress, free, onClose, onBuy }) {
+    return (
+        <Motion.div className={shop.modal_back} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }} onClick={onClose} data-key-blocker>
+            <Motion.div
+                className={`${shop.modal} ${shop.shelf}`}
+                initial={{ opacity: 0, y: 18, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 12, scale: 0.98 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                onClick={(e) => e.stopPropagation()}
+                role="dialog"
+                aria-modal="true"
+            >
+                <span className={shop.modal_kicker}>Booster shelf</span>
+                <h3 className={shop.modal_title}>Gambling Page boosters</h3>
+                <p className={shop.modal_text}>Paid once with Gambling Page skill points, then yours to put in any of your three booster slots. You have {plural(free.gambling, "Gambling Page skill point")} free.</p>
+                <div className={shop.shelf_rows}>
+                    {UNLOCKABLE_BOOSTERS.map((key) => {
+                        const b = BOOSTERS[key];
+                        const status = gBoosterStatus(progress, key, free.gambling);
+                        const note = status.owned ? "On your Gambling Page" : status.reason === "level" ? `Opens at Level ${b.unlock.level.toLocaleString("en-US")} · ${plural(b.unlock.cost, "skill point")}` : plural(b.unlock.cost, "skill point");
+                        return (
+                            <div key={key} className={shop.shelf_row} data-owned={status.owned || undefined} data-shut={status.reason === "level" || undefined}>
+                                <span className={shop.shelf_icon}>{b.icon}</span>
+                                <span className={shop.shelf_text}>
+                                    <b>{b.label}</b>
+                                    <small>{b.text}</small>
+                                    <em>{note}</em>
+                                </span>
+                                <button type="button" className={page.confirm_button} disabled={!status.can} onClick={() => onBuy(key)}>
+                                    {status.owned ? "Owned" : "Buy"}
+                                </button>
+                            </div>
+                        );
+                    })}
+                </div>
+                <div className={page.restart_buttons}>
+                    <button type="button" className={page.cancel_button} onClick={onClose}>
+                        Close
+                    </button>
+                </div>
+            </Motion.div>
+        </Motion.div>
+    );
+}
+
 const SPARK_GLYPH = { heart: "♥", star: "★", sparkle: "✦", knock: "knock", hoo: "Hoo!", smoke: "", note: "♪" };
 
 export function ShowmanShop(props) {
@@ -1528,6 +1576,14 @@ export function ShowmanShop(props) {
         });
     };
 
+    const buyBooster = (key) => {
+        if (!progressBuyBooster(key)) return;
+        setModal(null);
+        setBurst({ id: Date.now(), kind: "sell", amount: 3 });
+        if (flagsRef.current.asleep) setFlags((f) => ({ ...f, asleep: false }));
+        say(talk("booster", { booster: BOOSTERS[key].label }), { gesture: null });
+    };
+
     const canBuy = free.special + free.gambling > 0;
     const canSell = own > 0;
 
@@ -1609,6 +1665,9 @@ export function ShowmanShop(props) {
                         <button type="button" className={page.gamble_button} disabled={!canSell} title={canSell ? undefined : "You have no free Showman points"} onClick={() => setModal("sell")}>
                             Sell Showman points
                         </button>
+                        <button type="button" className={page.gamble_button} onClick={() => setModal("shelf")}>
+                            Booster shelf
+                        </button>
                     </div>
                 </div>
 
@@ -1626,7 +1685,13 @@ export function ShowmanShop(props) {
                         : null}
                 </div>
 
-                <AnimatePresence>{modal ? <TradeModal key={modal} kind={modal} own={own} free={free} onClose={() => setModal(null)} onTrade={trade} /> : null}</AnimatePresence>
+                <AnimatePresence>
+                    {modal === "shelf" ? (
+                        <BoosterShelf key="shelf" progress={progress} free={free} onClose={() => setModal(null)} onBuy={buyBooster} />
+                    ) : modal ? (
+                        <TradeModal key={modal} kind={modal} own={own} free={free} onClose={() => setModal(null)} onTrade={trade} />
+                    ) : null}
+                </AnimatePresence>
             </Motion.div>
         </Motion.div>,
         document.body

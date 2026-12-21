@@ -195,6 +195,20 @@ export const SetBreakdownOverlay = ({
     const sectionRefs = useRef({});
     const modalRef = useRef(null);
     const [activeSectionStore] = useState(createActiveSectionStore);
+    const [rowObserver] = useState(() =>
+        typeof IntersectionObserver === "function"
+            ? new IntersectionObserver((entries) => entries.forEach((item) => item.target.toggleAttribute("data-offscreen", !item.isIntersecting)), { rootMargin: "240px 0px" })
+            : null
+    );
+    useEffect(() => () => rowObserver?.disconnect(), [rowObserver]);
+    const watchRow = useCallback(
+        (node) => {
+            if (!node || !rowObserver) return undefined;
+            rowObserver.observe(node);
+            return () => rowObserver.unobserve(node);
+        },
+        [rowObserver]
+    );
     const [fullModalHeight, setFullModalHeight] = useState(readStoredFullModalHeight);
     const { smoothScroll } = useSpecialModeSettings();
     const smoothScrollRef = useRef(smoothScroll);
@@ -591,7 +605,7 @@ export const SetBreakdownOverlay = ({
 
         return (
             <DeferredRound key={key} gate={gate} order={ordinal}>
-            <div data-round-key={round.key} className={css.breakdown_round} style={isBroadcast ? { maxWidth: kitHud ? kitHud.rowWidth : hud === "pbs" ? "620px" : hud === "swc" ? "780px" : hud === "ewc" ? "800px" : hud === "cst" ? "900px" : hud === "faceoff" ? "930px" : hud === "lotus" || hud === "nightfall" || hud === "northlight" ? "940px" : hud === "ess" ? "740px" : "812px", padding: "14px 0" } : undefined}>
+            <div ref={watchRow} data-round-key={round.key} className={css.breakdown_round} style={isBroadcast ? { maxWidth: kitHud ? kitHud.rowWidth : hud === "pbs" ? "620px" : hud === "swc" ? "780px" : hud === "ewc" ? "800px" : hud === "cst" ? "900px" : hud === "faceoff" ? "930px" : hud === "lotus" || hud === "nightfall" || hud === "northlight" ? "940px" : hud === "ess" ? "740px" : "812px", padding: "14px 0" } : undefined}>
                 {skylineRow(isDecisive, <ScoreRow
                     official={official}
                     leftTeam={leftTeam}

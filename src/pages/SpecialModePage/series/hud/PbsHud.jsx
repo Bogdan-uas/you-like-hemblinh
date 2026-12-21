@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, cloneElement } from "react";
+import { watchFit } from "./fitQueue.js";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence, useInView } from "framer-motion";
@@ -49,26 +50,8 @@ export const Fit = ({ children }) => {
 
     useLayoutEffect(() => {
         const node = ref.current;
-        if (!node) return undefined;
-        const fit = () => {
-            node.style.fontSize = "";
-            const parent = node.parentElement;
-            const pad = parent ? parseFloat(getComputedStyle(parent).paddingLeft) + parseFloat(getComputedStyle(parent).paddingRight) : 0;
-            const room = Math.max(0, (parent?.clientWidth ?? 0) - pad);
-            let scale = 100;
-            for (let i = 0; i < 4 && room > 0 && node.scrollWidth > room; i++) {
-                scale = Math.floor(scale * (room / node.scrollWidth) * 10) / 10;
-                node.style.fontSize = `${scale}%`;
-            }
-        };
-        fit();
-        let alive = true;
-        document.fonts?.ready?.then(() => alive && fit());
-        document.fonts?.addEventListener?.("loadingdone", fit);
-        return () => {
-            alive = false;
-            document.fonts?.removeEventListener?.("loadingdone", fit);
-        };
+        if (!node?.parentElement) return undefined;
+        return watchFit(node, { pad: true });
     }, [fitKey]);
 
     return (

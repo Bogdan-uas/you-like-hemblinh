@@ -1,7 +1,7 @@
 import { useState } from "react";
 import css from "../GamblingPage.module.css";
 import hud from "./SeriesHud.module.css";
-import { seriesPercentOf } from "../logic/mechanics.js";
+import { seriesPercentOf } from "../logic/series.js";
 import { bestOfLabel, fmt, fmtX, multTone, rewardsTableOf, sizeOf } from "../logic/look.js";
 import { shortKeyCode, useSpecialModeSettings } from "../../SpecialModePage/logic/settings.js";
 
@@ -25,11 +25,16 @@ export const SeriesDock = ({ g }) => {
         isButtonLocked,
         modifiers,
         runPerks,
-        seriesInitialPoints,
+        seriesStake,
+        seriesLock,
+        betsSinceSeries,
+        seriesCooldown,
+        minStake,
+        bet,
     } = g;
     const state = isSeriesActive ? "live" : seriesResult ? "result" : "idle";
     const decided = playerWonSets >= setsToWin || playerLostSets >= setsToWin;
-    const entries = Object.entries(rewardsTableOf(difficulty, g.rules)).map(([k, v]) => {
+    const entries = Object.entries(rewardsTableOf(difficulty)).map(([k, v]) => {
         const [a, b] = k.split("-").map(Number);
         return { k, a, b, good: v >= 0, pct: seriesPercentOf(v, { modifiers, perks: runPerks, sweep: a >= 2 && b === 0 }) };
     });
@@ -37,7 +42,24 @@ export const SeriesDock = ({ g }) => {
         ["Win", "good", entries.filter((e) => e.good)],
         ["Lose", "bad", entries.filter((e) => !e.good)],
     ];
-    const locked = currentPoints < 50;
+    const typed = parseInt(bet, 10);
+    const goLabel =
+        seriesLock === "bets"
+            ? "No bets left"
+            : seriesLock === "points"
+              ? `You need ${minStake} points`
+              : seriesLock === "cooldown"
+                ? `Next series in ${seriesCooldown - betsSinceSeries} ${seriesCooldown - betsSinceSeries === 1 ? "bet" : "bets"}`
+                : seriesLock === "stake"
+                  ? "Type your stake first"
+                  : "Wanna more at once?";
+    const goNote =
+        seriesLock === "cooldown"
+            ? `${betsSinceSeries} of ${seriesCooldown} bets placed`
+            : seriesLock === null
+              ? `Stake · ${fmt(typed)}`
+              : `Stake ${fmt(minStake)} to ${fmt(Math.max(currentPoints, minStake))}`;
+    const locked = !!seriesLock;
     return (
         <div className={hud.dock} data-state={state}>
             <div className={hud.dock_title}>
@@ -66,18 +88,19 @@ export const SeriesDock = ({ g }) => {
             </div>
             <div className={hud.dock_side}>
                 <div className={hud.dock_layer} data-on={state === "idle" || undefined}>
+                    <span className={hud.kicker}>{goNote}</span>
                     <button
                         type="button"
                         className={`${css.gamble_button} ${hud.dock_go} ${locked ? css.locked : ""}`}
                         onClick={startSeries}
                         disabled={isButtonLocked || locked || state !== "idle"}
                     >
-                        {locked ? "You need 50 points" : "Wanna more at once?"}
+                        {goLabel}
                     </button>
                 </div>
                 <div className={hud.dock_layer} data-on={state !== "idle" || undefined}>
                     <span className={hud.kicker}>Series stake</span>
-                    <b className={hud.dock_stake}>{fmt(seriesInitialPoints || currentPoints)}</b>
+                    <b className={hud.dock_stake}>{fmt(seriesStake)}</b>
                 </div>
             </div>
         </div>
@@ -183,20 +206,21 @@ export const SeriesLive = ({ g }) => {
         multiplier,
         isCalculating,
         resultMessage,
-        totalBets,
+        seriesRolls,
+        setHistory,
     } = g;
-    const [seen, setSeen] = useState({ active: isSeriesActive, from: totalBets });
-    if (isSeriesActive !== seen.active) setSeen({ active: isSeriesActive, from: totalBets });
+    const [seen, setSeen] = useState({ active: isSeriesActive, from: seriesRolls });
+    if (isSeriesActive !== seen.active) setSeen({ active: isSeriesActive, from: isSeriesActive ? 0 : seriesRolls });
     const fresh =
-        isSeriesActive && !isCalculating && multiplier !== null && totalBets > seen.from
-            ? { key: totalBets, x: multiplier, message: resultMessage }
+        isSeriesActive && !isCalculating && multiplier !== null && seriesRolls > seen.from
+            ? { key: seriesRolls, x: multiplier, message: resultMessage }
             : null;
     const [last, setLast] = useState(null);
     if (fresh && (fresh.key !== last?.key || fresh.message !== last?.message)) setLast(fresh);
     const shown = last && (last.key > seen.from || !isSeriesActive) ? last : null;
-    const setLabel = setNameOf(playerWonSets + playerLostSets + 1, setsToWin);
     const target = Math.max(overtimeTarget, 1);
     const decided = roundWins >= target || roundLosses >= target;
+    const setLabel = setNameOf(decided ? Math.max(setHistory.length, 1) : playerWonSets + playerLostSets + 1, setsToWin);
     return (
         <div className={hud.live}>
             <span className={hud.ot} data-on={isOvertime || undefined}>
@@ -210,7 +234,7 @@ export const SeriesLive = ({ g }) => {
                     </span>
                     <span className={hud.center_round}>
                         {isOvertime ? "OT round" : "Round"}
-                        <span className={hud.round_num}>{isOvertime ? roundNumber : Math.min(roundWins + roundLosses + 1, baseMaxRounds)}</span>/
+                        <span className={hud.round_num}>{isOvertime ? Math.min(roundNumber, otMaxRounds) : Math.min(roundWins + roundLosses + 1, baseMaxRounds)}</span>/
                         {isOvertime ? otMaxRounds : baseMaxRounds}
                     </span>
                     <div className={hud.roll}>
@@ -284,7 +308,7 @@ export const SeriesResult = ({ g }) => {
                             {r.isWin ? "Series won" : "Series lost"}
                         </span>
                         <span className={hud.result_line}>
-                            You {r.isWin ? "gain" : "lose"} {Math.abs(r.percent)}% of your points.
+                            You {r.isWin ? "gain" : "lose"} {Math.abs(r.percent)}% of your {fmt(r.stake ?? 0)}-point stake.
                         </span>
                     </div>
                     <div className={hud.payout} data-tone={tone}>

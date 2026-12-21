@@ -5,7 +5,7 @@ import { dailyWarmUpXp } from "./progressConfig.js";
 import { perksOf, wornOf } from "./skillTree.js";
 import { SunLook } from "./Cosmetics.jsx";
 import { calendarClassOf } from "./cosmeticLooks.js";
-import { dailyStreakStatus, dayKey, dayStart, daysBetween, playedOn, restDaysLeft } from "./progressEngine.js";
+import { dailyStreakStatus, dayKey, dayStart, daysBetween, playedOn, restDaysLeft, restPeriodOf } from "./progressEngine.js";
 import { useProgress } from "./progressStore.js";
 import { formatXp, useMinuteTick } from "./progressUi.js";
 import { activeHolidays, seasonOf } from "../../../festive/calendar.js";
@@ -171,7 +171,7 @@ const chainOf = (dayLog) => {
 
 const heatOf = (series) => (series >= 30 ? 4 : series >= 15 ? 3 : series >= 5 ? 2 : series > 0 ? 1 : 0);
 
-function DayDetails({ dayKeyValue, entry, streakDay, isToday, isFuture, progress, eventsOn }) {
+function DayDetails({ dayKeyValue, entry, streakDay, isToday, isFuture, progress, eventsOn, restAhead }) {
     if (!dayKeyValue) return null;
     const series = entry?.s ?? 0;
     const correct = entry?.c ?? 0;
@@ -182,8 +182,8 @@ function DayDetails({ dayKeyValue, entry, streakDay, isToday, isFuture, progress
         <div className={css.cal_details}>
             <span className={css.cal_details_date}>{formatDay(dayKeyValue)}</span>
             <DayFestive dayKeyValue={dayKeyValue} progress={progress} eventsOn={eventsOn} />
-            {isFuture ? null : entry?.r && !series && !gambled ? (
-                <span className={css.cal_details_rest}>
+            {isFuture ? null : (entry?.r || restAhead) && !series && !gambled ? (
+                <span key="rest" className={css.cal_details_rest}>
                     <FaUmbrella aria-hidden="true" /> Rest day: your Rest days skill kept the daily streak alive
                 </span>
             ) : series || gambled ? (
@@ -217,7 +217,7 @@ function DayDetails({ dayKeyValue, entry, streakDay, isToday, isFuture, progress
                     ) : null}
                 </>
             ) : (
-                <span className={css.note}>{isToday ? "Nothing played yet today." : "Nothing played on this day."}</span>
+                <span key="none" className={css.note}>{isToday ? "Nothing played yet today." : "Nothing played on this day."}</span>
             )}
         </div>
     );
@@ -241,7 +241,8 @@ export function DailyStreakSection({ progress }) {
     const [selected, setSelected] = useState(today);
     const log = useMemo(() => stats.dayLog || {}, [stats.dayLog]);
     const chain = useMemo(() => chainOf(log), [log]);
-    const restLeft = restDaysLeft(stats, perks, now);
+    const restAhead = new Set(status.restKeys);
+    const restLeft = Math.max(0, restDaysLeft(stats, perks, now) - status.restKeys.filter((key) => restPeriodOf(key, perks) === restPeriodOf(today, perks)).length);
     const festive = useFestive();
 
     const firstDate = chain.first ? new Date(dayStart(chain.first)) : todayDate;
@@ -275,16 +276,17 @@ export function DailyStreakSection({ progress }) {
             const key = `${view.y}-${view.m + 1}-${i + 1}`;
             const entry = log[key];
             const played = playedOn(entry);
-            const linked = (k) => playedOn(log[k]) || !!log[k]?.r;
+            const rested = (k) => !!log[k]?.r || restAhead.has(k);
+            const linked = (k) => playedOn(log[k]) || rested(k);
             const next = dayKey(dayStart(key) + 36 * 3600000);
-            const inChain = played || !!entry?.r;
+            const inChain = played || rested(key);
             return {
                 id: key,
                 key,
                 day: i + 1,
                 entry,
                 played,
-                rest: !!entry?.r && !played,
+                rest: rested(key) && !played,
                 future: dayStart(key) > dayStart(today),
                 today: key === today,
                 linkNext: inChain && linked(next) && (lead + i) % 7 !== 6 && i + 1 < daysInMonth,
@@ -406,6 +408,7 @@ export function DailyStreakSection({ progress }) {
                     isFuture={dayStart(selected) > dayStart(today)}
                     progress={progress}
                     eventsOn={festive.eventsOn}
+                    restAhead={restAhead.has(selected)}
                 />
             </div>
         </div>

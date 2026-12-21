@@ -25,7 +25,7 @@ import {
 } from "../logic/look.js";
 
 const RunBar = ({ g }) => {
-    const { difficulty, seriesMode, totalBets, hitRate, isButtonLocked, setShowHallOfFame, dailyKey } = g;
+    const { difficulty, seriesMode, totalBets, hitRate, isButtonLocked, setShowHallOfFame, dailyKey, betLimit, runBets } = g;
     const extended = seriesMode === "extended";
     return (
         <div className={ui.run_bar}>
@@ -38,9 +38,16 @@ const RunBar = ({ g }) => {
                 </h2>
             </div>
             <div className={`${ui.run_bar_side} ${ui.run_bar_right}`}>
-                <span className={ui.run_chip}>
+                <span className={ui.run_chip} data-chip="bets" data-low={betLimit && betLimit - runBets <= 10 ? "" : undefined}>
                     <small>Bets</small>
-                    {fmt(totalBets)}
+                    {betLimit ? (
+                        <span className={ui.run_chip_value} style={{ minWidth: `${String(betLimit).length * 2 + 1}ch` }}>
+                            {runBets}
+                            <i>/{betLimit}</i>
+                        </span>
+                    ) : (
+                        fmt(totalBets)
+                    )}
                 </span>
                 <span className={ui.run_chip}>
                     <small>Hit rate</small>
@@ -300,11 +307,12 @@ const BetBar = ({ g }) => {
         currentPoints,
         showGameOverScreen,
         showHallOfFame,
+        outOfBets,
     } = g;
     const { gpGambleKey, gpShowGambleKey } = useSpecialModeSettings();
-    const keyReady = !seriesResult && !isGameWon && !showGameOverScreen && !showHallOfFame;
+    const keyReady = !seriesResult && !isGameWon && !outOfBets && !showGameOverScreen && !showHallOfFame;
     const hide = isSeriesActive;
-    const chipLocked = isGameWon || isButtonLocked || isSeriesActive;
+    const chipLocked = isGameWon || outOfBets || isButtonLocked || isSeriesActive;
     return (
         <div className={ui.bet_bar}>
             <div className={ui.bet_inputs} data-hidden={hide || undefined}>
@@ -317,7 +325,7 @@ const BetBar = ({ g }) => {
                     placeholder="Gamble?"
                     ref={betInputRef}
                     data-gamble-key-pass=""
-                    disabled={isGameWon || isSeriesActive}
+                    disabled={isGameWon || outOfBets || isSeriesActive}
                 />
                 <button type="button" className={`${css.clear_button} ${isButtonLocked ? css.locked : ""}`} onClick={() => setBet("")} disabled={chipLocked}>
                     Clear
@@ -363,7 +371,7 @@ const MORPH_GROW = 0.76;
 const MORPH_EASE = "cubic-bezier(0.65, 0, 0.25, 1)";
 
 const RunEnd = ({ g }) => {
-    const { difficulty, currentPoints, goalPoints, isSeriesActive, showGameOverScreen, runBets } = g;
+    const { difficulty, currentPoints, goalPoints, isSeriesActive, showGameOverScreen, runBets, outOfBets } = g;
     const [ready, setReady] = useState(false);
     const [done, setDone] = useState(false);
     const veilRef = useRef(null);
@@ -371,7 +379,8 @@ const RunEnd = ({ g }) => {
     const plateRef = useRef(null);
     const bodyRef = useRef(null);
     const won = goalPoints > 0 && currentPoints >= goalPoints;
-    const lost = goalPoints > 0 && currentPoints <= 0;
+    const lost = goalPoints > 0 && (currentPoints <= 0 || outOfBets);
+    const busted = currentPoints <= 0;
     const morphing = showGameOverScreen && ready && !done;
     useLayoutEffect(() => {
         if (!morphing) return undefined;
@@ -432,9 +441,13 @@ const RunEnd = ({ g }) => {
                     : null}
                 <span className={ui.run_end_icon}>{won ? <FaTrophy aria-hidden="true" /> : <FaSkull aria-hidden="true" />}</span>
                 <span className={ui.kicker}>{won ? `${difficultyName(difficulty)} run won` : `${difficultyName(difficulty)} run lost`}</span>
-                <b className={ui.run_end_title}>{won ? "Goal reached!" : "Busted!"}</b>
+                <b className={ui.run_end_title}>{won ? "Goal reached!" : busted ? "Busted!" : "Out of bets!"}</b>
                 <span className={ui.run_end_sub}>
-                    {won ? `${fmt(currentPoints)} points, the goal was ${fmt(goalPoints)}` : `Your points ran out after ${runBets} ${runBets === 1 ? "bet" : "bets"}`}
+                    {won
+                        ? `${fmt(currentPoints)} points, the goal was ${fmt(goalPoints)}`
+                        : busted
+                          ? `Your points ran out after ${runBets} ${runBets === 1 ? "bet" : "bets"}`
+                          : `All ${runBets} bets used, ${fmt(goalPoints - currentPoints)} points short`}
                 </span>
                 </div>
             </div>
@@ -454,8 +467,13 @@ const GameBoard = ({ g }) => {
         confirmTerminate,
         modifierOffer,
         inSeries,
+        currentPoints,
+        goalPoints,
+        outOfBets,
+        isSeriesActive,
     } = g;
     const extended = seriesMode === "extended";
+    const endCause = goalPoints <= 0 || isSeriesActive ? null : currentPoints >= goalPoints ? "goal" : currentPoints <= 0 ? "points" : outOfBets ? "bets" : null;
     const offerKey = modifierOffer && !inSeries ? modifierOffer.join(",") : null;
     const [readyOffer, setReadyOffer] = useState(null);
     useEffect(() => {
@@ -465,7 +483,7 @@ const GameBoard = ({ g }) => {
     }, [offerKey]);
     return (
         <>
-            <div className={ui.board} style={lookStyle(difficulty)} data-mode={extended ? "extended" : "standard"}>
+            <div className={ui.board} style={lookStyle(difficulty)} data-mode={extended ? "extended" : "standard"} data-end={endCause || undefined}>
                 <RunBar g={g} />
                 <div className={ui.board_grid}>
                     <Bank g={g} />

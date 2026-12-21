@@ -93,60 +93,7 @@ export const STREAK_BONUS_CAPS = {
     "Eternal Madness": 99999,
 };
 
-export const SERIES_REWARDS_BO1 = {
-    "1-0": +120,
-    "0-1": -40,
-};
-
-export const SERIES_REWARDS_BO1_CHALLENGING_ADVANCED = {
-    "1-0": +180,
-    "0-1": -50,
-};
-
-export const SERIES_REWARDS_BO3 = {
-    "2-0": +250,
-    "2-1": +150,
-    "1-2": -40,
-    "0-2": -65,
-};
-
-export const SERIES_REWARDS_BO5 = {
-    "3-0": +350,
-    "3-1": +250,
-    "3-2": +200,
-    "2-3": -45,
-    "1-3": -65,
-    "0-3": -80,
-};
-
-export const SERIES_REWARDS_BO7 = {
-    "4-0": +400,
-    "4-1": +325,
-    "4-2": +250,
-    "4-3": +200,
-    "3-4": -45,
-    "2-4": -60,
-    "1-4": -75,
-    "0-4": -95,
-};
-
-export const SERIES_REWARDS_BO9 = {
-    "5-0": +800,
-    "5-1": +650,
-    "5-2": +450,
-    "5-3": +300,
-    "5-4": +200,
-    "4-5": -35,
-    "3-5": -50,
-    "2-5": -75,
-    "1-5": -85,
-    "0-5": -99.9,
-};
-
-export const SERIES_APPLY_DELAY = 6000;
-export const SERIES_RESET_WINDOW = 15000;
-
-export const RULES_VERSION = 3;
+export const RULES_VERSION = 4;
 
 export const ROLL_CURVES = {
     Easy: { center: 1.19, spread: 0.7, jitter: 0 },
@@ -176,42 +123,18 @@ export const SKILL_STRENGTH = {
     "Eternal Madness": 0.15,
 };
 
-export const SERIES_ROLL_WIN = {
-    Easy: 0.5,
-    Normal: 0.5,
-    Challenging: 0.5,
-    Advanced: 0.5,
-    Hard: 0.5,
-    Brutal: 0.5,
-    Insane: 0.5,
-    Impossible: 0.5,
-    "Tuff Luck": 0.5,
-    "LUCK GOD": 0.5,
-    "Eternal Madness": 0.5,
-};
-
-export const SERIES_EDGE_WEIGHT = 0.15;
-
-export const SERIES_WINS_V2 = {
-    1: { "1-0": 100 },
-    3: { "2-0": 150, "2-1": 80 },
-    5: { "3-0": 250, "3-1": 150, "3-2": 80 },
-    7: { "4-0": 350, "4-1": 230, "4-2": 150, "4-3": 80 },
-    9: { "5-0": 500, "5-1": 350, "5-2": 230, "5-3": 150, "5-4": 80 },
-};
-
 export const SERIES_HOUSE_EDGE = {
     Easy: 0,
-    Normal: 0.03,
-    Challenging: 0.05,
-    Advanced: 0.07,
-    Hard: 0.08,
-    Brutal: 0.1,
-    Insane: 0.12,
-    Impossible: 0.14,
-    "Tuff Luck": 0.16,
-    "LUCK GOD": 0.18,
-    "Eternal Madness": 0.2,
+    Normal: 0.02,
+    Challenging: 0.03,
+    Advanced: 0.04,
+    Hard: 0.05,
+    Brutal: 0.06,
+    Insane: 0.07,
+    Impossible: 0.08,
+    "Tuff Luck": 0.09,
+    "LUCK GOD": 0.1,
+    "Eternal Madness": 0.12,
 };
 
 export const BEST_OF = {

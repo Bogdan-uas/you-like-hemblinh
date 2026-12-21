@@ -244,14 +244,15 @@ export const GXP = {
     seriesWon: 60,
     runLostShare: 0.15,
     runLostMin: 40,
-    firstClear: 410,
-    comeback: 500,
+    runLostBets: 20,
+    firstClear: { Easy: 150, Normal: 220, Challenging: 300, Advanced: 400, Hard: 550, Brutal: 750, Insane: 1000, Impossible: 1400, "Tuff Luck": 1900, "LUCK GOD": 2500, "Eternal Madness": 3000 },
+    comebackShare: 0.5,
     daily: 250,
     dailyWon: 600,
     dailyStreak: 60,
     dailyStreakMax: 10,
     repeatWin: [1, 0.6, 0.4, 0.25, 0.15],
-    run: { Easy: 250, Normal: 400, Challenging: 550, Advanced: 750, Hard: 1000, Brutal: 1350, Insane: 1800, Impossible: 2500, "Tuff Luck": 3400, "LUCK GOD": 5000, "Eternal Madness": 8000 },
+    run: { Easy: 120, Normal: 180, Challenging: 250, Advanced: 330, Hard: 450, Brutal: 600, Insane: 800, Impossible: 1100, "Tuff Luck": 1500, "LUCK GOD": 2200, "Eternal Madness": 3500 },
 };
 
 export const REWARD_XP = 3;

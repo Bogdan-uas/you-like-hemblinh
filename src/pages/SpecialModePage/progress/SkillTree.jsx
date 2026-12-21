@@ -151,6 +151,7 @@ import { GAMBLING_BRANCHES, GAMBLING_NODES, gKeystoneTitles, gOwnedRanks, gPoint
 import { gRefundOf } from "./skillTree.js";
 import { barTargetOf, bridge, centerOf, playXpDrain } from "./progressMotion.js";
 import { formatXp } from "./progressUi.js";
+import { edgeChance } from "../../GamblingPage/logic/series.js";
 import { CosmeticPreview } from "./Cosmetics.jsx";
 
 const SKILL_ICONS = {
@@ -297,6 +298,7 @@ const shortValue = (skill, v) => {
     if (skill.unit === "minusPct") return `−${v}%`;
     if (skill.unit === "plainPct") return `${v}%`;
     if (skill.unit === "x") return `+${Number(v).toFixed(2)}x`;
+    if (skill.unit === "chance") return `+${edgeChance(v)}`;
     if (skill.unit === "times") return `×${Number(v).toFixed(2)}`;
     if (skill.group === "bonus") return `+${v}`;
     if (PCT_PLUS.has(skill.perk)) return `+${v}%`;
@@ -1180,12 +1182,13 @@ export function GamblingTreeSection({ progress }) {
                     <PointsCounter value={points.free} />
                     <span className={sk.points_sub}>
                         {gSpentPointsOf(gTreeOf(progress)).toLocaleString("en-US")} of {points.earned.toLocaleString("en-US")} spent
+                        {points.boosters ? ` · ${points.boosters.toLocaleString("en-US")} on boosters` : ""}
                         {tradedNote(points.traded)}
                     </span>
                 </div>
                 <p className={`${css.note} ${sk.head_note}`}>
                     Every level up gives its skill points to both trees, so spending them here never takes anything from your Special Mode tree. The skills work in every run except the Daily Challenge, which stays the same for everybody, and only the XP skills count there. Harder difficulties weaken them, from 60% of their value on Easy to 15% on Eternal Madness, while the XP and twist skills always work in full. Unequipping costs {formatXp(RESPEC_XP_PER_POINT)} XP per point
-                    (at most {formatXp(RESPEC_MAX_PER_RANK)} XP per rank), just like in the Special Mode tree. The Showman cosmetics have their own tab with their own points from the shop.
+                    (at most {formatXp(RESPEC_MAX_PER_RANK)} XP per rank), just like in the Special Mode tree. Its skills cost 44% fewer points than the Special Mode ones, because these points also buy new boosters on the Booster shelf in Wendel&apos;s Wonders. The Showman cosmetics have their own tab with their own points from the shop.
                 </p>
             </div>
             <div className={sk.branches} data-six>

@@ -31,6 +31,7 @@ const betStep = (g, ev, gains, flags, perks) => {
     if (g.runId !== ev.runId) {
         g.runId = ev.runId;
         g.runJackpots = 0;
+        g.runAllIn = false;
     }
     if (ev.jackpot) {
         g.jackpots += ev.jackpot === "jackpot" ? 1 : 0;
@@ -44,7 +45,8 @@ const betStep = (g, ev, gains, flags, perks) => {
         g.allInStreak = ev.won ? g.allInStreak + 1 : 0;
         if (ev.won) {
             flags.add("gAllIn");
-            gains.push(makeGain("gAllIn", "All in and won", GXP.allIn, DETAIL));
+            if (!g.runAllIn) gains.push(makeGain("gAllIn", "All in and won", GXP.allIn, DETAIL));
+            g.runAllIn = true;
         }
         if (g.allInStreak >= 3) flags.add("gIronNerves");
     } else g.allInStreak = 0;
@@ -92,8 +94,8 @@ const runStep = (g, ev, gains, flags, day) => {
         if (!ev.daily) g.dayWins = { day, counts: { ...(g.dayWins?.day === day ? g.dayWins.counts : {}), [ev.difficulty]: before + 1 } };
         const label = share < 1 ? `${difficultyName(ev.difficulty)} run won (${ordinal(before + 1)} today, ${Math.round(share * 100)}% XP)` : `${difficultyName(ev.difficulty)} run won`;
         gains.push(makeGain("gRun", label, Math.round(base * share), DETAIL));
-        if (firstClear) gains.push(makeGain("gFirst", `First ${difficultyName(ev.difficulty)} win`, GXP.firstClear, DETAIL));
-        if (ev.minPoints < ev.start * 0.25) gains.push(makeGain("gComeback", "Comeback run", GXP.comeback, DETAIL));
+        if (firstClear) gains.push(makeGain("gFirst", `First ${difficultyName(ev.difficulty)} win`, GXP.firstClear[ev.difficulty] ?? GXP.firstClear.Normal, DETAIL));
+        if (ev.minPoints < ev.start * 0.25) gains.push(makeGain("gComeback", "Comeback run", Math.round(base * GXP.comebackShare * share), DETAIL));
         if (ev.bets <= 12) flags.add("gSpeedrun");
         if (ev.minPoints < ev.start * 0.1) flags.add("gComebackKid");
         if (ev.bets >= 5 && ev.lostBets === 0) flags.add("gCleanRun");
@@ -102,7 +104,9 @@ const runStep = (g, ev, gains, flags, day) => {
         if (ev.difficulty === "Eternal Madness") flags.add("gBeyondMadness");
         if ((ev.twists ?? 0) >= 3) flags.add("gFullHouse");
     } else {
-        gains.push(makeGain("gRun", `${difficultyName(ev.difficulty)} run lost`, Math.max(GXP.runLostMin, Math.round(base * GXP.runLostShare)), DETAIL));
+        const played = Math.min(1, (ev.bets ?? 0) / GXP.runLostBets);
+        const lostXp = Math.round(Math.max(GXP.runLostMin, base * GXP.runLostShare) * played);
+        if (lostXp > 0) gains.push(makeGain("gRun", `${difficultyName(ev.difficulty)} run lost`, lostXp, DETAIL));
         if (ev.best >= ev.goal * 0.9) flags.add("gAlmost");
     }
     if (ev.daily) {
@@ -158,7 +162,7 @@ export const applyGamblingEvent = (input, ev, at = Date.now()) => {
     const event = input.event;
     const day = dayKey(at);
     const stats = { ...input.stats };
-    const activity = { b: ev.kind === "bet" || ev.kind === "seriesBet" ? 1 : 0, g: ev.kind === "run" ? 1 : 0, gs: ev.kind === "series" ? 1 : 0 };
+    const activity = { b: ev.kind === "bet" ? 1 : 0, g: ev.kind === "run" ? 1 : 0, gs: ev.kind === "series" ? 1 : 0 };
     stats.dayLog = addDayLog(stats, day, activity);
     const gains = [];
     const flags = new Set();

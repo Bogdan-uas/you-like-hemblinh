@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { AnimatePresence } from "framer-motion";
+import BoosterLoadout from "../components/BoosterLoadout.jsx";
 import css from "../GamblingPage.module.css";
 import ui from "../GamblingUi.module.css";
 import { DIFFICULTIES, difficultyName } from "../logic/config.js";
@@ -13,18 +15,18 @@ import {
     fmt,
     fmtX,
 } from "../logic/look.js";
-import { MODIFIERS, dailySetup, dailyWinStreak, dayKeyOf, skillStrengthOf, unlockOf } from "../logic/mechanics.js";
+import { MODIFIERS, betLimitOf, dailySetup, dailyWinStreak, dayKeyOf, skillStrengthOf, unlockOf } from "../logic/mechanics.js";
 
 const MODES = [
     {
         key: "normal",
         title: "Standard",
-        text: "Bet any part of your points on a random multiplier and reach the goal before you run out.",
+        text: "Bet any part of your points on a random multiplier and reach the goal before your points or bets run out.",
     },
     {
         key: "extended",
         title: "Extended",
-        text: "Everything from Standard, plus Best-of series against the house for a share of your points.",
+        text: "Everything from Standard, plus Best-of series against the house for a share of your stake.",
     },
     {
         key: "daily",
@@ -54,10 +56,11 @@ const DailyPanel = ({ setup, entry, streak, cta }) => {
         ["Tries", entry ? "Used" : "1 left"],
         ["Starting points", fmt(setup.start)],
         ["Goal", fmt(setup.goal)],
-        ["Twist", `${twist.icon} ${twist.label}`, true],
-        ["Rolls", "Seeded for the whole day", true],
+        ["Bets", `${betLimitOf(setup.goal, setup.start)} at most`],
         ["Today", entry ? DAILY_STATUS[entry.status] ?? "Played" : "Not played yet"],
         ["Daily wins in a row", String(streak)],
+        ["Rolls", "Seeded all day"],
+        ["Twist", `${twist.icon} ${twist.label}`, true],
     ];
     return (
         <aside className={ui.diff_detail} style={lookStyle(setup.difficulty)} data-daily="">
@@ -88,6 +91,7 @@ const DetailPanel = ({ shownKey, hall, level, kicker, cta }) => {
               ["Starting points", fmtRange(d.start)],
               ["Goal", fmtRange(d.goal)],
               ["Multiplier", `${d.multiplier[0]}x – ${d.multiplier[1]}x`],
+              ["Bet limit", `${betLimitOf(d.goal[0], d.start[1])} – ${betLimitOf(d.goal[1], d.start[0])} bets`],
               ["Your skills", `${Math.round(skillStrengthOf(shownKey) * 100)}% strength`],
               ["Streak bonus cap", streakCapText(shownKey, 1)],
               ["Extended series", bestOfLabel(shownKey)],
@@ -124,6 +128,7 @@ const DetailPanel = ({ shownKey, hall, level, kicker, cta }) => {
 const ModePicker = ({ g }) => {
     const { difficulty, handleSelectDifficulty, seriesModeDraft, setSeriesModeDraft, startGame, navigate, hallOfFame, setShowHallOfFame, playerLevel, daily } = g;
     const [hovered, setHovered] = useState(null);
+    const [showLoadout, setShowLoadout] = useState(false);
     const isDaily = seriesModeDraft === "daily";
     const setup = dailySetup(dayKeyOf());
     const dailyEntry = daily[setup.dayKey] ?? null;
@@ -176,6 +181,9 @@ const ModePicker = ({ g }) => {
                     <div className={ui.picker_actions}>
                         <button type="button" className={ui.hall_button} onClick={() => setShowHallOfFame(true)}>
                             Hall of Fame
+                        </button>
+                        <button type="button" className={ui.hall_button} data-kind="boosters" onClick={() => setShowLoadout(true)}>
+                            Boosters
                         </button>
                         <button type="button" className={`${css.special_link} ${ui.picker_back}`} onClick={() => navigate("/special-mode")}>
                             Back to Special Mode
@@ -257,6 +265,7 @@ const ModePicker = ({ g }) => {
                     <DetailPanel shownKey={shownKey} hall={hallOfFame} level={playerLevel} kicker={kicker} cta={cta} />
                 )}
             </div>
+            <AnimatePresence>{showLoadout ? <BoosterLoadout key="loadout" onClose={() => setShowLoadout(false)} /> : null}</AnimatePresence>
         </div>
     );
 };

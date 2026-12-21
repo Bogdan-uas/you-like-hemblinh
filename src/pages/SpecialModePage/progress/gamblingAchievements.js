@@ -15,7 +15,7 @@ const A = (id, name, category, difficulty, rest) => ({ id, name, category, diffi
 export const GAMBLING_ACHIEVEMENTS = [
     A("gRegular", "Bankroll Regular", "gRuns", "medium", { stat: "g:runs", tiers: [3, 10, 25, 60, 150], text: (n) => `Finish ${n} ${s(n, "run")} on the Gambling Page, won or lost` }),
     A("gCashOut", "Cash Out", "gRuns", "medium", { stat: "g:runsWon", tiers: [1, 5, 15, 40, 100], text: (n) => `Win ${n} ${s(n, "run")}` }),
-    A("gLadder", "Climbing the Ladder", "gRuns", "hard", { stat: "g:clearedCount", tiers: [2, 4, 6, 8, 11], text: (n) => `Win a run on ${n} different ${s(n, "difficulty", "difficulties")}` }),
+    A("gLadder", "Climbing the Ladder", "gRuns", "medium", { stat: "g:clearedCount", tiers: [2, 4, 6, 8, 11], text: (n) => `Win a run on ${n} different ${s(n, "difficulty", "difficulties")}` }),
     A("gThrill", "Thrill Seeker", "gRuns", "hard", { stat: "g:hardWins", tiers: [1, 3, 8, 20, 50], text: (n) => `Win ${n} ${s(n, "run")} on Hard or harder` }),
     A("gLongGame", "Long Game", "gRuns", "medium", { stat: "g:extendedWins", tiers: [1, 3, 8, 20, 50], text: (n) => `Win ${n} Extended ${s(n, "run")}` }),
     A("gBigMoney", "Big Money", "gRuns", "hard", { stat: "g:bestGoal", tiers: [10000, 50000, 250000, 1000000, 10000000], text: (n) => `Win a run with a goal of ${fmt(n)} points or more` }),
@@ -36,8 +36,8 @@ export const GAMBLING_ACHIEVEMENTS = [
     A("gMoonshot", "Moonshot", "gBets", "hard", { stat: "g:bestX", tiers: [300, 500, 1000, 2500, 5000], text: (n) => `Roll a multiplier of ${xOf(n)} or more` }),
     A("gPayday", "Big Payday", "gBets", "medium", { stat: "g:biggestWin", tiers: [1000, 10000, 100000, 1000000, 100000000], text: (n) => `Win ${fmt(n)} points or more with a single bet` }),
     A("gFortune", "Fortune", "gBets", "easy", { stat: "g:earned", tiers: [10000, 100000, 1000000, 10000000, 1000000000], text: (n) => `Win ${fmt(n)} points in total with your bets` }),
-    A("gAllIn", "All In", "gBets", "easy", { flag: true, text: () => "Bet all your points and win" }),
-    A("gIronNerves", "Iron Nerves", "gBets", "hard", { flag: true, text: () => "Bet all your points 3 times in a row and win every time" }),
+    A("gAllIn", "All In", "gBets", "easy", { flag: true, text: () => "Bet all your points on Normal or Wild risk and win" }),
+    A("gIronNerves", "Iron Nerves", "gBets", "hard", { flag: true, text: () => "Bet all your points 3 times in a row on Normal or Wild risk and win every time" }),
     A("gWipeout", "Total Wipeout", "gBets", "easy", { flag: true, text: () => "Roll a multiplier of 0.00x or lower" }),
     A("gTwice", "Lightning Strikes Twice", "gBets", "extreme", { flag: true, text: () => "Hit 2 Jackpots in a single run" }),
 

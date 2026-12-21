@@ -44,6 +44,7 @@ import {
 import { resolvePickPerks } from "./pickPerks.js";
 import { emptyShowman, emptyTree, migrateShowman, migrateTree, perksOf, skillRankCount } from "./skillTree.js";
 import { emptyGTree, gamblingPerksOf } from "./gamblingTree.js";
+import { emptyGBoost } from "./gamblingBoosters.js";
 import { emptyGStats, floorGStat, gStatValue, resetGStat } from "./gamblingStats.js";
 import { getTournamentTypeConfig, PEM_BIG_TYPE_ID, PEM_SMALL_TYPE_ID, FIVEFOLD_MASTERS_TYPE_ID, EWC_TYPE_ID, PREMIER_GROUPS_TYPE_ID, PREMIER_SHOWDOWN_TYPE_ID, PREMIER_WORLD_TYPE_ID } from "../logic/tournamentTypes.jsx";
 import { formatTournamentNumber, isCityNamedType, recordNameOf } from "../logic/tournamentNames.js";
@@ -180,6 +181,7 @@ export const emptyProgress = () => ({
     taskHistory: emptyTaskHistory(),
     gstats: emptyGStats(),
     gtree: emptyGTree(),
+    gboost: emptyGBoost(),
     showman: emptyShowman(),
 });
 
@@ -243,6 +245,7 @@ export const normalizeProgress = (raw) => {
         taskHistory: normalizeTaskHistory(raw.taskHistory, raw.tasks),
         gstats: { ...base.gstats, ...(raw.gstats && typeof raw.gstats === "object" ? raw.gstats : {}) },
         gtree: raw.gtree && typeof raw.gtree === "object" ? raw.gtree : base.gtree,
+        gboost: raw.gboost && typeof raw.gboost === "object" ? raw.gboost : base.gboost,
         showman: raw.showman && typeof raw.showman === "object" ? raw.showman : null,
         ...((raw.v ?? 1) < 9 && raw.pantheon && !pantheonProgress(raw.achievements || {}).complete ? { pantheon: null, pantheonPaid: true } : {}),
     }))));
@@ -448,11 +451,11 @@ const stepDailyStreak = (stats, day, perks) => {
 
 export const dailyStreakStatus = (stats, perks, now = Date.now()) => {
     const today = dayKey(now);
-    if (!stats?.lastDay) return { streak: 0, today: false, next: 1, rests: 0, lost: 0 };
-    if (stats.lastDay === today) return { streak: Math.max(1, stats.dailyStreak || 1), today: true, next: null, rests: 0, lost: 0 };
+    if (!stats?.lastDay) return { streak: 0, today: false, next: 1, rests: 0, restKeys: [], lost: 0 };
+    if (stats.lastDay === today) return { streak: Math.max(1, stats.dailyStreak || 1), today: true, next: null, rests: 0, restKeys: [], lost: 0 };
     const step = stepDailyStreak(stats, today, perks);
     const alive = step.streak > 1;
-    return { streak: alive ? step.streak - 1 : 0, today: false, next: step.streak, rests: step.rests.length, lost: alive ? 0 : stats.dailyStreak || 0 };
+    return { streak: alive ? step.streak - 1 : 0, today: false, next: step.streak, rests: step.rests.length, restKeys: alive ? step.rests : [], lost: alive ? 0 : stats.dailyStreak || 0 };
 };
 
 export const restDaysLeft = (stats, perks, now = Date.now()) => Math.max(0, (perks.restDays || 0) - (stats?.restUsed?.[restPeriodOf(dayKey(now), perks)] ?? 0));

@@ -26,6 +26,7 @@ export const emptyGStats = () => ({
     betBatch: 0,
     runId: null,
     runJackpots: 0,
+    runAllIn: false,
     series: 0,
     seriesWon: 0,
     seriesSweeps: 0,

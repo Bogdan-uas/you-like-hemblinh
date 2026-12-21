@@ -219,6 +219,11 @@ const RUN_END_MESSAGES = {
         ({ streak }) => `${streak} losses in a row — the dice went cold... 🥶`,
         ({ streak }) => `A ${streak}-loss streak is hard to survive... 🧊`,
     ],
+    outOfBets: [
+        ({ bets }) => `${bets} bets played, and the goal still wasn't there... ⏳`,
+        ({ short }) => `Out of bets with ${short} points still to go... ⌛`,
+        () => "The bets ran out before the dice came through... 🎲",
+    ],
     grind: [
         ({ bets }) => `${bets} bets of pure fight — respect for the grind! 💪`,
         ({ bets }) => `You lasted ${bets} bets — that's real endurance! ⏳`,
@@ -302,6 +307,7 @@ const runContextOf = (run) => {
         return null;
     }
     if (run.best >= goal * 0.7) return "nearMiss";
+    if (run.betLimit && run.final > 0 && run.runBets >= run.betLimit) return "outOfBets";
     if (run.bets <= 5) return "earlyWipe";
     if (run.longestLoss >= 6) return "coldStreak";
     if (run.bets >= 120) return "grind";
@@ -324,6 +330,7 @@ export const endLinesOf = (run, difficulty) => {
         peak: fmt(run.best),
         low: fmt(Math.max(0, lowestOf(run))),
         extra: fmt(Math.max(0, run.final - run.goal)),
+        short: fmt(Math.max(0, run.goal - run.final)),
         streak: run.longestLoss,
     };
     const context = runContextOf(run);

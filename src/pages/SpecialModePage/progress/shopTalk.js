@@ -363,6 +363,13 @@ const T = {
         "Excellent choice. The mirror's already jealous.",
         "A fine trade! I'll write it down in gold ink.",
     ],
+    booster: [
+        "One {booster}, fresh off the shelf! It'll be waiting in your Gambling Page boosters.",
+        "Ah, the {booster}! Handle it gently, it bites the house a little.",
+        "{booster}, sold! I polished it myself this morning.",
+        "A {booster}! Put it in a slot and give those dice something to think about.",
+        "Splendid. The {booster} always liked you, I could tell.",
+    ],
     sell: [
         "Back to the pages they go: {skills}, counted twice.",
         "Selling back? No hard feelings. The stars will wait for you.",
@@ -586,7 +593,7 @@ export const talk = (pool, vars = {}, rng = Math.random) => {
     const options = fresh.length ? fresh : lines.map((text, i) => ({ text, i })).filter((entry) => entry.i !== recent[0]);
     const entry = options[Math.floor(rng() * options.length)] ?? { text: lines[0], i: 0 };
     recentByPool.set(pool, [entry.i, ...recent.filter((i) => i !== entry.i)].slice(0, Math.max(1, lines.length - 1)));
-    const text = entry.text.replaceAll("{points}", plural(vars.n ?? 1, "Showman point")).replaceAll("{skills}", plural(vars.n ?? 1, "skill point")).replaceAll("{parts}", String(vars.parts ?? 0));
+    const text = entry.text.replaceAll("{points}", plural(vars.n ?? 1, "Showman point")).replaceAll("{skills}", plural(vars.n ?? 1, "skill point")).replaceAll("{parts}", String(vars.parts ?? 0)).replaceAll("{booster}", vars.booster ?? "booster");
     return { id: `t-${pool}:${entry.i}`, text, gesture: gestureOfPool(pool) };
 };
 

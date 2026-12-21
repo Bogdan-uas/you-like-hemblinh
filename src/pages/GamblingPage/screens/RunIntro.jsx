@@ -18,7 +18,7 @@ const RuleCard = ({ icon, title, value, kind, children }) => (
 );
 
 const RunIntro = ({ g }) => {
-    const { difficulty, setShowIntro, currentPoints, goalPoints, seriesMode, dailyKey, modifiers, runPerks, rules, todayWins, winXpShare } = g;
+    const { difficulty, setShowIntro, currentPoints, goalPoints, seriesMode, dailyKey, modifiers, runPerks, rules, todayWins, winXpShare, betLimit } = g;
     const strength = Math.round(skillStrengthOf(difficulty, rules) * 100);
     const startBoost = Math.round(((1 + runPerks.gStart / 100) * (1 + (runPerks.gOldMoney ?? 0)) - 1) * 100);
     const goalCut = Math.round((1 - (1 - runPerks.gGoal / 100) * (1 - 0.2 * (runPerks.gShortcut ?? 0))) * 100);
@@ -51,7 +51,9 @@ const RunIntro = ({ g }) => {
                             </span>
                         </div>
                         <div className={ui.route_link}>
-                            <span>×{ratio >= 1000 ? fmtShort(ratio) : ratio.toFixed(1)} to reach the goal</span>
+                            <span>
+                                ×{ratio >= 1000 ? fmtShort(ratio) : ratio.toFixed(1)} to reach the goal{betLimit ? ` in ${betLimit} bets` : ""}
+                            </span>
                         </div>
                         <div className={ui.route_stop} data-kind="goal">
                             <span className={ui.route_label}>Goal</span>
@@ -100,8 +102,8 @@ const RunIntro = ({ g }) => {
                         )}
                         {extended ? (
                             <RuleCard icon={<FaTrophy />} title="Series" value={`${bestOfLabel(difficulty)} series`} kind="series">
-                                Win {sets} {sets === 1 ? "set" : "sets"} to triumph, and your score decides which share of your points you win or
-                                lose. Start one only with at least 100 points, so a big win doesn&apos;t bring a tiny gain.
+                                Win {sets} {sets === 1 ? "set" : "sets"} to triumph. Stake 50 points or more, and your score decides which share of
+                                the stake you win or lose. A new series opens every 10 bets.
                             </RuleCard>
                         ) : null}
                         {dailyKey ? null : (

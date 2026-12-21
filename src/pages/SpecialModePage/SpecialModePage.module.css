@@ -6938,6 +6938,12 @@ button.breakdown_er_tag:not(:disabled):hover {
     border-radius: 16px;
 }
 
+.breakdown_round[data-offscreen] *,
+.breakdown_round[data-offscreen] *::before,
+.breakdown_round[data-offscreen] *::after {
+    animation-play-state: paused !important;
+}
+
 .breakdown_modal {
     position: fixed;
     top: 28px;

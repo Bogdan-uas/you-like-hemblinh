@@ -230,12 +230,12 @@ const GAMBLING_XP_ROWS = [
     { source: "Bets", criteria: `Every ${GXP.betBatch} Standard bets worth ${Math.round(GXP.betShare * 100)}% of your points or more`, xp: `${formatXp(GXP.betBatchXp)} XP` },
     { source: "Win streak", criteria: "Every 5 bets won in a row (5, 10, 15 …)", xp: `${GXP.streakPerWin} XP per bet in the streak, at most ${formatXp(GXP.streakMax)} XP` },
     { source: "Jackpots", criteria: "Jackpot or Super Jackpot", xp: `${formatXp(GXP.jackpot)} / ${formatXp(GXP.superJackpot)} XP` },
-    { source: "All in", criteria: "Bet all your points and win", xp: `${formatXp(GXP.allIn)} XP` },
+    { source: "All in", criteria: "Bet all your points on Normal or Wild risk and win, once per run", xp: `${formatXp(GXP.allIn)} XP` },
     { source: "Series", criteria: "Win an Extended series against the House", xp: `${formatXp(GXP.seriesWon)} XP per set needed to win it` },
     { source: "Run won", criteria: "Reach the goal, Extended runs give 25% more", xp: `${formatXp(GXP.run.Easy)} XP (Easy) up to ${formatXp(GXP.run["Eternal Madness"])} XP (Eternal Madness)` },
-    { source: "Run lost", criteria: "Lose all your points", xp: `${Math.round(GXP.runLostShare * 100)}% of the won-run XP, at least ${formatXp(GXP.runLostMin)} XP` },
-    { source: "First win", criteria: "Your first won run on a difficulty", xp: `${formatXp(GXP.firstClear)} XP` },
-    { source: "Comeback", criteria: "Win a run after dropping below 25% of your starting points", xp: `${formatXp(GXP.comeback)} XP` },
+    { source: "Run lost", criteria: `Lose all your points or run out of bets. Runs shorter than ${GXP.runLostBets} bets give a part of it`, xp: `${Math.round(GXP.runLostShare * 100)}% of the won-run XP, at least ${formatXp(GXP.runLostMin)} XP` },
+    { source: "First win", criteria: "Your first won run on a difficulty", xp: `${formatXp(GXP.firstClear.Easy)} XP (Easy) up to ${formatXp(GXP.firstClear["Eternal Madness"])} XP (Eternal Madness)` },
+    { source: "Comeback", criteria: "Win a run after dropping below 25% of your starting points", xp: `${Math.round(GXP.comebackShare * 100)}% of the won-run XP` },
     { source: "Daily Challenge", criteria: "Finish it / win it / win it on several days in a row", xp: `${formatXp(GXP.daily)} / +${formatXp(GXP.dailyWon)} / +${GXP.dailyStreak} XP per day in a row (at most ${GXP.dailyStreakMax})` },
 ];
 

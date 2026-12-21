@@ -1,5 +1,7 @@
 import { levelInfo } from "./progressConfig.js";
 import { pointsForLevel, rankCost } from "./skillTreeData.js";
+import { ROLL_EDGE_MAX, edgeChance } from "../../GamblingPage/logic/series.js";
+import { gBoostSpentOf } from "./gamblingBoosters.js";
 
 const s = (n, one, many = `${one}s`) => (n === 1 ? one : many);
 
@@ -53,7 +55,9 @@ const G = {
 
 const one = (level) => [[level, 1]];
 
-const node = (id, branch, path, row, ranks, name, describe, extra = {}) => ({ id, branch, path, row, perk: id, ranks, name, describe, kind: "skill", requires: [], game: "gambling", ...extra });
+export const G_COST_SCALE = 0.56;
+
+const node = (id, branch, path, row, ranks, name, describe, extra = {}) => ({ id, branch, path, row, perk: id, ranks, name, describe, kind: "skill", requires: [], game: "gambling", costScale: G_COST_SCALE, ...extra });
 
 const x = (v) => `${Number(v).toFixed(2)}x`;
 
@@ -78,8 +82,8 @@ export const GAMBLING_NODES = [
 
     node("gWildWin", "daredevil", 0, 0, G.gWildWin, "Wild Card", (v) => `Winning Wild bets win ${v}% more`, { unit: "pct" }),
     node("gWildLoss", "daredevil", 0, 1, G.gWildLoss, "Thrill Seeker", (v) => `Losing Wild bets lose ${v}% less`, { requires: ["gWildWin"], unit: "minusPct" }),
-    node("gBigBet", "daredevil", 1, 0, G.gBigBet, "Heavy Hitter", (v) => `Bets of at least half your points get +${x(v)}`, { unit: "x" }),
-    node("gAllInEdge", "daredevil", 1, 1, G.gAllInEdge, "All or Nothing", (v) => `All-in bets get +${x(v)} more on top of Heavy Hitter`, { requires: ["gBigBet"], unit: "x" }),
+    node("gBigBet", "daredevil", 1, 0, G.gBigBet, "Heavy Hitter", (v) => `Bets of at least half your points get +${x(v)}, but not on Safe`, { unit: "x" }),
+    node("gAllInEdge", "daredevil", 1, 1, G.gAllInEdge, "All or Nothing", (v) => `All-in bets get +${x(v)} more on top of Heavy Hitter, but not on Safe`, { requires: ["gBigBet"], unit: "x" }),
     node("gSafeWin", "daredevil", 2, 0, G.gSafeWin, "Slow Burn", (v) => `Winning Safe bets win ${v}% more`, { unit: "pct" }),
     node("gSafeLoss", "daredevil", 2, 1, G.gSafeLoss, "Seatbelt", (v) => `Losing Safe bets lose ${v}% less`, { requires: ["gSafeWin"], unit: "minusPct" }),
     node("gDaredevil", "daredevil", 0, 2, one(150), "Daredevil", () => "Losing Wild bets lose no more than Normal ones", { kind: "keystone", requires: ["gWildLoss"], exclusive: "daredevilKey", title: "The Daredevil" }),
@@ -87,12 +91,12 @@ export const GAMBLING_NODES = [
 
     node("gSeriesPay", "showdown", 0, 0, G.gSeriesPay, "Prize Purse", (v) => `Won Extended series pay ${v}% more`, { unit: "pct" }),
     node("gSweepPay", "showdown", 0, 1, G.gSweepPay, "Clean Sweep", (v) => `Series won without losing a set (Best of 3 or longer) pay ${v}% more on top`, { requires: ["gSeriesPay"], unit: "pct" }),
-    node("gSeriesCushion", "showdown", 1, 0, G.gSeriesCushion, "Padding", (v) => `Lost Extended series cost ${v}% less`, { unit: "minusPct" }),
-    node("gDecider", "showdown", 1, 1, G.gDecider, "Decider", (v) => `Every roll in the last possible set of a Best of 3 or longer gets +${x(v)}`, { requires: ["gSeriesCushion"], unit: "x" }),
-    node("gHomeEdge", "showdown", 2, 0, G.gHomeEdge, "Home Edge", (v) => `Every roll in a series gets +${x(v)}`, { unit: "x" }),
-    node("gOvertimeEdge", "showdown", 2, 1, G.gOvertimeEdge, "Overtime Nerves", (v) => `Every roll in Overtime gets +${x(v)} more`, { requires: ["gHomeEdge"], unit: "x" }),
+    node("gSeriesCushion", "showdown", 1, 0, G.gSeriesCushion, "Padding", (v) => `Lost Extended series cost ${v}% less (all cushions at most 50%)`, { unit: "minusPct" }),
+    node("gDecider", "showdown", 1, 1, G.gDecider, "Decider", (v) => `Rolls in the last set of a Best of 3 or longer win ${edgeChance(v)} more often`, { requires: ["gSeriesCushion"], unit: "chance" }),
+    node("gHomeEdge", "showdown", 2, 0, G.gHomeEdge, "Home Edge", (v) => `Every series roll wins ${edgeChance(v)} more often (all edges at most +${Math.round(ROLL_EDGE_MAX * 1000) / 10}%)`, { unit: "chance" }),
+    node("gOvertimeEdge", "showdown", 2, 1, G.gOvertimeEdge, "Overtime Nerves", (v) => `Every roll in Overtime wins ${edgeChance(v)} more often`, { requires: ["gHomeEdge"], unit: "chance" }),
     node("gHeadliner", "showdown", 0, 2, one(150), "Headliner", () => "Won Extended series pay 25% more, on top of Big Stage", { kind: "keystone", requires: ["gSweepPay"], exclusive: "showdownKey", title: "The Headliner" }),
-    node("gSurvivor", "showdown", 2, 2, one(150), "Survivor", () => "Lost Extended series cost half as much", { kind: "keystone", requires: ["gOvertimeEdge"], exclusive: "showdownKey", title: "The Survivor" }),
+    node("gSurvivor", "showdown", 2, 2, one(150), "Survivor", () => "Lost Extended series cost half as much, the cushion maximum", { kind: "keystone", requires: ["gOvertimeEdge"], exclusive: "showdownKey", title: "The Survivor" }),
 
     node("gBoosterCost", "tactician", 0, 0, G.gBoosterCost, "Bargain Hunter", (v) => `Boosters cost ${v}% less`, { unit: "minusPct" }),
     node("gCooldown", "tactician", 0, 1, G.gCooldown, "Quick Hands", (v) => `You can buy the next booster ${v} ${s(v, "bet")} sooner`, { requires: ["gBoosterCost"] }),
@@ -154,7 +158,8 @@ export const gPointsOf = (state) => {
     const earned = pointsForLevel(level);
     const spent = gSpentPointsOf(gTreeOf(state));
     const traded = Math.trunc(Number(state?.showman?.ledger?.gambling) || 0);
-    return { level, earned, collector: 0, spent, traded, free: earned - spent - traded };
+    const boosters = gBoostSpentOf(state);
+    return { level, earned, collector: 0, spent, traded, boosters, free: earned - spent - traded - boosters };
 };
 
 const perksCache = new WeakMap();

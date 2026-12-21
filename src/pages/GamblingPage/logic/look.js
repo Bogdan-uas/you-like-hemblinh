@@ -1,14 +1,5 @@
-import {
-    DIFFICULTIES,
-    STREAK_BONUS_CAPS,
-    SERIES_REWARDS_BO1,
-    SERIES_REWARDS_BO1_CHALLENGING_ADVANCED,
-    SERIES_REWARDS_BO3,
-    SERIES_REWARDS_BO5,
-    SERIES_REWARDS_BO7,
-    SERIES_REWARDS_BO9,
-} from "./config.js";
-import { seriesTableOf } from "./mechanics.js";
+import { DIFFICULTIES, STREAK_BONUS_CAPS } from "./config.js";
+import { seriesTableOf } from "./series.js";
 
 export const DIFFICULTY_KEYS = Object.keys(DIFFICULTIES);
 
@@ -47,15 +38,7 @@ export const SETS_TO_WIN = {
 
 export const bestOfLabel = (difficulty) => `Best-of-${(SETS_TO_WIN[difficulty] ?? 2) * 2 - 1}`;
 
-export const rewardsTableOf = (difficulty, rules = 1) => {
-    if (rules >= 2) return seriesTableOf(difficulty);
-    if (difficulty === "LUCK GOD") return SERIES_REWARDS_BO7;
-    if (difficulty === "Eternal Madness") return SERIES_REWARDS_BO9;
-    if (["Impossible", "Tuff Luck"].includes(difficulty)) return SERIES_REWARDS_BO5;
-    if (["Challenging", "Advanced"].includes(difficulty)) return SERIES_REWARDS_BO1_CHALLENGING_ADVANCED;
-    if (["Easy", "Normal"].includes(difficulty)) return SERIES_REWARDS_BO1;
-    return SERIES_REWARDS_BO3;
-};
+export const rewardsTableOf = (difficulty) => seriesTableOf(difficulty);
 
 export const streakCapOf = (difficulty) => STREAK_BONUS_CAPS[difficulty] ?? 1;
 

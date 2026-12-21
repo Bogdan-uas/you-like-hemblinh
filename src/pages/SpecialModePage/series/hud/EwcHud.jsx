@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { watchFit } from "./fitQueue.js";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { FaCheck, FaXmark } from "react-icons/fa6";
@@ -41,39 +42,8 @@ const Fit = ({ children }) => {
 
     useLayoutEffect(() => {
         const node = ref.current;
-        const parent = node?.parentElement;
-        if (!node || !parent) return undefined;
-        let frame = null;
-        const fit = () => {
-            node.style.fontSize = "";
-            const room = parent.clientWidth;
-            if (!room) return;
-            const size0 = parseFloat(getComputedStyle(node).fontSize) || 16;
-            let size = size0;
-            for (let i = 0; i < 4 && node.scrollWidth > room; i++) {
-                size = Math.floor(size * (room / node.scrollWidth) * 100) / 100;
-                node.style.fontSize = `${size}px`;
-            }
-        };
-        const schedule = () => {
-            if (frame != null) cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(() => {
-                frame = null;
-                fit();
-            });
-        };
-        fit();
-        const observer = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
-        observer?.observe(parent);
-        let alive = true;
-        document.fonts?.ready?.then(() => alive && fit());
-        document.fonts?.addEventListener?.("loadingdone", schedule);
-        return () => {
-            alive = false;
-            if (frame != null) cancelAnimationFrame(frame);
-            observer?.disconnect();
-            document.fonts?.removeEventListener?.("loadingdone", schedule);
-        };
+        if (!node?.parentElement) return undefined;
+        return watchFit(node, { px: true, observe: true });
     }, [fitKey]);
 
     return (
