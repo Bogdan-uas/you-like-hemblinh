@@ -111,7 +111,8 @@
     }
 }
 
-.frame_crystal {
+.frame_crystal .frame_svg,
+.frame_crystal::after {
     filter: drop-shadow(0 0 4px color-mix(in srgb, var(--an-glow, #4fc3f7) 70%, transparent));
 }
 
@@ -126,7 +127,7 @@
     animation: cosSpin 3.2s linear infinite;
 }
 
-.frame_circuit {
+.frame_circuit .frame_svg > * {
     filter: drop-shadow(0 0 3px color-mix(in srgb, var(--an-glow, #19d48a) 75%, transparent));
 }
 
@@ -1696,11 +1697,17 @@
 
 .frame_sakura {
     inset: -10px;
+}
+
+.frame_sakura .frame_svg > * {
     filter: drop-shadow(0 1px 1px rgba(150, 40, 80, 0.3));
 }
 
 .frame_hexShield {
     inset: -10px;
+}
+
+.frame_hexShield .frame_svg > * {
     filter: drop-shadow(0 0 3px color-mix(in srgb, var(--an-glow, #38bdf8) 80%, transparent));
 }
 
@@ -1724,6 +1731,9 @@
 
 .frame_solarFlare {
     inset: -12px;
+}
+
+.frame_solarFlare .frame_svg > * {
     filter: drop-shadow(0 0 4px color-mix(in srgb, var(--an-glow, #ff8c00) 85%, transparent));
 }
 
@@ -1765,7 +1775,7 @@
     rotate: -30deg;
 }
 
-.num_fire {
+.num_fire > span {
     background: linear-gradient(0deg, var(--an-dark, #e62e00) 0%, var(--an-deep, #ff7a00) 40%, var(--an-mid, #ffd000) 80%, var(--an-light, #fff3b0) 100%);
     -webkit-background-clip: text;
     background-clip: text;
@@ -1777,6 +1787,7 @@
     content: attr(data-text);
     grid-area: 1 / 1;
     color: var(--an-light, #fff3b0);
+    text-shadow: 0 0 0.06em color-mix(in srgb, var(--an-glow, #ff5a00) 90%, transparent);
     opacity: 0;
     transform-origin: 50% 100%;
     animation: fireFlick 1.3s ease-in-out infinite;
