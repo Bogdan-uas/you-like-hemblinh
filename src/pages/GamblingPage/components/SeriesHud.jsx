@@ -31,6 +31,8 @@ export const SeriesDock = ({ g }) => {
         seriesCooldown,
         minStake,
         bet,
+        rules,
+        betLimit,
     } = g;
     const state = isSeriesActive ? "live" : seriesResult ? "result" : "idle";
     const decided = playerWonSets >= setsToWin || playerLostSets >= setsToWin;
@@ -57,7 +59,7 @@ export const SeriesDock = ({ g }) => {
         seriesLock === "cooldown"
             ? `${betsSinceSeries} of ${seriesCooldown} bets placed`
             : seriesLock === null
-              ? `Stake · ${fmt(typed)}`
+              ? `Stake · ${fmt(typed)}${betLimit && rules >= 5 ? " · 1 bet" : ""}`
               : `Stake ${fmt(minStake)} to ${fmt(Math.max(currentPoints, minStake))}`;
     const locked = !!seriesLock;
     return (

@@ -109,7 +109,7 @@ Every difficulty sets how many points you start with, how many you need, and how
 
 Multipliers don't fall evenly in their range: they follow a bell curve that sits close to 1.00x, a bit higher on the easy difficulties and lower on the hard ones, so no difficulty is free and going all-in can always wipe you out. From Insane upwards, the middle of that curve wobbles with every bet, which makes the hard difficulties feel unpredictable. The start and the goal are rolled from their ranges when a game begins.
 
-Every run also has a **bet limit**: 60 bets plus 8 more for every time the goal doubles your starting points (both as rolled, before skills), rounded to 5. That makes about 85 bets on Easy, 110 on Hard, 170 on LUCK GOD and 560 on Eternal Madness. The run ticket shows the limit, and the Bets chip on the board counts toward it, with the limit turning red for the last 10 bets. Extended series rolls don't count as bets. A run that was already going before the bet limit keeps playing without one, and with the old Safe risk.
+Every run also has a **bet limit**: 60 bets plus 8 more for every time the goal doubles your starting points (both as rolled, before skills), rounded to 5. That makes about 85 bets on Easy, 110 on Hard, 170 on LUCK GOD and 560 on Eternal Madness. The run ticket shows the limit, and the Bets chip on the board counts toward it, with the limit turning red for the last 10 bets. Starting an Extended series uses 1 bet of the limit, while its rolls don't count as bets. A run that was already going before the bet limit keeps playing without one, and with the old Safe risk, and a run that was already going before series counted keeps its series free.
 
 Your Gambling skills work at the **strength** of the difficulty, from 60% of their value on Easy down to 15% on Eternal Madness (see the Skills column). The XP and twist skills always work in full. A negative multiplier is meant to end a run, so Lifeline only saves you from one with a chance as high as that strength (31% on Hard, 15% on Eternal Madness), while it always saves you from a roll of 0x or more. The run ticket and the briefing show that strength, and the effects of every roll show the real, weakened numbers. A run that was already going before this rule keeps playing by the old rules.
 
@@ -134,7 +134,7 @@ Under the bet bar, every run has three more tools:
 ### Win streaks and jackpots
 
 - After **5 wins in a row**, every next win adds **+0.20x** to your multiplier: +0.20x at 5 wins, +1.00x at 9 wins, and so on, up to the cap of your difficulty. The losing bet that ends a streak gets no bonus, unless a Streak Shield keeps the streak alive.
-- A **Jackpot** or **Super Jackpot** replaces the normal multiplier with a huge one, and it gets its own celebration.
+- A **Jackpot** or **Super Jackpot** replaces the normal multiplier with a huge one, and it gets its own celebration: a Jackpot bounces in its golden number with a light sweep, gold rings and a shower of coins, while a Super Jackpot slams in a rainbow number with a white flash, a shake, spinning rainbow rays, shockwaves and confetti across the whole screen.
 
 ### Winning and losing
 
@@ -149,7 +149,7 @@ Every finished run, won or lost, lands in the Gambling **Hall of Fame**, which o
 In Extended mode, you place bets as in Standard, and every 10 bets you can also play a whole series against the House, from a Best of 1 on the easy difficulties up to a Best of 9 on Eternal Madness. You type your **stake** into the bet box (50 points up to all of them) and press "Wanna more at once?". The dock shows how many bets are left before the next series, and there is no limit on how many series a run can have:
 
 - The series plays on its own green-felt table against **the House**. Above it, the series dock lists what every final score pays and dims the scores you can no longer reach. The table shows the rounds, the won rolls of the current round, the sets as chips, set or series point, every roll in the middle and a race bar toward the rounds that take the set. When a score reaches the rounds that take the set, it lights up with rings and sparks, and the score that wins the series sends poker chips flying.
-- Each gamble is a **mini-round**: a multiplier above 1.00x takes it. Every mini-round is a fair coin flip, and only your Showdown skills tip it a tiny bit your way. Series rolls aren't bets: they don't count toward your bets, hit rate, multipliers or streaks.
+- Each gamble is a **mini-round**: a multiplier above 1.00x takes it. Every mini-round is a fair coin flip, and only your Showdown skills tip it a tiny bit your way. Series rolls aren't bets: they don't count toward your bets, hit rate, multipliers or streaks. Only starting the series takes 1 bet from the run's bet limit.
 - The first to win 5 mini-rounds takes the **round**, and the first to win 13 rounds takes the **set**. At 12-12, the set goes into **overtime**.
 - When the series ends, only your stake is at play: the final score decides which share of it you win or lose. A clean win doubles it, a clean loss costs all of it, and the closer scores pay and cost the same shares both ways (a 2-1 gives +60% and a 1-2 costs 60%, a 5-4 gives +35% and a 4-5 costs 35%). Only a house edge, from none on Easy to 12% on Eternal Madness, takes a cut of the wins, so on Hard a 2-0 gives **+95%** and a 2-1 **+57%**.
 

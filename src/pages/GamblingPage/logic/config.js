@@ -93,7 +93,7 @@ export const STREAK_BONUS_CAPS = {
     "Eternal Madness": 99999,
 };
 
-export const RULES_VERSION = 4;
+export const RULES_VERSION = 5;
 
 export const ROLL_CURVES = {
     Easy: { center: 1.19, spread: 0.7, jitter: 0 },

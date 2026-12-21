@@ -7,6 +7,7 @@ import { SeriesDock, SeriesLive, SeriesResult } from "../components/SeriesHud.js
 import css from "../GamblingPage.module.css";
 import ui from "../GamblingUi.module.css";
 import PointsGraph from "../components/PointsGraph.jsx";
+import { JackpotFx } from "../components/JackpotFx.jsx";
 import { DIFFICULTIES, difficultyName } from "../logic/config.js";
 import { GAMBLING_BRANCHES, gSkillById } from "../../SpecialModePage/progress/gamblingTree.js";
 import { shortKeyCode, useSpecialModeSettings } from "../../SpecialModePage/logic/settings.js";
@@ -25,7 +26,7 @@ import {
 } from "../logic/look.js";
 
 const RunBar = ({ g }) => {
-    const { difficulty, seriesMode, totalBets, hitRate, isButtonLocked, setShowHallOfFame, dailyKey, betLimit, runBets } = g;
+    const { difficulty, seriesMode, totalBets, hitRate, isButtonLocked, setShowHallOfFame, dailyKey, betLimit, betsUsed } = g;
     const extended = seriesMode === "extended";
     return (
         <div className={ui.run_bar}>
@@ -38,11 +39,11 @@ const RunBar = ({ g }) => {
                 </h2>
             </div>
             <div className={`${ui.run_bar_side} ${ui.run_bar_right}`}>
-                <span className={ui.run_chip} data-chip="bets" data-low={betLimit && betLimit - runBets <= 10 ? "" : undefined}>
+                <span className={ui.run_chip} data-chip="bets" data-low={betLimit && betLimit - betsUsed <= 10 ? "" : undefined}>
                     <small>Bets</small>
                     {betLimit ? (
                         <span className={ui.run_chip_value} style={{ minWidth: `${String(betLimit).length * 2 + 1}ch` }}>
-                            {runBets}
+                            {betsUsed}
                             <i>/{betLimit}</i>
                         </span>
                     ) : (
@@ -201,8 +202,9 @@ const SkillSaves = ({ saves, id }) => {
 };
 
 const ResultPanel = ({ g }) => {
-    const { difficulty, isCalculating, inSeries, gambledAmount, resultMessage, multiplier, winStreakBonus, jackpotType, totalBets, lastEffects, rawRoll, lastSaves } =
+    const { difficulty, isCalculating, inSeries, gambledAmount, resultMessage, multiplier, winStreakBonus, jackpotType, totalBets, lastEffects, rawRoll, lastSaves, runId } =
         g;
+    const panelRef = useRef(null);
     const rolling = isCalculating && !inSeries;
     const shown =
         !rolling && !inSeries && multiplier !== null
@@ -219,10 +221,15 @@ const ResultPanel = ({ g }) => {
               }
             : null;
     const state = rolling ? "rolling" : shown ? "result" : "idle";
+    const fxId = shown?.jackpot ? `${runId}-${shown.key}` : null;
+    const [mountFxId] = useState(fxId);
+    const fresh = fxId && fxId !== mountFxId ? fxId : null;
+    const fxKind = fresh ? shown.jackpot : undefined;
     const [min, max] = DIFFICULTIES[difficulty].multiplier;
     return (
-        <div className={ui.result_panel} data-state={state} data-jackpot={shown?.jackpot || undefined}>
+        <div ref={panelRef} className={ui.result_panel} data-state={state} data-jackpot={shown?.jackpot || undefined}>
             <span className={ui.result_glow} />
+            {fresh ? <JackpotFx key={`back-${fresh}`} kind={fxKind} id={fresh} /> : null}
             <div className={ui.result_layer} data-on={state === "idle" || undefined}>
                 <span className={ui.result_idle}>
                     {resultMessage && multiplier === null && !inSeries ? resultMessage : "Place a bet to roll your multiplier."}
@@ -243,12 +250,12 @@ const ResultPanel = ({ g }) => {
                 {shown ? (
                     <div className={ui.result_show} key={shown.key}>
                         <span className={ui.score_label}>Multiplier</span>
-                        <div className={ui.result_values}>
+                        <div className={ui.result_values} data-fx={fxKind}>
                             <span className={ui.result_side}>
                                 <small>Bet</small>
                                 <b>{fmtShort(shown.bet)}</b>
                             </span>
-                            <b className={ui.result_big} data-tone={multTone(shown.final)}>
+                            <b className={ui.result_big} data-tone={multTone(shown.final)} data-jackpot={shown.jackpot || undefined} data-fx={fxKind}>
                                 {fmtX(shown.final)}
                             </b>
                             <span className={ui.result_side} data-final="" data-on={shown.final !== shown.base || undefined}>
@@ -256,7 +263,7 @@ const ResultPanel = ({ g }) => {
                                 <b data-tone={multTone(shown.base)}>{fmtX(shown.base)}</b>
                             </span>
                         </div>
-                        <span className={ui.result_message} data-jackpot={shown.jackpot || undefined}>
+                        <span className={ui.result_message} data-jackpot={shown.jackpot || undefined} data-fx={fxKind}>
                             {shown.jackpot === "superjackpot" ? "🌈💥 SUPER JACKPOT!!! 🚀" : shown.message}
                         </span>
                         <span className={ui.result_bonus} data-on={shown.bonus > 0 || shown.effects.length > 0 || undefined}>
@@ -265,6 +272,7 @@ const ResultPanel = ({ g }) => {
                     </div>
                 ) : null}
             </div>
+            {fresh ? <JackpotFx key={`front-${fresh}`} kind={fxKind} id={fresh} panelRef={panelRef} front /> : null}
         </div>
     );
 };
@@ -371,7 +379,7 @@ const MORPH_GROW = 0.76;
 const MORPH_EASE = "cubic-bezier(0.65, 0, 0.25, 1)";
 
 const RunEnd = ({ g }) => {
-    const { difficulty, currentPoints, goalPoints, isSeriesActive, showGameOverScreen, runBets, outOfBets } = g;
+    const { difficulty, currentPoints, goalPoints, isSeriesActive, showGameOverScreen, betsUsed, outOfBets } = g;
     const [ready, setReady] = useState(false);
     const [done, setDone] = useState(false);
     const veilRef = useRef(null);
@@ -446,8 +454,8 @@ const RunEnd = ({ g }) => {
                     {won
                         ? `${fmt(currentPoints)} points, the goal was ${fmt(goalPoints)}`
                         : busted
-                          ? `Your points ran out after ${runBets} ${runBets === 1 ? "bet" : "bets"}`
-                          : `All ${runBets} bets used, ${fmt(goalPoints - currentPoints)} points short`}
+                          ? `Your points ran out after ${betsUsed} ${betsUsed === 1 ? "bet" : "bets"}`
+                          : `All ${betsUsed} bets used, ${fmt(goalPoints - currentPoints)} points short`}
                 </span>
                 </div>
             </div>

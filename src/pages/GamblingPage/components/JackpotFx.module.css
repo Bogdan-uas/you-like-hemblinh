@@ -1,0 +1,396 @@
+.layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    transition: none;
+    contain: strict;
+}
+
+.layer *,
+.screen * {
+    transition: none;
+}
+
+.front {
+    z-index: 2;
+}
+
+.origin {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    width: 0;
+    height: 0;
+}
+
+.bloom {
+    position: absolute;
+    top: -160px;
+    left: -160px;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 226, 110, 0.85), rgba(255, 200, 40, 0.35) 45%, transparent 70%);
+    opacity: 0;
+    animation: bloom 1100ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.layer[data-kind="superjackpot"] .bloom {
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(255, 90, 210, 0.45) 40%, rgba(60, 200, 255, 0.25) 60%, transparent 72%);
+    animation-duration: 1400ms;
+    animation-delay: 230ms;
+}
+
+.ring {
+    position: absolute;
+    top: -70px;
+    left: -70px;
+    width: 140px;
+    height: 140px;
+    border: 4px solid var(--c);
+    border-radius: 50%;
+    box-shadow: 0 0 18px var(--c), inset 0 0 12px var(--c);
+    opacity: 0;
+    animation: ring 1000ms cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--i) * 160ms) both;
+}
+
+.layer[data-kind="superjackpot"] .ring {
+    border-width: 6px;
+    animation-duration: 1300ms;
+    animation-delay: calc(230ms + var(--i) * 130ms);
+}
+
+.rays {
+    position: absolute;
+    top: -310px;
+    left: -310px;
+    width: 620px;
+    height: 620px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+        rgba(255, 77, 210, 0.42) 0deg 6deg,
+        transparent 6deg 15deg,
+        rgba(46, 197, 255, 0.4) 15deg 21deg,
+        transparent 21deg 30deg,
+        rgba(255, 200, 0, 0.42) 30deg 36deg,
+        transparent 36deg 45deg
+    );
+    -webkit-mask-image: radial-gradient(circle, #000 0 14%, rgba(0, 0, 0, 0.6) 30%, transparent 58%);
+    mask-image: radial-gradient(circle, #000 0 14%, rgba(0, 0, 0, 0.6) 30%, transparent 58%);
+    opacity: 0;
+    animation: rays 2900ms cubic-bezier(0.2, 0.7, 0.3, 1) 200ms both;
+}
+
+.sweep {
+    position: absolute;
+    top: -20%;
+    bottom: -20%;
+    left: 0;
+    width: 26%;
+    background: linear-gradient(100deg, transparent 15%, rgba(255, 244, 190, 0.85) 50%, transparent 85%);
+    opacity: 0.9;
+    transform: translateX(-140%) skewX(-18deg);
+    animation: sweep 1050ms cubic-bezier(0.45, 0, 0.25, 1) 160ms both;
+}
+
+.flash {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(70% 110% at 50% 46%, #ffffff 0 30%, rgba(255, 200, 245, 0.9) 55%, rgba(190, 240, 255, 0.75));
+    opacity: 0;
+    animation: flash 700ms cubic-bezier(0.2, 0.7, 0.3, 1) 230ms both;
+}
+
+.coin {
+    position: absolute;
+    top: calc(var(--s) / -2);
+    left: calc(var(--s) / -2);
+    width: var(--s);
+    height: var(--s);
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 34% 30%, #fff8d2 0 14%, transparent 15%),
+        radial-gradient(circle, #ffd64d 0 52%, #c98f00 53% 62%, #ffe789 63% 72%, #b57f00 73%);
+    box-shadow: 0 3px 8px rgba(150, 100, 0, 0.35);
+    opacity: 0;
+    animation: coin var(--t) var(--d) both;
+}
+
+.sparkle {
+    position: absolute;
+    top: calc(var(--s) / -2);
+    left: calc(var(--s) / -2);
+    width: var(--s);
+    height: var(--s);
+    background: #ffd23c;
+    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+    opacity: 0;
+    animation: sparkle 760ms ease-out var(--d) both;
+}
+
+.layer[data-kind="superjackpot"] .sparkle {
+    background: #ffffff;
+    filter: drop-shadow(0 0 6px rgba(255, 120, 230, 0.9));
+}
+
+.star {
+    position: absolute;
+    top: calc(var(--s) / -2);
+    left: calc(var(--s) / -2);
+    width: var(--s);
+    height: var(--s);
+    background: var(--c);
+    clip-path: polygon(50% 0, 63% 35%, 100% 38%, 71% 60%, 81% 100%, 50% 77%, 19% 100%, 29% 60%, 0 38%, 37% 35%);
+    opacity: 0;
+    animation: star 1400ms cubic-bezier(0.15, 0.75, 0.3, 1) var(--d) both;
+}
+
+.screen {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+}
+
+.screen_flash {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at var(--cx) var(--cy), rgba(255, 255, 255, 0.95), rgba(255, 120, 220, 0.4) 28%, rgba(70, 200, 255, 0.2) 52%, transparent 78%);
+    opacity: 0;
+    animation: flash 950ms cubic-bezier(0.2, 0.7, 0.3, 1) 230ms both;
+}
+
+.screen_origin {
+    position: absolute;
+    top: var(--cy);
+    left: var(--cx);
+    width: 0;
+    height: 0;
+}
+
+.shock {
+    position: absolute;
+    top: -100px;
+    left: -100px;
+    width: 200px;
+    height: 200px;
+    border: 5px solid rgba(255, 255, 255, 0.95);
+    border-radius: 50%;
+    box-shadow: 0 0 30px rgba(255, 90, 210, 0.8), inset 0 0 26px rgba(60, 200, 255, 0.7);
+    opacity: 0;
+    animation: shock 1250ms cubic-bezier(0.15, 0.7, 0.3, 1) 250ms both;
+}
+
+.shock + .shock {
+    border-color: rgba(255, 220, 90, 0.9);
+    animation-delay: 420ms;
+}
+
+.confetti {
+    position: absolute;
+    top: calc(var(--h) / -2);
+    left: calc(var(--w) / -2);
+    width: var(--w);
+    height: var(--h);
+    border-radius: 2px;
+    background: var(--c);
+    opacity: 0;
+    animation: confetti var(--t) var(--d) both;
+}
+
+.confetti[data-star] {
+    width: calc(var(--h) + 4px);
+    height: calc(var(--h) + 4px);
+    border-radius: 0;
+    box-shadow: none;
+    clip-path: polygon(50% 0, 63% 35%, 100% 38%, 71% 60%, 81% 100%, 50% 77%, 19% 100%, 29% 60%, 0 38%, 37% 35%);
+}
+
+@keyframes bloom {
+    0% {
+        opacity: 0;
+        transform: scale(0.2);
+    }
+
+    25% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(2.6);
+    }
+}
+
+@keyframes ring {
+    0% {
+        opacity: 0.95;
+        transform: scale(0.25);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(4.2);
+    }
+}
+
+@keyframes rays {
+    0% {
+        opacity: 0;
+        transform: scale(0.6) rotate(0deg);
+    }
+
+    18% {
+        opacity: 1;
+        transform: scale(2) rotate(14deg);
+    }
+
+    70% {
+        opacity: 0.75;
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(2.3) rotate(80deg);
+    }
+}
+
+@keyframes sweep {
+    from {
+        transform: translateX(-140%) skewX(-18deg);
+    }
+
+    to {
+        transform: translateX(480%) skewX(-18deg);
+    }
+}
+
+@keyframes flash {
+    0% {
+        opacity: 0;
+    }
+
+    14% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+@keyframes coin {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0) scale(0.3) rotateY(0deg);
+        animation-timing-function: cubic-bezier(0.15, 0.75, 0.35, 1);
+    }
+
+    8% {
+        opacity: 1;
+    }
+
+    45% {
+        transform: translate(calc(var(--dx) * 0.8), var(--dy)) scale(1) rotateY(540deg);
+        animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.55);
+    }
+
+    82% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(var(--dx), calc(var(--dy) + var(--fall))) scale(0.9) rotateY(960deg);
+    }
+}
+
+@keyframes sparkle {
+    0% {
+        opacity: 0;
+        transform: translate(var(--x), var(--y)) scale(0) rotate(0deg);
+    }
+
+    45% {
+        opacity: 1;
+        transform: translate(var(--x), var(--y)) scale(1.2) rotate(45deg);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(var(--x), var(--y)) scale(0) rotate(90deg);
+    }
+}
+
+@keyframes star {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0) scale(0.2) rotate(0deg);
+    }
+
+    10% {
+        opacity: 1;
+    }
+
+    75% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--r));
+    }
+}
+
+@keyframes shock {
+    0% {
+        opacity: 1;
+        transform: scale(0.2);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(14);
+    }
+}
+
+@keyframes confetti {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0) rotate(0deg) rotateX(0deg) scale(0.4);
+        animation-timing-function: cubic-bezier(0.1, 0.75, 0.3, 1);
+    }
+
+    5% {
+        opacity: 1;
+    }
+
+    30% {
+        transform: translate(calc(var(--dx) * 0.7), var(--dy)) rotate(calc(var(--r) * 0.4)) rotateX(360deg) scale(1);
+        animation-timing-function: cubic-bezier(0.45, 0, 0.9, 0.6);
+    }
+
+    85% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(var(--dx), calc(var(--dy) + var(--fall))) rotate(var(--r)) rotateX(1080deg) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .coin,
+    .star,
+    .sparkle,
+    .confetti,
+    .rays,
+    .shock,
+    .sweep {
+        display: none;
+    }
+}

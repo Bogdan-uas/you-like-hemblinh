@@ -164,6 +164,7 @@ const useGamblingGame = () => {
     const [modifiers, setModifiers] = useState([]);
     const [modifierOffer, setModifierOffer] = useState(null);
     const [runBets, setRunBets] = useState(0);
+    const [seriesBets, setSeriesBets] = useState(0);
     const [riskBets, setRiskBets] = useState({});
     const [dailyKey, setDailyKey] = useState(null);
     const [lastEffects, setLastEffects] = useState([]);
@@ -183,7 +184,8 @@ const useGamblingGame = () => {
     const runPerks = difficultyPerks(dailyKey ? NO_GAMBLING_PERKS : gPerks, difficulty, rules);
     const todayWins = difficulty ? todayWinsOf(progress.gstats ?? {}, difficulty, dayKey(Date.now())) : 0;
     const winXpShare = dailyKey ? 1 : repeatWinShare(todayWins);
-    const betsLeft = betLimit ? Math.max(0, betLimit - runBets) : null;
+    const betsUsed = runBets + seriesBets;
+    const betsLeft = betLimit ? Math.max(0, betLimit - betsUsed) : null;
     const outOfBets = betsLeft === 0;
     const boosterCtx = difficulty
         ? {
@@ -282,6 +284,7 @@ const useGamblingGame = () => {
                 setModifiers(Array.isArray(parsed.modifiers) ? parsed.modifiers : []);
                 setModifierOffer(Array.isArray(parsed.modifierOffer) ? parsed.modifierOffer : null);
                 setRunBets(parsed.runBets || 0);
+                setSeriesBets(parsed.seriesBets || 0);
                 setRiskBets(parsed.riskBets ?? {});
                 setDailyKey(parsed.dailyKey ?? null);
                 setStreakShields(parsed.streakShields || 0);
@@ -390,6 +393,7 @@ const useGamblingGame = () => {
         modifiers,
         modifierOffer,
         runBets,
+        seriesBets,
         riskBets,
         dailyKey,
         streakShields,
@@ -450,6 +454,7 @@ const useGamblingGame = () => {
             modifiers,
             modifierOffer,
             runBets,
+            seriesBets,
             riskBets,
             dailyKey,
             streakShields,
@@ -514,6 +519,7 @@ const useGamblingGame = () => {
         boosterSpent,
         riskBets,
         runBets,
+        seriesBets,
         betLimit,
     });
 
@@ -734,6 +740,7 @@ const useGamblingGame = () => {
         setModifiers(mods);
         setModifierOffer(null);
         setRunBets(0);
+        setSeriesBets(0);
         setRiskBets({});
         setDailyKey(dailyRun);
         setLastEffects([]);
@@ -765,6 +772,7 @@ const useGamblingGame = () => {
             modifiers: mods,
             modifierOffer: null,
             runBets: 0,
+            seriesBets: 0,
             riskBets: {},
             dailyKey: dailyRun,
             streakShields: 0,
@@ -833,6 +841,7 @@ const useGamblingGame = () => {
         setSeries(newSeries(setsToWinOf(difficulty), stake));
         setSeriesResult(null);
         setBetsSinceSeries(0);
+        if (rules >= 5) setSeriesBets((n) => n + 1);
         setBet("");
         setResultMessage("");
         setMultiplier(null);
@@ -1206,7 +1215,7 @@ const useGamblingGame = () => {
                 } else {
                     setBoosterCooldown((c) => Math.max(0, c - 1));
                 }
-                const lastBet = !!betLimit && nextRunBets >= betLimit;
+                const lastBet = !!betLimit && nextRunBets + seriesBets >= betLimit;
                 if (!lastBet && newPoints > 0 && newPoints < goalPoints && modifiers.length < twistMaxOf(runPerks) && nextRunBets % twistEveryOf(runPerks) === 0) {
                     setModifierOffer(
                         offerModifiers(`${dailyKey ?? runId}:${modifiers.length}`, modifiers, difficulty, seriesMode === "extended" ? "extended" : "standard", twistChoicesOf(runPerks))
@@ -1708,6 +1717,8 @@ const useGamblingGame = () => {
         modifierOffer,
         chooseModifier,
         runBets,
+        seriesBets,
+        betsUsed,
         boosterSlots,
         boosterPriceOf,
         boosterBlock,

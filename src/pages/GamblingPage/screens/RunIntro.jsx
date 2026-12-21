@@ -103,7 +103,7 @@ const RunIntro = ({ g }) => {
                         {extended ? (
                             <RuleCard icon={<FaTrophy />} title="Series" value={`${bestOfLabel(difficulty)} series`} kind="series">
                                 Win {sets} {sets === 1 ? "set" : "sets"} to triumph. Stake 50 points or more, and your score decides which share of
-                                the stake you win or lose. A new series opens every 10 bets.
+                                the stake you win or lose. A new series opens every 10 bets{betLimit && rules >= 5 ? ", and starting one uses 1 bet" : ""}.
                             </RuleCard>
                         ) : null}
                         {dailyKey ? null : (
