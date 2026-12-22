@@ -203,7 +203,7 @@ const SkillSaves = ({ saves, id }) => {
 };
 
 const ResultPanel = ({ g }) => {
-    const { difficulty, isCalculating, inSeries, gambledAmount, resultMessage, multiplier, winStreakBonus, jackpotType, totalBets, lastEffects, rawRoll, lastSaves, runId } =
+    const { difficulty, isCalculating, inSeries, gambledAmount, resultMessage, multiplier, winStreakBonus, jackpotType, totalBets, lastEffects, rawRoll, lastSaves, runId, consecutiveWins } =
         g;
     const panelRef = useRef(null);
     const rolling = isCalculating && !inSeries;
@@ -215,6 +215,7 @@ const ResultPanel = ({ g }) => {
                   base: rawRoll ?? Math.round((multiplier - winStreakBonus) * 100) / 100,
                   final: multiplier,
                   bonus: winStreakBonus > 0 ? winStreakBonus : 0,
+                  lastBonus: consecutiveWins === 0,
                   message: resultMessage,
                   jackpot: jackpotType,
                   effects: lastEffects,
@@ -268,7 +269,7 @@ const ResultPanel = ({ g }) => {
                             {shown.jackpot === "superjackpot" ? "🌈💥 SUPER JACKPOT!!! 🚀" : shown.message}
                         </span>
                         <span className={ui.result_bonus} data-on={shown.bonus > 0 || shown.effects.length > 0 || undefined}>
-                            {[shown.bonus > 0 ? `+${shown.bonus.toFixed(2)}x streak bonus!` : null, ...shown.effects].filter(Boolean).join(" · ") || " "}
+                            {[shown.bonus > 0 ? `+${shown.bonus.toFixed(2)}x ${shown.lastBonus ? "last " : ""}streak bonus!` : null, ...shown.effects].filter(Boolean).join(" · ") || " "}
                         </span>
                     </div>
                 ) : null}

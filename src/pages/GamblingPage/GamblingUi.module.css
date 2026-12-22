@@ -1391,6 +1391,15 @@
     white-space: nowrap;
 }
 
+.intro_title[data-long] {
+    font-size: 45px;
+    line-height: 55px;
+}
+
+.intro_title[data-long="very"] {
+    font-size: 33px;
+}
+
 .route {
     display: flex;
     flex-direction: column;

@@ -145,7 +145,7 @@ Under the bet bar, every run has three more tools:
 
 ### Win streaks and jackpots
 
-- After **5 wins in a row**, every next win adds **+0.20x** to your multiplier: +0.20x at 5 wins, +1.00x at 9 wins, and so on, up to the cap of your difficulty. The losing bet that ends a streak gets no bonus, unless a Streak Shield keeps the streak alive.
+- After **5 wins in a row**, every next win adds **+0.20x** to your multiplier: +0.20x at 5 wins, +1.00x at 9 wins, and so on, up to the cap of your difficulty. The losing bet that ends a streak gets the bonus one last time, but it wins back at most half of what the bet would lose, and a roll of 0x or less gets nothing. When Streak Guard or a Streak Shield keeps the streak alive, the bet gets the whole bonus.
 - In Extended mode, a **won series** adds 1 win to the streak, while a **lost series** ends it and counts as one loss in a row. Streak Guard and Streak Shield only save a streak from a losing bet.
 - A **Jackpot** or **Super Jackpot** replaces the normal multiplier with a huge one, and it gets its own celebration: a Jackpot bounces in its golden number with a light sweep, gold rings and a shower of coins, while a Super Jackpot slams in a rainbow number with a white flash, a shake, spinning rainbow rays, shockwaves and confetti across the whole screen.
 

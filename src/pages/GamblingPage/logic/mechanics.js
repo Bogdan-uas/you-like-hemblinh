@@ -252,6 +252,10 @@ export const difficultyPerks = (perks, difficulty, rules = 2) => {
     );
 };
 
+export const LAST_BONUS_SHARE = 0.5;
+
+export const lastStreakBonus = (x, bonus) => (bonus > 0 && x > 0 && x < 1 ? Math.min(bonus, Math.floor((1 - x) * LAST_BONUS_SHARE * 100 + 1e-6) / 100) : 0);
+
 export const LOST_BETS_KEPT = 10;
 export const BULK_REFUND_MORE = 2;
 export const BULK_REFUND_PER_BET = 2;

@@ -1,5 +1,5 @@
 import { DIFFICULTIES, ROLL_CURVES } from "./config.js";
-import { BOOSTERS, MAGNET_POWER, PARACHUTE_FLOOR, RISKS } from "./mechanics.js";
+import { BOOSTERS, MAGNET_POWER, PARACHUTE_FLOOR, RISKS, lastStreakBonus } from "./mechanics.js";
 
 const MARGIN = 1.15;
 const STREAK_LOOKAHEAD = 40;
@@ -80,9 +80,11 @@ const gainOf = (key, ctx) => {
         return sum;
     }
     if (key === "guard") {
-        let sum = streakBonusAt(ctx.wins, ctx);
+        const bonus = streakBonusAt(ctx.wins, ctx);
+        const kept = dist.reduce((total, [x, w]) => total + (x < 1 ? w * (bonus - lastStreakBonus(x, bonus)) : 0), 0);
+        let sum = 0;
         for (let k = 1; k <= STREAK_LOOKAHEAD; k++) sum += FUTURE_WEIGHT * p ** k * (streakBonusAt(ctx.wins + k, ctx) - streakBonusAt(k, ctx));
-        return (1 - p) * sum;
+        return kept + (1 - p) * sum;
     }
     return 0;
 };

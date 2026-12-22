@@ -6,6 +6,8 @@ import { DIFFICULTIES, difficultyName } from "../logic/config.js";
 import { SETS_TO_WIN, bestOfLabel, dailyLabel, fmtRange, fmtShort, fmtX, lookStyle, multTone, sizeOf, streakCapText } from "../logic/look.js";
 import { skillStrengthOf, twistChoicesOf, twistEveryOf, twistOf } from "../logic/mechanics.js";
 
+const LONG_TITLES = { Advanced: "wide", Impossible: "wide", "LUCK GOD": "wide", "Eternal Madness": "very" };
+
 const nth = (n) => `${n}${n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th"}`;
 
 const RuleCard = ({ icon, title, value, kind, children }) => (
@@ -35,7 +37,7 @@ const RunIntro = ({ g }) => {
                     <span className={ui.mode_pill} data-mode={dailyKey ? "daily" : extended ? "extended" : "standard"}>
                         {dailyKey ? `Daily Challenge · ${dailyLabel(dailyKey)}` : extended ? `Extended · ${bestOfLabel(difficulty)}` : "Standard"}
                     </span>
-                    <h2 className={ui.intro_title}>{difficultyName(difficulty)} Mode</h2>
+                    <h2 className={ui.intro_title} data-long={LONG_TITLES[difficulty]}>{difficultyName(difficulty)} Mode</h2>
                     <div className={ui.route}>
                         <div className={ui.route_stop}>
                             <span className={ui.route_label}>Your points</span>
@@ -88,13 +90,13 @@ const RunIntro = ({ g }) => {
                         <RuleCard icon={<FaFire />} title="Win streaks" value={cap === "No cap" ? "No cap" : `${cap} cap`}>
                             {extended ? (
                                 <>
-                                    From a 5 win streak on, every bet gets +0.20x more (+1.00x at 9 wins), {cap === "No cap" ? "with no cap here" : `up to ${cap}`}. A won
-                                    series adds 1 win, a lost one ends the streak.
+                                    From a 5 win streak on, every bet gets +0.20x more (+1.00x at 9 wins), {cap === "No cap" ? "with no cap here" : `up to ${cap}`}. A series
+                                    counts as 1 win or loss. The bet that ends a streak gets a smaller last bonus.
                                 </>
                             ) : (
                                 <>
                                     From a 5 win streak on, every bet gets +0.20x more on top of its multiplier (+1.00x at a 9 win streak).{" "}
-                                    {cap === "No cap" ? `${difficultyName(difficulty)} Mode has no cap on that bonus.` : `${difficultyName(difficulty)} Mode caps that bonus at ${cap}.`}
+                                    {cap === "No cap" ? `${difficultyName(difficulty)} Mode has no cap on that bonus.` : `${difficultyName(difficulty)} Mode caps that bonus at ${cap}.`} The bet that ends it gets a smaller last bonus.
                                 </>
                             )}
                         </RuleCard>

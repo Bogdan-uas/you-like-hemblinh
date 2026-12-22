@@ -62,6 +62,7 @@ import {
     betLimitOf,
     bigBetEdgesOn,
     LOST_BETS_KEPT,
+    lastStreakBonus,
     refundCostOf,
     refundOf,
     refundsOf,
@@ -1096,7 +1097,7 @@ const useGamblingGame = () => {
                 effects.push("Streak Shield");
                 saves.push({ ids: ["gStreakShield"], text: `kept your ${consecutiveWins}-win streak and its bonus alive` });
             } else {
-                if (rules < 2) streakBonusToApply = keptBonus;
+                streakBonusToApply = rules < 2 ? keptBonus : lastStreakBonus(roundedMultiplier, keptBonus);
                 newConsecutiveWins = 0;
             }
         }
