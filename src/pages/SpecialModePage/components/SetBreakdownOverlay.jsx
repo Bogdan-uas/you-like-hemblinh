@@ -9,6 +9,7 @@ import { flushSync } from "react-dom";
 import Lenis from "lenis";
 import { DeferredRound } from "./DeferredRound.jsx";
 import { createRoundGate, firstRoundsFor } from "../logic/roundGate.js";
+import { RoundCondition } from "./ConditionBadges.jsx";
 import { BreakdownDivider, BreakdownScoreRow, BreakdownModalScoreboard, MiniRoundTimeline } from "./BreakdownParts.jsx";
 import { BREAKDOWN_OT_NAMES, BREAKDOWN_OT_SHORT } from "../logic/breakdownStyles.js";
 import { PENALTY_DISPLAY_CIRCLES } from "../logic/gameConstants.js";
@@ -175,6 +176,7 @@ export const SetBreakdownOverlay = ({
     const hudTheme = hudCss[`theme_${official === "pem" ? "pem_official" : hud}`] ?? "";
     const ScoreRow = kitHud ? kitHud.Row : hud === "ess" ? EssRow : hud === "faceoff" ? FaceoffRow : hud === "lotus" ? LotusRow : hud === "nightfall" ? NightfallRow : hud === "northlight" ? NorthlightRow : hud === "cst" ? CstRow : hud === "pgx" ? PgxRow : hud === "pbs" ? PbsRow : hud === "swc" ? SwcRow : hud === "ewc" ? EwcRow : isBroadcast ? PemRoundRow : BreakdownScoreRow;
     const ModalBoard = kitHud ? kitHud.Board : hud === "ess" ? EssBoard : hud === "faceoff" ? FaceoffBoard : hud === "lotus" ? LotusBoard : hud === "nightfall" ? NightfallBoard : hud === "northlight" ? NorthlightBoard : hud === "cst" ? CstBoard : hud === "pgx" ? PgxBoard : hud === "pbs" ? PbsBoard : hud === "swc" ? SwcBoard : hud === "ewc" ? EwcBoard : isBroadcast ? PemBoard : BreakdownModalScoreboard;
+    const conditionHud = hud === "lotus" && official === "lotus" ? "bloom" : hud === "swc" && official === "stormdraft" ? "swc_off" : hud === "faceoff" && official === "faceoff" ? "faceoff_off" : hud === "pgx" && official === "pgx" ? "pgx_off" : hud;
     const Divider = isBroadcast ? PemDivider : BreakdownDivider;
     const ErTrack = kitHud ? kitHud.ErTrack : hud === "pbs" ? PbsErTrack : hud === "nightfall" ? NightfallErTrack : hud === "northlight" ? NorthlightErTrack : hud === "lotus" ? LotusErTrack : isBroadcast ? PemErTrack : ExtendedRoundsTrack;
     const BroadcastSets = kitHud ? kitHud.Sets : hud === "ess" ? EssSets : hud === "faceoff" ? FaceoffSets : hud === "lotus" ? LotusSets : hud === "nightfall" ? NightfallSets : hud === "northlight" ? NorthlightSets : hud === "cst" ? CstSets : hud === "pgx" ? PgxSets : hud === "pbs" ? PbsSets : hud === "swc" ? SwcSets : hud === "ewc" ? EwcSets : PemSetChips;
@@ -606,6 +608,7 @@ export const SetBreakdownOverlay = ({
         return (
             <DeferredRound key={key} gate={gate} order={ordinal}>
             <div ref={watchRow} data-round-key={round.key} className={css.breakdown_round} style={isBroadcast ? { maxWidth: kitHud ? kitHud.rowWidth : hud === "pbs" ? "620px" : hud === "swc" ? "780px" : hud === "ewc" ? "800px" : hud === "cst" ? "900px" : hud === "faceoff" ? "930px" : hud === "lotus" || hud === "nightfall" || hud === "northlight" ? "940px" : hud === "ess" ? "740px" : "812px", padding: "14px 0" } : undefined}>
+                {isBroadcast && hud !== "northlight" ? <RoundCondition hud={conditionHud} code={round.cond} raised={{ left: /point/i.test(leftLabel), right: /point/i.test(rightLabel) }} /> : null}
                 {skylineRow(isDecisive, <ScoreRow
                     official={official}
                     leftTeam={leftTeam}
@@ -642,6 +645,7 @@ export const SetBreakdownOverlay = ({
                         )
                     ) : null}
                     streakTheme={hud}
+                    condition={round.cond}
                     leftMomentumStreak={!isLastRoundOfSet && round.momentumSide === "left" ? round.momentumValue : null}
                     rightMomentumStreak={!isLastRoundOfSet && round.momentumSide === "right" ? round.momentumValue : null}
                     ggBanner={

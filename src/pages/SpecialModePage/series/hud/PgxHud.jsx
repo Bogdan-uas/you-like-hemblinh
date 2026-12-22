@@ -8,6 +8,7 @@ import { GiChessBishop, GiChessKing, GiChessKnight, GiChessPawn, GiChessQueen, G
 import css from "./Pgx.module.css";
 import { FitText } from "./FitText.jsx";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
+import { LiveCondition } from "../../components/ConditionBadges.jsx";
 import { useHudPerksShown } from "../../progress/progressStore.js";
 import pem from "./PemHud.module.css";
 import base from "../../SpecialModePage.module.css";
@@ -1270,11 +1271,13 @@ export function PgxScorebug({
     return (
         <div className={`${css.hud} ${entrance ? css.entrance : ""} ${official ? css.off : ""}`} style={{ "--fill-at": "0ms", "--fin-at": `${WIPE_CLEAR * 1000}ms` }}>
             {setsToWin > 1 || perksShown ? <PgxSets chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="pgx" hud={css} seriesState={s} />} /> : null}
+            {official ? <LiveCondition hud="pgx_off" seriesState={s} /> : null}
             {official ? (
                 <OfficialCrest eventName={eventName} eventNumber={eventNumber} stageText={stageText} pemType={pemType} city={officialCity} angle={turn.angle} />
             ) : (
                 <TopTab eventName={eventName} eventNumber={eventNumber} stageText={stageText} pemType={pemType} />
             )}
+            {official ? null : <LiveCondition hud="pgx" seriesState={s} />}
             <PgxBar
                 left={sideProps("left")}
                 right={sideProps("right")}

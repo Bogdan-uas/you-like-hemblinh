@@ -79,9 +79,17 @@
     overflow: visible;
 }
 
+.frame_wendelChest {
+    inset: -6px;
+}
+
 .frame_laurel {
     inset: -10px;
     filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+.frame_neon {
+    inset: -6.5px;
 }
 
 .frame_neon .frame_svg {
@@ -111,6 +119,10 @@
     }
 }
 
+.frame_crystal {
+    inset: -5.6px;
+}
+
 .frame_crystal .frame_svg,
 .frame_crystal::after {
     filter: drop-shadow(0 0 4px color-mix(in srgb, var(--an-glow, #4fc3f7) 70%, transparent));
@@ -119,7 +131,7 @@
 .frame_crystal::after {
     content: "";
     position: absolute;
-    inset: 4px;
+    inset: 3px;
     border-radius: 50%;
     background: conic-gradient(from 0deg, transparent 0 70%, rgba(255, 255, 255, 0.85) 78%, transparent 86%);
     -webkit-mask: radial-gradient(circle, transparent 66%, #000 68%);
@@ -131,7 +143,12 @@
     filter: drop-shadow(0 0 3px color-mix(in srgb, var(--an-glow, #19d48a) 75%, transparent));
 }
 
+.frame_circuit {
+    inset: -3.8px;
+}
+
 .frame_origami {
+    inset: -2.8px;
     animation: cosBreathe 3.6s ease-in-out infinite;
     filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
 }
@@ -144,6 +161,10 @@
     50% {
         transform: scale(1.05) rotate(6deg);
     }
+}
+
+.frame_liquidGold {
+    inset: -7px;
 }
 
 .gold_ring {
@@ -184,7 +205,12 @@
 }
 
 .frame_frost {
+    inset: -5px;
     filter: drop-shadow(0 0 3px color-mix(in srgb, var(--an-glow, #96dcff) 85%, transparent));
+}
+
+.frame_galaxy {
+    inset: -6.6px;
 }
 
 .galaxy_ring {
@@ -199,7 +225,7 @@
 }
 
 .frame_pixel {
-    inset: -8px;
+    inset: -4px;
 }
 
 .num {
@@ -1691,12 +1717,12 @@
 }
 
 .frame_thorns {
-    inset: -10px;
+    inset: -5.6px;
     filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
 }
 
 .frame_sakura {
-    inset: -10px;
+    inset: -3.8px;
 }
 
 .frame_sakura .frame_svg > * {
@@ -1704,7 +1730,7 @@
 }
 
 .frame_hexShield {
-    inset: -10px;
+    inset: -4.4px;
 }
 
 .frame_hexShield .frame_svg > * {
@@ -1730,7 +1756,7 @@
 }
 
 .frame_solarFlare {
-    inset: -12px;
+    inset: -3.4px;
 }
 
 .frame_solarFlare .frame_svg > * {
@@ -2400,6 +2426,10 @@
     width: 24px;
     height: 21px;
     clip-path: polygon(22% 0, 78% 0, 100% 34%, 50% 100%, 0 34%);
+}
+
+.frame_pantheon {
+    inset: -4.7px;
 }
 
 .frame_pantheon .frame_svg {

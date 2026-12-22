@@ -8,6 +8,7 @@ import css from "./Northlight.module.css";
 import { FitText } from "./FitText.jsx";
 import pcss from "../../progress/Progress.module.css";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
+import { InlineCondition } from "../../components/ConditionBadges.jsx";
 import { useHudPerksShown } from "../../progress/progressStore.js";
 import base from "../../SpecialModePage.module.css";
 import { isCheatTargeting } from "../../logic/secretCheats.js";
@@ -178,14 +179,14 @@ const Slab = ({ side, team, score, lead = false, streak = 0, roundWon = null, fi
     </span>
 );
 
-const Shelf = ({ side, team, setsTotal = 0, setsLit = 0, finale = null, result = null, lives = null, splits = null, animated = true }) => {
+const Shelf = ({ side, team, setsTotal = 0, setsLit = 0, finale = null, result = null, lives = null, splits = null, condition = null, animated = true }) => {
     const lit = setsTotal <= 1 ? (finale === "won" || result === "won" ? 1 : 0) : Math.min(setsLit, setsTotal);
     return (
         <div className={`${css.shelf} ${side === "right" ? css.shelf_right : ""} ${finale === "lost" ? css.shelf_lost : ""}`} style={teamVars(team)}>
             {lives ? <Lives lives={lives} finale={finale} animated={animated} /> : null}
             {lives ? <span className={css.shelf_line} aria-hidden="true" /> : null}
             <SetTally total={setsTotal} lit={lit} />
-            <span className={css.shelf_gap} />
+            {condition ?? <span className={css.shelf_gap} />}
             {splits}
         </div>
     );
@@ -522,6 +523,7 @@ export function NorthlightScorebug({
         cheat: isCheatTargeting(activeCheat, side),
         lives: s.nlLives ? { total: s.nlLives.total ?? 3, count: s.nlLives[side] ?? 0 } : null,
         splits: splitsFor(side),
+        condition: <InlineCondition hud="northlight" side={side} seriesState={s} />,
     });
 
     const tag = liveTagOf({ s, view, point, overtimeToWin, winnerTeam, celebrate });
@@ -570,6 +572,7 @@ export const NorthlightRow = ({
     ggBanner = null,
     leftMomentumStreak = null,
     rightMomentumStreak = null,
+    condition = null,
 }) => {
     const ref = useRef(null);
     const inView = useInView(ref, { once: true, amount: 0.6 });
@@ -610,6 +613,7 @@ export const NorthlightRow = ({
         result: (side === "left" ? leftGlow : rightGlow) ? "won" : (side === "left" ? rightGlow : leftGlow) ? "lost" : null,
         animated: false,
         splits: splitsFor(side),
+        condition: condition ? <InlineCondition hud="northlight" side={side} code={condition} /> : null,
     });
 
     return (

@@ -31,6 +31,7 @@ Every match is played with the same multiplier duels as the [Gambling Page](#the
 - **Overtime**: a tied set goes into Overtime blocks. If it is still tied after Quadruple Overtime, every Extended Round is compared, and if even that is level, the set goes to penalties.
 - **Team stats**: every team has stats such as Clutch Factor, Composure, Big-Stage Pedigree, Overtime Stamina, Upset Pedigree, Bounce-Back and Anti-Tilt. They grow and shrink with results and quietly affect the multipliers in the right moments.
 - **Momentum**: a team on a run of rounds gets a visible streak in the HUD.
+- **Condition during a series**: teams feel what happens to them. They can tilt or get fired up after a lost set, relax after an easy one, get tired in a long series and shake when they are one round away from winning. Small badges show it in every HUD and in the Detailed Match Results.
 
 You can play every round yourself, simulate a whole series, or quick-simulate entire stages.
 
@@ -54,6 +55,17 @@ All of these run on the same match engine, but each has its own format, its own 
   - Stormdraft Clash, Northlight Masters (three lives per team) and the Lotus Asia Championship.
   - Faceoff Elo Clash, Compass Crown (King of the Hill), Fortune Cup (redrawn every round, with a Lucky Loser) and Clutch Island (survival pods over three days).
 
+### Holidays
+
+The site follows the real calendar. Winter, spring, summer and autumn each have their own colors and decorations, and ten holidays take over around their dates: New Year, Valentine's Day, Lunar New Year, St. Patrick's Day, April Fools' Day, Easter, the Sakura Festival, Midsummer, Halloween and Christmas.
+
+- **Events**: every holiday adds a small twist to the rolls of a series, which is fair to both sides, and three quests for XP and a stamp.
+- **Main day**: a bonus on all XP for the whole day, and a one-day quest with a stamp of its own.
+- **Holiday album**: keeps the stamps of every year, with empty outlines for the years you played in but didn't finish.
+- **Sakura Festival** (April 29 to May 10): your own sakura tree blooms with your quest progress. Every year grows a different kind, the album keeps all of them, and in the evening the lanterns light up.
+
+The look and the events can each be turned off in the Settings.
+
 ### Seasons
 
 Tournaments are grouped into **Seasons**: a row of events in which no tournament is played twice, with the **Official** as the finale. The Season screen shows the full schedule with host cities, which teams are invited, and a live race for **Season Champion**.
@@ -69,7 +81,7 @@ Tournaments are grouped into **Seasons**: a row of events in which no tournament
 - **Levels, XP, Tasks and Achievements**: your own progress as a player, with a skill tree that unlocks along the way. The level and the daily streak are shared with the Gambling Page, while achievements, tasks, stats, settings and the skill tree are kept apart for each game (see [Shared progress](#shared-progress)).
 - **Settings**: smooth scrolling, Escape to close windows, simulation speed and modes, faster Extended Rounds, commentary toasts and more.
 
-Everything is stored in the browser: the running tournament in `localStorage`, the Hall of Fame in IndexedDB.
+Everything is stored in the browser: the running tournament in `localStorage`, the Hall of Fame in IndexedDB. If `localStorage` ever gets full, the running tournament moves to IndexedDB by itself, so no save is lost.
 
 ### The Info Page
 
@@ -164,7 +176,7 @@ Both games share one **level**, one pool of **XP**, the **daily streak**, the Sh
 - **Daily streak**: a day counts after the first Special Mode series or, on the Gambling Page, after a finished game, a finished Extended series or 10 bets. Whichever comes first gives the Daily warm-up XP.
 - **Split per game**: the Achievements, Tasks and Stats tabs and the Settings only show what belongs to the page you are on.
 - **Two skill trees**: a switcher in the Level tab picks the Special Mode tree or the Gambling tree, and every level up gives its skill points to both. Gambling skills cost 44% fewer points than Special Mode ones, since the same points also buy the boosters on the Booster shelf, so the whole Gambling tree and every booster fit into the points of Level 10000.
-- **Showman tab and Wendel's Wonders**: the 203 cosmetics live in their own Showman tab, shared by both pages, and cost Showman points instead of skill points. Showman points only come from Wendel's Wonders, a medieval shop with an animated shopkeeper, Old Wendel, who sells them for Special Mode or Gambling Page skill points and buys them back for either, always one for one. His Booster shelf sells the new Gambling Page boosters for Gambling Page skill points. He says a new line on every visit: a greeting on the first visit of the day, small talk, comments on your level and points, and lines for visiting too often or having no points at all. Almost everything in the shop can be clicked, and Old Wendel has lines about each thing, speaks up when you linger (and dozes off if you stay long enough), and the shop hides 12 little secrets with small prizes of XP or Showman points. The valley outside the shop window changes with the season, and with the seasonal and holiday look turned on, Old Wendel decorates the shop for the current holiday or season (garlands, a counter piece, and extras like stockings at Christmas or lanterns at Lunar New Year). There's also an old locked chest in the corner, and Old Wendel might tell you about it if you keep asking.
+- **Showman tab and Wendel's Wonders**: the 203 cosmetics live in their own Showman tab, shared by both pages, and cost Showman points instead of skill points. Showman points only come from Wendel's Wonders, a medieval shop with an animated shopkeeper, Old Wendel, who sells them for Special Mode or Gambling Page skill points and buys them back for either, always one for one. His Booster shelf sells the new Gambling Page boosters for Gambling Page skill points. He says a new line on every visit: a greeting on the first visit of the day, small talk, comments on your level and points, and lines for visiting too often or having no points at all. Almost everything in the shop can be clicked, and Old Wendel has lines about each thing, speaks up when you linger (and dozes off if you stay long enough), and the shop hides 12 little secrets with small prizes of XP or Showman points. The valley outside the shop window changes with the season, and with the seasonal and holiday look turned on, Old Wendel decorates the shop for the current holiday or season (garlands, a counter piece, and extras like stockings at Christmas, lanterns at Lunar New Year or a sakura bonsai during the Sakura Festival). There's also an old locked chest in the corner, and Old Wendel might tell you about it if you keep asking.
 - **Gambling XP**: every 10 bets worth at least 10% of your points, every 5 bets won in a row, Jackpots and Super Jackpots, all-in wins (once per run, not on Safe), won Extended series, every finished run (a won one gives 120 XP on Easy up to 3,500 XP on Eternal Madness, a lost one a small share that shrinks for runs shorter than 20 bets, and every further win on the same difficulty on the same day gives less: 60%, then 40%, 25% and 15%), the first win on a difficulty (150 XP on Easy up to 3,000 XP on Eternal Madness), comeback runs (half the run XP) and the Daily Challenge with its daily wins in a row.
 - **Gambling achievements**: Runs, Bets, Series, Risk, Boosters & Twists and Daily Challenge, built around the risk dial, the boosters, the twists and the Daily. They count toward The Pantheon, so a Pantheon from before them waits until they are maxed too, and earning it again doesn't pay its XP twice.
 - **Gambling tasks**: daily, weekly, monthly and crazy tasks of their own, with their own re-rolls.
@@ -186,6 +198,7 @@ Both games share one **level**, one pool of **XP**, the **daily streak**, the Sh
 ```
 src/
   components/          shared UI: App shell, the game shell (Settings and Level for both games), Header, Layout, Loader, page scrollbar, trophy icons
+  festive/             seasons and holidays: calendar, themes, twists, quests, the Sakura Festival
   pages/
     HomePage/          the landing question
     SpecialModePage/   the main game: the tournament simulator

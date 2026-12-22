@@ -8,6 +8,7 @@ import { FaCaretLeft, FaCaretRight } from "react-icons/fa";
 import css from "./Swc.module.css";
 import base from "../../SpecialModePage.module.css";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
+import { LiveCondition } from "../../components/ConditionBadges.jsx";
 import { useHudPerksShown } from "../../progress/progressStore.js";
 import { isCheatTargeting } from "../../logic/secretCheats.js";
 import { predictLiveRoundWin, predictLiveSeriesWin } from "../../logic/predictions.js";
@@ -620,6 +621,7 @@ const swcCue = (s, setsToWin) => {
                 leftSets,
                 rightSets,
                 prevLoser: leftWon ? "right" : "left",
+                condition: s.condition ?? null,
             });
         }
         return {
@@ -901,6 +903,7 @@ export function SwcScorebug({
             <div className={css.layout}>
                 <LeftStrips s={s} setsToWin={setsToWin} eventName={eventName} eventNumber={eventNumber} />
                 <div className={css.bug}>
+                    <LiveCondition hud={official ? "swc_off" : "swc"} seriesState={s} />
                     <div className={css.bar}>
                         <Panel side="left" team={s.leftTeam} volt={voltFor("left")} streak={leftStreak} finale={finaleFor("left")} play={celebrate} cheat={isCheatTargeting(activeCheat, "left")} />
                         <Centre

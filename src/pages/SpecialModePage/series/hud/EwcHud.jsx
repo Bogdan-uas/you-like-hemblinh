@@ -6,6 +6,7 @@ import { FaCheck, FaXmark } from "react-icons/fa6";
 import css from "./Ewc.module.css";
 import base from "../../SpecialModePage.module.css";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
+import { LiveCondition } from "../../components/ConditionBadges.jsx";
 import { useHudPerksShown } from "../../progress/progressStore.js";
 import { isCheatTargeting } from "../../logic/secretCheats.js";
 import { readableOnDark, getBrightness, darkenHex } from "../../logic/colors.js";
@@ -718,6 +719,7 @@ export function EwcScorebug({
             </div>
             <div className={css.bug}>
                 <Tab road={s.phase === "ewcOq"} number={eventNumber} match={matchName(stageText)} flash={!!winnerSide && celebrate} />
+                <LiveCondition hud="ewc" seriesState={s} raised={{ left: !!points.left, right: !!points.right }} />
                 <Bar
                     leftTeam={s.leftTeam}
                     rightTeam={s.rightTeam}

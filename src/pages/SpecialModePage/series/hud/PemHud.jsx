@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FaCaretLeft, FaCaretRight } from "react-icons/fa";
 import css from "./PemHud.module.css";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
+import { LiveCondition } from "../../components/ConditionBadges.jsx";
 import { useHudPerksShown } from "../../progress/progressStore.js";
 import { isCheatTargeting } from "../../logic/secretCheats.js";
 import { FitText } from "./FitText.jsx";
@@ -222,6 +223,7 @@ export function PemScorebug({
         <div className={`${css.hud} ${css[`theme_${theme}`] ?? ""}`}>
             <div className={`${css.scorebug} ${entrance ? css.entrance : ""}`}>
                 {setsToWin > 1 || perksShown ? <PemSetChips chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="pem" hud={css} seriesState={s} />} /> : null}
+                <LiveCondition hud={theme} seriesState={s} />
                 <div className={`${css.panel} ${css.strip}`}>
                     <span className={css.strip_deco} aria-hidden="true" />
                     <span className={`${css.strip_side} ${css.strip_event}`}>

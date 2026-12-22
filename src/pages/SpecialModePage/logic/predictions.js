@@ -6,7 +6,8 @@ import {
     BASE_MAX_ROUNDS,
     OT_MAX_BLOCK,
 } from "./gameConstants.js";
-import { splitRollEdge, computeRollBonus, otherSide } from "./statEffects.js";
+import { resolveRollEdge, otherSide } from "./statEffects.js";
+import { conditionContextOf, createConditionForecast } from "./condition.js";
 
 const PREDICTION_TEXT_TIERS = [
     {
@@ -320,10 +321,29 @@ const miniBeatProbability = (loA, widthA, loB, widthB) => {
     return sum / PREDICTION_MINI_SAMPLES;
 };
 
-const predictRoundWin = (env, { streakSide, streakLen, lastLoser, armed, otBlock, target }) => {
-    const key = `${streakSide ?? "-"}${streakLen}|${lastLoser ?? "-"}|${armed ?? "-"}|${otBlock}|${target}`;
-    const cached = env.cache.get(key);
+const roundWinCache = new Map();
+const ROUND_WIN_CACHE_MAX = 4000;
+const GAP_STEPS = 2000;
+
+const roundWinOfGap = (gap, target) => {
+    const step = Math.round(gap * GAP_STEPS);
+    const key = step * 100 + target;
+    const cached = roundWinCache.get(key);
     if (cached !== undefined) return cached;
+    const half = step / GAP_STEPS / 2;
+    const width = MULTIPLIER_MAX - MULTIPLIER_MIN;
+    const pLeft = miniBeatProbability(MULTIPLIER_MIN + half, width, MULTIPLIER_MIN - half, width);
+    const pRight = miniBeatProbability(MULTIPLIER_MIN - half, width, MULTIPLIER_MIN + half, width);
+    const result = raceWinProbability(pLeft + pRight > 0 ? pLeft / (pLeft + pRight) : 0.5, target);
+    if (roundWinCache.size >= ROUND_WIN_CACHE_MAX) roundWinCache.clear();
+    roundWinCache.set(key, result);
+    return result;
+};
+
+const predictRoundWin = (env, { streakSide, streakLen, lastLoser, armed, otBlock, target }, condition = null) => {
+    const key = `${streakSide ?? "-"}${streakLen}|${lastLoser ?? "-"}|${armed ?? "-"}|${otBlock}|${condition ? "gap" : target}`;
+    const cached = env.cache.get(key);
+    if (cached !== undefined) return condition ? roundWinOfGap(cached * condition.keep + condition.add, target) : cached;
 
     const ctx = {
         liveStats: {
@@ -337,10 +357,12 @@ const predictRoundWin = (env, { streakSide, streakLen, lastLoser, armed, otBlock
         finisherActive: env.finisherActive,
     };
 
-    const edge = splitRollEdge(
-        computeRollBonus("left", MULTIPLIER_MIN, ctx),
-        computeRollBonus("right", MULTIPLIER_MIN, ctx)
-    );
+    const edge = resolveRollEdge(ctx, MULTIPLIER_MIN, MULTIPLIER_MIN);
+    if (condition) {
+        const gap = edge.left - edge.right;
+        env.cache.set(key, gap);
+        return roundWinOfGap(gap * condition.keep + condition.add, target);
+    }
     const width = MULTIPLIER_MAX - MULTIPLIER_MIN;
     const left = { lo: MULTIPLIER_MIN + edge.left, width };
     const right = { lo: MULTIPLIER_MIN + edge.right, width };
@@ -354,7 +376,7 @@ const predictRoundWin = (env, { streakSide, streakLen, lastLoser, armed, otBlock
     return result;
 };
 
-const predictSetWin = (env, prevLoser) => {
+const predictSetWin = (env, prevLoser, conditionAt = null) => {
     const CAP = PREDICTION_STREAK_CAP;
     const NS = 1 + 2 * CAP;
     const W = BASE_ROUNDS_TO_WIN;
@@ -385,6 +407,7 @@ const predictSetWin = (env, prevLoser) => {
 
         for (let a = Math.max(0, total - (W - 1)); a <= Math.min(W - 1, total); a++) {
             const b = total - a;
+            const condition = conditionAt ? conditionAt(total, a === W - 1 && b < W - 1 ? "left" : b === W - 1 && a < W - 1 ? "right" : null) : null;
 
             for (let s = 0; s < NS; s++) {
                 const mass = regular[at(a, b, s)];
@@ -398,7 +421,7 @@ const predictSetWin = (env, prevLoser) => {
                     armed: total === 0 ? prevLoser : null,
                     otBlock: 0,
                     target,
-                });
+                }, condition);
 
                 const leftState = advance(s, "left");
                 if (a + 1 === W) leftWins += mass * pLeft;
@@ -425,6 +448,9 @@ const predictSetWin = (env, prevLoser) => {
 
             for (let a = Math.max(0, total - (O - 1)); a <= Math.min(O - 1, total); a++) {
                 const b = total - a;
+                const condition = conditionAt
+                    ? conditionAt(BASE_MAX_ROUNDS + (block - 1) * 2 * (O - 1) + total, a === O - 1 && b < O - 1 ? "left" : b === O - 1 && a < O - 1 ? "right" : null)
+                    : null;
 
                 for (let s = 0; s < NS; s++) {
                     const mass = ot[atOt(a, b, s)];
@@ -438,7 +464,7 @@ const predictSetWin = (env, prevLoser) => {
                         armed: null,
                         otBlock: block,
                         target,
-                    });
+                    }, condition);
 
                     const leftState = advance(s, "left");
                     if (a + 1 === O) leftWins += mass * pLeft;
@@ -465,7 +491,7 @@ const predictSetWin = (env, prevLoser) => {
             armed: null,
             otBlock: OT_MAX_BLOCK,
             target: 10,
-        });
+        }, conditionAt ? conditionAt(BASE_MAX_ROUNDS + OT_MAX_BLOCK * 2 * (O - 1)) : null);
         const q = 1 - p;
         let majority = 0;
         for (let k = 4; k <= 6; k++) {
@@ -482,9 +508,20 @@ const factorialOf = (n) => (n <= 1 ? 1 : n * factorialOf(n - 1));
 
 const predictSeriesWin = (env, setsToWin, start = null) => {
     const setProbability = {};
-    const pSet = (prevLoser) => {
-        const key = prevLoser ?? "none";
-        if (setProbability[key] === undefined) setProbability[key] = predictSetWin(env, prevLoser);
+    const forecast = createConditionForecast({
+        matchCtx: env.matchCtx,
+        stats: { left: env.leftStats, right: env.rightStats },
+        setsToWin,
+        state: start?.condition ?? null,
+        startSets: (start?.leftSets ?? 0) + (start?.rightSets ?? 0),
+    });
+    const pSet = (leftSets, rightSets, prevLoser) => {
+        const key = forecast
+            ? `${leftSets + rightSets}|${leftSets === setsToWin - 1}|${rightSets === setsToWin - 1}|${prevLoser ?? "none"}`
+            : prevLoser ?? "none";
+        if (setProbability[key] === undefined) {
+            setProbability[key] = predictSetWin(env, prevLoser, forecast?.({ leftSets, rightSets, prevLoser }) ?? null);
+        }
         return setProbability[key];
     };
 
@@ -496,7 +533,7 @@ const predictSeriesWin = (env, setsToWin, start = null) => {
         const key = `${leftSets}-${rightSets}-${prevLoser ?? "n"}`;
         if (memo.has(key)) return memo.get(key);
 
-        const p = pSet(prevLoser);
+        const p = pSet(leftSets, rightSets, prevLoser);
         const value = p * walk(leftSets + 1, rightSets, "right") + (1 - p) * walk(leftSets, rightSets + 1, "left");
         memo.set(key, value);
         return value;
@@ -542,12 +579,13 @@ const liveRollContext = (s) => {
         lastRoundLoserSide: inPens ? null : s.lastRoundLoserSide,
         matchCtx: s.matchCtx ?? null,
         finisherActive: (s.setsToWin ?? 2) > 1,
+        condition: conditionContextOf(s),
     };
 };
 
 export const predictLiveMiniWin = (s) => {
     const ctx = liveRollContext(s);
-    const edge = splitRollEdge(computeRollBonus("left", MULTIPLIER_MIN, ctx), computeRollBonus("right", MULTIPLIER_MIN, ctx));
+    const edge = resolveRollEdge(ctx, MULTIPLIER_MIN, MULTIPLIER_MIN);
     const width = MULTIPLIER_MAX - MULTIPLIER_MIN;
     const pLeft = miniBeatProbability(MULTIPLIER_MIN + edge.left, width, MULTIPLIER_MIN + edge.right, width);
     const pRight = miniBeatProbability(MULTIPLIER_MIN + edge.right, width, MULTIPLIER_MIN + edge.left, width);
@@ -569,8 +607,8 @@ export const predictLiveRoundWin = (s, target) => {
     return Math.min(1, Math.max(0, sum));
 };
 
-export const predictLiveSeriesWin = ({ seeded, matchCtx, setsToWin, leftSets = 0, rightSets = 0, prevLoser = null }) => {
-    const start = { leftSets, rightSets, prevLoser };
+export const predictLiveSeriesWin = ({ seeded, matchCtx, setsToWin, leftSets = 0, rightSets = 0, prevLoser = null, condition = null }) => {
+    const start = { leftSets, rightSets, prevLoser, condition };
     const cacheKey = JSON.stringify([seeded, matchCtx, setsToWin, start]);
     const cached = predictionCache.get(cacheKey);
     if (cached !== undefined) return cached;

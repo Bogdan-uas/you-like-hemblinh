@@ -8,6 +8,7 @@ import css from "./Ess.module.css";
 import { FitText } from "./FitText.jsx";
 import pcss from "../../progress/Progress.module.css";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
+import { LiveCondition } from "../../components/ConditionBadges.jsx";
 import { useHudPerksShown } from "../../progress/progressStore.js";
 import base from "../../SpecialModePage.module.css";
 import { isCheatTargeting } from "../../logic/secretCheats.js";
@@ -719,6 +720,7 @@ export function EssScorebug({
         <div className={`${css.hud} ${entrance ? css.entrance : ""} ${lite ? css.lite : ""}`}>
             <Top eventName={eventName} eventNumber={eventNumber} stageText={stageText} mark={mark} trophy={trophy} />
             {setsToWin > 1 || perksShown ? <EssSets chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="ess" hud={css} seriesState={s} />} /> : null}
+            <LiveCondition hud="ess" seriesState={s} />
             <EssBar
                 left={sideProps("left")}
                 right={sideProps("right")}

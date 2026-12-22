@@ -6,6 +6,7 @@ import { FaCrown } from "react-icons/fa";
 import { FaCheck, FaXmark } from "react-icons/fa6";
 import css from "./Bloom.module.css";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
+import { LiveCondition } from "../../components/ConditionBadges.jsx";
 import base from "../../SpecialModePage.module.css";
 import { PemCircle } from "./PemParts.jsx";
 import { Fit } from "./PbsHud.jsx";
@@ -541,6 +542,7 @@ export function BloomScorebug(props) {
     const wonTeam = roundWon ? (roundWon.side === "left" ? seriesState.leftTeam : seriesState.rightTeam) : null;
     return (
         <div className={`${css.hud} ${entrance ? css.entrance : ""}`}>
+            <LiveCondition hud="bloom" seriesState={seriesState} />
             <div className={css.scene}>
                 <Night live alert={m.alert} />
                 <Title eventName={eventName} eventNumber={eventNumber} stageText={stageText} pemType={pemType} />

@@ -82,6 +82,7 @@ import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 import { useGlobalTips } from "../SpecialModePage/logic/useGlobalTips.js";
 import { PlaceMedal } from "../SpecialModePage/components/Trophies.jsx";
 import { MomentumStreakBadge } from "../SpecialModePage/components/StreakBadges.jsx";
+import { ConditionSample } from "../SpecialModePage/components/ConditionBadges.jsx";
 import { RainbowClue } from "../SpecialModePage/phantom/RainbowClue.jsx";
 
 const hexToRgb = (hex) => {
@@ -632,7 +633,7 @@ const STAT_EXPLANATIONS = [
                 when: <>The mirror image of Clutch Factor: your team is ahead in a round, a set or a series.</>,
                 up: <>Your team closes out its lead. The cleaner, the better: winning a round 5-0 from 4-0 gives the most, while letting the opponent come close first and only then closing it out gives less.</>,
                 down: <>Your team lets the lead slip away. Throwing a big lead costs as much as the biggest possible gain; throwing a small one costs less.</>,
-                effect: <>Only while the team is ahead: it leads the set, or, with equal rounds, the current round. Then, above 50 it helps the team protect its lead, below 50 it hurts (up to ±0.06).</>,
+                effect: <>Only while the team is ahead: it leads the set, or, with equal rounds, the current round. Then, above 50 it helps the team protect its lead, below 50 it hurts (up to ±0.06). It also keeps the nerves away at a set, match or series point and stops the team from relaxing after an easy set (see Closing nerves and Relaxing below).</>,
             },
             {
                 name: "Big-Stage Pedigree",
@@ -678,7 +679,7 @@ const STAT_EXPLANATIONS = [
                 when: <>The first round right after the team loses a whole set.</>,
                 up: <>+1.5 for winning that round.</>,
                 down: <>-1.5 for losing that round too.</>,
-                effect: <>Only during that one round: above 50 it helps, below 50 it hurts (up to ±0.05).</>,
+                effect: <>Only during that one round: above 50 it helps, below 50 it hurts (up to ±0.05). A high Bounce-Back also makes it more likely that a lost set fires the team up (see Reaction to a lost set below).</>,
             },
             {
                 name: "Anti-Tilt",
@@ -686,7 +687,7 @@ const STAT_EXPLANATIONS = [
                 when: <>Any round right after the team loses a round, no matter the score. It happens a lot, unlike Bounce-Back, which only cares about lost sets.</>,
                 up: <>+0.25 for winning that round.</>,
                 down: <>-0.25 for losing that round too.</>,
-                effect: <>Only during those rounds and kept small on purpose, because it comes up so often (up to ±0.03).</>,
+                effect: <>Only during those rounds and kept small on purpose, because it comes up so often (up to ±0.03). Its bigger job comes between the sets: a high Anti-Tilt makes the team tilt less often after a lost set, and also softer and shorter (see Reaction to a lost set below).</>,
             },
         ],
     },
@@ -773,7 +774,7 @@ const STAT_EXPLANATIONS = [
                 when: <>Only in a Best of 5 or longer.</>,
                 up: <>+2 for winning such a series (+3 from a Best of 7 on).</>,
                 down: <>-2 for losing such a series (-3 from a Best of 7 on).</>,
-                effect: <>Above 50 it helps, below 50 it hurts (up to ±0.05).</>,
+                effect: <>Above 50 it helps, below 50 it hurts (up to ±0.05). In every series, it also decides, together with Endurance, how fast the team gets tired (see Tiredness during a series below).</>,
             },
             {
                 name: "Grand-Final Pedigree",
@@ -813,7 +814,7 @@ const STAT_EXPLANATIONS = [
                 when: <>The team is tired: its fatigue is at 40 or higher.</>,
                 up: <>+1 for winning while tired.</>,
                 down: <>-1.5 for losing while tired.</>,
-                effect: <>Above 50 it helps, below 50 it hurts (up to ±0.04), and it comes on top of the fatigue itself.</>,
+                effect: <>Above 50 it helps, below 50 it hurts (up to ±0.04), and it comes on top of the fatigue itself. In every series, it also decides, together with Marathon Grit, how fast the team gets tired (see Tiredness during a series below).</>,
             },
         ],
     },
@@ -832,6 +833,52 @@ const STAT_EXPLANATIONS = [
                         From 5 in a row on, a small "Streak" badge with a flame and the number of rounds in a row <span className={css.inline_momentum}><MomentumStreakBadge value={5} size={11} /></span> shows up below the team&apos;s round score, with the number in the team&apos;s colors (from 10 in a row on, the flame flickers), and it&apos;s also shown in the Detailed Match Results for every round where Momentum was active.
                     </>
                 ),
+            },
+        ],
+    },
+    {
+        group: "During a series",
+        stats: [
+            {
+                name: "Reaction to a lost set",
+                meta: ["Bo3 or longer", "Only for the next set"],
+                when: <>Right after a set ends, the team which lost it reacts to it. Most of the time it stays calm, but sometimes it gets <ConditionSample kind="tilted" /> or <ConditionSample kind="fired" />.</>,
+                effect: (
+                    <>
+                        A <b>tilted</b> team starts the next set weaker (usually by 0.06 to 0.11). The more painful the loss, the more likely the tilt: throwing a big lead, wasting a set point, getting crushed or losing after a very long Overtime. It fades out during the set, and every won round calms the team down faster.
+                        <br />A <b>fired up</b> team starts the next set stronger (by 0.05), and that fades out as well.
+                        <br />Anti-Tilt protects from the tilt, while Bounce-Back brings the fire.
+                    </>
+                ),
+            },
+            {
+                name: "Relaxing after an easy set",
+                meta: ["Bo3 or longer", "Only for the next set"],
+                when: <>The team wins a set by 7 or more rounds, so it can get too <ConditionSample kind="relaxed" />.</>,
+                effect: <>It starts the next set a bit weaker (by 0.045), until a few lost rounds wake it up. The easier the set was, the more likely it is, and a high Composure makes it rarer.</>,
+            },
+            {
+                name: "Tiredness during a series",
+                meta: ["Every series", "Gone after the series"],
+                when: <>Every played round tires both teams out, and Overtime rounds even more. The break between two sets gives a little bit of energy back. That&apos;s why a Bo1 or a Bo3 is rarely a problem, while the late sets of a Bo5 or a Bo7 are.</>,
+                effect: (
+                    <>
+                        First, the team gets <ConditionSample kind="tired" /> and later <ConditionSample kind="exhausted" />. The more tired it is, the weaker it plays (up to -0.04). If both teams are tired, their usual difference gets smaller, so a surprise is more likely.
+                        <br />A high Marathon Grit and Endurance slow it down, while a team that comes to the match with a lot of fatigue from its tournaments starts it already a bit tired and gets tired faster.
+                    </>
+                ),
+            },
+            {
+                name: "Closing nerves",
+                meta: ["Every series", "Only at a point"],
+                when: <>The team is one round away from winning the set, the match or the series, and its Composure is below 60. If its hands really shake, it&apos;s marked as <ConditionSample kind="nervy" />.</>,
+                effect: <>The lower the Composure, the harder it is to win that last round (up to -0.07, and up to -0.09, if it would win the whole match). From a Composure of 60 on, there are no nerves at all.</>,
+            },
+            {
+                name: "Where to see it",
+                meta: ["Series screen", "Detailed Match Results"],
+                when: <>The little badges show up next to the team&apos;s name or above its scoreboard, as long as they matter, with at most two of them per team. In the Detailed Match Results, every round shows the badges it was played with.</>,
+                effect: <>These four things come on top of the difference of the stats and they&apos;re already included in the winning chances of both teams, before the match as well as between the sets. Matches played before this update don&apos;t have them.</>,
             },
         ],
     },
@@ -865,7 +912,7 @@ const StatExplanations = () => (
             Before going through them, a few simple rules:
             <br />• For stats starting at <b>50</b>, 50 is neutral: above 50 the stat helps the team, below 50 it hurts it. Stats starting at <b>0</b> can only help.
             <br />• A stat only works in the situations it's made for. When it doesn't apply to the current match, the stats panel shows it as <span style={{ color: "#8a8d99", fontStyle: "italic", fontWeight: 600, lineHeight: "9px", whiteSpace: "nowrap" }}>Not activated</span>.
-            <br />• The numbers in &quot;What it does&quot; are added to the team&apos;s multiplier on every roll. They look tiny, but a match is decided by dozens of mini-rounds in a row, so even a small difference makes a team a clear favourite. What counts is only the <b>difference</b> between both teams: all pushes of each team are added up, and the bigger that difference gets, the less every extra push adds: it can never go past <b>0.11</b>. So two strong teams still keep their real difference, and even the most one-sided match is never a sure thing.
+            <br />• The numbers in &quot;What it does&quot; are added to the team&apos;s multiplier on every roll. They look tiny, but a match is decided by dozens of mini-rounds in a row, so even a small difference makes a team a clear favourite. What counts is only the <b>difference</b> between both teams: all pushes of each team are added up, and the bigger that difference gets, the less every extra push adds: it can never go past <b>0.11</b> (only the things from &quot;During a series&quot; at the very end come on top of it). So two strong teams still keep their real difference, and even the most one-sided match is never a sure thing.
             <br />• The Leaderboard points count as well: 100 points ahead is worth about +0.04 against the opponent, roughly a 59/41 Bo1.
             <br />• The stats that are mostly earned by winning (Big-Stage Pedigree, Battle-Tested, Elimination Nerve, Finisher, Unbeaten Nerve and Grand-Final Pedigree) move <b>15% of the way back</b> to their starting value every time a new tournament is started, so a team can&apos;t stay on top forever just because it once collected a lot. All the other stats only change through matches.
             <br />• All the changes a team collects during a match are added to its stats once the match is over. The finished match modal shows them as green and red numbers:
@@ -2305,19 +2352,20 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 The website follows the real calendar. Every season (winter, spring, summer and autumn) gives the whole website its own colors, a strip under the header, small decorations in the corners and something falling or floating over the page, like snow, petals, sun sparkles or leaves.
                 The Season screen gets a bigger scene of its own, with drifting colors, faint pictures of the season and hills at the bottom. <br />
-                During a <b>holiday</b>, its look takes over: Christmas, New Year, Valentine&apos;s Day, Lunar New Year, St. Patrick&apos;s Day, April Fools&apos; Day, Easter, Midsummer and Halloween. Each one runs for a few days or weeks around its date, and Easter and Lunar New Year move with the calendar of the year.
+                During a <b>holiday</b>, its look takes over: Christmas, New Year, Valentine&apos;s Day, Lunar New Year, St. Patrick&apos;s Day, April Fools&apos; Day, Easter, the Sakura Festival, Midsummer and Halloween. Each one runs for a few days or weeks around its date, and Easter and Lunar New Year move with the calendar of the year.
             </p>
             <p className={css.info_text}>
                 Every holiday is also a small <b>event</b>. A chip with its name and the days left shows up next to the Season button, and a click on it opens the event: its twist, its quests and my Holiday album.
-                The <b>twist</b> sometimes changes a roll during a series, like a gift for one team at Christmas, swapped numbers at New Year or a re-rolled egg at Easter. A small tag tells, when it happened. The twists help both sides the same over time, and the results count as always.
+                The <b>twist</b> sometimes changes a roll during a series, like a gift for one team at Christmas, swapped numbers at New Year, a re-rolled egg at Easter or a breeze during the Sakura Festival, which carries a part of one roll over to the other team. A small tag tells, when it happened. The twists help both sides the same over time, and the results count as always.
                 Each event has 3 <b>quests</b> (like playing series, correct picks or upsets during the holiday), which give 350, 500 and 650 XP, and finishing all of them gives 1,200 XP more and the stamp of that holiday in the album. <br />
+                The <b>Sakura Festival</b> (April 29 to May 10) also gives me a <b>tree of my own</b>: it stands bare in the event at first and blooms more with every bit of quest progress, until all three quests bring it into full bloom. The one-day quest of the main day, the Full Bloom Day on May 4, hangs lanterns on it. Every year grows a different kind of sakura, and the album keeps each tree next to the stamp of its year, even an unfinished one. From 18:00 to 5:00, the lanterns of the festival light up. <br />
                 The daily streak calendar marks the seasons and the holidays too, also for the months ahead. Both the look and the events can be turned off in the Settings.
             </p>
             <p className={css.info_text}>
                 The <b>main day</b> of every holiday (like Christmas Day, New Year&apos;s Day or Halloween) is special: the decorations get much denser, and a greeting welcomes me the first time I open the game that day.
                 For the whole day, every XP I earn gets a bonus, whatever it comes from (from +14% on Valentine&apos;s Day up to +31% on Halloween), which the event chip and the calendar show.
                 There is also a fourth, <b>one-day quest</b> (like 5 correct picks or 8 series on that day), which gives 900 XP and its own day stamp. It doesn&apos;t count for the holiday&apos;s own stamp. If I miss a main day, the game tells me the next time I come back. <br />
-                Every year&apos;s edition of a holiday can be earned again: the <b>Holiday album</b> keeps a row for every holiday with one stamp per year, each with its year on it and its own mix of pattern, frame and tilt (11 patterns and 3 frames, so the same look only comes back after 33 years), and the day stamp of that year sits on its corner like a postmark.
+                Every year&apos;s edition of a holiday can be earned again: the <b>Holiday album</b> keeps a row for every holiday with one stamp per year, each with its year on it and its own mix of pattern and frame (11 patterns and 3 frames, so the same look only comes back after 33 years), and the day stamp of that year sits on its corner like a postmark. The years I played in but didn&apos;t finish stay there too, with an empty, dashed stamp.
             </p>
         </section>
         <section>

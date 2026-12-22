@@ -473,6 +473,23 @@ const T = {
         "A basket of eggs on the counter. One of them is missing. I wonder who took it.",
         "Three eggs in the basket. There were four this morning.",
     ],
+    decor_sakura: [
+        "That garland is a real sakura branch. It fell by itself, I only gave it a home.",
+        "Blossoms for two weeks a year. That's why everyone looks up.",
+        "Biscuit chases every petal that falls off. So far it's petals nine, cat nil.",
+    ],
+    decor_sakura_hanging: [
+        "Paper lanterns for the evening. The petals glow when the light comes from below.",
+        "I painted a flower on each lantern. Five petals, each with a little notch. That's how you know it's sakura.",
+    ],
+    decor_sakura_item: [
+        "A picnic on the counter: green tea and two sticks of dango. One is mine. The other is also mine.",
+        "Pink, white, green. You eat dango in that order. Or in any order, I won't tell.",
+    ],
+    decor_sakura_shelf: [
+        "A sakura in a pot. Forty years old and still smaller than the cat.",
+        "I trim the little tree once a year. It trims my patience the rest of the time.",
+    ],
     decor_midsummer: [
         "Flower garlands for the longest day of the year.",
         "Every flower on that garland came from the meadow out there.",

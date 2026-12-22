@@ -10,6 +10,7 @@ import { FaCaretLeft, FaCaretRight } from "react-icons/fa";
 import { PenaltyCircles } from "../components/PenaltyCircles.jsx";
 import { ExtendedRoundsOverlay } from "../components/ExtendedRounds.jsx";
 import { QualifierBadge } from "../components/QualifierBadge.jsx";
+import { ClassicCondition } from "../components/ConditionBadges.jsx";
 import { MomentumStreakBadge } from "../components/StreakBadges.jsx";
 import { PemSeriesTrophy, GplTrophy, PbsTrophy, PgxTrophy, SwcTrophy, EwcTrophy, OfficialTrophy, OfficialHostTrophy, PlaceMedal } from "../components/Trophies.jsx";
 import { pgxStageLabel } from "../logic/pgx.jsx";
@@ -1167,6 +1168,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                 <div className={`${css.scoreboard} ${seriesState.phase === "skyline" ? skyCss.host : ""}`} style={phantom ? { background: "radial-gradient(ellipse 60% 70% at 50% 50%, rgba(255, 255, 255, 0.96) 40%, rgba(255, 255, 255, 0) 100%)" } : { backgroundColor: "#fff" }}>
                     {seriesState.phase === "skyline" ? <SkylineFloorFrame seriesState={seriesState} /> : null}
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", position: "relative" }}>
+                        {isPlayoffsStyleSeries ? null : <ClassicCondition side="left" layout="top" seriesState={seriesState} />}
                         <AnimatePresence initial={false}>
                             {isSeriesPointWins || isSetPointWins ? (
                                 <motion.span
@@ -1228,6 +1230,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                                 position: 'relative'
                             }}
                         >
+                            {isPlayoffsStyleSeries ? <ClassicCondition side="left" layout="side" seriesState={seriesState} /> : null}
                             <div style={{ display: "flex", alignItems: "center", flexDirection: 'column', width: '50.1px', position: 'relative' }}>
                                 <RoundScore value={roundWins} team={seriesState.leftTeam} highlighted={roundWins === overtimeTarget} />
                                 <div className={css.lines}>
@@ -1671,6 +1674,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                             position: "relative",
                         }}
                         >
+                        {isPlayoffsStyleSeries ? null : <ClassicCondition side="right" layout="top" seriesState={seriesState} />}
                         <AnimatePresence initial={false}>
                             {isSeriesPointLosses || isSetPointLosses ? (
                                 <motion.span
@@ -1731,6 +1735,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                                 position: 'relative'
                             }}
                         >
+                            {isPlayoffsStyleSeries ? <ClassicCondition side="right" layout="side" seriesState={seriesState} /> : null}
                             <div
                                 style={{
                                     display: "flex",

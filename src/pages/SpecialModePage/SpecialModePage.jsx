@@ -496,8 +496,7 @@ import {
     getMatchWinPrediction,
 } from "./logic/statActivation.js";
 import {
-    computeRollBonus,
-    splitRollEdge,
+    resolveRollEdge,
     applyOtStaminaPenaltyAttempt,
     computeClutchRoundFlag,
     resolveRoundConclusion,
@@ -509,6 +508,7 @@ import {
 import { DEFAULT_STATS_PANELS_STATE, ROUND_LOG_LS_KEY, TEAM_PLACINGS_LS_KEY } from "./logic/storageKeys.js";
 import { parseSave, stringifySave } from "./logic/savePacking.js";
 import { clearPageState, hasPageState, readPageState, savePageState } from "./logic/pageStateStore.js";
+import { conditionAfterRound, conditionAfterSet, conditionContextOf, conditionOf, encodeConditionBadges } from "./logic/condition.js";
 import { buildTrophyCases } from "./logic/trophyCase.js";
 import { OFFICIAL_TYPE_ID, hostOfLink, hostOfRecord, isHostRevealed, markHostRevealed, presetHostCity } from "./logic/hostCities.js";
 import { officialHostOf, officialNameOf, lockOfficialHosts, officialHostField } from "./logic/officialHosts.js";
@@ -5981,10 +5981,9 @@ function SpecialModeContent() {
             lastRoundLoserSide: inPens ? null : s.lastRoundLoserSide,
             matchCtx: s.matchCtx ?? null,
             finisherActive: (s.setsToWin ?? 2) > 1,
+            condition: conditionContextOf(s),
         };
     };
-
-    const computeSideRollBonus = (side, rawRoll, ctx) => computeRollBonus(side, rawRoll, ctx);
 
     const rollFreshRaw = () => [
         round2(MULTIPLIER_MIN + Math.random() * (MULTIPLIER_MAX - MULTIPLIER_MIN)),
@@ -6000,10 +5999,7 @@ function SpecialModeContent() {
     };
 
     const naturalPair = (s, [a, b], ctx = buildRollContext(s)) => {
-        const edge = splitRollEdge(
-            computeSideRollBonus("left", a, ctx),
-            computeSideRollBonus("right", b, ctx)
-        );
+        const edge = resolveRollEdge(ctx, a, b);
 
         return {
             left: round2(Math.max(MULTIPLIER_MIN, Math.min(MULTIPLIER_MAX, a + edge.left))),
@@ -6242,6 +6238,14 @@ function SpecialModeContent() {
                     upset: prev.matchCtx?.upset ?? null,
                 });
                 liveStatsAfterPens = pensSetConclusion.liveStats;
+                const conditionAfterPens = conditionAfterSet(prev, conditionOf(prev), {
+                    winnerSide: playerWonSet ? "left" : "right",
+                    leftScore: prev.penaltyPreScore?.left ?? 0,
+                    rightScore: prev.penaltyPreScore?.right ?? 0,
+                    late: true,
+                    seriesOver,
+                    liveStats: liveStatsAfterPens,
+                });
 
                 if (seriesOver) {
                     toast.dismiss();
@@ -6266,6 +6270,7 @@ function SpecialModeContent() {
                         penaltyResolved: true,
                         bounceBackArmedSide: pensSetConclusion.bounceBackArmedSide,
                         setComebackTracker: pensSetConclusion.setComebackTracker,
+                        condition: conditionAfterPens,
                     };
                 } else {
                     toast.dismiss();
@@ -6293,6 +6298,7 @@ function SpecialModeContent() {
                         penaltyResolved: true,
                         bounceBackArmedSide: pensSetConclusion.bounceBackArmedSide,
                         setComebackTracker: pensSetConclusion.setComebackTracker,
+                        condition: conditionAfterPens,
                     };
                 }
             }
@@ -6439,6 +6445,11 @@ function SpecialModeContent() {
                 );
                 const nextLastRoundLoserSide = otRoundConclusion.nextLastRoundLoserSide;
                 const nextBounceBackArmedSide = otRoundConclusion.nextBounceBackArmedSide;
+                const conditionAfterOtRound = conditionAfterRound(prev, {
+                    winnerSide: otRoundWinnerSide,
+                    leftScore: roundWins + (wonOtRound ? 1 : 0),
+                    rightScore: roundLosses + (wonOtRound ? 0 : 1),
+                });
                 const roundMomentumSide = otRoundConclusion.momentumSide;
                 const roundMomentumValue = otRoundConclusion.momentumValue;
 
@@ -6480,6 +6491,7 @@ function SpecialModeContent() {
                     squares: miniWinsToWinRound,
                     momentumSide: roundMomentumValue >= 5 ? roundMomentumSide : null,
                     momentumValue: roundMomentumValue >= 5 ? roundMomentumValue : null,
+                    ...(conditionAfterOtRound ? { cond: encodeConditionBadges(prev) } : {}),
                     miniLeft: nextMiniWins,
                     miniRight: nextMiniLosses,
                     minis: nextMinis,
@@ -6531,6 +6543,14 @@ function SpecialModeContent() {
                     const bounceBackArmedAfterOtSet = otSetConclusion.bounceBackArmedSide;
 
                     const seriesOver = playerWonSets >= toWin || playerLostSets >= toWin;
+                    const conditionAfterOtSet = conditionAfterSet({ ...prev, lastMultiplierLeft: leftMult, lastMultiplierRight: rightMult }, conditionAfterOtRound, {
+                        winnerSide: playerWonSet ? "left" : "right",
+                        leftScore: updatedRoundWins,
+                        rightScore: updatedRoundLosses,
+                        late: true,
+                        seriesOver,
+                        liveStats: liveStatsAfterOtSet,
+                    });
 
                     if (seriesOver) {
                         const winner = playerWonSets > playerLostSets ? prev.leftTeam : prev.rightTeam;
@@ -6597,6 +6617,7 @@ function SpecialModeContent() {
                         otLosses,
                         banner,
                         liveStats: liveStatsAfterOtSet,
+                        condition: conditionAfterOtSet,
                         setComebackTracker: otSetConclusion.setComebackTracker,
                         clutchRoundFlag: null,
                         roundComebackTracker: otRoundConclusion.roundComebackTracker,
@@ -6658,6 +6679,7 @@ function SpecialModeContent() {
                         otLosses,
                         banner,
                         liveStats: liveStatsAfterRound,
+                        condition: conditionAfterOtRound,
                         clutchRoundFlag: null,
                         roundComebackTracker: otRoundConclusion.roundComebackTracker,
                         lastRoundLoserSide: nextLastRoundLoserSide,
@@ -6699,6 +6721,7 @@ function SpecialModeContent() {
                             otLosses,
                             banner,
                             liveStats: liveStatsAfterRound,
+                            condition: conditionAfterOtRound,
                             clutchRoundFlag: null,
                             roundComebackTracker: otRoundConclusion.roundComebackTracker,
                             lastRoundLoserSide: nextLastRoundLoserSide,
@@ -6742,6 +6765,7 @@ function SpecialModeContent() {
                         otLosses,
                         banner,
                         liveStats: liveStatsAfterRound,
+                        condition: conditionAfterOtRound,
                         clutchRoundFlag: null,
                         roundComebackTracker: otRoundConclusion.roundComebackTracker,
                         lastRoundLoserSide: nextLastRoundLoserSide,
@@ -6771,6 +6795,7 @@ function SpecialModeContent() {
                     otLosses,
                     banner,
                     liveStats: liveStatsAfterRound,
+                    condition: conditionAfterOtRound,
                     clutchRoundFlag: null,
                     roundComebackTracker: otRoundConclusion.roundComebackTracker,
                     lastRoundLoserSide: nextLastRoundLoserSide,
@@ -6830,6 +6855,11 @@ function SpecialModeContent() {
             const liveStatsAfterRegRound = regRoundConclusion.liveStats;
             const nextLastRoundLoserSideReg = regRoundConclusion.nextLastRoundLoserSide;
             const nextBounceBackArmedSideReg = regRoundConclusion.nextBounceBackArmedSide;
+            const conditionAfterRegRound = conditionAfterRound(prev, {
+                winnerSide: regRoundWinnerSide,
+                leftScore: roundWins + (playerWonRound ? 1 : 0),
+                rightScore: roundLosses + (playerWonRound ? 0 : 1),
+            });
             const regRoundMomentumSide = regRoundConclusion.momentumSide;
             const regRoundMomentumValue = regRoundConclusion.momentumValue;
 
@@ -6902,6 +6932,7 @@ function SpecialModeContent() {
                 squares: miniWinsToWinRound,
                 momentumSide: regRoundMomentumValue >= 5 ? regRoundMomentumSide : null,
                 momentumValue: regRoundMomentumValue >= 5 ? regRoundMomentumValue : null,
+                ...(conditionAfterRegRound ? { cond: encodeConditionBadges(prev) } : {}),
                 miniLeft: nextMiniWins,
                 miniRight: nextMiniLosses,
                 minis: nextMinis,
@@ -6955,6 +6986,7 @@ function SpecialModeContent() {
                     otLosses,
                     banner,
                     liveStats: liveStatsAfterRegRound,
+                    condition: conditionAfterRegRound,
                     clutchRoundFlag: null,
                     roundComebackTracker: regRoundConclusion.roundComebackTracker,
                     lastRoundLoserSide: nextLastRoundLoserSideReg,
@@ -6971,6 +7003,7 @@ function SpecialModeContent() {
             let liveStatsAfterRegSet = liveStatsAfterRegRound;
             let bounceBackArmedAfterRegSet = nextBounceBackArmedSideReg;
             let setTrackerAfterRegSet = prev.setComebackTracker ?? null;
+            let conditionAfterRegSet = conditionAfterRegRound;
 
             if (setShouldEnd) {
                 const playerWonSet = roundWins > roundLosses;
@@ -7004,6 +7037,13 @@ function SpecialModeContent() {
                 setTrackerAfterRegSet = regSetConclusion.setComebackTracker;
 
                 const seriesOver = playerWonSets >= toWin || playerLostSets >= toWin;
+                conditionAfterRegSet = conditionAfterSet({ ...prev, lastMultiplierLeft: leftMult, lastMultiplierRight: rightMult }, conditionAfterRegRound, {
+                    winnerSide: playerWonSet ? "left" : "right",
+                    leftScore: roundWins,
+                    rightScore: roundLosses,
+                    seriesOver,
+                    liveStats: liveStatsAfterRegSet,
+                });
 
                 if (seriesOver) {
                     const winner = playerWonSets > playerLostSets ? prev.leftTeam : prev.rightTeam;
@@ -7073,6 +7113,7 @@ function SpecialModeContent() {
                 otLosses,
                 banner,
                 liveStats: liveStatsAfterRegSet,
+                condition: conditionAfterRegSet,
                 setComebackTracker: setTrackerAfterRegSet,
                 clutchRoundFlag: null,
                 roundComebackTracker: regRoundConclusion.roundComebackTracker,
@@ -7108,16 +7149,19 @@ function SpecialModeContent() {
             setsToWin: 2,
             initialStats: seededStats,
             liveStats: seededStats,
-            matchCtx: buildMatchStatContext({
-                kind: "playoffs",
-                playoffsStage: "gf",
-                bestOf: 3,
-                leftTeam: witness,
-                rightTeam: phantomTeam,
-                seededStats,
-                ratings,
-                teams: [...allTeams, phantomTeam],
-            }),
+            matchCtx: {
+                ...buildMatchStatContext({
+                    kind: "playoffs",
+                    playoffsStage: "gf",
+                    bestOf: 3,
+                    leftTeam: witness,
+                    rightTeam: phantomTeam,
+                    seededStats,
+                    ratings,
+                    teams: [...allTeams, phantomTeam],
+                }),
+                condition: null,
+            },
             phantom: {
                 replay: !!attempt,
                 attemptId: attempt?.id ?? null,
@@ -9706,6 +9750,14 @@ function SpecialModeContent() {
                         setsToWin: curr.setsToWin,
                         upset: curr.matchCtx?.upset ?? null,
                     });
+                    const conditionAfterExtSet = conditionAfterSet(curr, conditionOf(curr), {
+                        winnerSide: playerWonSet ? "left" : "right",
+                        leftScore: curr.roundWins,
+                        rightScore: curr.roundLosses,
+                        late: true,
+                        seriesOver,
+                        liveStats: extSetConclusion.liveStats,
+                    });
 
                     if (seriesOver) {
                         const winner = playerWonSet ? curr.leftTeam : curr.rightTeam;
@@ -9723,6 +9775,7 @@ function SpecialModeContent() {
                             tiebreakerBigSymbol: "GG",
                             liveStats: extSetConclusion.liveStats,
                             setComebackTracker: extSetConclusion.setComebackTracker,
+                            condition: conditionAfterExtSet,
                             bounceBackArmedSide: extSetConclusion.bounceBackArmedSide,
                             banner: {
                                 text: "GG",
@@ -9796,6 +9849,7 @@ function SpecialModeContent() {
                         playerLostSets: newLost,
                         liveStats: extSetConclusion.liveStats,
                         setComebackTracker: extSetConclusion.setComebackTracker,
+                        condition: conditionAfterExtSet,
                         bounceBackArmedSide: extSetConclusion.bounceBackArmedSide,
                     };
                 }

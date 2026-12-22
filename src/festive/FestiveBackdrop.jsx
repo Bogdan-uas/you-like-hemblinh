@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useFestive } from "./festiveState.js";
 import { themeOf } from "./themes.js";
+import { SakuraScene } from "./SakuraArt.jsx";
 import fx from "./Festive.module.css";
 
 const seeded = (index, salt) => {
@@ -42,8 +43,10 @@ export function FestiveBackdrop() {
 
     if (!theme) return null;
 
+    const tones = festive.evening && theme.eveningTones ? theme.eveningTones : [theme.accent, ...theme.colors];
+
     return (
-        <div className={fx.backdrop_scene} data-festive-scene="" style={{ "--fx-accent": theme.accent, "--fx-a": theme.colors[0], "--fx-b": theme.colors[1] ?? theme.accent, "--fx-c": theme.colors[2] ?? theme.accent }} aria-hidden="true">
+        <div className={fx.backdrop_scene} data-festive-scene="" style={{ "--fx-accent": tones[0], "--fx-a": tones[1], "--fx-b": tones[2] ?? tones[0], "--fx-c": tones[3] ?? tones[0] }} aria-hidden="true">
             <span className={fx.scene_blob} data-blob="a" />
             <span className={fx.scene_blob} data-blob="b" />
             <span className={fx.scene_blob} data-blob="c" />
@@ -55,10 +58,14 @@ export function FestiveBackdrop() {
                     </span>
                 );
             })}
-            <svg className={fx.scene_hills} viewBox="0 0 1440 240" preserveAspectRatio="none">
-                <path className={fx.scene_hill_back} d="M0 120 C 180 60 360 150 560 110 C 760 70 900 20 1100 70 C 1260 110 1360 90 1440 70 L 1440 240 L 0 240 Z" />
-                <path className={fx.scene_hill_front} d="M0 180 C 220 130 420 200 640 170 C 860 140 1020 110 1220 150 C 1330 172 1400 165 1440 155 L 1440 240 L 0 240 Z" />
-            </svg>
+            {theme.scenery === "sakura" ? (
+                <SakuraScene evening={festive.evening} />
+            ) : (
+                <svg className={fx.scene_hills} viewBox="0 0 1440 240" preserveAspectRatio="none">
+                    <path className={fx.scene_hill_back} d="M0 120 C 180 60 360 150 560 110 C 760 70 900 20 1100 70 C 1260 110 1360 90 1440 70 L 1440 240 L 0 240 Z" />
+                    <path className={fx.scene_hill_front} d="M0 180 C 220 130 420 200 640 170 C 860 140 1020 110 1220 150 C 1330 172 1400 165 1440 155 L 1440 240 L 0 240 Z" />
+                </svg>
+            )}
         </div>
     );
 }

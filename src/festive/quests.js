@@ -95,6 +95,19 @@ export const EVENTS = {
             { key: "correct", goal: 8, label: "Pick 8 winners" },
         ],
     },
+    sakura: {
+        title: "Hanami",
+        stamp: "Sakura Festival",
+        mainDay: "Full Bloom Day",
+        mainBonus: 16,
+        greeting: "The sakura is in full bloom!",
+        mainQuest: { key: "series", goal: 7, label: "Picnic under the petals: play 7 series on Full Bloom Day" },
+        quests: [
+            { key: "twists", goal: 10, label: "Catch 10 petal breezes" },
+            { key: "days", goal: 4, label: "Water your tree on 4 different days" },
+            { key: "correct", goal: 7, label: "Pick 7 winners" },
+        ],
+    },
     midsummer: {
         title: "The Longest Day",
         stamp: "Midsummer",
@@ -139,7 +152,7 @@ export const mainValue = (run, key) => run?.main?.[key] ?? 0;
 
 export const editionsOf = (progress, holidayId) =>
     Object.values(runsOf(progress))
-        .filter((run) => run.id === holidayId && (run.complete || run.main?.done))
+        .filter((run) => run.id === holidayId && (run.complete || run.main?.done || run.series > 0))
         .sort((a, b) => a.year - b.year);
 
 export const albumOf = (progress) =>

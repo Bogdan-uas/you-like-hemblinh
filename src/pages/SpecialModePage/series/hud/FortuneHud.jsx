@@ -8,6 +8,7 @@ import css from "./Fortune.module.css";
 import { FitText } from "./FitText.jsx";
 import pcss from "../../progress/Progress.module.css";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
+import { LiveCondition } from "../../components/ConditionBadges.jsx";
 import base from "../../SpecialModePage.module.css";
 import { PemCircle } from "./PemParts.jsx";
 import { Fit } from "./PbsHud.jsx";
@@ -319,6 +320,7 @@ export function FortuneScorebug(props) {
     return (
         <div className={`${css.hud} ${entrance ? css.entrance : ""}`}>
             <Booth eventName={eventName} eventNumber={eventNumber} stageText={stageText} pemType={pemType} />
+            <LiveCondition hud="fortune" seriesState={seriesState} />
             <Table left={m.left} right={m.right} centre={m.centre} alert={m.alert} ot={m.ot} extended={m.extended} roundWon={m.roundWon}>
                 <CueTickets cue={m.cue} />
             </Table>

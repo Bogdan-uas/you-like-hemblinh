@@ -69,6 +69,7 @@ export const defaultSeriesState = {
     initialStats: null,
     liveStats: null,
     matchCtx: null,
+    condition: null,
     clutchRoundFlag: null,
     roundComebackTracker: null,
     setComebackTracker: null,

@@ -72,6 +72,7 @@ export const HOLIDAYS = [
     { id: "stPatrick", name: "St. Patrick's Day", window: fixed(3, 10, 3, 20, 3, 17) },
     { id: "aprilFools", name: "April Fools' Day", window: fixed(3, 30, 4, 2, 4, 1) },
     { id: "easter", name: "Easter", window: around(easterSunday, 7, 3) },
+    { id: "sakura", name: "Sakura Festival", window: fixed(4, 29, 5, 10, 5, 4) },
     { id: "midsummer", name: "Midsummer", window: fixed(6, 18, 6, 25, 6, 21) },
     { id: "halloween", name: "Halloween", window: fixed(10, 20, 11, 5, 10, 31) },
     { id: "christmas", name: "Christmas", window: fixed(12, 1, 12, 26, 12, 25) },

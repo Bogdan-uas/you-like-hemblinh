@@ -8,6 +8,7 @@ import css from "./Lotus.module.css";
 import { FitText } from "./FitText.jsx";
 import pcss from "../../progress/Progress.module.css";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
+import { LiveCondition } from "../../components/ConditionBadges.jsx";
 import { useHudPerksShown } from "../../progress/progressStore.js";
 import base from "../../SpecialModePage.module.css";
 import { isCheatTargeting } from "../../logic/secretCheats.js";
@@ -549,6 +550,7 @@ export function LotusScorebug({
     return (
         <div className={`${css.hud} ${entrance ? css.entrance : ""}`}>
             <Plaque eventName={eventName} eventNumber={eventNumber} stageText={stageText} pemType={pemType} />
+            <LiveCondition hud="lotus" seriesState={s} />
             <LotusScroll
                 left={sideProps("left")}
                 right={sideProps("right")}

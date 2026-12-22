@@ -113,6 +113,21 @@ html[data-festive="easter"] {
   --festive-strip-height: 6px;
 }
 
+html[data-festive="sakura"] {
+  --page-paper: #fdf7f8;
+  --festive-accent: #b85c7c;
+  --festive-glow-a: rgba(243, 169, 192, 0.24);
+  --festive-glow-b: rgba(169, 211, 234, 0.3);
+  --festive-strip: repeating-linear-gradient(90deg, #f3a9c0 0 20px, #fff 20px 24px, #8a5a44 24px 28px, #fff 28px 32px, #a9d3ea 32px 52px, #fff 52px 56px);
+  --festive-strip-height: 6px;
+}
+
+html[data-festive="sakura"][data-evening] {
+  --page-paper: #faf5fa;
+  --festive-glow-a: rgba(255, 184, 120, 0.3);
+  --festive-glow-b: rgba(150, 140, 210, 0.3);
+}
+
 html[data-festive="midsummer"] {
   --page-paper: #fdfcf1;
   --festive-accent: #d49412;
@@ -187,6 +202,14 @@ html[data-festive] header::after {
   animation-name: festive-fly;
 }
 
+.festive_sky[data-drift="breeze"] .festive_particle {
+  animation-name: festive-breeze;
+}
+
+.festive_sky[data-drift="breeze"] .festive_glyph {
+  animation: festive-tumble var(--flip) linear var(--delay) infinite;
+}
+
 .festive_sway {
   display: block;
   animation: festive-sway var(--sway-dur) ease-in-out var(--delay) infinite alternate;
@@ -243,6 +266,26 @@ html[data-festive] header::after {
 
   to {
     transform: translate3d(0, 112vh, 0);
+  }
+}
+
+@keyframes festive-breeze {
+  from {
+    transform: translate3d(0, -12vh, 0);
+  }
+
+  to {
+    transform: translate3d(-28vw, 112vh, 0);
+  }
+}
+
+@keyframes festive-tumble {
+  from {
+    transform: rotate(var(--spin)) rotate3d(1, 0.5, 0.2, 0deg);
+  }
+
+  to {
+    transform: rotate(var(--spin)) rotate3d(1, 0.5, 0.2, 360deg);
   }
 }
 

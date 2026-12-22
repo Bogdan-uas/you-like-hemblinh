@@ -995,15 +995,17 @@ export function MatchModal({ modal, teams, actions, labels }) {
                             const rightPickFailed = rightIsLoser || isTieResult;
 
                             const stage = modalContext?.stage;
-                            const isGrandFinal = stage === "gf";
+                            const isGrandFinal = progressStageOf(modalContext) === "gf";
                             const opsMain = isOpsEvent(modalContext?.type) && opsEventOf(modalContext.type).main ? opsEventOf(modalContext.type) : null;
                             const isFivefoldMain = modalContext?.type === "pemGroup" && modalContext?.group === FM_GROUP;
                             const isThirdPlace = stage === "thirdPlace" || ((modalContext?.type === "swcMain" || modalContext?.type === "ewcMain" || modalContext?.type === "pmsFinal" || modalContext?.type === "pmWorld" || opsMain) && stage === "tp");
 
+                            const isTier15Qualifier = ["essCh", "lotusCh", "pmsShowdown"].includes(modalContext?.type);
+
                             const stakeKind = modalContext?.kind;
                             const stakeType = modalContext?.type;
                             const stakeMedal =
-                                stakeKind === "cst" || stakeKind === "gcc" || stakeType === "ecl" || stakeType === "skyline" || stakeType === "pgxIm" || stakeType === "essCh"
+                                stakeKind === "cst" || stakeKind === "gcc" || stakeType === "ecl" || stakeType === "skyline" || stakeType === "pgxIm" || isTier15Qualifier
                                     ? null
                                     : medalVariantOf(
                                           stakeKind === "gpl" ? { event: "gpl" }
@@ -1025,8 +1027,16 @@ export function MatchModal({ modal, teams, actions, labels }) {
                             };
 
                             const getPlacementBadge = (isWinner, isLoser) => {
+                                if (isWinner && ((isTier15Qualifier && stage === "sf") || (modalContext?.type === "pgxIm" && isGrandFinal))) {
+                                    return (
+                                        <span style={{ marginLeft: '-24px', marginRight: '4px', color: '#2e2f42' }}>
+                                            <Tier15Medal />+
+                                        </span>
+                                    );
+                                }
+
                                 if (isGrandFinal) {
-                                    if (isWinner && (modalContext?.kind === "cst" || modalContext?.kind === "gcc" || modalContext?.type === "ecl" || modalContext?.type === "skyline" || modalContext?.type === "pgxIm")) {
+                                    if (isWinner && (modalContext?.kind === "cst" || modalContext?.kind === "gcc" || modalContext?.type === "ecl" || modalContext?.type === "skyline")) {
                                         return (
                                             <span style={{ marginLeft: '-36px', marginRight: '4px', color: '#2e2f42' }}>
                                                 <PlaceMedal place={1} />+
@@ -1112,15 +1122,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                     }
                                 }
 
-                                if (modalContext?.type === "essCh" && stage === "sf" && isWinner) {
-                                    return (
-                                        <span style={{ marginLeft: '-24px', marginRight: '4px', color: '#2e2f42' }}>
-                                            <Tier15Medal />+
-                                        </span>
-                                    );
-                                }
-
-                                if ((isThirdPlace && isWinner) || ((modalContext?.type === "ecl" || modalContext?.type === "essFin" || modalContext?.type === "sdClash" || isFivefoldMain) && stage === "cf" && isLoser) || (modalContext?.type === "essCh" && stage === "sf" && isLoser)) {
+                                if ((isThirdPlace && isWinner) || ((modalContext?.type === "ecl" || modalContext?.type === "essFin" || modalContext?.type === "sdClash" || modalContext?.type === "pgxIm" || isFivefoldMain) && stage === "cf" && isLoser) || (isTier15Qualifier && stage === "sf" && isLoser)) {
                                     return (
                                         <span style={{ marginLeft: '-36px', marginRight: '4px', color: '#2e2f42' }}>
                                             <PlaceMedal place={3} variant={stakeMedal} />+

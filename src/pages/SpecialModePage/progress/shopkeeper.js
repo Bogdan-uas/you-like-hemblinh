@@ -291,6 +291,7 @@ const HOLIDAY_LINES = {
     aprilFools: ["Everything's free today! April Fools. It's still one for one.", "Happy April Fools' Day! The cat is now the shopkeeper. Just kidding. Or am I?"],
     stPatrick: ["Happy St. Patrick's Day! Green suits you, friend.", "St. Patrick's Day! I'm told there's gold at the end of a rainbow. I'd rather have points."],
     lunarNewYear: ["Happy Lunar New Year! Lanterns everywhere, and mine's the oldest.", "A prosperous Lunar New Year to you! May your points multiply."],
+    sakura: ["Hanami time! We look at flowers, drink tea and do absolutely nothing useful. Splendid.", "The sakura is out! I swept the petals off the doorstep. Twice. They're winning."],
     midsummer: ["Happy Midsummer! The longest day, the longest queue. Well, just you.", "Midsummer! Flowers in the windows and sunshine on the shelves."],
 };
 

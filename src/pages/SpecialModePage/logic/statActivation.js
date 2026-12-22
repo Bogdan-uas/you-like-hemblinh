@@ -1,4 +1,5 @@
 import { fatigueOf } from "./fatigue.js";
+import { buildConditionSetup } from "./condition.js";
 import { isPremierEventType, premierOpsOf } from "./premier.jsx";
 import { PMS_GROUPS_BATTLE_STAKES, PMS_GROUPS_UPPER_STAGES, PMS_GROUPS_ELIMINATION_STAGES, PMS_GROUPS_BIG_STAGE_GAINS, PMS_SHOWDOWN_STAGES, PMS_SHOWDOWN_BATTLE_STAKES, PMS_SHOWDOWN_BIG_STAGE_GAINS, PMS_FINALS_UPPER_STAGES, PMS_FINALS_ELIMINATION_STAGES, PMS_FINALS_BIG_STAGE_GAINS, PMS_FINALS_BATTLE_STAKES } from "./premier.jsx";
 import { ECL_UNBEATEN_STAGES, ECL_ELIMINATION_STAGES, ECL_BIG_STAGE_GAINS, ECL_BATTLE_STAKES } from "./ecl.jsx";
@@ -93,7 +94,7 @@ const CONDITIONAL_STAT_KEYS = [
 ];
 
 const FINAL_STAGES = ["gf", "final"];
-const FINAL_EXCLUDED_KINDS = ["qualifier", "ewcOq", "essLq"];
+const FINAL_EXCLUDED_KINDS = ["qualifier", "ewcOq", "essLq", "pmsGroups"];
 const GIANT_RANK_LIMIT = 10;
 const ENDURANCE_FATIGUE_AT = 40;
 const MARATHON_SETS_TO_WIN = 3;
@@ -521,6 +522,7 @@ export const buildMatchStatContext = ({
             right: ratingRollEdge(ratingOf(rightTeam), ratingOf(leftTeam)),
         },
         fatigue: { left: fatigueOf(leftTeam?.id), right: fatigueOf(rightTeam?.id) },
+        condition: buildConditionSetup(seededStats, { left: fatigueOf(leftTeam?.id), right: fatigueOf(rightTeam?.id) }),
         upsetUnderdogSide: null,
         upsetValue: {
             left: Number(seededStats?.left?.upsetPedigree) || 0,

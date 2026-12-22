@@ -124,7 +124,7 @@ const MOTIONS = {
     knock: [[{ transform: "translate(0, 0)" }, { transform: "translate(-1.4px, 0.4px)", offset: 0.15 }, { transform: "translate(1.2px, -0.3px)", offset: 0.3 }, { transform: "translate(-0.8px, 0)", offset: 0.48 }, { transform: "translate(0.5px, 0)", offset: 0.66 }, { transform: "translate(0, 0)" }], 420],
 };
 
-const DECOR_ITEM_MOTION = { christmas: "sway", valentine: "sway", midsummer: "sway", spring: "sway", aprilFools: "squash", newYear: "wobble", summer: "wobble", winter: "wobble" };
+const DECOR_ITEM_MOTION = { christmas: "sway", valentine: "sway", midsummer: "sway", sakura: "wobble", spring: "sway", aprilFools: "squash", newYear: "wobble", summer: "wobble", winter: "wobble" };
 
 const HIT_MOTION = {
     lantern: "swing",

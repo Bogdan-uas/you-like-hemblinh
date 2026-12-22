@@ -405,7 +405,7 @@ export const getPremierShowdownStakeTexts = (stage) => {
     switch (stage) {
         case "r16": return { winner: <>goes to the <b>Quarterfinals</b></>, loser: PMS_SHOWDOWN_ELIMINATED };
         case "qf": return { winner: <>goes to the <b>Semifinals</b></>, loser: PMS_SHOWDOWN_ELIMINATED };
-        case "sf": return { winner: <><b>qualifies</b> to the Premier Season Final!</>, loser: PMS_SHOWDOWN_ELIMINATED };
+        case "sf": return { winner: <><b>qualifies</b> to the Premier Season Final!</>, loser: <>earns a <b>Tier 1.5 bronze</b> and goes home</> };
         default: return { winner: null, loser: PMS_SHOWDOWN_ELIMINATED };
     }
 };

@@ -41,6 +41,7 @@ const GARLANDS = {
     stPatrick: { kind: "shamrocks", colors: ["#2e9a4a", "#6bcf6b"] },
     aprilFools: { kind: "bunting", colors: ["#ff4d6d", "#ffd23f", "#3bceac", "#5b8cff"], wonky: true },
     easter: { kind: "eggs", colors: ["#f7b2c8", "#fde68a", "#a7d8f5", "#b8e6c8"] },
+    sakura: { kind: "sakura", colors: ["#f3a9c0", "#fbdde6", "#ee8fae"] },
     midsummer: { kind: "flowers", colors: ["#ffffff", "#ffd23f", "#f7b2c8", "#b39ddb"] },
     winter: { kind: "snowflakes", colors: ["#f4fbff", "#cfe6ff"] },
     spring: { kind: "flowers", colors: ["#f7b2c8", "#fff3b0", "#ffffff"] },
@@ -74,7 +75,26 @@ function Flower({ x, y, r = 5, fill, center = "#f4c430" }) {
     );
 }
 
+function SakuraBlossom({ x, y, r = 6, fill = "#f9cbd8", turn = 0 }) {
+    return (
+        <g transform={`rotate(${turn} ${x} ${y})`}>
+            {[0, 72, 144, 216, 288].map((a) => (
+                <path key={a} d={`M${x} ${y} C${x - r * 0.75} ${y - r * 0.35}, ${x - r * 0.6} ${y - r * 0.95}, ${x - r * 0.2} ${y - r} L${x} ${y - r * 0.8} L${x + r * 0.2} ${y - r} C${x + r * 0.6} ${y - r * 0.95}, ${x + r * 0.75} ${y - r * 0.35}, ${x} ${y} Z`} fill={fill} stroke="#d9739a" strokeWidth="0.4" transform={`rotate(${a} ${x} ${y})`} />
+            ))}
+            <circle cx={x} cy={y} r={r * 0.2} fill="#d9628b" />
+        </g>
+    );
+}
+
 function Rope({ kind, d }) {
+    if (kind === "sakura") {
+        return (
+            <>
+                <path d={d} stroke="#5d3f36" strokeWidth="5" fill="none" strokeLinecap="round" />
+                <path d={d} stroke="#8a6251" strokeWidth="1.6" fill="none" strokeLinecap="round" transform="translate(0 -1)" />
+            </>
+        );
+    }
     if (kind === "fir") {
         return (
             <>
@@ -135,6 +155,14 @@ function Ornament({ g, p }) {
                         <Flower x={p.x} y={p.y + 6} r={6} fill={fill} />
                     </g>
                 ) : null}
+                {g.kind === "sakura" ? (
+                    <g>
+                        <SakuraBlossom x={p.x - 9} y={p.y - 1} r={7} fill={g.colors[(p.i + 1) % 3]} turn={p.i * 31} />
+                        <SakuraBlossom x={p.x + 8} y={p.y + 1} r={6.4} fill={g.colors[(p.i + 2) % 3]} turn={p.i * 47} />
+                        <SakuraBlossom x={p.x} y={p.y + 8} r={8} fill={fill} turn={p.i * 19} />
+                        <circle cx={p.x + 13} cy={p.y + 9} r="2.2" fill="#d9628b" />
+                    </g>
+                ) : null}
                 {g.kind === "snowflakes" ? (
                     <g stroke={fill} strokeWidth="1.8" strokeLinecap="round">
                         <path d={`M${p.x} ${p.y + 2} L${p.x} ${p.y + 22} M${p.x - 8.7} ${p.y + 7} L${p.x + 8.7} ${p.y + 17} M${p.x + 8.7} ${p.y + 7} L${p.x - 8.7} ${p.y + 17}`} />
@@ -185,6 +213,27 @@ function Garland({ theme }) {
 }
 
 function Hanging({ theme }) {
+    if (theme === "sakura") {
+        return (
+            <g>
+                {[
+                    [474, 70],
+                    [716, 58],
+                ].map(([x, len], i) => (
+                    <g key={x} className={shop.dangle} style={{ animationDelay: `${-i * 1.3}s` }}>
+                        <line x1={x} y1="46" x2={x} y2={len} stroke="#2a1a0e" strokeWidth="2" />
+                        <rect x={x - 8} y={len} width="16" height="4" rx="1.5" fill="#5d3f36" />
+                        <rect x={x - 13} y={len + 4} width="26" height="36" rx="9" fill="#fbe3ea" />
+                        <path d={`M${x - 13} ${len + 13} H${x + 13} M${x - 13} ${len + 22} H${x + 13} M${x - 13} ${len + 31} H${x + 13}`} stroke="#eeb9c9" strokeWidth="1" fill="none" />
+                        <SakuraBlossom x={x} y={len + 22} r={8.5} fill="#ee8fae" turn={i * 20} />
+                        <ellipse className={shop.lantern_glow} cx={x} cy={len + 22} rx="12" ry="15" fill="#ffb87a" opacity="0.35" />
+                        <rect x={x - 8} y={len + 40} width="16" height="4" rx="1.5" fill="#5d3f36" />
+                        <path d={`M${x} ${len + 44} L${x} ${len + 56}`} stroke="#c9566f" strokeWidth="2.4" />
+                    </g>
+                ))}
+            </g>
+        );
+    }
     if (theme === "lunarNewYear") {
         return (
             <g>
@@ -261,6 +310,43 @@ function SillFlowers() {
                     <Flower x={x + (i % 2 ? 2 : -2)} y={300} r={5} fill={fill} />
                 </g>
             ))}
+        </g>
+    );
+}
+
+function SillBonsai() {
+    return (
+        <g>
+            <path d="M98 318 L150 318 L145 329 L103 329 Z" fill="#4d6f8f" />
+            <rect x="95" y="315" width="58" height="4.5" rx="2" fill="#5f86a9" />
+            <g data-sway="" style={{ transformOrigin: "50% 100%" }}>
+                <path d="M122 316 C118 306 130 302 125 290 M125 300 C116 296 112 292 108 288 M126 298 C134 294 138 292 143 288" stroke="#5d3f36" strokeWidth="3.4" strokeLinecap="round" fill="none" />
+                <g fill="#ee9dba">
+                    <circle cx="101" cy="289" r="5.4" />
+                    <circle cx="108" cy="284" r="6.4" />
+                    <circle cx="114" cy="289" r="5.4" />
+                    <circle cx="137" cy="289" r="5" />
+                    <circle cx="144" cy="284" r="6.2" />
+                    <circle cx="150" cy="289" r="5" />
+                    <circle cx="116" cy="283" r="6.4" />
+                    <circle cx="125" cy="277" r="7.6" />
+                    <circle cx="134" cy="283" r="6.4" />
+                    <circle cx="125" cy="285" r="6.6" />
+                </g>
+                <g fill="#f9cbd8">
+                    <circle cx="100" cy="288" r="3.2" />
+                    <circle cx="107" cy="282" r="4" />
+                    <circle cx="143" cy="282" r="3.8" />
+                    <circle cx="149" cy="288" r="3" />
+                    <circle cx="114" cy="281" r="4" />
+                    <circle cx="123" cy="275" r="5" />
+                    <circle cx="132" cy="281" r="4" />
+                    <circle cx="124" cy="284" r="3.8" />
+                </g>
+                <SakuraBlossom x={129} y={285} r={4.4} fill="#ffffff" />
+                <SakuraBlossom x={110} y={289} r={3.8} fill="#ffffff" turn={24} />
+                <SakuraBlossom x={146} y={288} r={3.6} fill="#ffffff" turn={40} />
+            </g>
         </g>
     );
 }
@@ -388,6 +474,30 @@ function CounterItem({ theme }) {
                     <path d={`M${x - 16} ${y - 16} Q${x} ${y - 46} ${x + 16} ${y - 16}`} stroke="#8a5a2a" strokeWidth="2.4" fill="none" />
                 </g>
             );
+        case "sakura":
+            return (
+                <g>
+                    <path d={`M${x - 34} ${y + 4} L${x - 26} ${y - 8} L${x + 28} ${y - 8} L${x + 36} ${y + 4} Z`} fill="#ee8fae" />
+                    <path d={`M${x - 14} ${y - 8} L${x - 19} ${y + 4} M${x + 1} ${y - 8} L${x + 1} ${y + 4} M${x + 15} ${y - 8} L${x + 20} ${y + 4} M${x - 30} ${y - 2} L${x + 32} ${y - 2}`} stroke="#fdeaf0" strokeWidth="2" />
+                    <path d={`M${x - 24} ${y - 26} h19 v14 q0 6 -9.5 6 q-9.5 0 -9.5 -6 Z`} fill="#6f9a86" />
+                    <ellipse cx={x - 14.5} cy={y - 26} rx="9.5" ry="2.6" fill="#b9d08a" />
+                    {[0, 1].map((i) => (
+                        <path key={i} className={shop.wisp} style={{ animationDelay: `${-i * 2.4}s` }} d={`M${x - 17 + i * 5} ${y - 30} q -4 -6 0 -12 q 4 -6 0 -12`} stroke="#e8e2d8" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+                    ))}
+                    <ellipse cx={x + 14} cy={y - 5} rx="17" ry="4" fill="#f4efe2" />
+                    {[
+                        [7, -9],
+                        [21, 5],
+                    ].map(([dx, turn]) => (
+                        <g key={dx} transform={`rotate(${turn} ${x + dx} ${y - 6})`}>
+                            <path d={`M${x + dx} ${y - 5} V${y - 45}`} stroke="#c9a877" strokeWidth="1.8" strokeLinecap="round" />
+                            <circle cx={x + dx} cy={y - 14} r="6" fill="#a9c97e" />
+                            <circle cx={x + dx} cy={y - 24.5} r="6" fill="#fffaf2" />
+                            <circle cx={x + dx} cy={y - 35} r="6" fill="#f3a9c0" />
+                        </g>
+                    ))}
+                </g>
+            );
         case "midsummer":
         case "spring":
             return (
@@ -471,6 +581,7 @@ export const DecorShelf = memo(function DecorShelf({ theme }) {
         <g className={shop.hit} data-hit="decor" data-sub="shelf">
             {theme === "christmas" ? <Stockings /> : null}
             {theme === "midsummer" || theme === "spring" ? <SillFlowers /> : null}
+            {theme === "sakura" ? <SillBonsai /> : null}
         </g>
     );
 });

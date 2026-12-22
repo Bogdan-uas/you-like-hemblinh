@@ -46,7 +46,7 @@ const FRAME_SVGS = {
                 <path key={i} d={`M${x} ${y - 3.2} L${x + 0.9} ${y - 0.9} L${x + 3.2} ${y} L${x + 0.9} ${y + 0.9} L${x} ${y + 3.2} L${x - 0.9} ${y + 0.9} L${x - 3.2} ${y} L${x - 0.9} ${y - 0.9} Z`} fill="#ffe39a" className={cos.twinkle} style={{ animationDelay: `${(i * 0.31).toFixed(2)}s` }} />
             ))}
             <path d="M3 77 a10.5 10.5 0 1 0 12.5 -14 a8.4 8.4 0 1 1 -12.5 14 z" fill="#ffe39a" stroke="#c48a1f" strokeWidth="0.8" />
-            <g transform="translate(73 14) rotate(30)">
+            <g transform="translate(79 21.5) rotate(40) scale(0.92)">
                 <path d="M-13 0 C -9 -8, -5 -17, 1 -25 C 4 -29, 9 -31, 13 -30 C 9 -27, 6 -23, 5 -18 C 7 -12, 10 -6, 13 0 Z" fill="#3b2f8f" stroke="#1f1850" strokeWidth="0.9" />
                 <path d="M-11 -3 C -4 -5, 5 -5, 12 -3 L 12.6 0 C 5 -2, -4 -2, -11.6 0 Z" fill="#e8c36a" />
                 <ellipse cx="0" cy="0.6" rx="17" ry="3.6" fill="#2b2560" stroke="#1f1850" strokeWidth="0.8" />
@@ -99,22 +99,22 @@ const FRAME_SVGS = {
     ),
     circuit: () => (
         <svg viewBox="0 0 100 100" className={cos.frame_svg}>
-            <circle cx="50" cy="50" r="41" fill="none" style={{ stroke: an("deep", "#19d48a") }} strokeWidth="1.6" />
-            {around(8, 41).map(({ x, y, deg, i }) => (
+            <circle cx="50" cy="50" r="43" fill="none" style={{ stroke: an("deep", "#19d48a") }} strokeWidth="1.8" />
+            {around(8, 43).map(({ x, y, deg, i }) => (
                 <g key={i} transform={`rotate(${deg - 90} ${x} ${y})`}>
-                    <line x1={x} y1={y} x2={x + 7} y2={y} style={{ stroke: an("deep", "#19d48a") }} strokeWidth="1.6" />
-                    <circle cx={x + 8.5} cy={y} r="2" style={{ fill: an("lcd", "#0b1f17"), stroke: an("mid", "#5dffb8") }} strokeWidth="1.2" />
+                    <line x1={x} y1={y} x2={x + 5} y2={y} style={{ stroke: an("deep", "#19d48a") }} strokeWidth="1.8" />
+                    <circle cx={x + 6} cy={y} r="2" style={{ fill: an("lcd", "#0b1f17"), stroke: an("mid", "#5dffb8") }} strokeWidth="1.2" />
                 </g>
             ))}
-            <circle cx="50" cy="50" r="45" fill="none" style={{ stroke: an("mid", "#5dffb8") }} strokeWidth="1.4" strokeDasharray="3 7" className={cos.spin_slow} />
+            <circle cx="50" cy="50" r="46.6" fill="none" style={{ stroke: an("mid", "#5dffb8") }} strokeWidth="1.4" strokeDasharray="3 7" className={cos.spin_slow} />
         </svg>
     ),
     origami: () => (
         <svg viewBox="0 0 100 100" className={cos.frame_svg}>
-            {around(8, 43).map(({ x, y, deg, i }) => (
+            {around(8, 44).map(({ x, y, deg, i }) => (
                 <g key={i} transform={`rotate(${deg} ${x} ${y})`}>
-                    <polygon points={`${x - 7},${y + 4} ${x},${y - 8} ${x},${y + 4}`} style={{ fill: i % 2 ? an("deep", "#ff8fab") : an("mid", "#7ec8e3") }} />
-                    <polygon points={`${x},${y + 4} ${x},${y - 8} ${x + 7},${y + 4}`} style={{ fill: i % 2 ? an("mid", "#ffc2d1") : an("light", "#bde4f4") }} />
+                    <polygon points={`${x - 7},${y + 3.5} ${x},${y - 7.5} ${x},${y + 3.5}`} style={{ fill: i % 2 ? an("deep", "#ff8fab") : an("mid", "#7ec8e3") }} />
+                    <polygon points={`${x},${y + 3.5} ${x},${y - 7.5} ${x + 7},${y + 3.5}`} style={{ fill: i % 2 ? an("mid", "#ffc2d1") : an("light", "#bde4f4") }} />
                 </g>
             ))}
         </svg>
@@ -200,14 +200,13 @@ const FRAME_SVGS = {
     hexShield: () => (
         <svg viewBox="0 0 100 100" className={cos.frame_svg}>
             <circle cx="50" cy="50" r="44" fill="none" style={{ stroke: an("deep", "#38bdf8") }} strokeWidth="1" opacity="0.6" />
-            {around(14, 44).map(({ x, y, deg, i }) => (
+            {around(14, 44).map(({ x, y, i }) => (
                 <polygon
                     key={i}
                     points={around(6, 5.4, x, y, 0).map((p) => `${p.x},${p.y}`).join(" ")}
                     strokeWidth="1"
-                    transform={`rotate(${deg} ${x} ${y})`}
                     className={cos.hex_cell}
-                    style={{ fill: `color-mix(in srgb, ${an("deep", "#38bdf8")} 22%, transparent)`, stroke: an("mid", "#7dd3fc"), animationDelay: `${(i * 0.18) % 2.5}s` }}
+                    style={{ fill: `color-mix(in srgb, ${an("deep", "#38bdf8")} 22%, transparent)`, stroke: an("mid", "#7dd3fc"), animationDelay: `${-((i * 0.18) % 2.5).toFixed(2)}s` }}
                 />
             ))}
         </svg>
@@ -215,16 +214,16 @@ const FRAME_SVGS = {
     solarFlare: () => (
         <svg viewBox="0 0 100 100" className={cos.frame_svg}>
             <g className={cos.spin_slow} style={{ animationDuration: "18s" }}>
-                {around(16, 40).map(({ x, y, deg, i }) => (
-                    <polygon key={i} points={`${x - 3},${y} ${x + 3},${y} ${x},${y - (i % 2 ? 9 : 13)}`} style={{ fill: i % 2 ? an("mid", "#ffb000") : an("deep", "#ff7a00") }} transform={`rotate(${deg} ${x} ${y})`} />
+                {around(16, 42.5).map(({ x, y, deg, i }) => (
+                    <polygon key={i} points={`${x - 3},${y} ${x + 3},${y} ${x},${y - (i % 2 ? 7.5 : 10)}`} style={{ fill: i % 2 ? an("mid", "#ffb000") : an("deep", "#ff7a00") }} transform={`rotate(${deg} ${x} ${y})`} />
                 ))}
             </g>
             <g className={cos.spin_slow} style={{ animationDuration: "11s", animationDirection: "reverse" }}>
-                {around(8, 41, 50, 50, -78).map(({ x, y, deg, i }) => (
-                    <polygon key={i} points={`${x - 2},${y} ${x + 2},${y} ${x},${y - 7}`} style={{ fill: an("light", "#ffe066") }} transform={`rotate(${deg} ${x} ${y})`} />
+                {around(8, 43, 50, 50, -78).map(({ x, y, deg, i }) => (
+                    <polygon key={i} points={`${x - 2},${y} ${x + 2},${y} ${x},${y - 6}`} style={{ fill: an("light", "#ffe066") }} transform={`rotate(${deg} ${x} ${y})`} />
                 ))}
             </g>
-            <circle cx="50" cy="50" r="40" fill="none" style={{ stroke: an("mid", "#ffcf40") }} strokeWidth="3.2" className={cos.flare_ring} />
+            <circle cx="50" cy="50" r="42.5" fill="none" style={{ stroke: an("mid", "#ffcf40") }} strokeWidth="3.2" className={cos.flare_ring} />
         </svg>
     ),
 };

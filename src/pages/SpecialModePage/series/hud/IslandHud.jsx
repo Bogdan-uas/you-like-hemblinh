@@ -8,6 +8,7 @@ import css from "./Island.module.css";
 import { FitText } from "./FitText.jsx";
 import pcss from "../../progress/Progress.module.css";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
+import { LiveCondition } from "../../components/ConditionBadges.jsx";
 import base from "../../SpecialModePage.module.css";
 import { PemCircle } from "./PemParts.jsx";
 import { Fit } from "./PbsHud.jsx";
@@ -335,6 +336,7 @@ export function IslandScorebug(props) {
     return (
         <div className={`${css.hud} ${entrance ? css.entrance : ""}`}>
             <Shack eventName={eventName} eventNumber={eventNumber} stageText={stageText} pemType={pemType} />
+            <LiveCondition hud="island" seriesState={seriesState} />
             <Beach left={m.left} right={m.right} centre={m.centre} winnerSide={m.winnerSide} alert={m.alert} ot={m.ot} extended={m.extended} roundWon={m.roundWon} edge={seriesState.setEdge ?? null}>
                 <BigWave cue={m.cue} />
             </Beach>

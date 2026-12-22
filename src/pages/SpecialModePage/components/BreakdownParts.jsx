@@ -3,6 +3,7 @@ import css from "../SpecialModePage.module.css";
 import { useInView } from "framer-motion";
 import { PenaltyCircles } from "./PenaltyCircles.jsx";
 import { MomentumStreakBadge } from "./StreakBadges.jsx";
+import { ClassicCondition } from "./ConditionBadges.jsx";
 import { SkylineStreak } from "../series/hud/SkylinesHud.jsx";
 import { BREAKDOWN_GLOW, TIE_BANNER_COLOR, TIE_BANNER_GRADIENT } from "../logic/breakdownStyles.js";
 import { lightenHex, darkenHex, getBrightness } from "../logic/colors.js";
@@ -281,6 +282,7 @@ export const BreakdownScoreRow = ({
     leftMomentumStreak = null,
     rightMomentumStreak = null,
     streakTheme = null,
+    condition = null,
 }) => {
     const hasPens = !!penalties;
 
@@ -313,6 +315,7 @@ export const BreakdownScoreRow = ({
                         {label}
                     </span>
                 ) : null}
+                {condition && nameLayout === "top" ? <ClassicCondition side={side} layout="top" code={condition} /> : null}
                 {nameLayout === "top" ? <BreakdownTeamName team={team} side={side} winnerDot={winnerSide === side} /> : null}
 
                 <div
@@ -324,6 +327,7 @@ export const BreakdownScoreRow = ({
                         position: "relative",
                     }}
                 >
+                    {condition && nameLayout === "side" ? <ClassicCondition side={side} layout="side" code={condition} /> : null}
                     <div style={{ display: "flex", alignItems: "center", flexDirection: "column", width: "50.1px", position: "relative" }}>
                         <RoundScore value={score} team={team} highlighted={glow} animated={false} />
                         {setLinesLayout === "horizontal" ? (

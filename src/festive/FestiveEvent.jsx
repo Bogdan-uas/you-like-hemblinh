@@ -6,11 +6,14 @@ import { useFestive } from "./festiveState.js";
 import { HOLIDAYS, upcomingHolidays } from "./calendar.js";
 import { themeOf } from "./themes.js";
 import { twistOf } from "./twists.js";
+import { bloomOf, stageOf, varietyOf } from "./sakuraTree.js";
+import { SakuraTree } from "./SakuraArt.jsx";
 import { COMPLETE_XP, MAIN_QUEST_XP, QUEST_XP, editionsOf, eventOf, mainValue, runOf, runValue } from "./quests.js";
 import { useProgress } from "../pages/SpecialModePage/progress/progressStore.js";
 import { lockPageScroll } from "../components/PageScrollbar/scrollLock.js";
 import page from "../pages/SpecialModePage/SpecialModePage.module.css";
 import fx from "./Festive.module.css";
+import sk from "./Sakura.module.css";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const dayText = (date) => `${MONTHS[date.getMonth()]} ${date.getDate()}`;
@@ -114,14 +117,14 @@ function MainDayNote({ holiday, event, run }) {
 
 const festiveDay = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 
-const EDITION_TILTS = [-3, 2, -1.5, 3, -2.5, 1, -4, 2.5, -1, 3.5, -2, 1.5];
+const EDITION_TILT = 2.5;
 const cycleOf = (year, size) => ((year % size) + size) % size;
 
-function Edition({ run, icon, name, dayName }) {
+function Edition({ run, index, icon, name, dayName }) {
     const Icon = icon;
     const day = run.main?.done;
     return (
-        <span className={fx.edition} data-variant={cycleOf(run.year, 11)} data-paper={cycleOf(run.year, 3)} data-open={run.open ? "" : undefined} style={{ "--ed-tilt": `${EDITION_TILTS[cycleOf(run.year, 12)]}deg` }}>
+        <span className={fx.edition} data-variant={cycleOf(run.year, 11)} data-paper={cycleOf(run.year, 3)} style={{ "--ed-tilt": `${index % 2 ? EDITION_TILT : -EDITION_TILT}deg` }}>
             <span
                 className={fx.edition_stamp}
                 data-earned={run.complete ? "" : undefined}
@@ -140,6 +143,44 @@ function Edition({ run, icon, name, dayName }) {
                 <Icon className={fx.edition_day_icon} />
                 <span className={fx.edition_day_year}>&apos;{String(run.year).slice(-2)}</span>
             </span>
+        </span>
+    );
+}
+
+function TreeCard({ year, run, evening }) {
+    const variety = varietyOf(year);
+    const bloom = bloomOf(run);
+    const stage = stageOf(bloom);
+    return (
+        <div className={`${fx.card} ${sk.tree_card}`}>
+            <span className={sk.tree_frame} data-evening={evening ? "" : undefined}>
+                <SakuraTree className={sk.tree_svg} seed={year} variety={variety} bloom={bloom} batches={5} lanterns={run?.main?.done ? 2 : 0} lit={evening} fallen={bloom >= 1} />
+            </span>
+            <span className={sk.tree_info}>
+                <span className={fx.card_kicker}>Your tree of {year}</span>
+                <span className={fx.card_title}>{variety.name}</span>
+                <p className={fx.card_note}>This year&apos;s tree is {variety.note}. Every year brings another one.</p>
+                <span className={sk.tree_steps} aria-hidden="true">
+                    {[1, 2, 3, 4].map((step) => (
+                        <span key={step} className={sk.tree_step} data-on={stage.id >= step ? "" : undefined} />
+                    ))}
+                </span>
+                <p className={fx.card_text}>{stage.name}</p>
+                <p className={fx.card_note}>
+                    {stage.next}
+                    {run?.main?.done ? " The lanterns are from Full Bloom Day." : " The quest of Full Bloom Day hangs lanterns on it."}
+                </p>
+            </span>
+        </div>
+    );
+}
+
+function AlbumTree({ run }) {
+    const variety = varietyOf(run.year);
+    const bloom = bloomOf(run);
+    return (
+        <span className={sk.album_tree} title={`${variety.name} ${run.year} · ${stageOf(bloom).name}`}>
+            <SakuraTree className={sk.album_tree} seed={run.year} variety={variety} bloom={bloom} detail={false} lanterns={run.main?.done ? 2 : 0} />
         </span>
     );
 }
@@ -213,6 +254,8 @@ function FestivePanel({ onClose }) {
                     </div>
                 ) : null}
 
+                {holiday?.id === "sakura" ? <TreeCard year={holiday.year} run={run} evening={festive.evening} /> : null}
+
                 {event && holiday.isMain ? (
                     <div className={fx.card} data-main="">
                         <span className={fx.card_kicker}>Main day · today only</span>
@@ -262,25 +305,32 @@ function FestivePanel({ onClose }) {
                             const look = themeOf(h.id);
                             const StampIcon = look.icon;
                             const event = eventOf(h.id);
-                            const earned = editionsOf(progress, h.id);
-                            const editions = holiday?.id === h.id && !earned.some((run) => run.year === holiday.year) ? [...earned, { id: h.id, year: holiday.year, open: true }] : earned;
-                            const stamps = earned.filter((run) => run.complete).length;
-                            const days = earned.filter((run) => run.main?.done).length;
+                            const played = editionsOf(progress, h.id);
+                            const editions = holiday?.id === h.id && !played.some((run) => run.year === holiday.year) ? [...played, { id: h.id, year: holiday.year, open: true }] : played;
+                            const stamps = played.filter((run) => run.complete).length;
+                            const days = played.filter((run) => run.main?.done).length;
                             return (
-                                <div key={h.id} className={fx.album_row} data-earned={earned.length ? "" : undefined} style={{ "--fx-accent": look.accent }}>
+                                <div key={h.id} className={fx.album_row} data-earned={stamps + days ? "" : undefined} style={{ "--fx-accent": look.accent }}>
                                     <span className={fx.album_head}>
                                         <StampIcon className={fx.album_head_icon} />
                                         <span className={fx.album_head_text}>
                                             <span className={fx.album_name}>{look.name}</span>
                                             <span className={fx.album_years}>
-                                                {earned.length ? `${stamps} ${stamps === 1 ? "stamp" : "stamps"} · ${days} day ${days === 1 ? "stamp" : "stamps"}` : "Not yet"}
+                                                {stamps + days ? `${stamps} ${stamps === 1 ? "stamp" : "stamps"} · ${days} day ${days === 1 ? "stamp" : "stamps"}` : "Not yet"}
                                             </span>
                                         </span>
                                     </span>
                                     <span className={fx.editions}>
-                                        {editions.map((run) => (
-                                            <Edition key={run.year} run={run} icon={StampIcon} name={event?.stamp ?? look.name} dayName={event?.mainDay ?? look.name} />
-                                        ))}
+                                        {editions.map((run, index) =>
+                                            h.id === "sakura" ? (
+                                                <span key={run.year} className={sk.album_pair}>
+                                                    <Edition run={run} index={index} icon={StampIcon} name={event.stamp} dayName={event.mainDay} />
+                                                    <AlbumTree run={run} />
+                                                </span>
+                                            ) : (
+                                                <Edition key={run.year} run={run} index={index} icon={StampIcon} name={event?.stamp ?? look.name} dayName={event?.mainDay ?? look.name} />
+                                            )
+                                        )}
                                     </span>
                                 </div>
                             );

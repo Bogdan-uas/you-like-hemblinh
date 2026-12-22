@@ -8,6 +8,7 @@ import css from "./Cst.module.css";
 import { FitText } from "./FitText.jsx";
 import pcss from "../../progress/Progress.module.css";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
+import { LiveCondition } from "../../components/ConditionBadges.jsx";
 import { useHudPerksShown } from "../../progress/progressStore.js";
 import pem from "./PemHud.module.css";
 import base from "../../SpecialModePage.module.css";
@@ -596,6 +597,7 @@ export function CstScorebug({
         <div className={`${css.hud} ${entrance ? css.entrance : ""}`}>
             {setsToWin > 1 || perksShown ? <CstSets chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="cst" hud={css} seriesState={s} />} /> : null}
             <Top eventName={eventName} eventNumber={eventNumber} stageText={stageText} />
+            <LiveCondition hud="cst" seriesState={s} />
             <CstBar
                 left={sideProps("left")}
                 right={sideProps("right")}

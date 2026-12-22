@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { useFestive } from "./festiveState.js";
 import { themeOf } from "./themes.js";
+import { SakuraGrove } from "./SakuraArt.jsx";
 import "./festive.css";
 
 const seeded = (index, salt) => {
@@ -19,7 +20,7 @@ const particlesOf = (theme, dense) =>
             Icon: confetti ? null : Icon,
             confetti,
             style: {
-                "--x": `${(r(1) * 100).toFixed(2)}vw`,
+                "--x": `${(r(1) * (theme.drift === "breeze" ? 128 : 100)).toFixed(2)}vw`,
                 "--y": `${(8 + r(7) * 70).toFixed(2)}vh`,
                 "--size": `${Math.round(((confetti ? 8 : 16) + r(3) * (confetti ? 6 : 16)) * (confetti ? 1 : theme.scale ?? 1))}px`,
                 "--dur": `${duration.toFixed(2)}s`,
@@ -27,6 +28,7 @@ const particlesOf = (theme, dense) =>
                 "--sway": `${Math.round(24 + r(5) * 48)}px`,
                 "--sway-dur": `${(3.2 + r(6) * 3).toFixed(2)}s`,
                 "--spin": `${Math.round((r(8) - 0.5) * 720)}deg`,
+                "--flip": `${(4 + r(10) * 5).toFixed(2)}s`,
                 "--tone": theme.colors[i % theme.colors.length],
                 "--alpha": (0.45 + r(9) * 0.35).toFixed(2),
             },
@@ -42,11 +44,14 @@ export default function FestiveLayer() {
         if (!themeId) {
             delete root.dataset.festive;
             delete root.dataset.season;
+            delete root.dataset.evening;
             return;
         }
         root.dataset.festive = themeId;
         root.dataset.season = festive.season;
-    }, [themeId, festive.season]);
+        if (festive.evening) root.dataset.evening = "";
+        else delete root.dataset.evening;
+    }, [themeId, festive.season, festive.evening]);
 
     const theme = themeId ? themeOf(themeId) : null;
     const dense = !!festive.holiday?.isMain;
@@ -67,7 +72,9 @@ export default function FestiveLayer() {
                 })}
             </div>
             <div className="festive_layer" aria-hidden="true">
-                {theme.corners.length ? (
+                {theme.scenery === "sakura" ? (
+                    <SakuraGrove evening={festive.evening} />
+                ) : theme.corners.length ? (
                     <>
                         <span className="festive_corner festive_corner_left">
                             {theme.corners.slice(0, 2).map((Icon, i) => (

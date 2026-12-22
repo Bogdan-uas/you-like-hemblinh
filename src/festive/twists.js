@@ -80,6 +80,18 @@ export const TWISTS = {
             return { ...pair, [side]: fresh, side, text: fresh >= pair[side] ? `+${(fresh - pair[side]).toFixed(2)}` : `−${(pair[side] - fresh).toFixed(2)}` };
         },
     },
+    sakura: {
+        name: "Petal Breeze",
+        plural: "breezes caught",
+        rule: "A breeze lifts up to 0.40 off one side's roll and carries it over to the other.",
+        chance: 0.022,
+        apply: (pair, { side }) => {
+            const from = other(side);
+            const moved = round2(Math.min(0.4, pair[from] - MIN, MAX - pair[side]));
+            if (moved <= 0) return null;
+            return { ...pair, [side]: clamp(pair[side] + moved), [from]: clamp(pair[from] - moved), side, text: moved.toFixed(2) };
+        },
+    },
     midsummer: {
         name: "Bonfire",
         plural: "bonfires lit",

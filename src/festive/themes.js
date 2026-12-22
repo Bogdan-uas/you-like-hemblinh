@@ -29,6 +29,7 @@ import {
     GiSun,
     GiSunflower,
 } from "react-icons/gi";
+import { PaperLantern, SakuraBloom, SakuraPetal } from "./SakuraIcons.jsx";
 
 export const THEMES = {
     winter: {
@@ -150,6 +151,19 @@ export const THEMES = {
         count: 12,
         corners: [GiRabbit, GiEasterEgg, GiFlowers],
         cornerColors: ["#b49ae6", "#f2a0b8", "#86c7a6"],
+    },
+    sakura: {
+        name: "Sakura Festival",
+        icon: SakuraBloom,
+        accent: "#b85c7c",
+        colors: ["#f3a9c0", "#f9cbd8", "#ee8fae", "#fbdde6"],
+        particles: [SakuraPetal, SakuraPetal, SakuraPetal, SakuraPetal, SakuraPetal, SakuraBloom],
+        drift: "breeze",
+        count: 18,
+        corners: [SakuraBloom, PaperLantern],
+        cornerColors: ["#f3a9c0", "#b85c7c"],
+        scenery: "sakura",
+        eveningTones: ["#6f62a8", "#8f86cf", "#f0a5bd", "#ffc08a"],
     },
     midsummer: {
         name: "Midsummer",

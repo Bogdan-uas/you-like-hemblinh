@@ -8,6 +8,7 @@ import css from "./Faceoff.module.css";
 import { FitText } from "./FitText.jsx";
 import pcss from "../../progress/Progress.module.css";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
+import { LiveCondition } from "../../components/ConditionBadges.jsx";
 import { useHudPerksShown } from "../../progress/progressStore.js";
 import base from "../../SpecialModePage.module.css";
 import { isCheatTargeting } from "../../logic/secretCheats.js";
@@ -731,6 +732,7 @@ export function FaceoffScorebug({
             ) : (
                 <Top eventName={eventName} eventNumber={eventNumber} stageText={stageText} pemType={pemType} />
             )}
+            <LiveCondition hud={official ? "faceoff_off" : "faceoff"} seriesState={s} />
             <FaceoffBar
                 official={official}
                 left={sideProps("left")}

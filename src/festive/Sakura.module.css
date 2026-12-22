@@ -1,0 +1,210 @@
+.glow {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sakura-glow 3.6s ease-in-out infinite alternate;
+}
+
+.burst {
+    transform-box: fill-box;
+    transform-origin: 50% 80%;
+    animation: sakura-burst 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.grove.grove {
+    display: block;
+    width: clamp(150px, 19vw, 330px);
+    opacity: 0.62;
+}
+
+.grove_left.grove_left {
+    left: -34px;
+}
+
+.grove_right.grove_right {
+    right: -30px;
+    width: clamp(130px, 16.5vw, 290px);
+}
+
+.grove_tree {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.scene {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 56vh;
+    opacity: 0.6;
+}
+
+.scene_sun {
+    fill: #f8c7c2;
+}
+
+.scene[data-evening] .scene_sun {
+    fill: #fff0c4;
+}
+
+.scene_peak {
+    fill: #c3d8e8;
+}
+
+.scene_snow {
+    fill: #ffffff;
+}
+
+.scene_far {
+    fill: #cfe3bf;
+}
+
+.scene_near {
+    fill: #b4d29f;
+}
+
+.scene_water {
+    fill: #b5dcef;
+}
+
+.scene_ripple {
+    stroke: #ffffff;
+    stroke-width: 3;
+    stroke-linecap: round;
+    fill: none;
+}
+
+.scene_bridge {
+    fill: #c9566f;
+    stroke: #c9566f;
+}
+
+.scene_rope {
+    stroke: #7d5748;
+    stroke-width: 2;
+    fill: none;
+}
+
+.scene_pole {
+    stroke: #7d5748;
+    stroke-width: 6;
+    stroke-linecap: round;
+}
+
+.scene[data-evening] .scene_peak {
+    fill: #a9aed3;
+}
+
+.scene[data-evening] .scene_far {
+    fill: #b3bfc4;
+}
+
+.scene[data-evening] .scene_near {
+    fill: #93a8a4;
+}
+
+.scene[data-evening] .scene_water {
+    fill: #9fb3dc;
+}
+
+.tree_card.tree_card {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    align-items: center;
+    gap: 18px;
+}
+
+.tree_frame {
+    height: 202px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #dcedf7 0%, #fdf3f5 72%, #cfe3bf 72.5%, #b9d6a5 100%);
+}
+
+.tree_frame[data-evening] {
+    background: linear-gradient(180deg, #8f94c4 0%, #e8bccb 72%, #a3b8a2 72.5%, #8ca78d 100%);
+}
+
+.tree_svg {
+    display: block;
+    width: 220px;
+    height: 202px;
+}
+
+.tree_info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.tree_steps {
+    display: flex;
+    gap: 5px;
+    margin-top: 4px;
+}
+
+.tree_step {
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--ui-line-soft);
+}
+
+.tree_step[data-on] {
+    background: var(--fx-accent);
+}
+
+.album_tree {
+    display: block;
+    width: 66px;
+    height: 61px;
+    flex-shrink: 0;
+}
+
+.album_pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+@media (max-width: 560px) {
+    .tree_card.tree_card {
+        grid-template-columns: 1fr;
+        justify-items: center;
+    }
+}
+
+@keyframes sakura-glow {
+    from {
+        opacity: 0.7;
+        transform: scale(0.94);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1.06);
+    }
+}
+
+@keyframes sakura-burst {
+    from {
+        opacity: 0;
+        transform: scale(0.7);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .glow,
+    .burst {
+        animation: none;
+    }
+}

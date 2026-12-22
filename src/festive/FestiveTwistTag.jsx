@@ -5,6 +5,7 @@ import fx from "./Festive.module.css";
 const lineOf = (twist, team) => {
     if (twist.text === "swapped") return "both rolls swap sides";
     if (twist.text === "flipped") return "both rolls flip upside down";
+    if (twist.id === "sakura") return `${twist.text} blows over to ${team?.name ?? "the other side"}`;
     if (twist.text === "lucky") return `${team?.name ?? "A team"} gets the mini-round`;
     return `${team?.name ?? "A team"} ${twist.text}`;
 };

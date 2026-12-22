@@ -7,6 +7,7 @@ import { FaCaretLeft, FaCaretRight, FaCrosshairs, FaFlagCheckered, FaTrophy } fr
 import { FaCheck, FaXmark } from "react-icons/fa6";
 import css from "./Pbs.module.css";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
+import { LiveCondition } from "../../components/ConditionBadges.jsx";
 import { useHudPerksShown } from "../../progress/progressStore.js";
 import base from "../../SpecialModePage.module.css";
 import { isCheatTargeting } from "../../logic/secretCheats.js";
@@ -748,6 +749,7 @@ export function PbsScorebug({
                         </span>
                     ) : null}
                 </div>
+                <LiveCondition hud="pbs" seriesState={s} />
                 <PbsBar
                     left={sideProps("left")}
                     right={sideProps("right")}

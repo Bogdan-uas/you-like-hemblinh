@@ -1,6 +1,7 @@
 import { expectedScore } from "./ratings.js";
 import { DEFAULT_TEAM_STAT_VALUES, clampStat } from "./teamStats.js";
 import { fatiguePenalty } from "./fatigue.js";
+import { conditionEdgeOf } from "./condition.js";
 
 const ROLL_GAP_MAX = 0.11;
 const ROLL_GAP_SOFTNESS = 0.17;
@@ -159,6 +160,14 @@ export const computeRollBonus = (side, rawRoll, ctx) => {
     bonus += swingEffect(stat.endurance, !!active.endurance, 0.04);
 
     return bonus;
+};
+
+export const resolveRollEdge = (ctx, leftRoll, rightRoll) => {
+    const edge = splitRollEdge(computeRollBonus("left", leftRoll, ctx), computeRollBonus("right", rightRoll, ctx));
+    const condition = conditionEdgeOf(ctx);
+    if (!condition) return edge;
+    const gap = (edge.left - edge.right) * condition.keep + condition.add;
+    return { left: gap / 2, right: -gap / 2 };
 };
 
 const upsetGapScale = (gapPct) =>

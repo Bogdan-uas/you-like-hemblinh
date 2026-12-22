@@ -18,8 +18,9 @@ const today = () => {
     if (import.meta.env.DEV) {
         const forced = localStorage.getItem(DATE_KEY);
         if (forced) {
-            const [y, m, d] = forced.split("-").map(Number);
-            if (y && m && d) return new Date(y, m - 1, d, 12);
+            const [day, hour] = forced.split("T");
+            const [y, m, d] = day.split("-").map(Number);
+            if (y && m && d) return new Date(y, m - 1, d, hour ? Number(hour) : 12);
         }
     }
     return new Date();
@@ -33,6 +34,7 @@ const build = () => {
         ...festive,
         date,
         dayKey: `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`,
+        evening: date.getHours() >= 18 || date.getHours() < 5,
         look: settings.look,
         eventsOn: settings.events,
         event: settings.events ? festive.holiday : null,
@@ -47,6 +49,7 @@ const refresh = () => {
     if (
         next.dayKey === snapshot.dayKey &&
         next.theme === snapshot.theme &&
+        next.evening === snapshot.evening &&
         next.look === snapshot.look &&
         next.eventsOn === snapshot.eventsOn &&
         next.holiday?.daysLeft === snapshot.holiday?.daysLeft
