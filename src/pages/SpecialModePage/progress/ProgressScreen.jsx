@@ -248,7 +248,7 @@ function OverloadSection() {
 
 const GAMBLING_XP_ROWS = [
     { source: "Bets", criteria: `Every ${GXP.betBatch} Standard bets worth ${Math.round(GXP.betShare * 100)}% of your points or more`, xp: `${formatXp(GXP.betBatchXp)} XP` },
-    { source: "Win streak", criteria: "Every 5 bets won in a row (5, 10, 15 …)", xp: `${GXP.streakPerWin} XP per bet in the streak, at most ${formatXp(GXP.streakMax)} XP` },
+    { source: "Win streak", criteria: "Every 5 bets or series won in a row (5, 10, 15 …)", xp: `${GXP.streakPerWin} XP per win in the streak, at most ${formatXp(GXP.streakMax)} XP` },
     { source: "Jackpots", criteria: "Jackpot or Super Jackpot", xp: `${formatXp(GXP.jackpot)} / ${formatXp(GXP.superJackpot)} XP` },
     { source: "All in", criteria: "Bet all your points on Normal or Wild risk and win, once per run", xp: `${formatXp(GXP.allIn)} XP` },
     { source: "Series", criteria: "Win an Extended series against the House", xp: `${formatXp(GXP.seriesWon)} XP per set needed to win it` },

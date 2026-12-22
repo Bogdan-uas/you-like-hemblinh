@@ -3139,3 +3139,187 @@
 .hall_button[data-kind="boosters"]:hover:not(:disabled) {
     background-color: #5f63e0;
 }
+
+.refund_button.refund_button {
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+    z-index: 2;
+    width: 176px;
+    height: 44px;
+    border-left-color: #d4a106;
+}
+
+.refund_icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #d4a106;
+    color: #fff;
+    font-size: 13px;
+}
+
+.refund_sheet {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    padding: 14px 22px;
+    border-radius: inherit;
+    background: linear-gradient(180deg, #ffffff 0%, #f4f5fa 100%);
+    transition: none;
+}
+
+.refund_head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+}
+
+.refund_head b {
+    color: #2e2f42;
+    font-size: 19px;
+    font-weight: 900;
+}
+
+.refund_head span,
+.refund_cost {
+    color: #5b5e6e;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.refund_grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: repeat(2, 58px);
+    gap: 10px;
+}
+
+.refund_chip {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    padding: 0 12px;
+    border: 1px solid #e3e5ee;
+    border-left: 3px solid #d4a106;
+    border-radius: 10px;
+    background: #fff;
+    color: #2e2f42;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: translate 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+}
+
+.refund_chip::after {
+    content: "";
+    position: absolute;
+    inset: -1px -1px -1px -3px;
+    border: 2px solid #d4a106;
+    border-radius: 10px;
+    background: rgba(212, 161, 6, 0.1);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease;
+}
+
+.refund_chip[data-on]::after {
+    opacity: 1;
+}
+
+.refund_chip:hover:not(:disabled) {
+    translate: 0 -2px;
+}
+
+.refund_chip:disabled,
+.refund_chip:disabled:hover {
+    background-color: #fff;
+    opacity: 0.45;
+    cursor: default;
+}
+
+.refund_chip b {
+    font-size: 17px;
+    font-weight: 900;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.refund_chip small {
+    color: #8a8d99;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.refund_chip i {
+    font-style: normal;
+}
+
+.refund_tick {
+    position: absolute;
+    top: 7px;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #d4a106;
+    color: #fff;
+    font-size: 10px;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: opacity 200ms ease, transform 260ms cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+.refund_chip[data-on] .refund_tick {
+    opacity: 1;
+    transform: none;
+}
+
+.refund_foot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.refund_cost {
+    flex: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.refund_cancel {
+    composes: hall_button;
+    width: 120px;
+    background-color: #2e2f42;
+}
+
+.refund_cancel:hover {
+    background-color: #45475f;
+}
+
+.refund_confirm {
+    composes: hall_button;
+    width: 190px;
+}
+
+@media (max-width: 1200px) {
+    .refund_grid {
+        gap: 6px;
+    }
+
+    .refund_chip {
+        padding: 0 8px;
+    }
+}

@@ -77,6 +77,7 @@ export function GamblingStatsTab({ progress }) {
             <Strip>
                 <Tile label="Points won" value={fmt(g.earned)} tone="good" />
                 <Tile label="Points lost" value={fmt(g.lost)} tone="bad" />
+                {g.refunds ? <Tile label="Bets refunded" value={fmt(g.refunds)} sub={`+${fmt(g.refundPoints)} points`} /> : null}
                 <Tile label="Jackpots" value={fmt(g.jackpots)} />
                 <Tile label="Super Jackpots" value={fmt(g.superJackpots)} />
             </Strip>

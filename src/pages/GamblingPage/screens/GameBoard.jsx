@@ -3,6 +3,7 @@ import CountUp from "react-countup";
 import { AnimatePresence } from "framer-motion";
 import { FaClover, FaSackDollar, FaSkull, FaSkullCrossbones, FaTrophy } from "react-icons/fa6";
 import { KitBar, TwistOffer } from "../components/RunKit.jsx";
+import { RefundKit } from "../components/RefundKit.jsx";
 import { SeriesDock, SeriesLive, SeriesResult } from "../components/SeriesHud.jsx";
 import css from "../GamblingPage.module.css";
 import ui from "../GamblingUi.module.css";
@@ -272,6 +273,7 @@ const ResultPanel = ({ g }) => {
                     </div>
                 ) : null}
             </div>
+            <RefundKit g={g} />
             {fresh ? <JackpotFx key={`front-${fresh}`} kind={fxKind} id={fresh} panelRef={panelRef} front /> : null}
         </div>
     );

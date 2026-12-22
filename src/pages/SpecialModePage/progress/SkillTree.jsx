@@ -95,6 +95,8 @@ import {
     FaHandHoldingDollar,
     FaLandmark,
     FaRoute,
+    FaRotateLeft,
+    FaMoneyBillTransfer,
     FaClover,
     FaBolt,
     FaFeather,
@@ -233,6 +235,9 @@ const SKILL_ICONS = {
     gHouseMoney: FaHandHoldingDollar,
     gOldMoney: FaLandmark,
     gShortcut: FaRoute,
+    gRefund: FaRotateLeft,
+    gRefundMax: FaReceipt,
+    gRefundAll: FaMoneyBillTransfer,
     gJackpot: FaClover,
     gStreakCap: FaFire,
     gStreakStart: FaBolt,
@@ -673,7 +678,7 @@ function SkillCard({ status, refund, side, position, focus, onEquip, onUnequip, 
     const current = owned ? skill.ranks[owned - 1][1] : null;
     const next = maxed ? null : skill.ranks[owned][1];
     const [showRanks, setShowRanks] = useState(false);
-    const kindLabel = skill.kind === "keystone" ? "Keystone · one of two" : skill.kind === "unlock" ? "Unlock" : `Skill · ${plural(skill.ranks.length, "rank")}`;
+    const kindLabel = skill.kind === "keystone" ? `Keystone · one of ${Object.values(byId).filter((other) => other.exclusive === skill.exclusive).length > 2 ? "three" : "two"}` : skill.kind === "unlock" ? "Unlock" : `Skill · ${plural(skill.ranks.length, "rank")}`;
     const reason = skillReasonText(status, byId);
     const refundReason = owned ? refundReasonText(refund) : null;
     return (

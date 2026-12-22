@@ -187,6 +187,9 @@ export const applyGamblingEvent = (input, ev, at = Date.now()) => {
         g.boosters += 1;
         g.boosterKinds = bump(g.boosterKinds, ev.key);
         g.boosterSpent += ev.price ?? 0;
+    } else if (ev.kind === "refund") {
+        g.refunds += ev.bets;
+        g.refundPoints += ev.points;
     } else if (ev.kind === "twist") {
         g.twists += 1;
         g.twistKinds = bump(g.twistKinds, ev.key);

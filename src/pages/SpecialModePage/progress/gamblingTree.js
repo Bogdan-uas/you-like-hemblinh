@@ -20,6 +20,8 @@ const G = {
     gInterest: [[3, 1], [11, 2], [24, 3], [38, 4], [52, 5], [68, 6], [86, 7], [110, 8], [150, 9], [210, 10], [300, 12], [450, 14], [700, 16], [1000, 18], [1600, 20], [2500, 22], [4000, 24], [6000, 26], [8000, 28], [10000, 30]],
     gLifeline: [[12, 10], [40, 20], [80, 30], [150, 40], [300, 50], [550, 60], [900, 70], [1600, 80], [3200, 90], [6400, 100]],
     gHouseMoney: [[25, 2], [70, 4], [140, 6], [260, 8], [450, 10], [700, 12], [1100, 14], [2000, 16], [3600, 18], [6000, 20], [9000, 22]],
+    gRefund: [[10, 10], [20, 15], [34, 20], [50, 25], [72, 30], [100, 35], [150, 40], [240, 45], [400, 50], [650, 55], [1000, 60], [1700, 65], [2800, 70], [4500, 80], [7000, 90], [10000, 100]],
+    gRefundMax: [[18, 1], [55, 2], [130, 3], [350, 4], [900, 5], [2400, 6], [6500, 7]],
     gJackpot: [[4, 10], [14, 20], [28, 30], [50, 40], [85, 50], [140, 65], [230, 80], [400, 100], [600, 120], [850, 140], [1200, 160], [1800, 180], [2700, 200], [4000, 225], [6000, 250], [8000, 275], [10000, 300]],
     gSuperLuck: [[9, 10], [21, 20], [36, 30], [58, 40], [82, 50], [115, 60], [170, 75], [260, 90], [420, 110], [650, 130], [1000, 150], [1700, 175], [3000, 200], [5000, 225], [7500, 250], [10000, 275]],
     gStreakCap: [[7, 0.2], [22, 0.4], [45, 0.6], [80, 0.8], [130, 1], [220, 1.5], [400, 2], [700, 2.5], [1100, 3], [2000, 3.5], [3500, 4], [6000, 4.5], [10000, 5]],
@@ -69,6 +71,9 @@ export const GAMBLING_NODES = [
     node("gHouseMoney", "bankroll", 1, 2, G.gHouseMoney, "House Money", (v) => `Every losing bet gives ${v}% of it back`, { requires: ["gLifeline"], unit: "plainPct" }),
     node("gOldMoney", "bankroll", 0, 3, one(150), "Old Money", () => "Start every run with double points", { kind: "keystone", requires: ["gStart"], exclusive: "bankrollKey", title: "Old Money" }),
     node("gShortcut", "bankroll", 2, 3, one(150), "Shortcut", () => "Every goal is 20% lower on top of Short Road", { kind: "keystone", requires: ["gGoal"], exclusive: "bankrollKey", title: "The Shortcut" }),
+    node("gRefund", "bankroll", 3, 0, G.gRefund, "Refund", (v) => `Take back ${v}% of the points your last losing bet cost, with 1 refund per run`, { unit: "plainPct" }),
+    node("gRefundMax", "bankroll", 3, 1, G.gRefundMax, "Return Policy", (v) => `${v} more ${s(v, "refund")} per run`, { requires: ["gRefund"] }),
+    node("gRefundAll", "bankroll", 3, 3, one(150), "Bulk Refund", () => "Refund any of your last 10 losing bets, several at once, with twice as many refunds per run. But every 2nd refunded bet also uses up 1 more bet of the run", { kind: "keystone", requires: ["gRefundMax"], exclusive: "bankrollKey", title: "Unhappy Customer" }),
 
     node("gJackpot", "fortune", 0, 0, G.gJackpot, "Lucky Charm", (v) => `+${v}% chance of a Jackpot and a Super Jackpot`, { unit: "pct" }),
     node("gSuperLuck", "fortune", 0, 1, G.gSuperLuck, "Rainbow", (v) => `+${v}% more chance of a Super Jackpot on top of Lucky Charm`, { requires: ["gJackpot"], unit: "pct" }),

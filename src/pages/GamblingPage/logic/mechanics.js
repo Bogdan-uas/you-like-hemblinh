@@ -233,7 +233,7 @@ export const shapeMultiplier = (raw, { risk, modifiers, min, betShare, betIndex,
 
 export const riskJackpotOf = (risk, perks = {}) => (risk === "safe" && perks.gIceCold ? perks.gIceCold : RISKS[risk]?.jackpot ?? 1);
 
-const UNSCALED_PERKS = new Set(["gXpBoost", "gDailyXp", "gRunXp", "gThrillXp", "gSeriesXp", "gTaskBoost", "gTaskRerolls", "gExtraDaily", "gGrinder", "gBanker", "gTwistEvery", "gTwistChoice", "gTwistSlot", "gDirector", "gArmory"]);
+const UNSCALED_PERKS = new Set(["gXpBoost", "gDailyXp", "gRunXp", "gThrillXp", "gSeriesXp", "gTaskBoost", "gTaskRerolls", "gExtraDaily", "gGrinder", "gBanker", "gTwistEvery", "gTwistChoice", "gTwistSlot", "gDirector", "gArmory", "gRefundMax", "gRefundAll"]);
 const COUNT_PERKS = new Set(["gStreakStart", "gStreakShield", "gCooldown"]);
 const ABOVE_PERKS = { gShieldPower: 50, gDoublePower: 2 };
 
@@ -251,6 +251,16 @@ export const difficultyPerks = (perks, difficulty, rules = 2) => {
         })
     );
 };
+
+export const LOST_BETS_KEPT = 10;
+export const BULK_REFUND_MORE = 2;
+export const BULK_REFUND_PER_BET = 2;
+
+export const refundsOf = (perks) => (perks?.gRefund ? Math.round((1 + (perks.gRefundMax ?? 0)) * (perks.gRefundAll ? BULK_REFUND_MORE : 1)) : 0);
+
+export const refundCostOf = (used, count) => Math.floor((used + count) / BULK_REFUND_PER_BET) - Math.floor(used / BULK_REFUND_PER_BET);
+
+export const refundOf = (loss, perks) => Math.max(1, Math.round((loss * (perks?.gRefund ?? 0)) / 100));
 
 export const curveOf = (difficulty) => ROLL_CURVES[difficulty] ?? null;
 

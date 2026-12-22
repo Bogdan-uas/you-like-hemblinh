@@ -61,6 +61,10 @@ import {
     skillStrengthOf,
     betLimitOf,
     bigBetEdgesOn,
+    LOST_BETS_KEPT,
+    refundCostOf,
+    refundOf,
+    refundsOf,
 } from "./mechanics.js";
 
 const RUN_END_DELAY = 5000;
@@ -166,6 +170,9 @@ const useGamblingGame = () => {
     const [modifierOffer, setModifierOffer] = useState(null);
     const [runBets, setRunBets] = useState(0);
     const [seriesBets, setSeriesBets] = useState(0);
+    const [refundBets, setRefundBets] = useState(0);
+    const [refundsUsed, setRefundsUsed] = useState(0);
+    const [lostPile, setLostPile] = useState([]);
     const [riskBets, setRiskBets] = useState({});
     const [dailyKey, setDailyKey] = useState(null);
     const [lastEffects, setLastEffects] = useState([]);
@@ -185,7 +192,7 @@ const useGamblingGame = () => {
     const runPerks = difficultyPerks(dailyKey ? NO_GAMBLING_PERKS : gPerks, difficulty, rules);
     const todayWins = difficulty ? todayWinsOf(progress.gstats ?? {}, difficulty, dayKey(Date.now())) : 0;
     const winXpShare = dailyKey ? 1 : repeatWinShare(todayWins);
-    const betsUsed = runBets + seriesBets;
+    const betsUsed = runBets + seriesBets + refundBets;
     const betsLeft = betLimit ? Math.max(0, betLimit - betsUsed) : null;
     const outOfBets = betsLeft === 0;
     const boosterCtx = difficulty
@@ -286,6 +293,9 @@ const useGamblingGame = () => {
                 setModifierOffer(Array.isArray(parsed.modifierOffer) ? parsed.modifierOffer : null);
                 setRunBets(parsed.runBets || 0);
                 setSeriesBets(parsed.seriesBets || 0);
+                setRefundBets(parsed.refundBets || 0);
+                setRefundsUsed(parsed.refundsUsed || 0);
+                setLostPile(Array.isArray(parsed.lostPile) ? parsed.lostPile : []);
                 setRiskBets(parsed.riskBets ?? {});
                 setDailyKey(parsed.dailyKey ?? null);
                 setStreakShields(parsed.streakShields || 0);
@@ -396,6 +406,9 @@ const useGamblingGame = () => {
         modifierOffer,
         runBets,
         seriesBets,
+        refundBets,
+        refundsUsed,
+        lostPile,
         riskBets,
         dailyKey,
         streakShields,
@@ -458,6 +471,9 @@ const useGamblingGame = () => {
             modifierOffer,
             runBets,
             seriesBets,
+            refundBets,
+            refundsUsed,
+            lostPile,
             riskBets,
             dailyKey,
             streakShields,
@@ -527,6 +543,8 @@ const useGamblingGame = () => {
         riskBets,
         runBets,
         seriesBets,
+        refundBets,
+        refunds: refundsUsed,
         betLimit,
     });
 
@@ -748,6 +766,9 @@ const useGamblingGame = () => {
         setModifierOffer(null);
         setRunBets(0);
         setSeriesBets(0);
+        setRefundBets(0);
+        setRefundsUsed(0);
+        setLostPile([]);
         setRiskBets({});
         setDailyKey(dailyRun);
         setLastEffects([]);
@@ -780,6 +801,9 @@ const useGamblingGame = () => {
             modifierOffer: null,
             runBets: 0,
             seriesBets: 0,
+            refundBets: 0,
+            refundsUsed: 0,
+            lostPile: [],
             riskBets: {},
             dailyKey: dailyRun,
             streakShields: 0,
@@ -1215,6 +1239,7 @@ const useGamblingGame = () => {
 
                 const nextRunBets = runBets + 1;
                 setRunBets(nextRunBets);
+                if (netChange < 0) setLostPile((pile) => [...pile, { n: nextRunBets, loss: previousPoints - newPoints, x: effectiveMultiplier }].slice(-LOST_BETS_KEPT));
                 setRiskBets((r) => ({ ...r, [risk]: (r[risk] ?? 0) + 1 }));
                 setBetsSinceSeries((n) => n + 1);
                 if (armedBooster) {
@@ -1223,7 +1248,7 @@ const useGamblingGame = () => {
                 } else {
                     setBoosterCooldown((c) => Math.max(0, c - 1));
                 }
-                const lastBet = !!betLimit && nextRunBets + seriesBets >= betLimit;
+                const lastBet = !!betLimit && nextRunBets + seriesBets + refundBets >= betLimit;
                 if (!lastBet && newPoints > 0 && newPoints < goalPoints && modifiers.length < twistMaxOf(runPerks) && nextRunBets % twistEveryOf(runPerks) === 0) {
                     setModifierOffer(
                         offerModifiers(`${dailyKey ?? runId}:${modifiers.length}`, modifiers, difficulty, seriesMode === "extended" ? "extended" : "standard", twistChoicesOf(runPerks))
@@ -1269,6 +1294,33 @@ const useGamblingGame = () => {
             setArmedPrice(price);
         }
         progressGamblingEvent({ kind: "booster", key, price });
+    };
+
+    const bulkRefund = !!runPerks.gRefundAll;
+    const refundMax = refundsOf(runPerks);
+    const refundsLeft = Math.max(0, refundMax - refundsUsed);
+    const refundable = refundMax ? lostPile.filter((lost) => bulkRefund || lost.n === runBets).map((lost) => ({ ...lost, back: refundOf(lost.loss, runPerks) })) : [];
+    const refundCost = (count) => (bulkRefund && betLimit ? refundCostOf(refundsUsed, count) : 0);
+    let refundPickMax = Math.min(refundsLeft, refundable.length);
+    while (refundPickMax > 0 && betLimit && refundCost(refundPickMax) >= betsLeft) refundPickMax -= 1;
+    const refundLocked = isCalculating || isLocked || isSeriesActive || !!seriesResult || !!seriesPayout || !!modifierOffer || outOfBets || currentPoints <= 0 || currentPoints >= goalPoints;
+
+    const refundLostBets = (picked) => {
+        const chosen = refundable.filter((lost) => picked.includes(lost.n));
+        if (refundLocked || !chosen.length || chosen.length > refundPickMax) return;
+        const back = chosen.reduce((sum, lost) => sum + lost.back, 0);
+        const next = currentPoints + back;
+        setCurrentPoints(next);
+        recordPoints(next);
+        setPointsChange(back);
+        setMaxPointsReached((m) => Math.max(m, next));
+        setTotalLost((l) => Math.max(0, l - back));
+        setRefundsUsed((n) => n + chosen.length);
+        setRefundBets((n) => n + refundCost(chosen.length));
+        setLostPile((pile) => pile.filter((lost) => !picked.includes(lost.n)));
+        setLastEffects((effects) => [...effects, `Refund${chosen.length > 1 ? ` ×${chosen.length}` : ""} +${fmt(back)}`]);
+        progressGamblingEvent({ kind: "refund", bets: chosen.length, points: back });
+        betInputRef.current?.focus();
     };
 
     const chooseModifier = (key) => {
@@ -1727,6 +1779,14 @@ const useGamblingGame = () => {
         runBets,
         seriesBets,
         betsUsed,
+        bulkRefund,
+        refundMax,
+        refundsLeft,
+        refundable,
+        refundPickMax,
+        refundLocked,
+        refundLostBets,
+        refundCost,
         boosterSlots,
         boosterPriceOf,
         boosterBlock,

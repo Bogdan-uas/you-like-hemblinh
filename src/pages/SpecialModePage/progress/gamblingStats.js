@@ -37,6 +37,8 @@ export const emptyGStats = () => ({
     boosterKinds: {},
     boosterSpent: 0,
     shieldSaves: 0,
+    refunds: 0,
+    refundPoints: 0,
     rerollSaves: 0,
     twists: 0,
     twistKinds: {},

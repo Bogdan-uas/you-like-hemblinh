@@ -307,7 +307,7 @@ const runContextOf = (run) => {
         return null;
     }
     if (run.best >= goal * 0.7) return "nearMiss";
-    if (run.betLimit && run.final > 0 && run.runBets + (run.seriesBets || 0) >= run.betLimit) return "outOfBets";
+    if (run.betLimit && run.final > 0 && run.runBets + (run.seriesBets || 0) + (run.refundBets || 0) >= run.betLimit) return "outOfBets";
     if (run.bets <= 5) return "earlyWipe";
     if (run.longestLoss >= 6) return "coldStreak";
     if (run.bets >= 120) return "grind";
