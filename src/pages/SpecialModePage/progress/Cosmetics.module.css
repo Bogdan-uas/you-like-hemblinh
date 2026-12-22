@@ -1617,11 +1617,13 @@
 .sparks_emerald .spark {
     box-shadow: 0 0 0 0.6px rgba(0, 150, 70, 0.5), 0 0 5px rgba(30, 220, 120, 0.9);
     animation-name: sparkSway;
+    animation-timing-function: linear;
 }
 
 .sparks_violet .spark {
     box-shadow: 0 0 5px var(--color), 0 0 1px #fff;
     animation-name: sparkTwinkle;
+    animation-timing-function: linear;
 }
 
 .spark_star {
@@ -1664,43 +1666,158 @@
 @keyframes sparkSway {
     0% {
         opacity: 0;
-        transform: translate(0, 0) rotate(0deg) scale(0.7);
+        transform: translate(calc(var(--dx) * 0), calc(var(--rise) * 0)) rotate(calc(var(--rot) * 0)) scale(0.7);
     }
-    18% {
+    6.25% {
+        opacity: 0.278;
+        transform: translate(calc(var(--dx) * -0.172), calc(var(--rise) * -0.089)) rotate(calc(var(--rot) * 0.063)) scale(0.787);
+    }
+    12.5% {
+        opacity: 0.777;
+        transform: translate(calc(var(--dx) * -0.334), calc(var(--rise) * -0.176)) rotate(calc(var(--rot) * 0.125)) scale(0.859);
+    }
+    18.75% {
         opacity: 1;
+        transform: translate(calc(var(--dx) * -0.479), calc(var(--rise) * -0.26)) rotate(calc(var(--rot) * 0.188)) scale(0.918);
+    }
+    25% {
+        opacity: 1;
+        transform: translate(calc(var(--dx) * -0.599), calc(var(--rise) * -0.341)) rotate(calc(var(--rot) * 0.25)) scale(0.962);
+    }
+    31.25% {
+        opacity: 1;
+        transform: translate(calc(var(--dx) * -0.685), calc(var(--rise) * -0.419)) rotate(calc(var(--rot) * 0.313)) scale(0.993);
+    }
+    37.5% {
+        opacity: 1;
+        transform: translate(calc(var(--dx) * -0.734), calc(var(--rise) * -0.494)) rotate(calc(var(--rot) * 0.375)) scale(1.009);
+    }
+    43.75% {
+        opacity: 1;
+        transform: translate(calc(var(--dx) * -0.739), calc(var(--rise) * -0.566)) rotate(calc(var(--rot) * 0.438)) scale(1.012);
     }
     50% {
         opacity: 1;
-        transform: translate(calc(var(--dx) * -0.7), calc(var(--rise) * -0.5)) rotate(calc(var(--rot) * 0.5)) scale(1);
+        transform: translate(calc(var(--dx) * -0.7), calc(var(--rise) * -0.634)) rotate(calc(var(--rot) * 0.5)) scale(1);
+    }
+    56.25% {
+        opacity: 0.998;
+        transform: translate(calc(var(--dx) * -0.614), calc(var(--rise) * -0.698)) rotate(calc(var(--rot) * 0.563)) scale(0.974);
+    }
+    62.5% {
+        opacity: 0.926;
+        transform: translate(calc(var(--dx) * -0.484), calc(var(--rise) * -0.759)) rotate(calc(var(--rot) * 0.625)) scale(0.934);
+    }
+    68.75% {
+        opacity: 0.777;
+        transform: translate(calc(var(--dx) * -0.31), calc(var(--rise) * -0.815)) rotate(calc(var(--rot) * 0.688)) scale(0.88);
+    }
+    75% {
+        opacity: 0.583;
+        transform: translate(calc(var(--dx) * -0.099), calc(var(--rise) * -0.866)) rotate(calc(var(--rot) * 0.75)) scale(0.812);
+    }
+    81.25% {
+        opacity: 0.376;
+        transform: translate(calc(var(--dx) * 0.146), calc(var(--rise) * -0.912)) rotate(calc(var(--rot) * 0.813)) scale(0.73);
+    }
+    87.5% {
+        opacity: 0.189;
+        transform: translate(calc(var(--dx) * 0.416), calc(var(--rise) * -0.951)) rotate(calc(var(--rot) * 0.875)) scale(0.634);
+    }
+    93.75% {
+        opacity: 0.053;
+        transform: translate(calc(var(--dx) * 0.703), calc(var(--rise) * -0.982)) rotate(calc(var(--rot) * 0.938)) scale(0.524);
     }
     100% {
         opacity: 0;
-        transform: translate(var(--dx), calc(var(--rise) * -1)) rotate(var(--rot)) scale(0.4);
+        transform: translate(calc(var(--dx) * 1), calc(var(--rise) * -1)) rotate(calc(var(--rot) * 1)) scale(0.4);
     }
 }
 
 @keyframes sparkTwinkle {
     0% {
         opacity: 0;
-        transform: translate(0, 0) rotate(0deg) scale(0.6);
+        transform: translate(calc(var(--dx) * 0), calc(var(--rise) * 0)) rotate(calc(var(--rot) * 0)) scale(0.6);
+    }
+    5% {
+        opacity: 0.189;
+        transform: translate(calc(var(--dx) * -0.122), calc(var(--rise) * -0.072)) rotate(calc(var(--rot) * 0.05)) scale(0.642);
+    }
+    10% {
+        opacity: 0.583;
+        transform: translate(calc(var(--dx) * -0.24), calc(var(--rise) * -0.142)) rotate(calc(var(--rot) * 0.1)) scale(0.749);
     }
     15% {
+        opacity: 0.926;
+        transform: translate(calc(var(--dx) * -0.349), calc(var(--rise) * -0.21)) rotate(calc(var(--rot) * 0.15)) scale(0.895);
+    }
+    20% {
         opacity: 1;
+        transform: translate(calc(var(--dx) * -0.447), calc(var(--rise) * -0.276)) rotate(calc(var(--rot) * 0.2)) scale(1.055);
+    }
+    25% {
+        opacity: 1;
+        transform: translate(calc(var(--dx) * -0.528), calc(var(--rise) * -0.341)) rotate(calc(var(--rot) * 0.25)) scale(1.201);
+    }
+    30% {
+        opacity: 1;
+        transform: translate(calc(var(--dx) * -0.59), calc(var(--rise) * -0.404)) rotate(calc(var(--rot) * 0.3)) scale(1.308);
     }
     35% {
-        transform: translate(calc(var(--dx) * -0.4), calc(var(--rise) * -0.3)) rotate(calc(var(--rot) * 0.3)) scale(1.35);
+        opacity: 1;
+        transform: translate(calc(var(--dx) * -0.63), calc(var(--rise) * -0.465)) rotate(calc(var(--rot) * 0.35)) scale(1.35);
+    }
+    40% {
+        opacity: 1;
+        transform: translate(calc(var(--dx) * -0.646), calc(var(--rise) * -0.523)) rotate(calc(var(--rot) * 0.4)) scale(1.264);
+    }
+    45% {
+        opacity: 1;
+        transform: translate(calc(var(--dx) * -0.636), calc(var(--rise) * -0.58)) rotate(calc(var(--rot) * 0.45)) scale(1.075);
+    }
+    50% {
+        opacity: 1;
+        transform: translate(calc(var(--dx) * -0.6), calc(var(--rise) * -0.634)) rotate(calc(var(--rot) * 0.5)) scale(0.886);
     }
     55% {
         opacity: 1;
-        transform: translate(calc(var(--dx) * -0.6), calc(var(--rise) * -0.55)) rotate(calc(var(--rot) * 0.55)) scale(0.8);
+        transform: translate(calc(var(--dx) * -0.536), calc(var(--rise) * -0.686)) rotate(calc(var(--rot) * 0.55)) scale(0.8);
+    }
+    60% {
+        opacity: 0.966;
+        transform: translate(calc(var(--dx) * -0.446), calc(var(--rise) * -0.735)) rotate(calc(var(--rot) * 0.6)) scale(0.862);
+    }
+    65% {
+        opacity: 0.874;
+        transform: translate(calc(var(--dx) * -0.33), calc(var(--rise) * -0.782)) rotate(calc(var(--rot) * 0.65)) scale(1);
+    }
+    70% {
+        opacity: 0.741;
+        transform: translate(calc(var(--dx) * -0.19), calc(var(--rise) * -0.825)) rotate(calc(var(--rot) * 0.7)) scale(1.137);
     }
     75% {
-        opacity: 0.9;
-        transform: translate(calc(var(--dx) * 0.2), calc(var(--rise) * -0.78)) rotate(calc(var(--rot) * 0.8)) scale(1.2);
+        opacity: 0.583;
+        transform: translate(calc(var(--dx) * -0.028), calc(var(--rise) * -0.866)) rotate(calc(var(--rot) * 0.75)) scale(1.2);
+    }
+    80% {
+        opacity: 0.417;
+        transform: translate(calc(var(--dx) * 0.153), calc(var(--rise) * -0.903)) rotate(calc(var(--rot) * 0.8)) scale(1.112);
+    }
+    85% {
+        opacity: 0.259;
+        transform: translate(calc(var(--dx) * 0.351), calc(var(--rise) * -0.936)) rotate(calc(var(--rot) * 0.85)) scale(0.901);
+    }
+    90% {
+        opacity: 0.126;
+        transform: translate(calc(var(--dx) * 0.56), calc(var(--rise) * -0.965)) rotate(calc(var(--rot) * 0.9)) scale(0.649);
+    }
+    95% {
+        opacity: 0.034;
+        transform: translate(calc(var(--dx) * 0.778), calc(var(--rise) * -0.987)) rotate(calc(var(--rot) * 0.95)) scale(0.438);
     }
     100% {
         opacity: 0;
-        transform: translate(var(--dx), calc(var(--rise) * -1)) rotate(var(--rot)) scale(0.35);
+        transform: translate(calc(var(--dx) * 1), calc(var(--rise) * -1)) rotate(calc(var(--rot) * 1)) scale(0.35);
     }
 }
 
@@ -2350,11 +2467,13 @@
 .sparks_golden .spark {
     box-shadow: 0 0 5px rgba(255, 190, 0, 0.95), 0 0 1px #fff;
     animation-name: sparkTwinkle;
+    animation-timing-function: linear;
 }
 
 .sparks_frostFlame .spark {
     box-shadow: none;
     animation-name: sparkSway;
+    animation-timing-function: linear;
 }
 
 .spark_flake {
@@ -2366,11 +2485,13 @@
     border-radius: 50%;
     box-shadow: 0 0 6px rgba(140, 70, 255, 0.85);
     animation-name: sparkSway;
+    animation-timing-function: linear;
 }
 
 .sparks_inferno .spark {
     box-shadow: 0 0 6px rgba(255, 90, 0, 0.95), 0 0 1px #fff;
     animation-name: sparkTwinkle;
+    animation-timing-function: linear;
 }
 
 .glow_golden {
