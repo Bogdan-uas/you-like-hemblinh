@@ -270,8 +270,11 @@
 }
 
 .centre_big {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
+    min-height: 1.08em;
     overflow: hidden;
     white-space: nowrap;
     text-align: center;
@@ -449,7 +452,8 @@
     transition: none;
 }
 
-.pane[data-kind="won"] {
+.wing .pane[data-kind="won"] {
+    padding: 0;
     background: var(--team);
     color: var(--team-text);
 }
@@ -462,7 +466,9 @@
 
 .pane_text {
     position: relative;
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex: 1 1 auto;
     min-width: 0;
     padding: 0 12px;
@@ -532,14 +538,6 @@
     align-items: center;
     justify-content: center;
     will-change: transform;
-}
-
-.wing[data-side="left"] .roll_inner {
-    padding-left: var(--b-edge);
-}
-
-.wing[data-side="right"] .roll_inner {
-    padding-right: var(--b-edge);
 }
 
 .roll_text {
@@ -1359,6 +1357,9 @@
 }
 
 .sting_name {
+    display: flex;
+    align-items: center;
+    min-height: 1.12em;
     overflow: hidden;
     font-size: 40px;
     font-weight: 600;
@@ -1589,8 +1590,11 @@ button.er_card:focus {
 }
 
 .er_name {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
+    min-height: 1.15em;
     overflow: hidden;
     margin-top: 2px;
     text-align: center;
