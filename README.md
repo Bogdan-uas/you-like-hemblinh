@@ -205,6 +205,7 @@ src/
     GamblingPage/      the classic game: logic (game hook, config, Hall of Fame), screens and components
     GetOutPage/        the exit
 assets/images/         screenshots used by the Info Page
+extension/             the Door Closer browser extension (closes the tab after the Get Out slam)
 ```
 
 ## Getting started for devs
@@ -216,3 +217,12 @@ npm run build     # production build into dist/
 npm run preview   # serve the production build locally
 npm run lint      # run ESLint
 ```
+
+### Door Closer extension
+
+Browsers only let a page close its own tab when that tab has a single history entry, so after the Get Out slam the site normally falls back to a blank page. The small extension in `extension/` lets the Get Out page really close its tab, with normal Back and Forward buttons.
+
+1. Open `chrome://extensions` (or `edge://extensions`) and turn on **Developer mode**.
+2. Click **Load unpacked** and pick the `extension` folder.
+
+It runs on `localhost` and `127.0.0.1` (any port) and on https://you-like-hemblinh.vercel.app. To use it on another address, add it to `matches` in `extension/manifest.json` and reload the extension.

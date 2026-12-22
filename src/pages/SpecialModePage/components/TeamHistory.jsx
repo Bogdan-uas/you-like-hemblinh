@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, useEffect } from "react";
 // eslint-disable-next-line no-unused-vars
 import { motion } from "framer-motion";
-import { FaArrowLeft, FaArrowRight, FaLock } from "react-icons/fa6";
+import { FaArrowLeft, FaArrowRight, FaCrown, FaLock } from "react-icons/fa6";
 import { MdOutlineKeyboardDoubleArrowUp, MdOutlineKeyboardDoubleArrowDown } from "react-icons/md";
 import css from "./TeamHistory.module.css";
 import page from "../SpecialModePage.module.css";
@@ -22,6 +22,7 @@ import {
 import { darkenHex } from "../logic/colors.js";
 import { buildPlacingItems, EMPTY_TEAM_PLACINGS } from "../logic/placings.jsx";
 import { formatOrdinal } from "../logic/teamData.js";
+import { leaderboardMedalOf, leaderboardRingOf } from "../logic/leaderboardLook.js";
 import { STAT_DEFINITIONS, DEFAULT_TEAM_STAT_VALUES } from "../logic/teamStats.js";
 import { StatFactorRow, StatAverageLine, FatigueMeter } from "./StatsPanels.jsx";
 import { fatigueOf } from "../logic/fatigue.js";
@@ -588,21 +589,36 @@ const FLOOD_EASE = [0.7, 0, 0.25, 1];
 const HERO_BORDER = 4;
 const HERO_BORDER_RGB = [153, 153, 153];
 
+const hexRgb = (hex) => {
+    const m = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(String(hex ?? ""));
+    return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : HERO_BORDER_RGB;
+};
+
+const heroShadowOf = (medal, ring, shadow) =>
+    [
+        "inset 0 -12px 20px rgba(0, 0, 0, 0.24)",
+        "inset 0 10px 16px rgba(255, 255, 255, 0.3)",
+        medal ? `0 0 0 4px #ffffff, 0 0 0 7px ${ring}, 0 10px 26px rgba(46, 47, 66, 0.28)` : "0 4px 12px rgba(46, 47, 66, 0.22)",
+        shadow,
+    ]
+        .filter(Boolean)
+        .join(", ");
+
 const rgbOf = (color) => {
     const m = String(color ?? "").match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/);
     return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : HERO_BORDER_RGB;
 };
 
-const borderAt = (origin, eased) => {
+const borderAt = (origin, eased, target = HERO_BORDER_RGB) => {
     if (origin.border == null) return null;
     const from = origin.border;
     const rgb = rgbOf(origin.borderColor);
-    const mix = rgb.map((v, i) => Math.round(v + (HERO_BORDER_RGB[i] - v) * eased));
+    const mix = rgb.map((v, i) => Math.round(v + (target[i] - v) * eased));
     return { width: from + (HERO_BORDER - from) * eased, color: `rgb(${mix.join(", ")})` };
 };
 
-const ringStyle = (origin, eased, scale, shadow) => {
-    const border = borderAt(origin, eased);
+const ringStyle = (origin, eased, scale, shadow, target) => {
+    const border = borderAt(origin, eased, target);
     if (!border) return null;
     const ring = `inset 0 0 0 ${border.width / scale}px ${border.color}`;
     return { borderWidth: 0, boxShadow: shadow ? `${ring}, ${shadow}` : ring };
@@ -653,6 +669,9 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
     const views = history.views;
     const stats = history.stats;
     const home = useMemo(() => ewcHomeOf(team), [team]);
+    const heroMedal = leaderboardMedalOf(rank);
+    const heroRing = leaderboardRingOf(rank, rankColor);
+    const heroShadow = heroShadowOf(heroMedal, heroRing, team.shadow);
     const [homePlay, setHomePlay] = useState(0);
     const [homeReady, setHomeReady] = useState(false);
     const homeTarget = useMemo(
@@ -703,7 +722,7 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
                 el.style.width = `${size}px`;
                 el.style.height = `${size}px`;
                 el.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
-                const ring = ringStyle(from, eased, scale, team.shadow);
+                const ring = ringStyle(from, eased, scale, heroShadow, hexRgb(heroRing));
                 if (ring) {
                     el.style.borderWidth = "0px";
                     el.style.boxShadow = ring.boxShadow;
@@ -714,7 +733,7 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
         };
         frame = requestAnimationFrame(step);
         return () => cancelAnimationFrame(frame);
-    }, [phase, geo, team.shadow]);
+    }, [phase, geo, heroShadow, heroRing]);
 
     useEffect(() => {
         if (!savedView?.scrollTop) return;
@@ -776,9 +795,9 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
                         width: geo.heroSize,
                         height: geo.heroSize,
                         background: teamFill,
-                        boxShadow: team.shadow,
+                        boxShadow: heroShadow,
                         transform: `translate(${flyStart.x}px, ${flyStart.y}px) scale(${flyStart.scale})`,
-                        ...ringStyle(geo.origin, 0, flyStart.scale, team.shadow),
+                        ...ringStyle(geo.origin, 0, flyStart.scale, heroShadow),
                     }}
                 />
             ) : null}
@@ -797,12 +816,16 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
                         </button>
                         <div className={css.hero}>
                             <span className={css.hero_glow} style={{ background: `radial-gradient(closest-side, ${team.color}38, ${team.color}00)` }} aria-hidden="true" />
-                            <div ref={heroRef} className={css.hero_circle} style={{ background: teamFill, boxShadow: team.shadow, opacity: phase === "shown" ? 1 : 0 }}>
-                                <span className={css.hero_rating}>{rating}p</span>
+                            <div className={css.hero_medal} data-medal={heroMedal || undefined} data-shown={phase === "shown" || undefined}>
+                                {heroMedal === 1 ? <span className={`${page.leaderboard_rays} ${css.hero_rays}`} style={{ opacity: phase === "shown" ? 1 : 0 }} aria-hidden="true" /> : null}
+                                <div ref={heroRef} className={css.hero_circle} style={{ background: teamFill, borderColor: heroRing, boxShadow: heroShadow, opacity: phase === "shown" ? 1 : 0 }}>
+                                    {heroMedal === 1 ? <FaCrown className={`${page.leaderboard_crown} ${css.hero_crown}`} aria-hidden="true" /> : null}
+                                    <span className={css.hero_rating}>{rating}p</span>
+                                </div>
                             </div>
                             <div className={css.hero_side}>
                                 <span className={css.hero_kicker}>
-                                    Team profile · <span style={{ color: rankTone }}>{formatOrdinal(rank)}</span> on the Leaderboard
+                                    Team profile · <span className={heroMedal ? page.leaderboard_rank_medal : undefined} data-medal={heroMedal || undefined} style={heroMedal ? undefined : { color: rankTone }}>{formatOrdinal(rank)}</span> on the Leaderboard
                                     {home ? (
                                         <span className={css.hero_home}>
                                             · <CountryFlag team={team} size={13} /> {home.country}

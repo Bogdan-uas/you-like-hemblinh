@@ -1,0 +1,104 @@
+.title {
+    position: relative;
+    z-index: 2;
+    font-weight: 700;
+    font-size: 40px;
+    line-height: 1.2;
+    text-align: center;
+    color: var(--ui-text);
+    letter-spacing: normal;
+    white-space: nowrap;
+}
+
+.reel {
+    position: relative;
+    display: inline-grid;
+    vertical-align: bottom;
+    margin: 0 -6px 0 calc(0.27em - 6px);
+    padding: 0 6px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+    transition: background-color 300ms ease, box-shadow 300ms ease;
+}
+
+.reel:hover,
+.reel:focus-visible {
+    background: rgba(116, 123, 255, 0.08);
+    box-shadow: inset 0 -3px 0 rgba(116, 123, 255, 0.55);
+}
+
+.reel:focus-visible {
+    outline: none;
+}
+
+.sizer {
+    grid-area: 1 / 1;
+    display: grid;
+    visibility: hidden;
+}
+
+.sizer > span {
+    grid-area: 1 / 1;
+    line-height: 1.2;
+}
+
+.window {
+    position: absolute;
+    inset: 0 6px;
+    overflow: hidden;
+    -webkit-mask: linear-gradient(180deg, transparent 0, #000 18%, #000 82%, transparent 100%);
+    mask: linear-gradient(180deg, transparent 0, #000 18%, #000 82%, transparent 100%);
+    transition: none;
+}
+
+.strip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    will-change: transform;
+}
+
+.strip > * {
+    transition: none;
+}
+
+.word {
+    display: block;
+    line-height: 1.2;
+    color: #747bff;
+    white-space: nowrap;
+}
+
+.word[data-jackpot] {
+    background: linear-gradient(180deg, #fff3b0 0%, #ffd000 45%, #e08a00 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.fx_stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(1500px, 100vw);
+    height: min(1000px, 100vh);
+    transform: translate(-50%, -46%);
+    pointer-events: none;
+    transition: none;
+}
+
+.fx_stage [class*="_sweep_"],
+.fx_stage [class*="_flash_"] {
+    display: none;
+}
+
+@media (max-width: 560px) {
+    .title {
+        font-size: 30px;
+    }
+}

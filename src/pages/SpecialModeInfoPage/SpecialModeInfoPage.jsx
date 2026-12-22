@@ -1077,7 +1077,7 @@ const LeaderboardExplained = ({ scrollToAnchor }) => {
 
             <h4 className={css.stat_group_title}>Team profiles</h4>
             <p className={css.info_text}>
-                Hovering over a team in the Leaderboard still shows its stats in a quick look, and a click on its row still switches between the stats tabs. But a click right on the <b>team circle</b> opens the <b>profile</b> of that team:
+                Hovering over a team in the Leaderboard still shows its stats in a quick look, and a click on its row still switches between the stats tabs. But a click right on the <b>team circle</b> (or on its name plate with the place and the team name) opens the <b>profile</b> of that team:
                 everything around the circle turns white, starting from the circle itself, and then the circle flies up into the head of the profile. The pictures here are from right after Official #1, which Team Indigo has won:
             </p>
             <ProfileShot n={1} alt="Everything around the clicked circle of Team Indigo turns white" />

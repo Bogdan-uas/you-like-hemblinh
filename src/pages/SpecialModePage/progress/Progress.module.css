@@ -19,6 +19,17 @@
     box-shadow: var(--ui-shadow-raised);
 }
 
+.level_button_auto {
+    transition: translate 0.2s ease, box-shadow 0.2s ease, opacity 320ms ease, scale 320ms ease;
+}
+
+.level_button_hidden {
+    opacity: 0;
+    scale: 0.8;
+    pointer-events: none;
+    transition: translate 0.2s ease, box-shadow 0.2s ease, opacity 520ms ease 700ms, scale 520ms ease 700ms;
+}
+
 .level_button_open {
     box-shadow: 0 0 0 3px rgba(116, 123, 255, 0.45), var(--ui-shadow);
 }

@@ -455,6 +455,8 @@ export const ACHIEVEMENTS = [
 
 export const SECRET_ID = "beyondTheVeil";
 export const SIX_SEVEN_ID = "sixSeven";
+export const CHANGED_MIND_ID = "changedMyMind";
+export const DOOR_SLAMMER_ID = "doorSlammer";
 export const SIX_SEVEN_TITLE = "ach:sixSeven";
 export const SIX_SEVEN_POINTS = 67;
 export const SIX_SEVEN_XP = 6700;
@@ -465,6 +467,8 @@ export const hasSixSeven = (state) => (state?.achievements?.[SIX_SEVEN_ID]?.tier
 export const SECRET_ACHIEVEMENTS = [
     { id: SECRET_ID, name: "Beyond the Veil", category: "secrets", difficulty: "secret", flag: true, secret: true, text: () => "Follow the rainbow, find Team Phantom and beat it" },
     { id: SIX_SEVEN_ID, name: "Six Seven", category: "secrets", difficulty: "secret", flag: true, secret: true, hidden: true, xp: 6767, text: () => "Catch a 67 moment. It unlocks the \"67\" title in the Showman tab" },
+    { id: CHANGED_MIND_ID, name: "Changed My Mind", category: "secrets", difficulty: "secret", flag: true, secret: true, hidden: true, xp: 300, text: () => "Reconsider your decision on the way out" },
+    { id: DOOR_SLAMMER_ID, name: "Door Slammer", category: "secrets", difficulty: "secret", flag: true, secret: true, hidden: true, xp: 500, text: () => "Let the door slam behind you, then come back anyway" },
 ];
 
 export const achievementById = Object.fromEntries([...ACHIEVEMENTS, ...SECRET_ACHIEVEMENTS].map((a) => [a.id, a]));

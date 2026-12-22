@@ -1,0 +1,130 @@
+.bust {
+    display: block;
+    overflow: visible;
+    transition: none;
+}
+
+.bust * {
+    transition: none;
+}
+
+.head,
+.eyes,
+.mouth,
+.brows,
+.hat_star,
+.broom {
+    transform-box: fill-box;
+}
+
+.head {
+    transform-origin: 50% 90%;
+}
+
+.eyes {
+    transform-origin: center;
+    animation: wbBlink 4.6s ease-in-out infinite;
+}
+
+.mouth {
+    transform-origin: center;
+    transform: scaleY(0.35);
+}
+
+.hat_star {
+    transform-origin: center;
+    animation: wbGlint 3.8s ease-in-out infinite;
+}
+
+.bust[data-mood="talk"] .mouth {
+    animation: wbTalk 0.32s ease-in-out infinite alternate;
+}
+
+.bust[data-mood="happy"] .mouth {
+    transform: scaleY(0.9);
+}
+
+.bust[data-mood="happy"] .head {
+    animation: wbNod 0.9s ease-in-out 2;
+}
+
+.bust[data-mood="impatient"] .brows {
+    transform: translateY(7px) rotate(0.001deg);
+}
+
+.bust[data-mood="impatient"] .head {
+    animation: wbShake 0.9s ease-in-out infinite;
+}
+
+.bust[data-mood="impatient"] .mouth {
+    transform: scaleY(0.2) scaleX(1.3);
+}
+
+.broom {
+    transform-origin: 90% 0%;
+    animation: wbSweep 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes wbBlink {
+    0%,
+    92%,
+    100% {
+        transform: scaleY(1);
+    }
+    95% {
+        transform: scaleY(0.1);
+    }
+}
+
+@keyframes wbGlint {
+    0%,
+    100% {
+        transform: scale(0.75);
+        opacity: 0.6;
+    }
+    50% {
+        transform: scale(1.15);
+        opacity: 1;
+    }
+}
+
+@keyframes wbTalk {
+    from {
+        transform: scaleY(0.3);
+    }
+    to {
+        transform: scaleY(1);
+    }
+}
+
+@keyframes wbNod {
+    0%,
+    100% {
+        transform: rotate(0deg);
+    }
+    40% {
+        transform: rotate(-5deg) translateY(4px);
+    }
+}
+
+@keyframes wbShake {
+    0%,
+    100% {
+        transform: rotate(0deg);
+    }
+    25% {
+        transform: rotate(-4deg);
+    }
+    75% {
+        transform: rotate(4deg);
+    }
+}
+
+@keyframes wbSweep {
+    from {
+        transform: rotate(-6deg);
+    }
+    to {
+        transform: rotate(8deg);
+    }
+}

@@ -180,6 +180,8 @@ import { getAnniversaryTheme } from "../logic/winnersAndPickem.js";
 
 export const ACHIEVEMENT_ICONS = {
     beyondTheVeil: FaGhost,
+    changedMyMind: FaArrowRotateLeft,
+    doorSlammer: FaDoorClosed,
     hiddenSecret: FaQuestion,
     regular: FaFlagCheckered,
     hallOfFamer: FaLandmark,

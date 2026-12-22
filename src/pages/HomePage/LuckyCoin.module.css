@@ -1,0 +1,257 @@
+.box {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 330px;
+    height: 76px;
+    margin-top: 6px;
+    padding: 0 16px 0 12px;
+    border-radius: var(--ui-radius-card);
+    background: linear-gradient(135deg, #fffbea, #fff3c4);
+    box-shadow: var(--ui-shadow), inset 0 0 0 2px rgba(232, 195, 106, 0.6);
+    color: #4a3606;
+}
+
+.box * {
+    transition: none;
+}
+
+.coin_button {
+    position: relative;
+    flex: 0 0 56px;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    perspective: 420px;
+}
+
+.coin_button:disabled {
+    cursor: default;
+}
+
+.coin_button:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+}
+
+.toss {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    transform-style: preserve-3d;
+}
+
+.coin {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+}
+
+.box[data-phase="ready"] .coin {
+    animation: lcWiggle 4.2s ease-in-out infinite;
+}
+
+.box[data-phase="ready"] .coin_button:hover .coin {
+    animation: lcHover 600ms ease-in-out infinite alternate;
+}
+
+.coin[data-rest="tails"] {
+    transform: rotateX(180deg);
+}
+
+.coin[data-rest="edge"] {
+    transform: rotateX(90deg);
+}
+
+.face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #fff6c8 0%, #ffd34d 38%, #e0a412 72%, #b37d06 100%);
+    box-shadow: inset 0 0 0 3px #c48a1f, inset 0 0 0 6px rgba(255, 246, 200, 0.55);
+    color: #9a6a05;
+    font-size: 22px;
+    backface-visibility: hidden;
+}
+
+.tails {
+    transform: rotateX(180deg);
+}
+
+.coin::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(50% - 3px);
+    height: 6px;
+    border-radius: 3px;
+    background: repeating-linear-gradient(90deg, #b37d06 0 3px, #e0a412 3px 5px);
+    transform: rotateX(90deg);
+}
+
+.toss[data-side] {
+    animation: lcToss 1500ms cubic-bezier(0.33, 0, 0.3, 1) both;
+}
+
+.toss[data-side="edge"] {
+    animation-duration: 2300ms;
+}
+
+.toss[data-side="heads"] .coin {
+    animation: lcSpinHeads 1500ms cubic-bezier(0.2, 0.6, 0.35, 1) both;
+}
+
+.toss[data-side="tails"] .coin {
+    animation: lcSpinTails 1500ms cubic-bezier(0.2, 0.6, 0.35, 1) both;
+}
+
+.toss[data-side="edge"] .coin {
+    animation: lcSpinEdge 2300ms cubic-bezier(0.2, 0.6, 0.35, 1) both;
+}
+
+.shadow {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    bottom: -6px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(90, 60, 0, 0.22);
+}
+
+.shadow[data-side] {
+    animation: lcShadow 1500ms cubic-bezier(0.33, 0, 0.3, 1) both;
+}
+
+.shadow[data-side="edge"] {
+    animation-duration: 2300ms;
+}
+
+.text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.3;
+    font-size: 13.5px;
+}
+
+.text b {
+    font-size: 16px;
+    white-space: nowrap;
+}
+
+.text b[data-edge] {
+    background: linear-gradient(90deg, #ff4d6d, #ffb703, #5ee26b, #2ec5ff, #8b5cf6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.xp {
+    color: #2e7d32;
+    -webkit-text-fill-color: #2e7d32;
+}
+
+@keyframes lcToss {
+    0% {
+        transform: translateY(0) scale(1);
+    }
+    45% {
+        transform: translateY(-64px) scale(1.15);
+    }
+    88% {
+        transform: translateY(0) scale(1);
+    }
+    94% {
+        transform: translateY(-6px);
+    }
+    100% {
+        transform: translateY(0);
+    }
+}
+
+@keyframes lcShadow {
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    45% {
+        transform: scale(0.45);
+        opacity: 0.4;
+    }
+}
+
+@keyframes lcSpinHeads {
+    from {
+        transform: rotateX(0deg);
+    }
+    to {
+        transform: rotateX(1800deg);
+    }
+}
+
+@keyframes lcSpinTails {
+    from {
+        transform: rotateX(0deg);
+    }
+    to {
+        transform: rotateX(1980deg);
+    }
+}
+
+@keyframes lcSpinEdge {
+    0% {
+        transform: rotateX(0deg);
+    }
+    62% {
+        transform: rotateX(1860deg);
+    }
+    74% {
+        transform: rotateX(1902deg);
+    }
+    84% {
+        transform: rotateX(1882deg);
+    }
+    92% {
+        transform: rotateX(1894deg);
+    }
+    100% {
+        transform: rotateX(1890deg);
+    }
+}
+
+@keyframes lcWiggle {
+    0%,
+    78%,
+    100% {
+        transform: rotate(0deg);
+    }
+    84% {
+        transform: rotate(-12deg);
+    }
+    90% {
+        transform: rotate(10deg);
+    }
+    95% {
+        transform: rotate(-4deg);
+    }
+}
+
+@keyframes lcHover {
+    from {
+        transform: translateY(0) rotateX(0deg);
+    }
+    to {
+        transform: translateY(-3px) rotateX(22deg);
+    }
+}

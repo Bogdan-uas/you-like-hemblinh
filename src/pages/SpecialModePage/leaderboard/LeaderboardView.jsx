@@ -19,9 +19,10 @@ import { TeamProfile } from "../components/TeamHistory.jsx";
 import { trophyTip, hasTrophyRoom, officialNumberOf } from "../logic/trophyCase.js";
 import { TrophyRoom } from "../components/TrophyRoom.jsx";
 import { regionOfTeam } from "../logic/ewcHomes.js";
-import { FaEarthEurope } from "react-icons/fa6";
+import { FaCrown, FaEarthEurope } from "react-icons/fa6";
 import WorldMapView from "../worldMap/WorldMapView.jsx";
 import CountryFlag from "../worldMap/CountryFlag.jsx";
+import { leaderboardMedalOf, leaderboardRingOf } from "../logic/leaderboardLook.js";
 
 function LeaderboardHoverPopover({ store, cursorRef, teamStats, tab, teams }) {
     const team = useLeaderboardHover(store);
@@ -158,8 +159,16 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
                 widest = Math.max(widest, names.right - circle.left);
             });
             if (!widest) return;
+            let stripWidest = widest;
+            list.querySelectorAll("[data-leaderboard-tail]").forEach((row) => {
+                const circle = row.children[0]?.getBoundingClientRect();
+                const side = row.querySelector(`.${css.leaderboard_side_right}`);
+                if (!circle || !side?.children.length) return;
+                stripWidest = Math.max(stripWidest, side.getBoundingClientRect().right - circle.left);
+            });
             const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
             list.style.setProperty("--leaderboard-tail-shift", `${widest / 2 / rootFontSize}rem`);
+            list.style.setProperty("--leaderboard-strip-width", `${stripWidest / rootFontSize}rem`);
         };
 
         alignTailRows();
@@ -175,7 +184,7 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
     return (
         <>
         <div
-            className={css.page_container}
+            className={`${css.page_container} ${css.leaderboard_page}`}
             style={{
                 position: "relative"
             }}
@@ -217,6 +226,11 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
                         </span>
                     )}
                 </div>
+                <div className={css.leaderboard_title_rule} aria-hidden="true">
+                    <span />
+                    <FaCrown />
+                    <span />
+                </div>
             </div>
 
             <div ref={leaderboardListRef} className={css.leaderboard_list}>
@@ -238,10 +252,13 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
 
                     const placementColor = placementColors[rank] || "#2e2f42";
 
+                    const podium = byRegion ? 0 : leaderboardMedalOf(rank);
+                    const ringColor = leaderboardRingOf(byRegion ? 0 : rank, placementColor);
+
                     const rankSticker = () => {
                         if (byRegion) return null;
                         return (
-                            <span style={{ color: placementColor, transition: "none" }} className={css.leaderboard_rank}>
+                            <span style={podium ? undefined : { color: placementColor, transition: "none" }} className={`${css.leaderboard_rank} ${podium ? css.leaderboard_rank_medal : ""}`} data-medal={podium || undefined}>
                                 {formatOrdinal(rank)}
                             </span>
                         );
@@ -543,6 +560,7 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
                     const placementChangeBadge = placesChange !== 0 ? (
                         <span
                             className={css.leaderboard_change_places}
+                            data-trend={placesChange > 0 ? "up" : "down"}
                             style={{ color: placesChange > 0 ? "#2e7d32" : "red" }}
                             title={`${placesChange > 0 ? "Up" : "Down"} ${Math.abs(placesChange)} place${Math.abs(placesChange) !== 1 ? "s" : ""} after the last tournament`}
                         >
@@ -550,6 +568,58 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
                             {placesChange > 0 ? <MdOutlineKeyboardDoubleArrowUp /> : <MdOutlineKeyboardDoubleArrowDown />}
                         </span>
                     ) : null;
+
+                    const openProfileFrom = (circleEl) => {
+                        if (!openTeamProfile || !circleEl) return;
+                        const rect = circleEl.getBoundingClientRect();
+                        setHoveredLeaderboardTeam(null);
+                        openTeamProfile(t, { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, size: rect.width });
+                    };
+
+                    const circle = (
+                        <div
+                            className={`${circleClass} ${css.leaderboard_circle} ${isTop10 ? "" : css.leaderboard_tail_circle}`}
+                            data-medal={podium || undefined}
+                            data-leaderboard-circle
+                            title={`Open the profile of Team ${t.name}`}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                openProfileFrom(e.currentTarget);
+                            }}
+                            style={{
+                                ...circleSizeStyle,
+                                cursor: "pointer",
+                                background: t.color,
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                gap: isTop10 ? "0" : "8px",
+                                border: "3px solid var(--lb-ring)",
+                                "--lb-ring": ringColor,
+                                position: "relative",
+                            }}
+                        >
+                            {podium === 1 ? <FaCrown className={css.leaderboard_crown} aria-hidden="true" /> : null}
+                            <span
+                                style={{
+                                    color: "#ffffff",
+                                    textShadow: "0 0 4px #000",
+                                    fontSize: ratingFontSize,
+                                    transition: "none"
+                                }}
+                                className={css.modal_team_rating}
+                            >
+                                {rating}p
+                            </span>
+                            {!isTop10 && (
+                                <span data-trophy-fit className={`${css.leaderboard_side_left} ${css.leaderboard_tail_side}`} style={{ fontSize: "16px" }}>
+                                    {renderOriginalRanking({ position: "relative", marginRight: "6px" })}
+                                    {hasTrophyCluster && renderTrophies()}
+                                    {showStageDividers && placementChangeBadge}
+                                </span>
+                            )}
+                        </div>
+                    );
 
                     const region = leaderboardSortMode === "regions" ? regionOfTeam(t) : null;
                     const regionStarts = !!region && (i === 0 || regionOfTeam(leaderboardDisplayOrder[i - 1])?.id !== region.id);
@@ -586,6 +656,7 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
                                 className={css.leaderboard_row}
                                 data-leaderboard-team={String(t.id)}
                                 data-leaderboard-tail={isTop10 ? undefined : ""}
+                                data-leaderboard-even={(byRegion ? i % 2 === 1 : rank % 2 === 0) ? "" : undefined}
                                 style={{ ...rowStyle, position: "relative", gap: rank === 3 ? "0px" : "", userSelect: "none" }}
                                 onMouseEnter={(e) => {
                                     leaderboardCursorRef.current = { x: e.clientX, y: e.clientY };
@@ -598,50 +669,25 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
                                     cycleLeaderboardStatsTab(1);
                                 }}
                             >
+                                {podium ? (
+                                    <div className={css.leaderboard_halo} data-medal={podium}>
+                                        {podium === 1 ? <span className={css.leaderboard_rays} aria-hidden="true" /> : null}
+                                        {circle}
+                                    </div>
+                                ) : (
+                                    circle
+                                )}
+
                                 <div
-                                    className={`${circleClass} ${isTop10 ? "" : css.leaderboard_tail_circle}`}
-                                    title={`Open the profile of Team ${t.name}`}
+                                    className={isTop10 ? css.leaderboard_plate : css.leaderboard_tail_name}
+                                    data-medal={isTop10 ? podium || undefined : undefined}
+                                    style={{ position: "relative", transition: "none" }}
                                     onClick={(e) => {
+                                        if (e.target.closest(`.${css.leaderboard_side_left}, .${css.leaderboard_side_right}`)) return;
                                         e.stopPropagation();
-                                        if (!openTeamProfile) return;
-                                        const rect = e.currentTarget.getBoundingClientRect();
-                                        setHoveredLeaderboardTeam(null);
-                                        openTeamProfile(t, { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, size: rect.width });
-                                    }}
-                                    style={{
-                                        ...circleSizeStyle,
-                                        cursor: "pointer",
-                                        background: t.color,
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "center",
-                                        gap: isTop10 ? "0" : "8px",
-                                        border: "3px solid #999",
-                                        position: "relative",
-                                        transition: "none"
+                                        openProfileFrom(e.currentTarget.closest("[data-leaderboard-team]")?.querySelector("[data-leaderboard-circle]"));
                                     }}
                                 >
-                                    <span
-                                        style={{
-                                            color: "#ffffff",
-                                            textShadow: "0 0 4px #000",
-                                            fontSize: ratingFontSize,
-                                            transition: "none"
-                                        }}
-                                        className={css.modal_team_rating}
-                                    >
-                                        {rating}p
-                                    </span>
-                                    {!isTop10 && (
-                                        <span data-trophy-fit className={`${css.leaderboard_side_left} ${css.leaderboard_tail_side}`} style={{ fontSize: "16px" }}>
-                                            {renderOriginalRanking({ position: "relative", marginRight: "6px" })}
-                                            {hasTrophyCluster && renderTrophies()}
-                                            {showStageDividers && placementChangeBadge}
-                                        </span>
-                                    )}
-                                </div>
-
-                                <div style={{ position: "relative", transition: "none" }}>
                                     {isTop10 && (hasTrophyCluster || (showStageDividers && placementChangeBadge)) && (
                                         <span data-trophy-fit className={css.leaderboard_side_left} style={{ fontSize: rank <= 3 ? "32px" : "16px" }}>
                                             {hasTrophyCluster && renderTrophies()}
@@ -656,7 +702,7 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
                                         Team {t.name}
                                         <span className={css.leaderboard_side_right}>
                                             {pointsChange !== 0 && (
-                                                <span className={css.leaderboard_change_points} style={{ color: pointsChange > 0 ? "#2e7d32" : "red" }}>
+                                                <span className={css.leaderboard_change_points} data-trend={pointsChange > 0 ? "up" : "down"} style={{ color: pointsChange > 0 ? "#2e7d32" : "red" }}>
                                                     {pointsChange > 0 ? `+${pointsChange}p` : `${pointsChange}p`}
                                                 </span>
                                             )}
@@ -678,6 +724,7 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
                                 </div>
 
                                 {isTop10 && renderOriginalRanking({ position: "absolute", top: "25%", right: "70%" })}
+                                {isTop10 ? null : <span className={css.leaderboard_tail_hot} aria-hidden="true" />}
 
                             </div>
                         </React.Fragment>

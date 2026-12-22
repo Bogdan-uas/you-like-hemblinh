@@ -1237,3 +1237,51 @@
 .factors_wide {
     grid-column: 1 / -1;
 }
+
+.hero_medal {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    display: flex;
+    transition: none;
+}
+
+.hero_medal[data-medal]::before {
+    content: "";
+    position: absolute;
+    inset: -34%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--hero-medal-glow) 0%, rgba(255, 255, 255, 0) 68%);
+    pointer-events: none;
+    transition: opacity 300ms ease;
+}
+
+.hero_medal[data-medal]:not([data-shown])::before {
+    opacity: 0;
+}
+
+.hero_medal[data-medal="1"] {
+    --hero-medal-glow: rgba(255, 200, 30, 0.42);
+}
+
+.hero_medal[data-medal="2"] {
+    --hero-medal-glow: rgba(160, 168, 188, 0.4);
+}
+
+.hero_medal[data-medal="3"] {
+    --hero-medal-glow: rgba(205, 127, 50, 0.34);
+}
+
+.hero_medal .hero_rays {
+    width: 400px;
+    height: 400px;
+    margin: -200px 0 0 -200px;
+    transition: opacity 300ms ease;
+}
+
+.hero_circle .hero_crown {
+    top: -34px;
+    right: -16px;
+    font-size: 54px;
+}

@@ -27,6 +27,12 @@ export default defineConfig([
     },
   },
   {
+    files: ['extension/**/*.js'],
+    languageOptions: {
+      globals: { ...globals.browser, ...globals.webextensions },
+    },
+  },
+  {
     files: ['src/pages/SpecialModePage/logic/**/*.jsx', 'src/pages/SpecialModePage/renderers/**/*.jsx'],
     rules: {
       'react-refresh/only-export-components': 'off',

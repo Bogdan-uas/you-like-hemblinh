@@ -108,6 +108,27 @@ export const progressSixSeven = (kind) => {
     return true;
 };
 
+export const progressUnlockSecret = (id, via = null) => {
+    const a = achievementById[id];
+    if (!a || (progress.achievements[id]?.tier ?? 0) > 0) return false;
+    const before = progress.xp;
+    const gain = { ...makeGain("achievement", a.name, achievementXp(a), "Achievement"), unlock: { id: a.id, tier: -1 } };
+    setProgress({ ...progress, xp: progress.xp + gain.xp, achievements: { ...progress.achievements, [id]: { tier: 1, at: new Date().toISOString(), seen: false, ...(via ? { via } : {}) } } });
+    enqueue(before, [gain]);
+    publish();
+    return true;
+};
+
+export const progressHomeXp = (source, label, xp, detail = "") => {
+    if (!(xp > 0)) return false;
+    const before = progress.xp;
+    const gain = makeGain(source, label, xp, detail);
+    setProgress({ ...progress, xp: progress.xp + gain.xp });
+    enqueue(before, [gain]);
+    publish();
+    return true;
+};
+
 const SIX_SEVEN_MARK = 67;
 
 const sixSevenLater = (kind) => setTimeout(() => progressSixSeven(kind), 0);

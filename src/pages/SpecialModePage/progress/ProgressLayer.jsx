@@ -44,6 +44,8 @@ import { barTargetOf, bridge, centerOf, flyToken, launchSouls, tweenXp, wait } f
 
 const SOURCE_LABELS = {
     sixSeven: "Six seven",
+    luckyCoin: "Lucky Coin",
+    lastChance: "Last-chance roll",
     series: "Series played",
     pickem: "Pick'em points",
     upset: "Upset pick",
@@ -344,7 +346,9 @@ function useQueueRunner({ xpMV, barRef, setWidget, setChips, setAchievement, set
     }, [ui.queue, blocked, ui.displayXp, progress.xp]);
 }
 
-export function ProgressLayer() {
+const LOCAL_VIAS = new Set(["home", "getOut"]);
+
+export function ProgressLayer({ autoHide = false } = {}) {
     const { progress, ui } = useProgress();
     const dailyTitle = useDailyStreakTitle();
     const { closeWithEscape, xpAllAtOnce, dailyBadgePlace } = useSpecialModeSettings();
@@ -424,6 +428,9 @@ export function ProgressLayer() {
 
     useQueueRunner({ xpMV, barRef, setWidget, setChips, setAchievement, setTask: setTaskPop, chipRefs, allAtOnce: xpAllAtOnce });
 
+    const localUnseen = autoHide && unseenAchievementIds(progress).some((id) => LOCAL_VIAS.has(progress.achievements[id]?.via));
+    const levelHidden = autoHide && !(widget || chips.length || achievement || taskPop || levelUp || ui.queue.length || ui.screen || ui.summary || ui.catchUp || localUnseen);
+
     useEffect(() => {
         const timer = setInterval(progressRefreshTasks, 30000);
         return () => clearInterval(timer);
@@ -435,7 +442,9 @@ export function ProgressLayer() {
             <ChestNotice />
             <button
                 type="button"
-                className={`${css.level_button} ${ui.screen ? css.level_button_open : ""} ${sixBob ? css.level_button_six : ""}`}
+                className={`${css.level_button} ${ui.screen ? css.level_button_open : ""} ${sixBob ? css.level_button_six : ""} ${autoHide ? css.level_button_auto : ""} ${levelHidden ? css.level_button_hidden : ""}`}
+                aria-hidden={levelHidden || undefined}
+                tabIndex={levelHidden ? -1 : undefined}
                 onAnimationEnd={(e) => {
                     if (e.target === e.currentTarget) setSixBob(false);
                 }}
