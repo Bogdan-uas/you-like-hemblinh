@@ -506,8 +506,9 @@ import {
     buildStoredUpsetMeta,
     bumpStat,
 } from "./logic/statEffects.js";
-import { DEFAULT_STATS_PANELS_STATE, ROUND_LOG_LS_KEY, STORAGE_KEY, TEAM_PLACINGS_LS_KEY } from "./logic/storageKeys.js";
+import { DEFAULT_STATS_PANELS_STATE, ROUND_LOG_LS_KEY, TEAM_PLACINGS_LS_KEY } from "./logic/storageKeys.js";
 import { parseSave, stringifySave } from "./logic/savePacking.js";
+import { clearPageState, hasPageState, readPageState, savePageState } from "./logic/pageStateStore.js";
 import { buildTrophyCases } from "./logic/trophyCase.js";
 import { OFFICIAL_TYPE_ID, hostOfLink, hostOfRecord, isHostRevealed, markHostRevealed, presetHostCity } from "./logic/hostCities.js";
 import { officialHostOf, officialNameOf, lockOfficialHosts, officialHostField } from "./logic/officialHosts.js";
@@ -629,7 +630,7 @@ function SpecialModePage() {
     const { open: isSettingsOpen } = useSettingsOpen();
     const [freshStart] = useState(() => {
         try {
-            return !localStorage.getItem(STORAGE_KEY);
+            return !hasPageState();
         } catch {
             return false;
         }
@@ -1163,7 +1164,7 @@ function SpecialModeContent() {
                 if (cancelled || getSeason()) return;
                 let liveTypeId = null;
                 try {
-                    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+                    const saved = JSON.parse(readPageState() || "null");
                     if (saved && saved.showIntro === false && !saved.tournamentResults) liveTypeId = loadCurrentTournamentType();
                 } catch {
                     liveTypeId = null;
@@ -1776,7 +1777,7 @@ function SpecialModeContent() {
     const isReadOnlyView = viewPhase.startsWith("results_");
 
     useEffect(() => {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const saved = readPageState();
         if (!saved) {
             const seeds = classifyTeamsForStages(allTeams, teamRatingsRef.current);
             tournamentSeedsRef.current = seeds;
@@ -1903,20 +1904,27 @@ function SpecialModeContent() {
         if (!stateToSave) return;
         pendingSaveRef.current = null;
         pendingSinceRef.current = 0;
+        let text;
         try {
-            localStorage.setItem(STORAGE_KEY, stringifySave(stateToSave));
-            if (saveFailedRef.current) {
-                saveFailedRef.current = false;
-                toast.dismiss(SAVE_FAILED_TOAST_ID);
-            }
+            text = stringifySave(stateToSave);
         } catch (error) {
             console.error("Couldn't save the Special Mode progress:", error);
+            return;
+        }
+        savePageState(text).then((saved) => {
+            if (saved) {
+                if (saveFailedRef.current) {
+                    saveFailedRef.current = false;
+                    toast.dismiss(SAVE_FAILED_TOAST_ID);
+                }
+                return;
+            }
             saveFailedRef.current = true;
             toast.error("The browser storage is full, so the latest progress couldn't be saved!", {
                 id: SAVE_FAILED_TOAST_ID,
                 duration: Infinity,
             });
-        }
+        });
     }, []);
 
     useEffect(() => {
@@ -2420,7 +2428,7 @@ function SpecialModeContent() {
 
     const confirmRestart = () => {
         pendingSaveRef.current = null;
-        localStorage.removeItem(STORAGE_KEY);
+        clearPageState();
         if (exhibitionPlanRef.current) {
             seasonEndExhibition();
             updateExhibitionPlan(null);
@@ -2438,7 +2446,13 @@ function SpecialModeContent() {
                     setHallOfFame((prev) => prev.filter((record) => !droppedRecordIds.includes(record.id)));
                 }
                 if (extras.placings && JSON.stringify(extras.placings) !== JSON.stringify(teamPlacings)) {
-                    if (typeof extras.placingsRaw === "string") localStorage.setItem(TEAM_PLACINGS_LS_KEY, extras.placingsRaw);
+                    if (typeof extras.placingsRaw === "string") {
+                        try {
+                            localStorage.setItem(TEAM_PLACINGS_LS_KEY, extras.placingsRaw);
+                        } catch (error) {
+                            console.error("Couldn't restore the team placings:", error);
+                        }
+                    }
                     else saveTeamPlacings(extras.placings);
                     setTeamPlacings(extras.placings);
                 }
@@ -2606,7 +2620,7 @@ function SpecialModeContent() {
 
     const resetTournamentStateWithSeeds = (seededStage1Seeds) => {
         pendingSaveRef.current = null;
-        localStorage.removeItem(STORAGE_KEY);
+        clearPageState();
         clearRoundLog();
         setLastTournamentChanges(null);
         saveLastTournamentChanges(null);

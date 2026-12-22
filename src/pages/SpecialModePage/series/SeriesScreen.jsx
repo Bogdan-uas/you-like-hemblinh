@@ -331,7 +331,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
 
         const showSeriesMatchNumber = seriesState.phase === "essLq" || seriesState.phase === "phantom"
             ? false
-            : isOpsEvent(seriesState.phase)
+            : isOpsEvent(seriesState.phase) || ["pmsGroups", "pmsShowdown", "pmsFinal", "pmWorld"].includes(seriesState.phase)
             ? seriesState.essMatchNumber != null
             : isSwcSeries
             ? !isSingleSwcStage(seriesState.phase, seriesState.essStage)

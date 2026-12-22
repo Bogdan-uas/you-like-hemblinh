@@ -285,7 +285,11 @@ export const loadDaily = () => {
 export const saveDailyEntry = (dayKey, entry) => {
     const all = loadDaily();
     all[dayKey] = { ...(all[dayKey] ?? {}), ...entry };
-    localStorage.setItem(DAILY_KEY, JSON.stringify(all));
+    try {
+        localStorage.setItem(DAILY_KEY, JSON.stringify(all));
+    } catch (error) {
+        console.error("Couldn't save the Daily Challenge:", error);
+    }
     return all;
 };
 

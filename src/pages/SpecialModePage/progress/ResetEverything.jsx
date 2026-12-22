@@ -6,6 +6,7 @@ import css from "./Progress.module.css";
 import page from "../SpecialModePage.module.css";
 import { FadeOut } from "../components/FadeOut.jsx";
 import { clearHallOfFameStore, clearSeasonHistoryStore, readHallOfFame } from "../logic/hallOfFameDb.js";
+import { clearPageStateStore } from "../logic/pageStateStore.js";
 import { hasStorageChanges, removeEverythingFromStorage } from "./resetStorage.js";
 import { progressIsPristine, progressResetAll } from "./progressStore.js";
 
@@ -117,6 +118,7 @@ export function ResetEverything() {
     const resetNow = async () => {
         await clearHallOfFameStore().catch(() => null);
         await clearSeasonHistoryStore().catch(() => null);
+        await clearPageStateStore().catch(() => null);
         progressResetAll();
         removeEverythingFromStorage();
         window.location.reload();

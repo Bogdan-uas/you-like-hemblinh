@@ -1,6 +1,9 @@
 const MARK = "~rl";
 const VERSION = 1;
 const DICT_LIMIT = 24;
+const TEAMS = "~teams";
+const TEAM_REF = "~t";
+const TEAM_LOOK_KEYS = ["id", "key", "name", "color", "gradient", "hoverOn", "unlitColor", "unlitGradient", "shadow"];
 
 const isPlainObject = (value) => !!value && typeof value === "object" && !Array.isArray(value);
 
@@ -86,11 +89,37 @@ const unpackRoundLog = (packed) => {
 const isPackedRoundLog = (value) =>
     isPlainObject(value) && value[MARK] === VERSION && Array.isArray(value.keys) && Array.isArray(value.columns) && Array.isArray(value.rows);
 
-const packValue = (value) => {
+const hasTeamLook = (value) => {
+    const keys = Object.keys(value);
+    if (keys.length < TEAM_LOOK_KEYS.length || keys.includes(TEAM_REF)) return false;
+    for (let i = 0; i < TEAM_LOOK_KEYS.length; i++) if (keys[i] !== TEAM_LOOK_KEYS[i]) return false;
+    return typeof value.gradient === "string" && typeof value.name === "string";
+};
+
+const packTeam = (value, teams) => {
+    const look = {};
+    TEAM_LOOK_KEYS.forEach((key) => {
+        look[key] = value[key];
+    });
+    const text = JSON.stringify(look);
+    let index = teams.index.get(text);
+    if (index === undefined) {
+        index = teams.list.length;
+        teams.index.set(text, index);
+        teams.list.push(look);
+    }
+    const out = { [TEAM_REF]: index };
+    for (const key in value) {
+        if (!TEAM_LOOK_KEYS.includes(key)) out[key] = packValue(value[key], teams);
+    }
+    return out;
+};
+
+const packValue = (value, teams) => {
     if (Array.isArray(value)) {
         let out = null;
         for (let i = 0; i < value.length; i++) {
-            const next = packValue(value[i]);
+            const next = packValue(value[i], teams);
             if (next !== value[i]) {
                 out ??= value.slice();
                 out[i] = next;
@@ -99,10 +128,11 @@ const packValue = (value) => {
         return out ?? value;
     }
     if (isPlainObject(value)) {
+        if (hasTeamLook(value)) return packTeam(value, teams);
         let out = null;
         for (const key in value) {
             const current = value[key];
-            const next = key === "roundLog" ? packRoundLog(current) ?? packValue(current) : packValue(current);
+            const next = key === "roundLog" ? packRoundLog(current) ?? packValue(current, teams) : packValue(current, teams);
             if (next !== current) {
                 out ??= { ...value };
                 out[key] = next;
@@ -113,24 +143,45 @@ const packValue = (value) => {
     return value;
 };
 
-export const stringifySave = (state) => JSON.stringify(packValue(state));
+export const stringifySave = (state) => {
+    const teams = { index: new Map(), list: [] };
+    const packed = packValue(state, teams);
+    if (!teams.list.length || !isPlainObject(packed)) return JSON.stringify(packed);
+    return JSON.stringify({ ...packed, [TEAMS]: teams.list });
+};
 
-const unpackValue = (value) => {
+const isTeamRef = (value, teams) => !!teams && isPlainObject(value) && Number.isInteger(value[TEAM_REF]) && !!teams[value[TEAM_REF]];
+
+const unpackTeam = (ref, teams) => {
+    const out = structuredClone(teams[ref[TEAM_REF]]);
+    for (const key in ref) {
+        if (key !== TEAM_REF) out[key] = ref[key];
+    }
+    return out;
+};
+
+const unpackValue = (value, teams) => {
     if (Array.isArray(value)) {
-        for (let i = 0; i < value.length; i++) unpackValue(value[i]);
+        for (let i = 0; i < value.length; i++) {
+            if (isTeamRef(value[i], teams)) value[i] = unpackTeam(value[i], teams);
+            if (value[i] && typeof value[i] === "object") unpackValue(value[i], teams);
+        }
         return;
     }
     if (isPlainObject(value)) {
         for (const key in value) {
-            const current = value[key];
+            let current = value[key];
+            if (isTeamRef(current, teams)) current = value[key] = unpackTeam(current, teams);
             if (key === "roundLog" && isPackedRoundLog(current)) value[key] = unpackRoundLog(current);
-            else if (current && typeof current === "object") unpackValue(current);
+            else if (current && typeof current === "object") unpackValue(current, teams);
         }
     }
 };
 
 export const parseSave = (text) => {
     const parsed = JSON.parse(text);
-    unpackValue(parsed);
+    const teams = isPlainObject(parsed) && Array.isArray(parsed[TEAMS]) ? parsed[TEAMS] : null;
+    if (teams) delete parsed[TEAMS];
+    unpackValue(parsed, teams);
     return parsed;
 };

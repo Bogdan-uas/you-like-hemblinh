@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from "react-router-dom";
 import './index.css'
 import App from './components/App/App'
+import { installStorageGuard, preloadPageState } from './pages/SpecialModePage/logic/pageStateStore.js'
+
+installStorageGuard();
 
 const rootElement = document.getElementById('root');
 let rubberCenteredWidth = 0;
@@ -55,10 +58,12 @@ window.addEventListener("resize", () => {
   rubberResizeTimer = setTimeout(() => document.documentElement.classList.remove("rubber-resizing"), 200);
 });
 
-createRoot(document.getElementById('root')).render(
-  <BrowserRouter>
-    <Suspense fallback={null}>
-      <App />
-    </Suspense>
-  </BrowserRouter>
-);
+preloadPageState().finally(() => {
+  createRoot(document.getElementById('root')).render(
+    <BrowserRouter>
+      <Suspense fallback={null}>
+        <App />
+      </Suspense>
+    </BrowserRouter>
+  );
+});

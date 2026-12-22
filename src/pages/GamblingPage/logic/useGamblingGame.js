@@ -468,7 +468,11 @@ const useGamblingGame = () => {
                     : null,
             ...newState,
         };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
+        } catch (error) {
+            console.error("Couldn't save the Gambling game:", error);
+        }
     };
 
     useEffect(() => {
