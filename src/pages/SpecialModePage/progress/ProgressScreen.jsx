@@ -128,7 +128,7 @@ function LevelHead({ progress, displayXp, game }) {
                     <span />
                     <span
                         className={`${css.level_streak} ${streakClassOf(wornOf(progress).flame)}`}
-                        title="Your won bets in a row on the Gambling Page. A losing bet ends the streak (unless a Streak Shield from the Gambling tree saves it)."
+                        title="Your won bets and series in a row on the Gambling Page. A lost bet or series ends the streak (a Streak Shield from the Gambling tree can save it from a lost bet)."
                     >
                         <FlameLook kind={wornOf(progress).flame} streak={progress.gstats?.streak ?? 0}>
                             <UnbeatenStreakFire value={progress.gstats?.streak ?? 0} size={22} showZero />

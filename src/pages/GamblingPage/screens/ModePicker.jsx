@@ -253,8 +253,8 @@ const ModePicker = ({ g }) => {
                         <div className={ui.diff_note}>
                             <span className={ui.diff_note_title}>🔥 Win streaks</span>
                             <span className={ui.diff_note_text}>
-                                Win streaks work on every difficulty: from a 5 win streak on, every bet gets +0.20x more on top of its multiplier
-                                (+1.00x at a 9 win streak), up to the bonus cap of the difficulty.
+                                From a 5 win streak on, every bet gets +0.20x more on top of its multiplier (+1.00x at a 9 win streak), up to
+                                the cap of the difficulty. A won series adds 1 win, a lost one ends the streak.
                             </span>
                         </div>
                     </div>

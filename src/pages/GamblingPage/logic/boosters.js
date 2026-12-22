@@ -58,7 +58,7 @@ const below = (dist, t) => dist.reduce((sum, [x, w]) => sum + w * Math.max(0, t 
 const above = (dist, t) => dist.reduce((sum, [x, w]) => sum + w * Math.max(0, x - t), 0);
 const winChance = (dist) => dist.reduce((sum, [x, w]) => sum + (x > 1 ? w : 0), 0);
 
-const bonusAt = (wins, ctx) => (wins >= ctx.start ? Math.min(ctx.step * (wins - ctx.start + 1), ctx.cap) : 0);
+export const streakBonusAt = (wins, ctx) => (wins >= ctx.start ? Math.min(ctx.step * (wins - ctx.start + 1), ctx.cap) : 0);
 
 const avgOf = (range) => (range[0] + range[1]) / 2;
 
@@ -76,12 +76,12 @@ const gainOf = (key, ctx) => {
     const p = winChance(dist);
     if (key === "kindling") {
         let sum = 0;
-        for (let k = 1; k <= STREAK_LOOKAHEAD; k++) sum += (k === 1 ? 1 : FUTURE_WEIGHT) * p ** k * (bonusAt(ctx.wins + 2 + k, ctx) - bonusAt(ctx.wins + k, ctx));
+        for (let k = 1; k <= STREAK_LOOKAHEAD; k++) sum += (k === 1 ? 1 : FUTURE_WEIGHT) * p ** k * (streakBonusAt(ctx.wins + 2 + k, ctx) - streakBonusAt(ctx.wins + k, ctx));
         return sum;
     }
     if (key === "guard") {
-        let sum = bonusAt(ctx.wins, ctx);
-        for (let k = 1; k <= STREAK_LOOKAHEAD; k++) sum += FUTURE_WEIGHT * p ** k * (bonusAt(ctx.wins + k, ctx) - bonusAt(k, ctx));
+        let sum = streakBonusAt(ctx.wins, ctx);
+        for (let k = 1; k <= STREAK_LOOKAHEAD; k++) sum += FUTURE_WEIGHT * p ** k * (streakBonusAt(ctx.wins + k, ctx) - streakBonusAt(k, ctx));
         return (1 - p) * sum;
     }
     return 0;
@@ -107,7 +107,7 @@ export const boosterBlockOf = (key, ctx) => {
         if (!(ctx.jackpotMul > 0)) return "Safe bets can't hit jackpots";
     }
     if (key === "guard" && !(ctx.wins > 0)) return "Win a bet first to have a streak to guard";
-    if (key === "kindling" && bonusAt(ctx.wins + 1, ctx) >= ctx.cap) return "Your streak bonus is already at its cap";
+    if (key === "kindling" && streakBonusAt(ctx.wins + 1, ctx) >= ctx.cap) return "Your streak bonus is already at its cap";
     if (key === "extra" && !ctx.betLimit) return "This run has no bet limit";
     return null;
 };

@@ -86,8 +86,17 @@ const RunIntro = ({ g }) => {
                             Every bet rolls a random multiplier in this range, most of them close to 1.00x, so every bet is a real gamble.
                         </RuleCard>
                         <RuleCard icon={<FaFire />} title="Win streaks" value={cap === "No cap" ? "No cap" : `${cap} cap`}>
-                            From a 5 win streak on, every bet gets +0.20x more on top of its multiplier (+1.00x at a 9 win streak).{" "}
-                            {cap === "No cap" ? `${difficultyName(difficulty)} Mode has no cap on that bonus.` : `${difficultyName(difficulty)} Mode caps that bonus at ${cap}.`}
+                            {extended ? (
+                                <>
+                                    From a 5 win streak on, every bet gets +0.20x more (+1.00x at 9 wins), {cap === "No cap" ? "with no cap here" : `up to ${cap}`}. A won
+                                    series adds 1 win, a lost one ends the streak.
+                                </>
+                            ) : (
+                                <>
+                                    From a 5 win streak on, every bet gets +0.20x more on top of its multiplier (+1.00x at a 9 win streak).{" "}
+                                    {cap === "No cap" ? `${difficultyName(difficulty)} Mode has no cap on that bonus.` : `${difficultyName(difficulty)} Mode caps that bonus at ${cap}.`}
+                                </>
+                            )}
                         </RuleCard>
                         {twist ? (
                             <RuleCard icon={<FaCalendarDay />} title="Today's twist" value={`${twist.icon} ${twist.label}`} kind="daily">

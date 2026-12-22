@@ -9,11 +9,18 @@ const DETAIL = "Gambling Page";
 
 const bump = (map, key, by = 1) => ({ ...(map || {}), [key]: ((map || {})[key] ?? 0) + by });
 
+const streakStep = (g, ev, gains) => {
+    g.streak = ev.streak;
+    g.bestStreak = Math.max(g.bestStreak, ev.streak);
+    if (ev.won && ev.streak >= 5 && ev.streak % 5 === 0) {
+        gains.push(makeGain("gStreak", `Win streak: ${ev.streak} in a row`, Math.min(GXP.streakMax, ev.streak * GXP.streakPerWin), DETAIL));
+    }
+};
+
 const betStep = (g, ev, gains, flags, perks) => {
     g.bets += 1;
     if (ev.won) g.betWins += 1;
-    g.streak = ev.streak;
-    g.bestStreak = Math.max(g.bestStreak, ev.streak);
+    streakStep(g, ev, gains);
     g.bestX = Math.max(g.bestX, Math.round(ev.x * 100));
     if (ev.net > 0) {
         g.earned += ev.net;
@@ -51,9 +58,6 @@ const betStep = (g, ev, gains, flags, perks) => {
         if (g.allInStreak >= 3) flags.add("gIronNerves");
     } else g.allInStreak = 0;
     if (ev.x <= 0) flags.add("gWipeout");
-    if (ev.won && ev.streak >= 5 && ev.streak % 5 === 0) {
-        gains.push(makeGain("gStreak", `Win streak: ${ev.streak} in a row`, Math.min(GXP.streakMax, ev.streak * GXP.streakPerWin), DETAIL));
-    }
     if (ev.share >= GXP.betShare) {
         g.betBatch += 1;
         if (g.betBatch >= GXP.betBatch) {
@@ -76,6 +80,7 @@ const seriesStep = (g, ev, gains, flags) => {
         gains.push(makeGain("gSeries", `Series won (Best of ${ev.bestOf})`, GXP.seriesWon * Math.ceil(ev.bestOf / 2), DETAIL));
     }
     if (ev.bagel) flags.add("gBagel");
+    streakStep(g, ev, gains);
 };
 
 const ordinal = (n) => `${n}${n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th"}`;
@@ -150,7 +155,7 @@ const boosted = (gains, g, perks) => {
 
 const factsOf = (ev) => {
     if (ev.kind === "bet") return { kind: "gBet", won: ev.won, share: ev.share, allIn: ev.allIn, jackpot: ev.jackpot, x: ev.x, net: ev.net, streak: ev.streak, risk: ev.risk, booster: ev.booster, shieldSaved: ev.shieldSaved };
-    if (ev.kind === "series") return { kind: "gSeries", won: ev.won, bestOf: ev.bestOf, overtimes: ev.overtimes ?? 0, setsWon: ev.setsWon, sweep: ev.setsLost === 0 && ev.bestOf >= 3 };
+    if (ev.kind === "series") return { kind: "gSeries", won: ev.won, bestOf: ev.bestOf, overtimes: ev.overtimes ?? 0, setsWon: ev.setsWon, sweep: ev.setsLost === 0 && ev.bestOf >= 3, streak: ev.streak };
     if (ev.kind === "run")
         return { kind: "gRun", won: ev.won, hard: isHardOrHarder(ev.difficulty), extended: ev.mode === "extended", twists: ev.twists ?? 0, quick: ev.bets < 30 ? 30 - ev.bets : 0, comeback: ev.minPoints < ev.start * 0.25, daily: !!ev.daily, goal: ev.goal };
     if (ev.kind === "twist") return { kind: "gTwist" };

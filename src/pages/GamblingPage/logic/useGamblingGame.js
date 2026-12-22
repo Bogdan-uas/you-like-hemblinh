@@ -6,7 +6,7 @@ import css from "../GamblingPage.module.css";
 import { progressGamblingEvent, progressEndGamblingRun, progressRollbackGamblingRun, progressSeedGambling, progressStartGamblingRun } from "../../SpecialModePage/progress/progressStore.js";
 import { NO_GAMBLING_PERKS, gamblingPerksOf } from "../../SpecialModePage/progress/gamblingTree.js";
 import { gBoostOf } from "../../SpecialModePage/progress/gamblingBoosters.js";
-import { boosterBlockOf, boosterCostOf } from "./boosters.js";
+import { boosterBlockOf, boosterCostOf, streakBonusAt } from "./boosters.js";
 import { STORAGE_KEY, DIFFICULTIES, STREAK_BONUS_CAPS, RULES_VERSION, difficultyName } from "./config.js";
 import {
     MAX_ROUNDS,
@@ -107,6 +107,7 @@ const useGamblingGame = () => {
     const [biggestWin, setBiggestWin] = useState(0);
     const [longestWinStreak, setLongestWinStreak] = useState(0);
     const [longestLossStreak, setLongestLossStreak] = useState(0);
+    const [lostBets, setLostBets] = useState(0);
     const [consecutiveLosses, setConsecutiveLosses] = useState(0);
     const [consecutiveWins, setConsecutiveWins] = useState(0);
     const [winStreakBonus, setWinStreakBonus] = useState(0);
@@ -224,7 +225,6 @@ const useGamblingGame = () => {
     const prevGoalRef = useRef(0);
     const firstGambleRef = useRef(false);
     const betInputRef = useRef(null);
-    const previousStreakBonusRef = useRef(0);
     const lastLoadingMessageRef = useRef("");
     const [open, setOpen] = useState(false);
     const buttonRef = useRef(null);
@@ -261,6 +261,7 @@ const useGamblingGame = () => {
                 setBiggestWin(parsed.biggestWin || 0);
                 setLongestWinStreak(parsed.longestWinStreak || 0);
                 setLongestLossStreak(parsed.longestLossStreak || 0);
+                setLostBets(parsed.lostBets ?? (parsed.longestLossStreak || 0));
                 setWinStreakBonus(parsed.winStreakBonus || 0);
                 setMaxPointsReached(parsed.maxPointsReached || 0);
                 setSeriesMode(parsed.seriesMode || null);
@@ -375,6 +376,7 @@ const useGamblingGame = () => {
         biggestWin,
         longestWinStreak,
         longestLossStreak,
+        lostBets,
         winStreakBonus,
         series,
         seriesPayout,
@@ -432,6 +434,7 @@ const useGamblingGame = () => {
             biggestWin,
             longestWinStreak,
             longestLossStreak,
+            lostBets,
             winStreakBonus,
             maxPointsReached,
             seriesMode,
@@ -547,7 +550,7 @@ const useGamblingGame = () => {
             best: maxPointsReached,
             minPoints: pointsHistory.length ? Math.min(...pointsHistory) : currentPoints,
             bets: runBets,
-            lostBets: longestLossStreak,
+            lostBets,
             twists: modifiers.length,
             daily: dailyKey,
             dailyStreak: finishedDaily ? dailyWinStreak(finishedDaily, (() => { const [y, m, d] = dailyKey.split("-").map(Number); return new Date(y, m - 1, d); })()) : 0,
@@ -725,11 +728,11 @@ const useGamblingGame = () => {
         setBiggestWin(0);
         setLongestWinStreak(0);
         setLongestLossStreak(0);
+        setLostBets(0);
         setConsecutiveWins(0);
         setConsecutiveLosses(0);
         setWinStreakBonus(0);
         setSumOfStreakBonuses(0);
-        previousStreakBonusRef.current = 0;
         setSeries(null);
         setSeriesResult(null);
         setSeriesPayout(null);
@@ -861,6 +864,12 @@ const useGamblingGame = () => {
         setSeriesPayout({ change: outcome.change, settleAt: Date.now() + SERIES_APPLY_DELAY });
         setSeriesPlayed((n) => n + 1);
         if (outcome.isWin) setSeriesWon((n) => n + 1);
+        const wins = outcome.isWin ? consecutiveWins + 1 : 0;
+        const losses = outcome.isWin ? 0 : consecutiveLosses + 1;
+        setConsecutiveWins(wins);
+        setConsecutiveLosses(losses);
+        setLongestWinStreak((prev) => Math.max(prev, wins));
+        setLongestLossStreak((prev) => Math.max(prev, losses));
         const last = done.history[done.history.length - 1];
         progressGamblingEvent({
             kind: "series",
@@ -874,6 +883,7 @@ const useGamblingGame = () => {
             stake: done.stake,
             change: outcome.change,
             lastSet: last,
+            streak: wins,
         });
     };
 
@@ -1049,27 +1059,20 @@ const useGamblingGame = () => {
             newConsecutiveWins += armedBooster === "kindling" ? 3 : 1;
             if (armedBooster === "kindling") effects.push("Kindling +2 wins");
             newConsecutiveLosses = 0;
-            const difficultyCap = (STREAK_BONUS_CAPS[difficulty] ?? 1) + runPerks.gStreakCap;
-            const streakStart = Math.max(1, streakStartOf(modifiers, rules) - runPerks.gStreakStart);
-            let streakBonus = newConsecutiveWins >= streakStart ? (0.2 + runPerks.gStreakStep) * (newConsecutiveWins - streakStart + 1) : 0;
-            streakBonus = Math.min(streakBonus, difficultyCap);
-            previousStreakBonusRef.current = streakBonus;
-            streakBonusToApply = streakBonus;
+            streakBonusToApply = streakBonusAt(newConsecutiveWins, boosterCtx);
         } else if (roundedMultiplier < 1.0) {
             newConsecutiveLosses += 1;
+            const keptBonus = streakBonusAt(consecutiveWins, boosterCtx);
             if (armedBooster === "guard" && consecutiveWins >= 1) {
-                streakBonusToApply = previousStreakBonusRef.current;
+                streakBonusToApply = keptBonus;
                 effects.push(`Streak Guard: ${consecutiveWins}-win streak kept`);
             } else if (consecutiveWins >= 3 && streakShields < runPerks.gStreakShield) {
-                streakBonusToApply = previousStreakBonusRef.current;
+                streakBonusToApply = keptBonus;
                 setStreakShields((n) => n + 1);
                 effects.push("Streak Shield");
                 saves.push({ ids: ["gStreakShield"], text: `kept your ${consecutiveWins}-win streak and its bonus alive` });
             } else {
-                if (previousStreakBonusRef.current > 0) {
-                    if (rules < 2) streakBonusToApply = previousStreakBonusRef.current;
-                    previousStreakBonusRef.current = 0;
-                }
+                if (rules < 2) streakBonusToApply = keptBonus;
                 newConsecutiveWins = 0;
             }
         }
@@ -1176,6 +1179,7 @@ const useGamblingGame = () => {
                 setLongestLossStreak((prev) => Math.max(prev, newConsecutiveLosses));
 
                 if (roundedMultiplier > 1.0) setTotalWins((prev) => prev + 1);
+                if (roundedMultiplier < 1.0) setLostBets((prev) => prev + 1);
 
                 setSumOfStreakBonuses((prev) => prev + streakBonusToApply);
 
@@ -1311,6 +1315,7 @@ const useGamblingGame = () => {
         setTotalSuperJackpots(0);
         setLongestWinStreak(0);
         setLongestLossStreak(0);
+        setLostBets(0);
         setMaxPointsReached(0);
 
         setSeriesMode(null);
@@ -1660,7 +1665,6 @@ const useGamblingGame = () => {
         prevGoalRef,
         firstGambleRef,
         betInputRef,
-        previousStreakBonusRef,
         lastLoadingMessageRef,
         open,
         setOpen,

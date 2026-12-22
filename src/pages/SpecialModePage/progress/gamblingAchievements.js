@@ -30,7 +30,7 @@ export const GAMBLING_ACHIEVEMENTS = [
 
     A("gVolume", "High Volume", "gBets", "easy", { stat: "g:bets", tiers: [100, 500, 2000, 6000, 15000], text: (n) => `Place ${fmt(n)} ${s(n, "bet")}` }),
     A("gWinningHand", "Winning Hand", "gBets", "easy", { stat: "g:betWins", tiers: [50, 250, 1000, 3000, 8000], text: (n) => `Win ${fmt(n)} ${s(n, "bet")} (a multiplier above 1.00x)` }),
-    A("gHotTable", "Hot Table", "gBets", "medium", { stat: "g:bestStreak", tiers: [5, 8, 12, 16, 20], text: (n) => `Win ${n} bets in a row` }),
+    A("gHotTable", "Hot Table", "gBets", "medium", { stat: "g:bestStreak", tiers: [5, 8, 12, 16, 20], text: (n) => `Reach a win streak of ${n}` }),
     A("gJackpotHunter", "Jackpot Hunter", "gBets", "hard", { stat: "g:jackpots", tiers: [1, 5, 15, 40, 100], text: (n) => `Hit ${n} ${s(n, "Jackpot")}` }),
     A("gSuperJackpot", "Super Jackpot", "gBets", "extreme", { stat: "g:superJackpots", tiers: [1, 3, 8, 20, 50], text: (n) => `Hit ${n} Super ${s(n, "Jackpot")}` }),
     A("gMoonshot", "Moonshot", "gBets", "hard", { stat: "g:bestX", tiers: [300, 500, 1000, 2500, 5000], text: (n) => `Roll a multiplier of ${xOf(n)} or more` }),
