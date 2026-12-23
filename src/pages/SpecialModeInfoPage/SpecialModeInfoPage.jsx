@@ -4,76 +4,76 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useHallDragScroll } from "../SpecialModePage/hallOfFame/useHallDragScroll.js";
 import ImageLightbox from "./ImageLightbox.jsx";
 import { PAGE_SCROLL_LOCK_EVENT, isPageScrollLocked, registerPageScroller } from "../../components/PageScrollbar/scrollLock.js";
-import introImg from "../../../assets/images/image.png";
-import scoreBoardImg from "../../../assets/images/image-2.png";
-import dashedDividerImg from "../../../assets/images/image-3.png";
-import dashedDividerTwoImg from "../../../assets/images/image-4.png";
-import dashedDividerThreeImg from "../../../assets/images/image-4.01.png";
-import hoveredTeamRedsStatsTabOne from "../../../assets/images/image-4.1.png";
-import hoveredTeamRedsStatsTabTwo from "../../../assets/images/image-4.2.png";
-import emptyHallOfFame from "../../../assets/images/image-4.3.png";
-import openedTournamentSelectionModal from "../../../assets/images/image-4.4.png";
-import openedTournamentSelectionModalHoveredOn from "../../../assets/images/image-4.5.png";
-import settingsPanelImg from "../../../assets/images/image-4.6.png";
-import tournamentIntroScreenImg from "../../../assets/images/image-5.png";
-import tournamentIntroScreenHoverImg from "../../../assets/images/image-5.5.png";
-import simulateModalImg from "../../../assets/images/image-8.6.png";
-import simulateRunningImg from "../../../assets/images/image-11.6.png";
-import swissStageImg from "../../../assets/images/image-6.png";
-import locatedMatchRect from "../../../assets/images/image-6.5.png";
-import matchModal from "../../../assets/images/image-7.png";
-import chosenLeftTeamModal from "../../../assets/images/image-8.png";
-import chosenRightTeamModal from "../../../assets/images/image-8.5.png";
-import seriesScreen from "../../../assets/images/image-9.png";
-import miniRoundWonChocolate from "../../../assets/images/image-10.png";
-import miniRoundWonIvory from "../../../assets/images/image-11.png";
-import wholeRoundWonChocolate from "../../../assets/images/image-11.5.png";
-import matchPointImg from "../../../assets/images/image-12.png";
-import teamChocolateGoesTo10Net from "../../../assets/images/image-13.png";
-import finishedMatchModalImg from "../../../assets/images/image-14.png";
-import finishedMatchModalTwoImg from "../../../assets/images/image-14.1.png";
-import hoveredTotalRoundsCountButton from "../../../assets/images/image-14.2.png";
-import detailedMatchResults from "../../../assets/images/image-14.3.png";
-import miniRoundStrips from "../../../assets/images/image-14.31.png";
-import significantPartDivider from "../../../assets/images/image-14.4.png";
-import setEnding from "../../../assets/images/image-14.5.png";
-import boThreeFinishedMatchModal from "../../../assets/images/image-14.6.png";
-import detailedMatchResultsBoThreeFirstSet from "../../../assets/images/image-14.7.png";
-import detailedMatchResultsBoThreeSecondSet from "../../../assets/images/image-14.8.png";
-import detailedMatchResultsBoThreeDecider from "../../../assets/images/image-14.9.png";
-import finishedMatchModalThreeImg from "../../../assets/images/image-15.png";
-import extRoundsScreenOne from "../../../assets/images/image-15.1.png";
-import extRoundsScreenTwo from "../../../assets/images/image-15.2.png";
-import extRoundsScreenThree from "../../../assets/images/image-15.3.png";
-import pensScreen from "../../../assets/images/image-15.4.png";
-import successfulAttemptForLeft from "../../../assets/images/image-15.5.png";
-import unSuccessfulAttemptForRight from "../../../assets/images/image-15.6.png";
-import neutralAttemptForLeft from "../../../assets/images/image-15.7.png";
-import rightWinsPens from "../../../assets/images/image-15.8.png";
-import matchRectPens from "../../../assets/images/image-15.9.png";
-import matchModalExtRoundsAndPens from "../../../assets/images/image-15.91.png";
-import matchModalExtRoundsAndPensHovered from "../../../assets/images/image-15.92.png";
-import extendedRoundsAndPensInDetailedMatchResults from "../../../assets/images/image-15.93.png";
-import stageTwoQualifiersImg from "../../../assets/images/image-16.png";
-import stageTwoImg from "../../../assets/images/image-17.png";
-import playoffsImg from "../../../assets/images/image-18.png";
-import playoffsQualifiersImg from "../../../assets/images/image-19.png";
-import grandFinalistsImg from "../../../assets/images/image-19.5.png";
-import winnersScreenImg from "../../../assets/images/image-20.png";
-import pickemSummaryImg from "../../../assets/images/image-21.png";
-import playoffsResultsAndTournamentFinished from "../../../assets/images/image-22.png";
-import updatedLeaderboard from "../../../assets/images/image-23.png";
-import introImgTwo from "../../../assets/images/image-24.png";
-import hallOfFameWithOfficialOne from "../../../assets/images/image-24.1.png";
-import hallOfFameOfficialOnePartOne from "../../../assets/images/image-24.2.png";
-import hallOfFameOfficialOnePartTwo from "../../../assets/images/image-24.3.png";
-import hallOfFameOfficialOnePartThree from "../../../assets/images/image-24.4.png";
-import hallOfFameOfficialOnePartFour from "../../../assets/images/image-24.5.png";
-import hallOfFameOfficialOnePartFive from "../../../assets/images/image-24.6.png";
-import hallOfFameOfficialOnePartSix from "../../../assets/images/image-24.7.png";
-import hallOfFameOfficialOnePartSeven from "../../../assets/images/image-24.8.png";
-import hallOfFameOfficialOnePartEight from "../../../assets/images/image-24.9.png";
-import tournamentIntroScreenImgTwo from "../../../assets/images/image-25.png";
+import introImg from "../../../assets/images/image.webp";
+import scoreBoardImg from "../../../assets/images/image-2.webp";
+import dashedDividerImg from "../../../assets/images/image-3.webp";
+import dashedDividerTwoImg from "../../../assets/images/image-4.webp";
+import dashedDividerThreeImg from "../../../assets/images/image-4.01.webp";
+import hoveredTeamRedsStatsTabOne from "../../../assets/images/image-4.1.webp";
+import hoveredTeamRedsStatsTabTwo from "../../../assets/images/image-4.2.webp";
+import emptyHallOfFame from "../../../assets/images/image-4.3.webp";
+import openedTournamentSelectionModal from "../../../assets/images/image-4.4.webp";
+import openedTournamentSelectionModalHoveredOn from "../../../assets/images/image-4.5.webp";
+import settingsPanelImg from "../../../assets/images/image-4.6.webp";
+import tournamentIntroScreenImg from "../../../assets/images/image-5.webp";
+import tournamentIntroScreenHoverImg from "../../../assets/images/image-5.5.webp";
+import simulateModalImg from "../../../assets/images/image-8.6.webp";
+import simulateRunningImg from "../../../assets/images/image-11.6.webp";
+import swissStageImg from "../../../assets/images/image-6.webp";
+import locatedMatchRect from "../../../assets/images/image-6.5.webp";
+import matchModal from "../../../assets/images/image-7.webp";
+import chosenLeftTeamModal from "../../../assets/images/image-8.webp";
+import chosenRightTeamModal from "../../../assets/images/image-8.5.webp";
+import seriesScreen from "../../../assets/images/image-9.webp";
+import miniRoundWonChocolate from "../../../assets/images/image-10.webp";
+import miniRoundWonIvory from "../../../assets/images/image-11.webp";
+import wholeRoundWonChocolate from "../../../assets/images/image-11.5.webp";
+import matchPointImg from "../../../assets/images/image-12.webp";
+import teamChocolateGoesTo10Net from "../../../assets/images/image-13.webp";
+import finishedMatchModalImg from "../../../assets/images/image-14.webp";
+import finishedMatchModalTwoImg from "../../../assets/images/image-14.1.webp";
+import hoveredTotalRoundsCountButton from "../../../assets/images/image-14.2.webp";
+import detailedMatchResults from "../../../assets/images/image-14.3.webp";
+import miniRoundStrips from "../../../assets/images/image-14.31.webp";
+import significantPartDivider from "../../../assets/images/image-14.4.webp";
+import setEnding from "../../../assets/images/image-14.5.webp";
+import boThreeFinishedMatchModal from "../../../assets/images/image-14.6.webp";
+import detailedMatchResultsBoThreeFirstSet from "../../../assets/images/image-14.7.webp";
+import detailedMatchResultsBoThreeSecondSet from "../../../assets/images/image-14.8.webp";
+import detailedMatchResultsBoThreeDecider from "../../../assets/images/image-14.9.webp";
+import finishedMatchModalThreeImg from "../../../assets/images/image-15.webp";
+import extRoundsScreenOne from "../../../assets/images/image-15.1.webp";
+import extRoundsScreenTwo from "../../../assets/images/image-15.2.webp";
+import extRoundsScreenThree from "../../../assets/images/image-15.3.webp";
+import pensScreen from "../../../assets/images/image-15.4.webp";
+import successfulAttemptForLeft from "../../../assets/images/image-15.5.webp";
+import unSuccessfulAttemptForRight from "../../../assets/images/image-15.6.webp";
+import neutralAttemptForLeft from "../../../assets/images/image-15.7.webp";
+import rightWinsPens from "../../../assets/images/image-15.8.webp";
+import matchRectPens from "../../../assets/images/image-15.9.webp";
+import matchModalExtRoundsAndPens from "../../../assets/images/image-15.91.webp";
+import matchModalExtRoundsAndPensHovered from "../../../assets/images/image-15.92.webp";
+import extendedRoundsAndPensInDetailedMatchResults from "../../../assets/images/image-15.93.webp";
+import stageTwoQualifiersImg from "../../../assets/images/image-16.webp";
+import stageTwoImg from "../../../assets/images/image-17.webp";
+import playoffsImg from "../../../assets/images/image-18.webp";
+import playoffsQualifiersImg from "../../../assets/images/image-19.webp";
+import grandFinalistsImg from "../../../assets/images/image-19.5.webp";
+import winnersScreenImg from "../../../assets/images/image-20.webp";
+import pickemSummaryImg from "../../../assets/images/image-21.webp";
+import playoffsResultsAndTournamentFinished from "../../../assets/images/image-22.webp";
+import updatedLeaderboard from "../../../assets/images/image-23.webp";
+import introImgTwo from "../../../assets/images/image-24.webp";
+import hallOfFameWithOfficialOne from "../../../assets/images/image-24.1.webp";
+import hallOfFameOfficialOnePartOne from "../../../assets/images/image-24.2.webp";
+import hallOfFameOfficialOnePartTwo from "../../../assets/images/image-24.3.webp";
+import hallOfFameOfficialOnePartThree from "../../../assets/images/image-24.4.webp";
+import hallOfFameOfficialOnePartFour from "../../../assets/images/image-24.5.webp";
+import hallOfFameOfficialOnePartFive from "../../../assets/images/image-24.6.webp";
+import hallOfFameOfficialOnePartSix from "../../../assets/images/image-24.7.webp";
+import hallOfFameOfficialOnePartSeven from "../../../assets/images/image-24.8.webp";
+import hallOfFameOfficialOnePartEight from "../../../assets/images/image-24.9.webp";
+import tournamentIntroScreenImgTwo from "../../../assets/images/image-25.webp";
 // eslint-disable-next-line no-unused-vars
 import { motion } from "framer-motion";
 import Lenis from "lenis";
@@ -1162,53 +1162,53 @@ const LeaderboardExplained = ({ scrollToAnchor }) => {
     );
 };
 
-const SKYLINES_IMAGES = import.meta.glob("../../../assets/images/skylines-*.png", { eager: true, import: "default" });
+const SKYLINES_IMAGES = import.meta.glob("../../../assets/images/skylines-*.webp", { eager: true, import: "default" });
 
 const SkyShot = ({ n, alt, width = "34vw" }) => (
     <div className={css.image_container}>
-        <img src={SKYLINES_IMAGES[`../../../assets/images/skylines-${String(n).padStart(2, "0")}.png`]} alt={alt} className={css.image} style={{ width, height: "auto" }} />
+        <img src={SKYLINES_IMAGES[`../../../assets/images/skylines-${String(n).padStart(2, "0")}.webp`]} alt={alt} className={css.image} style={{ width, height: "auto" }} />
     </div>
 );
 
-const LEVELS_IMAGES = import.meta.glob("../../../assets/images/levels-*.png", { eager: true, import: "default" });
+const LEVELS_IMAGES = import.meta.glob("../../../assets/images/levels-*.webp", { eager: true, import: "default" });
 
 const LevelShot = ({ n, alt, width = "34vw" }) => (
     <div className={css.image_container}>
-        <img src={LEVELS_IMAGES[`../../../assets/images/levels-${String(n).padStart(2, "0")}.png`]} alt={alt} className={css.image} style={{ width, height: "auto" }} />
+        <img src={LEVELS_IMAGES[`../../../assets/images/levels-${String(n).padStart(2, "0")}.webp`]} alt={alt} className={css.image} style={{ width, height: "auto" }} />
     </div>
 );
 
-const HISTORY_IMAGES = import.meta.glob("../../../assets/images/history-*.png", { eager: true, import: "default" });
+const HISTORY_IMAGES = import.meta.glob("../../../assets/images/history-*.webp", { eager: true, import: "default" });
 
 const HistoryShot = ({ n, alt, width = "34vw" }) => (
     <div className={css.image_container}>
-        <img src={HISTORY_IMAGES[`../../../assets/images/history-${String(n).padStart(2, "0")}.png`]} alt={alt} className={css.image} style={{ width, height: "auto" }} />
+        <img src={HISTORY_IMAGES[`../../../assets/images/history-${String(n).padStart(2, "0")}.webp`]} alt={alt} className={css.image} style={{ width, height: "auto" }} />
     </div>
 );
 
-const PROFILE_IMAGES = import.meta.glob("../../../assets/images/profile-*.png", { eager: true, import: "default" });
+const PROFILE_IMAGES = import.meta.glob("../../../assets/images/profile-*.webp", { eager: true, import: "default" });
 
 const ProfileShot = ({ n, alt, width = "34vw" }) => (
     <div className={css.image_container}>
-        <img src={PROFILE_IMAGES[`../../../assets/images/profile-${String(n).padStart(2, "0")}.png`]} alt={alt} className={css.image} style={{ width, height: "auto" }} />
+        <img src={PROFILE_IMAGES[`../../../assets/images/profile-${String(n).padStart(2, "0")}.webp`]} alt={alt} className={css.image} style={{ width, height: "auto" }} />
     </div>
 );
 
 const shotsOf = (glob, prefix) => {
     const Shot = ({ n, alt, width = "34vw" }) => (
         <div className={css.image_container}>
-            <img src={glob[`../../../assets/images/${prefix}-${String(n).padStart(2, "0")}.png`]} alt={alt} className={css.image} style={{ width, height: "auto" }} />
+            <img src={glob[`../../../assets/images/${prefix}-${String(n).padStart(2, "0")}.webp`]} alt={alt} className={css.image} style={{ width, height: "auto" }} />
         </div>
     );
     return Shot;
 };
 
-const WorldShot = shotsOf(import.meta.glob("../../../assets/images/world-*.png", { eager: true, import: "default" }), "world");
-const RoomShot = shotsOf(import.meta.glob("../../../assets/images/room-*.png", { eager: true, import: "default" }), "room");
-const HostShot = shotsOf(import.meta.glob("../../../assets/images/hosts-*.png", { eager: true, import: "default" }), "hosts");
-const HallShot = shotsOf(import.meta.glob("../../../assets/images/hall-*.png", { eager: true, import: "default" }), "hall");
-const SettingsShot = shotsOf(import.meta.glob("../../../assets/images/settings-*.png", { eager: true, import: "default" }), "settings");
-const SeasonShot = shotsOf(import.meta.glob("../../../assets/images/seasons-*.png", { eager: true, import: "default" }), "seasons");
+const WorldShot = shotsOf(import.meta.glob("../../../assets/images/world-*.webp", { eager: true, import: "default" }), "world");
+const RoomShot = shotsOf(import.meta.glob("../../../assets/images/room-*.webp", { eager: true, import: "default" }), "room");
+const HostShot = shotsOf(import.meta.glob("../../../assets/images/hosts-*.webp", { eager: true, import: "default" }), "hosts");
+const HallShot = shotsOf(import.meta.glob("../../../assets/images/hall-*.webp", { eager: true, import: "default" }), "hall");
+const SettingsShot = shotsOf(import.meta.glob("../../../assets/images/settings-*.webp", { eager: true, import: "default" }), "settings");
+const SeasonShot = shotsOf(import.meta.glob("../../../assets/images/seasons-*.webp", { eager: true, import: "default" }), "seasons");
 
 const WorldMapExplained = ({ scrollToAnchor }) => (
     <>
@@ -2620,11 +2620,11 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
     </>
 );
 
-const PEM_SMALL_IMAGES = import.meta.glob("../../../assets/images/pem-small-*.png", { eager: true, import: "default" });
-const pemImg = (n) => PEM_SMALL_IMAGES[`../../../assets/images/pem-small-${String(n).padStart(2, "0")}.png`];
+const PEM_SMALL_IMAGES = import.meta.glob("../../../assets/images/pem-small-*.webp", { eager: true, import: "default" });
+const pemImg = (n) => PEM_SMALL_IMAGES[`../../../assets/images/pem-small-${String(n).padStart(2, "0")}.webp`];
 
-const PEM_BIG_IMAGES = import.meta.glob("../../../assets/images/pem-big-*.png", { eager: true, import: "default" });
-const pemBigImg = (n) => PEM_BIG_IMAGES[`../../../assets/images/pem-big-${String(n).padStart(2, "0")}.png`];
+const PEM_BIG_IMAGES = import.meta.glob("../../../assets/images/pem-big-*.webp", { eager: true, import: "default" });
+const pemBigImg = (n) => PEM_BIG_IMAGES[`../../../assets/images/pem-big-${String(n).padStart(2, "0")}.webp`];
 
 const PemShot = ({ n, src, alt, width = "34vw", caption }) => (
     <div className={css.image_container}>
@@ -3171,8 +3171,8 @@ const PemBigSubPage = ({ scrollToAnchor }) => (
     </>
 );
 
-const GPL_IMAGES = import.meta.glob("../../../assets/images/gpl-*.png", { eager: true, import: "default" });
-const gplImg = (n) => GPL_IMAGES[`../../../assets/images/gpl-${String(n).padStart(2, "0")}.png`];
+const GPL_IMAGES = import.meta.glob("../../../assets/images/gpl-*.webp", { eager: true, import: "default" });
+const gplImg = (n) => GPL_IMAGES[`../../../assets/images/gpl-${String(n).padStart(2, "0")}.webp`];
 
 const GplShot = ({ n, ...props }) => <PemShot src={gplImg(n)} {...props} />;
 
@@ -3470,8 +3470,8 @@ const GplSubPage = ({ scrollToAnchor }) => (
     </>
 );
 
-const PBS_IMAGES = import.meta.glob("../../../assets/images/pbs-*.png", { eager: true, import: "default" });
-const pbsImg = (n) => PBS_IMAGES[`../../../assets/images/pbs-${String(n).padStart(2, "0")}.png`];
+const PBS_IMAGES = import.meta.glob("../../../assets/images/pbs-*.webp", { eager: true, import: "default" });
+const pbsImg = (n) => PBS_IMAGES[`../../../assets/images/pbs-${String(n).padStart(2, "0")}.webp`];
 
 const PbsShot = ({ n, ...props }) => <PemShot src={pbsImg(n)} {...props} />;
 
@@ -3753,8 +3753,8 @@ const PbsSubPage = ({ scrollToAnchor }) => (
     </>
 );
 
-const PGX_IMAGES = import.meta.glob("../../../assets/images/pgx-*.png", { eager: true, import: "default" });
-const pgxImg = (n) => PGX_IMAGES[`../../../assets/images/pgx-${String(n).padStart(2, "0")}.png`];
+const PGX_IMAGES = import.meta.glob("../../../assets/images/pgx-*.webp", { eager: true, import: "default" });
+const pgxImg = (n) => PGX_IMAGES[`../../../assets/images/pgx-${String(n).padStart(2, "0")}.webp`];
 
 const PgxShot = ({ n, ...props }) => <PemShot src={pgxImg(n)} {...props} />;
 
@@ -3986,8 +3986,8 @@ const PgxSubPage = ({ scrollToAnchor }) => (
     </>
 );
 
-const ESS_IMAGES = import.meta.glob("../../../assets/images/ess-*.png", { eager: true, import: "default" });
-const essImg = (n) => ESS_IMAGES[`../../../assets/images/ess-${String(n).padStart(2, "0")}.png`];
+const ESS_IMAGES = import.meta.glob("../../../assets/images/ess-*.webp", { eager: true, import: "default" });
+const essImg = (n) => ESS_IMAGES[`../../../assets/images/ess-${String(n).padStart(2, "0")}.webp`];
 
 const EssShot = ({ n, ...props }) => <PemShot src={essImg(n)} {...props} />;
 
@@ -4203,8 +4203,8 @@ const EssSubPage = ({ scrollToAnchor }) => (
     </>
 );
 
-const SWC_IMAGES = import.meta.glob("../../../assets/images/swc-*.png", { eager: true, import: "default" });
-const swcImg = (n) => SWC_IMAGES[`../../../assets/images/swc-${String(n).padStart(2, "0")}.png`];
+const SWC_IMAGES = import.meta.glob("../../../assets/images/swc-*.webp", { eager: true, import: "default" });
+const swcImg = (n) => SWC_IMAGES[`../../../assets/images/swc-${String(n).padStart(2, "0")}.webp`];
 
 const SwcShot = ({ n, ...props }) => <PemShot src={swcImg(n)} {...props} />;
 
@@ -4404,8 +4404,8 @@ const SwcSubPage = ({ scrollToAnchor }) => (
     </>
 );
 
-const EWC_IMAGES = import.meta.glob("../../../assets/images/ewc-*.png", { eager: true, import: "default" });
-const ewcImg = (n) => EWC_IMAGES[`../../../assets/images/ewc-${String(n).padStart(2, "0")}.png`];
+const EWC_IMAGES = import.meta.glob("../../../assets/images/ewc-*.webp", { eager: true, import: "default" });
+const ewcImg = (n) => EWC_IMAGES[`../../../assets/images/ewc-${String(n).padStart(2, "0")}.webp`];
 
 const EwcShot = ({ n, ...props }) => <PemShot src={ewcImg(n)} {...props} />;
 
@@ -4852,13 +4852,13 @@ const SeasonsSubPage = ({ scrollToAnchor }) => (
     </>
 );
 
-const PREMIER_IMAGES = import.meta.glob("../../../assets/images/premier-*.png", { eager: true, import: "default" });
-const premierImg = (n) => PREMIER_IMAGES[`../../../assets/images/premier-${String(n).padStart(2, "0")}.png`];
+const PREMIER_IMAGES = import.meta.glob("../../../assets/images/premier-*.webp", { eager: true, import: "default" });
+const premierImg = (n) => PREMIER_IMAGES[`../../../assets/images/premier-${String(n).padStart(2, "0")}.webp`];
 
 const PremierShot = ({ n, ...props }) => <PemShot src={premierImg(n)} {...props} />;
 
-const MASTERS_IMAGES = import.meta.glob("../../../assets/images/masters-*.png", { eager: true, import: "default" });
-const mastersImg = (n) => MASTERS_IMAGES[`../../../assets/images/masters-${String(n).padStart(2, "0")}.png`];
+const MASTERS_IMAGES = import.meta.glob("../../../assets/images/masters-*.webp", { eager: true, import: "default" });
+const mastersImg = (n) => MASTERS_IMAGES[`../../../assets/images/masters-${String(n).padStart(2, "0")}.webp`];
 
 const MastersShot = ({ n, ...props }) => <PemShot src={mastersImg(n)} {...props} />;
 
@@ -4956,8 +4956,8 @@ const MastersSubPage = ({ scrollToAnchor }) => (
     </>
 );
 
-const HIGHS_IMAGES = import.meta.glob("../../../assets/images/highs-*.png", { eager: true, import: "default" });
-const highsImg = (n) => HIGHS_IMAGES[`../../../assets/images/highs-${String(n).padStart(2, "0")}.png`];
+const HIGHS_IMAGES = import.meta.glob("../../../assets/images/highs-*.webp", { eager: true, import: "default" });
+const highsImg = (n) => HIGHS_IMAGES[`../../../assets/images/highs-${String(n).padStart(2, "0")}.webp`];
 
 const HighsShot = ({ n, ...props }) => <PemShot src={highsImg(n)} {...props} />;
 
@@ -5081,8 +5081,8 @@ const HighsSubPage = ({ scrollToAnchor }) => (
     </>
 );
 
-const LOWS_IMAGES = import.meta.glob("../../../assets/images/lows-*.png", { eager: true, import: "default" });
-const lowsImg = (n) => LOWS_IMAGES[`../../../assets/images/lows-${String(n).padStart(2, "0")}.png`];
+const LOWS_IMAGES = import.meta.glob("../../../assets/images/lows-*.webp", { eager: true, import: "default" });
+const lowsImg = (n) => LOWS_IMAGES[`../../../assets/images/lows-${String(n).padStart(2, "0")}.webp`];
 
 const LowsShot = ({ n, ...props }) => <PemShot src={lowsImg(n)} {...props} />;
 
