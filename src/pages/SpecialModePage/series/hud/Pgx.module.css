@@ -2252,3 +2252,21 @@ button.set:disabled:focus {
     color: var(--off-red);
     vertical-align: 0.3em;
 }
+
+@media (max-width: 599.98px) {
+    [data-live-hud] .hud {
+        --g-w: 700px;
+    }
+}
+
+@media (max-width: 599.98px) {
+    [data-live-hud] .hud .sets_wrap {
+        zoom: 1.35;
+    }
+
+    [data-live-hud] .hud .top {
+        width: 100%;
+        max-width: 100%;
+        zoom: 1.18;
+    }
+}

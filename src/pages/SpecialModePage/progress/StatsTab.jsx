@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { FitDown } from "../../../components/FitBox/FitDown.jsx";
 import css from "./Progress.module.css";
 import hcss from "../hallOfFame/HallCard.module.css";
 import { hallRecordTime, readHallOfFame } from "../logic/hallOfFameDb.js";
@@ -294,6 +295,7 @@ function TaskLog({ history, cats }) {
                     </button>
                 ))}
             </div>
+            <FitDown>
             <table className={css.table} style={{ marginTop: 10 }}>
                 <thead>
                     <tr>
@@ -323,6 +325,7 @@ function TaskLog({ history, cats }) {
                     })}
                 </tbody>
             </table>
+            </FitDown>
             {list.length > shown ? (
                 <div className={css.filters}>
                     <button type="button" className={css.filter} onClick={() => setShown((n) => n + TASK_PAGE * 2)}>
@@ -423,6 +426,7 @@ export function StatsTab({ progress }) {
                     <RecentForm timeline={ch.timeline} />
 
                     <h3 className={css.section_title}>By tier</h3>
+                    <FitDown>
                     <table className={css.table}>
                         <thead>
                             <tr>
@@ -450,8 +454,10 @@ export function StatsTab({ progress }) {
                             })}
                         </tbody>
                     </table>
+                    </FitDown>
 
                     <h3 className={css.section_title}>By tournament</h3>
+                    <FitDown>
                     <table className={css.table}>
                         <thead>
                             <tr>
@@ -481,10 +487,12 @@ export function StatsTab({ progress }) {
                             ))}
                         </tbody>
                     </table>
+                    </FitDown>
 
                     {ch.seasons.length ? (
                         <>
                             <h3 className={css.section_title}>By Season</h3>
+                            <FitDown>
                             <table className={css.table}>
                                 <thead>
                                     <tr>
@@ -507,6 +515,7 @@ export function StatsTab({ progress }) {
                                     ))}
                                 </tbody>
                             </table>
+                            </FitDown>
                         </>
                     ) : null}
 
@@ -527,6 +536,7 @@ export function StatsTab({ progress }) {
                         <Tile label="Sets" value={`${pk.setsWon}-${pk.setsLost}`} sub={`rounds ${signed(pk.roundsFor - pk.roundsAgainst)}`} />
                     </Strip>
                     {pk.formats.length ? (
+                        <FitDown>
                         <table className={css.table} style={{ marginTop: 18 }}>
                             <thead>
                                 <tr>
@@ -551,6 +561,7 @@ export function StatsTab({ progress }) {
                                 ))}
                             </tbody>
                         </table>
+                        </FitDown>
                     ) : null}
 
                     <h3 className={css.section_title}>Teams you picked</h3>
@@ -562,6 +573,7 @@ export function StatsTab({ progress }) {
                         {pk.victim ? <Tile label="Favourite victim" value={pk.victim.n} tone="good" dot={pk.victim.team.color} sub={`Team ${pk.victim.team.name}`} /> : null}
                     </Strip>
                     {pk.teams.length ? (
+                        <FitDown>
                         <table className={css.table} style={{ marginTop: 18 }}>
                             <thead>
                                 <tr>
@@ -584,6 +596,7 @@ export function StatsTab({ progress }) {
                                 ))}
                             </tbody>
                         </table>
+                        </FitDown>
                     ) : null}
 
                     <h3 className={css.section_title}>Champions & medals</h3>
@@ -594,6 +607,7 @@ export function StatsTab({ progress }) {
                         <Tile label="Host cities" value={tm.cities.length} sub={tm.cities[0] ? `most: ${tm.cities[0].city}` : null} />
                     </Strip>
                     {tm.medals.length ? (
+                        <FitDown>
                         <table className={css.table} style={{ marginTop: 18 }}>
                             <thead>
                                 <tr>
@@ -616,6 +630,7 @@ export function StatsTab({ progress }) {
                                 ))}
                             </tbody>
                         </table>
+                        </FitDown>
                     ) : null}
                     {tm.cities.length ? (
                         <div className={css.perk_now} style={{ marginTop: 4 }}>

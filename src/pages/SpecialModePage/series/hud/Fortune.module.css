@@ -1173,7 +1173,7 @@ button.set {
     flex-direction: column;
     align-items: center;
     width: 1120px;
-    max-width: 96vw;
+    max-width: calc(var(--scene-w, 100vw) * 0.96);
 }
 
 .er_table {
@@ -1485,7 +1485,7 @@ button.set {
     justify-content: center;
     gap: 14px;
     width: 340px;
-    max-width: 32vw;
+    max-width: calc(var(--scene-w, 100vw) * 0.32);
     height: 250px;
     padding: 0 20px 0 48px;
     border: 2px dashed var(--f-gold-deep);
@@ -1639,5 +1639,27 @@ button.set {
     from {
         opacity: 0;
         transform: translateX(-160px) rotate(-8deg);
+    }
+}
+
+@media (max-width: 599.98px) {
+    [data-live-hud] .hud {
+        width: 740px;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .duel {
+        width: 560px;
+    }
+}
+
+@media (max-width: 599.98px) {
+    [data-live-hud] .hud .sets_wrap {
+        zoom: 1.35;
+    }
+
+    [data-live-hud] .hud .booth {
+        zoom: 1.3;
     }
 }

@@ -1623,7 +1623,7 @@ button.set:disabled {
     display: flex;
     flex-direction: column;
     width: 960px;
-    max-width: 96vw;
+    max-width: calc(var(--scene-w, 100vw) * 0.96);
 }
 
 .er_title {
@@ -1958,8 +1958,8 @@ button.set:disabled {
 
 .intro_star {
     position: absolute;
-    top: 9vh;
-    right: 10vw;
+    top: calc(var(--scene-h, 100vh) * 0.09);
+    right: calc(var(--scene-w, 100vw) * 0.1);
     width: 120px;
     height: 120px;
     pointer-events: none;
@@ -1976,7 +1976,7 @@ button.set:disabled {
 .intro_sheet {
     position: relative;
     width: 760px;
-    max-width: 92vw;
+    max-width: calc(var(--scene-w, 100vw) * 0.92);
     overflow: hidden;
     border: 1px solid rgba(125, 255, 207, 0.4);
     border-radius: 18px;
@@ -2156,4 +2156,14 @@ button.set:disabled:focus {
 
 .foot:has(.er_link) .foot_slot {
     display: none;
+}
+
+@media (max-width: 599.98px) {
+    [data-live-hud] .hud .sets_wrap {
+        zoom: 1.35;
+    }
+
+    [data-live-hud] .hud .caption {
+        zoom: 1.25;
+    }
 }

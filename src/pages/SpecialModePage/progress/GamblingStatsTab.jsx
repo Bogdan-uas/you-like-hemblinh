@@ -1,4 +1,5 @@
 import css from "./Progress.module.css";
+import { FitDown } from "../../../components/FitBox/FitDown.jsx";
 import { Rate, Strip, TaskSection, Tile } from "./StatsTab.jsx";
 import { levelInfo } from "./progressConfig.js";
 import { formatXp } from "./progressUi.js";
@@ -43,6 +44,7 @@ export function GamblingStatsTab({ progress }) {
             {rows.length ? (
                 <>
                     <h3 className={css.section_title}>Difficulties</h3>
+                    <FitDown>
                     <table className={css.table}>
                         <thead>
                             <tr>
@@ -63,6 +65,7 @@ export function GamblingStatsTab({ progress }) {
                             ))}
                         </tbody>
                     </table>
+                    </FitDown>
                 </>
             ) : null}
 

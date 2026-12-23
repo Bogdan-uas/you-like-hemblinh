@@ -1515,7 +1515,7 @@ button.set:disabled {
     flex-direction: column;
     align-items: center;
     width: 1080px;
-    max-width: 96vw;
+    max-width: calc(var(--scene-w, 100vw) * 0.96);
 }
 
 .er_head {
@@ -1812,12 +1812,12 @@ button.set:disabled {
 
 .intro_moon_well {
     position: absolute;
-    top: 14vh;
+    top: calc(var(--scene-h, 100vh) * 0.14);
     left: 50%;
     width: 760px;
-    height: calc(62vh - 14vh);
+    height: calc(calc(var(--scene-h, 100vh) * 0.62) - calc(var(--scene-h, 100vh) * 0.14));
     margin-left: -380px;
-    clip-path: inset(-40vh -60vw 0 -60vw);
+    clip-path: inset(calc(var(--scene-h, 100vh) * -0.4) calc(var(--scene-w, 100vw) * -0.6) 0 calc(var(--scene-w, 100vw) * -0.6));
     pointer-events: none;
 }
 
@@ -1841,9 +1841,9 @@ button.set:disabled {
 
 .intro_horizon {
     position: absolute;
-    top: 62vh;
-    right: 6vw;
-    left: 6vw;
+    top: calc(var(--scene-h, 100vh) * 0.62);
+    right: calc(var(--scene-w, 100vw) * 0.06);
+    left: calc(var(--scene-w, 100vw) * 0.06);
     height: 2px;
     background: rgba(201, 212, 255, 0.35);
     transform-origin: 50% 50%;
@@ -1859,7 +1859,7 @@ button.set:disabled {
 
 .intro_head {
     position: absolute;
-    top: 7vh;
+    top: calc(var(--scene-h, 100vh) * 0.07);
     right: 0;
     left: 0;
     display: flex;
@@ -1911,14 +1911,14 @@ button.set:disabled {
 
 .intro_team {
     position: absolute;
-    bottom: 38vh;
-    left: 8vw;
-    width: 30vw;
+    bottom: calc(var(--scene-h, 100vh) * 0.38);
+    left: calc(var(--scene-w, 100vw) * 0.08);
+    width: calc(var(--scene-w, 100vw) * 0.3);
     max-width: 460px;
 }
 
 .intro_team_right {
-    right: 8vw;
+    right: calc(var(--scene-w, 100vw) * 0.08);
     left: auto;
 }
 
@@ -1949,7 +1949,7 @@ button.set:disabled {
     position: relative;
     display: block;
     height: 150px;
-    clip-path: inset(-60vh -60vw 0 -60vw);
+    clip-path: inset(calc(var(--scene-h, 100vh) * -0.6) calc(var(--scene-w, 100vw) * -0.6) 0 calc(var(--scene-w, 100vw) * -0.6));
 }
 
 .intro_team_rise {
@@ -2002,7 +2002,7 @@ button.set:disabled {
 
 .intro_caption {
     position: absolute;
-    top: calc(62vh + 70px);
+    top: calc(calc(var(--scene-h, 100vh) * 0.62) + 70px);
     right: 0;
     left: 0;
     color: var(--n-silver);
@@ -2044,3 +2044,22 @@ button.set:disabled:focus {
     height: 62%;
 }
 
+@media (max-width: 599.98px) {
+    [data-live-hud] .hud .sets_wrap {
+        width: 100%;
+        max-width: 100%;
+        zoom: 1.35;
+    }
+
+    [data-live-hud] .hud .top {
+        width: 100%;
+        max-width: 100%;
+        zoom: 1.25;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .intro_head {
+        top: calc(var(--scene-h, 100vh) * 0.05 + 110px);
+    }
+}

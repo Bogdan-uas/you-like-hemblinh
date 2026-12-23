@@ -1,4 +1,5 @@
 import React from "react";
+import { usePhone } from "../../../components/FitBox/compact.js";
 import css from "../SpecialModePage.module.css";
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion } from "framer-motion";
@@ -88,6 +89,7 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
         cycleLeaderboardStatsTab,
     } = leaderboardState;
     const stageDividers = getLeaderboardDividers(leaderboardDividerSet);
+    const phone = usePhone();
     const {
         isTournamentNumberButtonLocked,
         renderTournamentLabelFor,
@@ -137,6 +139,11 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
             list.querySelectorAll("[data-trophy-fit]").forEach((el) => {
                 el.style.zoom = "";
                 const rect = el.getBoundingClientRect();
+                if (phone) {
+                    const room = window.innerWidth - 32 - (el.closest("[data-leaderboard-tail]") ? rect.left - 16 : 0);
+                    if (rect.width > room) el.style.zoom = String(Math.max(0.4, room / rect.width));
+                    return;
+                }
                 if (!rect.width || rect.left >= 16) return;
                 el.style.zoom = String(Math.max(0.4, (rect.right - 16) / rect.width));
             });
@@ -700,7 +707,7 @@ export function LeaderboardView({ tournamentNumberAdmin, leaderboardState, page 
                                     <span style={{ color: "#2e2f42", fontWeight: 700, transition: "none" }} className={nameClass}>
                                         <CountryFlag team={t} size={rank <= 3 ? 22 : 13} style={{ marginRight: rank <= 3 ? 10 : 6, marginTop: rank <= 3 ? -6 : -3 }} />
                                         Team {t.name}
-                                        <span className={css.leaderboard_side_right}>
+                                        <span data-trophy-fit={phone ? "" : undefined} className={css.leaderboard_side_right}>
                                             {pointsChange !== 0 && (
                                                 <span className={css.leaderboard_change_points} data-trend={pointsChange > 0 ? "up" : "down"} style={{ color: pointsChange > 0 ? "#2e7d32" : "red" }}>
                                                     {pointsChange > 0 ? `+${pointsChange}p` : `${pointsChange}p`}

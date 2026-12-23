@@ -18,6 +18,10 @@ const MID_Y = 86;
 const LIFT = 0.22;
 const LIFT_PX = 18;
 const ARC_PX = 140;
+const NARROW_W = 1400;
+const LABEL_H = 26;
+const ROW_H = 84;
+const POT_GAP = 86;
 
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -266,12 +270,25 @@ export const PbsDraftShow = ({ clock, plan, timeline, teamsById, ratings, speed,
     }, [scrollTarget, plan.round]);
 
     const W = rowsWidth;
-    const fit = W ? Math.min(1, (W - px(16)) / (Math.max(plan.low.length, plan.high.length) * px(SLOT_W))) : 1;
+    const potSize = Math.max(plan.low.length, plan.high.length);
+    const narrow = W > 0 && W < px(NARROW_W);
+    const perRow = narrow && potSize > 8 && potSize * px(SLOT_W) * 0.7 > W ? Math.ceil(potSize / 2) : potSize;
+    const rowCount = Math.ceil(potSize / perRow);
+    const fit = W ? Math.min(1, (W - px(16)) / (perRow * px(SLOT_W))) : 1;
     const slotW = px(SLOT_W) * fit;
     const circleSize = px(CIRCLE) * fit;
-    const xOf = (list, id) => W / 2 + (list.indexOf(id) - (list.length - 1) / 2) * slotW;
+    const lowTop = px(narrow ? LOW_Y + LABEL_H : LOW_Y);
+    const highTop = narrow ? lowTop + px(ROW_H * (rowCount - 1) + POT_GAP + LABEL_H) : px(HIGH_Y);
+    const midTop = narrow ? (lowTop + highTop) / 2 : px(MID_Y);
+    const rowsHeight = narrow ? highTop + px(ROW_H * (rowCount - 1) + 54) : null;
+    const spotOf = (list, id) => {
+        const index = list.indexOf(id);
+        const row = Math.floor(index / perRow);
+        const inRow = Math.min(perRow, list.length - row * perRow);
+        return { x: W / 2 + (index - row * perRow - (inRow - 1) / 2) * slotW, y: px(ROW_H) * row };
+    };
 
-    const highXAt = (teamId, at) => {
+    const highSpotAt = (teamId, at) => {
         let list = plan.high;
         let prevList = null;
         let recenter = null;
@@ -281,17 +298,20 @@ export const PbsDraftShow = ({ clock, plan, timeline, teamsById, ratings, speed,
             list = list.filter((id) => id !== pick.pickedId);
             recenter = pick.recenter;
         }
-        if (!list.includes(teamId)) return xOf(prevList ?? plan.high, teamId);
+        if (!list.includes(teamId)) return spotOf(prevList ?? plan.high, teamId);
         if (recenter && prevList && at < recenter[1]) {
-            return lerp(xOf(prevList, teamId), xOf(list, teamId), easeInOut(windowProgress(at, recenter)));
+            const from = spotOf(prevList, teamId);
+            const to = spotOf(list, teamId);
+            const u = easeInOut(windowProgress(at, recenter));
+            return { x: lerp(from.x, to.x, u), y: lerp(from.y, to.y, u) };
         }
-        return xOf(list, teamId);
+        return spotOf(list, teamId);
     };
 
-    const highY = lerp(px(HIGH_Y), px(MID_Y), easeInOut(windowProgress(p, timeline.center)));
+    const highY = lerp(highTop, midTop, easeInOut(windowProgress(p, timeline.center)));
     const highInHeader = plan.high.filter((teamId) => p < (timeline.picks.find((pick) => pick.pickedId === teamId)?.flight.start ?? Infinity));
     const highLabelLeft = highInHeader.length
-        ? Math.min(...highInHeader.map((teamId) => highXAt(teamId, p))) - slotW / 2 - px(8)
+        ? Math.min(...highInHeader.map((teamId) => highSpotAt(teamId, p).x)) - slotW / 2 - px(8)
         : W / 2 - slotW / 2 - px(8);
     const lowLabelOpacity = 1 - windowProgress(p, timeline.fadeLow);
     const hiddenFraction = p < timeline.rollOut[0]
@@ -329,7 +349,7 @@ export const PbsDraftShow = ({ clock, plan, timeline, teamsById, ratings, speed,
                         specialStyle={{ width: circleSize, height: circleSize, transition: "none", boxSizing: "border-box" }}
                     />
                 </span>
-                <PbsTeamTags seed={status?.seed} bounty={status?.bounty ?? 0} size="small" style={{ opacity: labelOpacity }} />
+                <PbsTeamTags seed={status?.seed} bounty={status?.bounty ?? 0} size="small" vertical={fit < 0.95} style={{ opacity: labelOpacity }} />
             </div>
         );
     };
@@ -369,6 +389,7 @@ export const PbsDraftShow = ({ clock, plan, timeline, teamsById, ratings, speed,
             <div
                 ref={headerRef}
                 className={css.pbs_draft_header}
+                data-pbs-draft-show
                 style={{ transform: `translateY(${hiddenFraction * 100}%)` }}
             >
                 <div className={css.pbs_draft_caption}>
@@ -379,20 +400,20 @@ export const PbsDraftShow = ({ clock, plan, timeline, teamsById, ratings, speed,
                     <span className={css.pbs_draft_line}>{captionAt(timeline, plan, p, teamsById)}</span>
                 </div>
 
-                <div ref={rowsRef} className={css.pbs_draft_rows}>
-                    <span className={css.pbs_pot_label} style={{ left: W / 2 - (plan.low.length * slotW) / 2 - px(8), top: px(LOW_Y) - px(10), opacity: lowLabelOpacity }}>Low-Seed Pot</span>
-                    <span className={css.pbs_pot_label} style={{ left: highLabelLeft, top: highY - px(10), opacity: highInHeader.length ? 1 : 0 }}>High-Seed Pot</span>
+                <div ref={rowsRef} className={css.pbs_draft_rows} style={rowsHeight ? { height: rowsHeight } : undefined}>
+                    <span className={css.pbs_pot_label} data-narrow={narrow || undefined} style={{ left: narrow ? W / 2 : W / 2 - (plan.low.length * slotW) / 2 - px(8), top: lowTop - px(narrow ? LOW_Y + 8 : 10), opacity: lowLabelOpacity }}>Low-Seed Pot</span>
+                    <span className={css.pbs_pot_label} data-narrow={narrow || undefined} style={{ left: narrow ? W / 2 : highLabelLeft, top: highY - px(narrow ? LOW_Y + 8 : 10), opacity: highInHeader.length ? 1 : 0 }}>High-Seed Pot</span>
 
-                    {W > 0 && plan.low.map((teamId, i) =>
-                        p < timeline.lowFlights[i].start
-                            ? renderHeaderTeam(teamId, xOf(plan.low, teamId), px(LOW_Y), lowLabelOpacity, false)
-                            : null
-                    )}
-                    {W > 0 && plan.high.map((teamId) =>
-                        p < (pickStartOf[teamId] ?? Infinity)
-                            ? renderHeaderTeam(teamId, highXAt(teamId, p), highY, 1, considering === teamId)
-                            : null
-                    )}
+                    {W > 0 && plan.low.map((teamId, i) => {
+                        if (p >= timeline.lowFlights[i].start) return null;
+                        const spot = spotOf(plan.low, teamId);
+                        return renderHeaderTeam(teamId, spot.x, lowTop + spot.y, lowLabelOpacity, false);
+                    })}
+                    {W > 0 && plan.high.map((teamId) => {
+                        if (p >= (pickStartOf[teamId] ?? Infinity)) return null;
+                        const spot = highSpotAt(teamId, p);
+                        return renderHeaderTeam(teamId, spot.x, highY + spot.y, 1, considering === teamId);
+                    })}
                 </div>
 
                 <div className={css.pbs_draft_speed}>
@@ -409,12 +430,14 @@ export const PbsDraftShow = ({ clock, plan, timeline, teamsById, ratings, speed,
             </div>
 
             <div className={css.pbs_flight_layer}>
-                {W > 0 && timeline.lowFlights.map((flight) =>
-                    renderFlight(flight, "slotA", xOf(plan.low, flight.teamId), px(LOW_Y))
-                )}
-                {W > 0 && pickFlights.map((flight) =>
-                    renderFlight(flight, "slotB", highXAt(flight.teamId, flight.start), px(MID_Y))
-                )}
+                {W > 0 && timeline.lowFlights.map((flight) => {
+                    const spot = spotOf(plan.low, flight.teamId);
+                    return renderFlight(flight, "slotA", spot.x, lowTop + spot.y);
+                })}
+                {W > 0 && pickFlights.map((flight) => {
+                    const spot = highSpotAt(flight.teamId, flight.start);
+                    return renderFlight(flight, "slotB", spot.x, midTop + spot.y);
+                })}
             </div>
         </>
     );
@@ -446,10 +469,12 @@ export const PbsDraftSlot = ({ clock, team, landAt, slotDataKey, highlightWindow
 };
 
 const DRAFT_SPACER_HEIGHT = 260;
+const NARROW_SPACER_HEIGHT = 520;
+const spacerHeight = () => px(window.innerWidth < 1024 ? NARROW_SPACER_HEIGHT : DRAFT_SPACER_HEIGHT);
 
 export const PbsDraftSpacer = ({ active }) => {
     const ref = useRef(null);
-    const heightRef = useRef(active ? px(DRAFT_SPACER_HEIGHT) : 0);
+    const heightRef = useRef(active ? spacerHeight() : 0);
 
     useLayoutEffect(() => {
         const el = ref.current;
@@ -461,7 +486,7 @@ export const PbsDraftSpacer = ({ active }) => {
         };
 
         if (active) {
-            apply(px(DRAFT_SPACER_HEIGHT));
+            apply(spacerHeight());
             return undefined;
         }
 

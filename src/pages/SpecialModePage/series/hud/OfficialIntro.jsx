@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
+import { rubberUnit } from "../../../../rubber.js";
 import css from "./OfficialIntro.module.css";
 import base from "../../SpecialModePage.module.css";
 import { BestOfBadge } from "../../components/BestOfBadge.jsx";
@@ -26,7 +27,7 @@ export function OfficialIntro({ seriesState, labelParts, medallion, plate = null
     const [open, setOpen] = useState(() => isFreshPemSeries(seriesState));
     const [rideBox] = useState(() => {
         if (ride == null) return null;
-        const h = window.innerHeight;
+        const h = window.innerHeight / rubberUnit();
         const distance = (ride + 1) * FLOOR_PX;
         return { h, distance, offset: (((h / 2 - FLOOR_PX / 2) % FLOOR_PX) + FLOOR_PX) % FLOOR_PX };
     });

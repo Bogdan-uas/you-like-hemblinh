@@ -22,6 +22,17 @@ const MEASURED_EXPRESSION = /\b(rect|Rect|offset[A-Z]\w*|getBoundingClientRect|c
 
 const MEASURED_FILES = new Set(["PbsDraftShow.jsx", "StickyBelow.jsx", "TeamStatsHoverPopover.jsx", "ProgressLayer.jsx", "XpSummaryScreen.jsx"]);
 
+const MEASURED_IN_FILE = {
+    "ShyPass.jsx": /\bbubble\b/,
+    "ImageLightbox.jsx": /\bopen\.fit\b/,
+    "HallSummaryParts.jsx": /\b(fullHeight|compactHeight|cardWidth)\b/,
+    "TeamHistory.jsx": /\b(geo|origin|flyStart|cx|cy|radius|top)\b/,
+    "WorldMapView.jsx": /\btop\b/,
+    "CountryStage.jsx": /\bsize\.(width|height)\b/,
+    "BracketLayouts.jsx": /\btpTop\b/,
+    "MatchModal.jsx": /\bfit\.shift\b/,
+};
+
 const RUNTIME_ID = "virtual:rubber-runtime";
 const RESOLVED_RUNTIME_ID = "\u0000" + RUNTIME_ID;
 
@@ -117,6 +128,7 @@ export const rubberJsx = () => ({
         let usesScale = false;
         const iconNames = new Set();
         const measuredFile = MEASURED_FILES.has(fileName);
+        const isMeasured = (text) => MEASURED_EXPRESSION.test(text) || !!MEASURED_IN_FILE[fileName]?.test(text);
 
         for (const node of ast.body) {
             if (node.type === "ImportDeclaration" && /react-icons/.test(node.source.value)) {
@@ -138,7 +150,7 @@ export const rubberJsx = () => ({
         const wrapRuntime = (node, prop, shorthand) => {
             if (measuredFile || (UNITLESS.has(prop) || MOTION_UNITLESS.has(prop)) || prop.startsWith("--")) return;
             const text = code.slice(node.start, node.end);
-            if (MEASURED_EXPRESSION.test(text)) return;
+            if (isMeasured(text)) return;
             if (shorthand) out.overwrite(node.start, node.end, `${text}: __rubber(${text})`);
             else {
                 out.appendLeft(node.start, "__rubber(");
@@ -183,7 +195,7 @@ export const rubberJsx = () => ({
                     );
                     if (!skipDynamic && i > 0 && next.startsWith("px")) {
                         const expr = node.expressions[i - 1];
-                        if (!MEASURED_EXPRESSION.test(code.slice(expr.start, expr.end))) {
+                        if (!isMeasured(code.slice(expr.start, expr.end))) {
                             out.appendLeft(expr.start, "(");
                             out.appendRight(expr.end, `) / ${RUBBER_BASE_PX}`);
                             next = `rem${next.slice(2)}`;

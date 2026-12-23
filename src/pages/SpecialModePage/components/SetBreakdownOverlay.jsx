@@ -1,4 +1,6 @@
 import { useMemo, useState, useEffect, useLayoutEffect, useRef, useCallback, useSyncExternalStore } from "react";
+import { FitDown } from "../../../components/FitBox/FitDown.jsx";
+import { useCompact, useSceneRoom } from "../../../components/FitBox/compact.js";
 import css from "../SpecialModePage.module.css";
 import pcss from "../progress/Progress.module.css";
 import { PickBonusBadges } from "../progress/HudPerks.jsx";
@@ -252,13 +254,19 @@ export const SetBreakdownOverlay = ({
         };
     }, []);
 
-    const [isModalHidden, setIsModalHidden] = useState(() => {
+    const compact = useCompact();
+    const room = useSceneRoom();
+    const short = compact && room.height < 640;
+    const boardZoom = compact ? Math.min(short ? 0.7 : 1, room.width / 668) : 1;
+    const [isBoardHidden, setIsModalHidden] = useState(() => {
         try {
             return localStorage.getItem(BREAKDOWN_HIDDEN_LS_KEY) === "1";
         } catch {
             return false;
         }
     });
+
+    const isModalHidden = isBoardHidden || short;
 
     const toggleModalHidden = () => {
         setIsModalHidden((prev) => {
@@ -398,6 +406,11 @@ export const SetBreakdownOverlay = ({
         const measure = () => {
             const height = node.offsetHeight || 300;
 
+            if (compact) {
+                setFullModalHeight(Math.round(height * boardZoom));
+                return;
+            }
+
             if (!isModalHidden) {
                 setFullModalHeight(height);
                 storeFullModalHeight(height);
@@ -417,7 +430,15 @@ export const SetBreakdownOverlay = ({
             window.removeEventListener("resize", measure);
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [index, entry]);
+    }, [index, entry, compact, boardZoom, compact && isModalHidden]);
+
+    const topOf = useCallback(
+        (node) => {
+            const container = scrollRef.current;
+            return compact ? node.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop : node.offsetTop;
+        },
+        [compact]
+    );
 
     const updateActiveSection = useCallback(() => {
         const container = scrollRef.current;
@@ -429,13 +450,13 @@ export const SetBreakdownOverlay = ({
         plan.sections.forEach((section) => {
             const node = sectionRefs.current[section.id];
             if (!node) return;
-            if (node.offsetTop - container.scrollTop <= threshold) {
+            if (topOf(node) - container.scrollTop <= threshold) {
                 current = section.id;
             }
         });
 
         activeSectionStore.set(current);
-    }, [plan, fullModalHeight, activeSectionStore]);
+    }, [plan, fullModalHeight, activeSectionStore, topOf]);
 
     useEffect(() => {
         requestAnimationFrame(() => updateActiveSection());
@@ -474,7 +495,7 @@ export const SetBreakdownOverlay = ({
         const node = sectionRefs.current[id];
         if (!container || !node) return;
         lenisRef.current?.scrollTo(
-            Math.max(0, node.offsetTop - fullModalHeight - 60), {
+            Math.max(0, topOf(node) - fullModalHeight - 60), {
             duration: 1.8,
             easing: (t) =>
                 t < 0.5
@@ -488,7 +509,7 @@ export const SetBreakdownOverlay = ({
         const node = contentRef.current?.querySelector(`[data-round-key="${round.roundKey}"]`);
         if (!node) return;
         lenisRef.current?.scrollTo(
-            Math.max(0, node.offsetTop - fullModalHeight - 120), {
+            Math.max(0, topOf(node) - fullModalHeight - 120), {
             duration: 1.8,
             easing: (t) =>
                 t < 0.5
@@ -504,7 +525,8 @@ export const SetBreakdownOverlay = ({
         const node = contentRef.current?.querySelector(`[data-ext-round-key="${roundKey}"]`);
         if (!node) return;
         let top = 0;
-        for (let el = node; el && el !== scrollRef.current; el = el.offsetParent) top += el.offsetTop;
+        if (compact) top = topOf(node);
+        else for (let el = node; el && el !== scrollRef.current; el = el.offsetParent) top += el.offsetTop;
         lenisRef.current?.scrollTo(
             Math.max(0, top - fullModalHeight - 160), {
             duration: 1.8,
@@ -771,7 +793,7 @@ export const SetBreakdownOverlay = ({
                     zIndex: 80,
                 }}
             >
-                {plan.sections.length > 1 && (
+                {plan.sections.length > 1 && (!compact || short) && (
                     <BreakdownNav
                         sections={plan.sections}
                         store={activeSectionStore}
@@ -796,6 +818,8 @@ export const SetBreakdownOverlay = ({
                             transition={{ duration: 0.32, ease: "easeInOut" }}
                             style={{ transition: "none" }}
                         >
+                            <FitDown>
+                            <div className={css.breakdown_rounds}>
                             {entry.headStart ? (
                                 <div>
                                     <Divider to={entry.headStartLabel ?? "Advantage"} first />
@@ -1016,6 +1040,8 @@ export const SetBreakdownOverlay = ({
                                 </div>
                                 </DeferredRound>
                             )}
+                            </div>
+                            </FitDown>
                         </motion.div>
                     </AnimatePresence>
                 </div>
@@ -1029,6 +1055,7 @@ export const SetBreakdownOverlay = ({
                 transition={{ type: "spring", stiffness: 240, damping: 22, duration: 3 }}
                 onClick={(e) => e.stopPropagation()}
                 style={{
+                    zoom: compact ? boardZoom : undefined,
                     padding: isModalHidden ? "14px 40px 12px" : "18px 40px 16px",
                     borderColor: won ? "rgba(55, 183, 55, 0.55)" : "rgba(190, 57, 57, 0.5)",
                     background: `linear-gradient(180deg, ${won ? "#dcffea" : "#ffe1e1"} 0%, #ffffff ${isModalHidden ? 77 : 198}px)`,

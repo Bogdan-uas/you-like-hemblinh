@@ -904,6 +904,10 @@
     z-index: 3;
 }
 
+.button_points_hat {
+    top: 28px;
+}
+
 .button_new {
     position: absolute;
     z-index: 5;
@@ -6741,3 +6745,116 @@
     background: none;
 }
 
+@media (max-width: 1023.98px) {
+    .screen {
+        height: 100dvh;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .screen_inner {
+        max-width: calc(100% - 24px);
+    }
+
+    .screen_sticky_nav button {
+        margin-left: 0;
+        margin-right: 0;
+        font-size: 17px;
+    }
+
+    .level_head {
+        gap: 18px;
+    }
+
+    .level_extras {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 4px 12px;
+    }
+
+    .level_streak {
+        white-space: normal;
+    }
+
+    .filters,
+    .ach_summary {
+        flex-wrap: wrap;
+    }
+
+    .ach_summary {
+        gap: 4px 20px;
+        text-align: center;
+    }
+
+    .daily_panel {
+        padding: 18px 16px;
+    }
+
+    .daily_title {
+        flex-wrap: wrap;
+        gap: 4px 10px;
+    }
+
+    .daily_head {
+        gap: 16px;
+    }
+
+    .cal {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .overload_teams {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1023.98px) {
+    .summary_head {
+        margin-top: 36px;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .summary_head {
+        margin-bottom: 0;
+        padding: 0 12px;
+    }
+
+    .summary_title {
+        font-size: 28px;
+        line-height: 1.2;
+    }
+
+    .summary_top {
+        padding-top: 54px;
+        margin-top: -22px;
+    }
+}
+
+@media (max-width: 1023.98px) and (min-height: 500.02px) {
+    .screen_sticky {
+        padding-top: 66px;
+        margin-top: -66px;
+    }
+
+    .screen_inner {
+        padding-top: 114px;
+    }
+
+    .screen_sticky_nav_bg.screen_sticky_nav_bg {
+        top: -66px;
+    }
+}
+
+@media (max-width: 1023.98px) {
+    .screen_sticky_bg.screen_sticky_bg {
+        top: -22px;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .ach_pop {
+        width: calc(100vw - 24px);
+        margin-left: calc(12px - 50vw);
+    }
+}

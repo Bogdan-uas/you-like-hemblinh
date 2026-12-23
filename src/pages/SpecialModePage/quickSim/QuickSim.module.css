@@ -126,3 +126,15 @@
     color: #6b6e80;
     transition: none;
 }
+
+@media (max-width: 1023.98px) and (max-height: 500px) and (orientation: landscape) {
+    :root:has([data-pbs-draft-show]) .pill:not(.pill_running) {
+        visibility: hidden;
+    }
+}
+
+@media (max-width: 599.98px) {
+    :root:has([data-match-modal-open]) .pill:not(.pill_running) {
+        visibility: hidden;
+    }
+}

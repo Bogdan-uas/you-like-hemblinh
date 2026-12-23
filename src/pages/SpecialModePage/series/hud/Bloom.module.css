@@ -1370,7 +1370,7 @@ button.set_selected {
     --b-k: 1.5;
     position: relative;
     width: 1100px;
-    max-width: 96vw;
+    max-width: calc(var(--scene-w, 100vw) * 0.96);
     height: 434px;
     overflow: hidden;
     border-radius: 26px;
@@ -1747,7 +1747,7 @@ button.bud_link:hover {
 }
 
 .intro {
-    --b-line: 62vh;
+    --b-line: calc(var(--scene-h, 100vh) * 0.62);
     --b-k: 2.7;
     position: fixed;
     inset: 0;
@@ -1784,7 +1784,7 @@ button.bud_link:hover {
 
 .intro_head {
     position: absolute;
-    top: 5vh;
+    top: calc(var(--scene-h, 100vh) * 0.05);
     right: 0;
     left: 0;
     z-index: 3;
@@ -1796,7 +1796,7 @@ button.bud_link:hover {
 }
 
 .intro_event {
-    max-width: 92vw;
+    max-width: calc(var(--scene-w, 100vw) * 0.92);
     font-family: var(--b-serif);
     font-size: 38px;
     font-weight: 800;
@@ -1889,7 +1889,7 @@ button.bud_link:hover {
 
 .intro_track {
     position: absolute;
-    bottom: 7vh;
+    bottom: calc(var(--scene-h, 100vh) * 0.07);
     left: 50%;
     z-index: 3;
     width: 320px;
@@ -2112,5 +2112,22 @@ button.bud_link:hover {
     to {
         opacity: 1;
         transform: translateY(0);
+    }
+}
+
+@media (max-width: 599.98px) {
+    .intro_head {
+        top: calc(var(--scene-h, 100vh) * 0.03 + 110px);
+    }
+
+    .intro_team {
+        top: 130px;
+        right: calc(50% + 90px);
+        width: 320px;
+    }
+
+    .intro_team_right {
+        right: auto;
+        left: calc(50% + 90px);
     }
 }

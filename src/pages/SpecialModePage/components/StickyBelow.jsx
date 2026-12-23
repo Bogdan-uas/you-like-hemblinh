@@ -15,7 +15,8 @@ export const StickyBelow = ({ anchor, style, children }) => {
             const top = Math.round(anchorTop + element.offsetHeight);
             const reach = element.offsetHeight;
             const rect = ref.current?.getBoundingClientRect();
-            const stuck = !!rect && rect.top <= top + 1 && rect.bottom > top + 1;
+            const sticks = !!ref.current && window.getComputedStyle(ref.current).position === "sticky";
+            const stuck = sticks && !!rect && rect.top <= top + 1 && rect.bottom > top + 1;
 
             if (stuck) element.setAttribute("data-joined", "true");
             else if (joinedRef.current) element.removeAttribute("data-joined");

@@ -33,6 +33,12 @@ const GAP = 8;
 const EDGE = 6;
 const SMALL_FONT_PX = 12.5;
 const SCROLL_QUIET_MS = 140;
+const HOLD_MS = 450;
+const HOLD_MOVE_LIMIT = 10;
+const TAPPABLE = "button, a, input, textarea, select, label, summary, [role=button], [role=radio], [role=tab], [role=option]";
+
+const touchShowMs = (text) => Math.min(9000, 2200 + text.length * 45);
+const reactsToTap = (el) => !!el.closest(TAPPABLE) || getComputedStyle(el).cursor === "pointer";
 
 const relativeFontPx = (el) => {
     const own = parseFloat(getComputedStyle(el).fontSize) || 16;
@@ -132,7 +138,64 @@ export function useGlobalTips() {
         });
         observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["title"] });
 
+        let press = null;
+        let holdTimer = null;
+        let fadeTimer = null;
+        let blockClickUntil = 0;
+
+        const showForTouch = (el) => {
+            if (!el.isConnected) return;
+            show(el);
+            clearTimeout(fadeTimer);
+            fadeTimer = setTimeout(hide, touchShowMs(el.getAttribute("data-tip") ?? ""));
+        };
+
+        const endPress = () => {
+            clearTimeout(holdTimer);
+            press = null;
+        };
+
+        const onDown = (e) => {
+            clearTimeout(fadeTimer);
+            endPress();
+            hide();
+            if (e.pointerType !== "touch" || !e.isPrimary || !(e.target instanceof Element)) return;
+            const el = e.target.closest("[data-tip]");
+            if (!el?.getAttribute("data-tip")) return;
+            press = { el, x: e.clientX, y: e.clientY, held: false, tapShows: !reactsToTap(e.target) };
+            holdTimer = setTimeout(() => {
+                if (!press) return;
+                press.held = true;
+                showForTouch(press.el);
+            }, HOLD_MS);
+        };
+
+        const onMove = (e) => {
+            if (!press || Math.hypot(e.clientX - press.x, e.clientY - press.y) <= HOLD_MOVE_LIMIT) return;
+            if (press.held) hide();
+            endPress();
+        };
+
+        const onUp = () => {
+            if (!press) return;
+            if (press.held) blockClickUntil = performance.now() + 400;
+            else if (press.tapShows) showForTouch(press.el);
+            endPress();
+        };
+
+        const onClick = (e) => {
+            if (performance.now() > blockClickUntil) return;
+            blockClickUntil = 0;
+            e.preventDefault();
+            e.stopPropagation();
+        };
+
+        const onContextMenu = (e) => {
+            if (press) e.preventDefault();
+        };
+
         const onOver = (e) => {
+            if (e.pointerType === "touch") return;
             if (performance.now() - scrolledAt < SCROLL_QUIET_MS) return;
             const target = e.target instanceof Element ? e.target.closest("[data-tip], [title]") : null;
             if (target?.hasAttribute("title")) convert(target);
@@ -142,19 +205,25 @@ export function useGlobalTips() {
         };
 
         const onOut = (e) => {
-            if (!current) return;
+            if (!current || e.pointerType === "touch") return;
             const next = e.relatedTarget instanceof Element ? e.relatedTarget.closest("[data-tip]") : null;
             if (next !== current) hide();
         };
 
         const onScroll = () => {
             scrolledAt = performance.now();
+            endPress();
             if (current) hide();
         };
 
         document.addEventListener("pointerover", onOver, true);
         document.addEventListener("pointerout", onOut, true);
-        document.addEventListener("pointerdown", hide, true);
+        document.addEventListener("pointerdown", onDown, true);
+        document.addEventListener("pointermove", onMove, { capture: true, passive: true });
+        document.addEventListener("pointerup", onUp, true);
+        document.addEventListener("pointercancel", endPress, true);
+        document.addEventListener("click", onClick, true);
+        document.addEventListener("contextmenu", onContextMenu, true);
         window.addEventListener("scroll", onScroll, true);
         window.addEventListener("blur", hide);
 
@@ -162,7 +231,14 @@ export function useGlobalTips() {
             observer.disconnect();
             document.removeEventListener("pointerover", onOver, true);
             document.removeEventListener("pointerout", onOut, true);
-            document.removeEventListener("pointerdown", hide, true);
+            document.removeEventListener("pointerdown", onDown, true);
+            document.removeEventListener("pointermove", onMove, true);
+            document.removeEventListener("pointerup", onUp, true);
+            document.removeEventListener("pointercancel", endPress, true);
+            document.removeEventListener("click", onClick, true);
+            document.removeEventListener("contextmenu", onContextMenu, true);
+            clearTimeout(holdTimer);
+            clearTimeout(fadeTimer);
             window.removeEventListener("scroll", onScroll, true);
             window.removeEventListener("blur", hide);
             tip.remove();

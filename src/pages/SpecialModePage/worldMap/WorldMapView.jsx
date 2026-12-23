@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useHeaderBottom, usePhone } from "../../../components/FitBox/compact.js";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
 import { FaArrowLeft, FaArrowRight, FaEarthEurope } from "react-icons/fa6";
@@ -16,13 +17,8 @@ import { pickWitness } from "../phantom/phantomWitness.js";
 import { GhostHistory, GhostMarker } from "../phantom/GhostCity.jsx";
 import { loadTeamPlacings } from "../logic/placings.jsx";
 
-const headerBottom = () => {
-    const header = document.querySelector("header");
-    const rect = header?.getBoundingClientRect();
-    return rect && getComputedStyle(header).position === "fixed" ? Math.max(0, rect.bottom) : 0;
-};
-
 const PANEL_CENTER = [0.6, 0.52];
+const PHONE_CENTER = [0.5, 0.26];
 
 const Keys = ({ codes }) =>
     codes.map((code, i) => (
@@ -35,7 +31,7 @@ const Keys = ({ codes }) =>
 export default function WorldMapView({ teams, rankById, onClose, onOpenProfile, onTop = true }) {
     const settings = useSpecialModeSettings();
     const keys = useMemo(() => mapKeysOf(settings), [settings]);
-    const [top] = useState(headerBottom);
+    const top = useHeaderBottom();
     const [selection, setSelection] = useState(null);
     const [activeId, setActiveId] = useState(null);
     const [playId, setPlayId] = useState(0);
@@ -84,6 +80,7 @@ export default function WorldMapView({ teams, rankById, onClose, onOpenProfile, 
     }, [rows]);
     const clickable = useMemo(() => new Set(byCountry.keys()), [byCountry]);
 
+    const phone = usePhone();
     const code = selection?.code ?? null;
     const countryRows = code ? byCountry.get(code) ?? [] : [];
     const active = countryRows.find((r) => String(r.team.id) === String(activeId)) ?? null;
@@ -153,7 +150,7 @@ export default function WorldMapView({ teams, rankById, onClose, onOpenProfile, 
                 playId={playId}
                 from="current"
                 fill={0.5}
-                center={PANEL_CENTER}
+                center={phone ? PHONE_CENTER : PANEL_CENTER}
                 countryName={countryInfo?.name}
                 dotLabel={(dot) => {
                     const row = countryRows.find((r) => String(r.team.id) === String(dot.id));

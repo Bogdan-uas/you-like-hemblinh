@@ -1012,3 +1012,198 @@
     line-height: 18px;
     animation: rise 500ms ease 2.4s both;
 }
+
+@media (max-width: 599.98px) {
+    .dock {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 599.98px) {
+    .dock {
+        gap: 10px;
+        height: auto;
+        padding: 14px 16px;
+        text-align: center;
+    }
+
+    .dock .dock_go {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .live {
+        grid-template-columns: minmax(0, 1fr) 200px minmax(0, 1fr);
+        column-gap: 8px;
+        padding: 26px 12px 14px;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .dock_side {
+        height: 68px;
+    }
+
+    .dock_layer {
+        align-items: center;
+    }
+
+    .ladder_row {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .side {
+        gap: 6px;
+    }
+
+    .side .side_body {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .side[data-side="house"] .side_body {
+        flex-direction: column;
+        align-items: flex-end;
+    }
+
+    .side .meta_row {
+        flex-wrap: wrap;
+        gap: 2px 6px;
+    }
+
+    .side .pips {
+        zoom: 0.8;
+    }
+
+    .side_name {
+        letter-spacing: 0.08em;
+    }
+}
+
+@media (max-width: 1023.98px) {
+    .ladder_row[data-many] .plaque {
+        flex-direction: column;
+        justify-content: center;
+        gap: 0;
+        padding: 0 2px;
+        font-size: 12px;
+        line-height: 1.15;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .side_rounds {
+        font-size: 60px;
+    }
+
+    .roll {
+        width: 100%;
+        height: 76px;
+    }
+
+    .roll_value {
+        font-size: 42px;
+    }
+
+    .roll_wait {
+        font-size: 15px;
+    }
+
+    .banner {
+        font-size: 33px;
+    }
+
+    .side .meta_row {
+        height: auto;
+    }
+
+    .side .meta_label {
+        flex: 0 0 100%;
+    }
+
+    .side .chips {
+        gap: 5px;
+        zoom: 0.64;
+    }
+}
+
+@media (min-width: 600px) and (max-width: 1023.98px) {
+    .side .chips {
+        zoom: 0.78;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .side_head {
+        position: relative;
+    }
+
+    .side_head .side_tag {
+        position: absolute;
+        bottom: 100%;
+        left: 0;
+    }
+
+    .side[data-side="house"] .side_tag {
+        right: 0;
+        left: auto;
+    }
+
+    .result_inner {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 8px;
+        padding: 14px 14px 10px;
+    }
+
+    .result_top {
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 4px 16px;
+        align-content: center;
+    }
+
+    .medal {
+        zoom: 0.72;
+    }
+
+    .result_head {
+        font-size: 30px;
+    }
+
+    .result_line {
+        font-size: 13px;
+    }
+
+    .payout {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .payout b {
+        font-size: 32px;
+    }
+
+    .payout b[data-size="m"] {
+        font-size: 28px;
+    }
+
+    .result_sets {
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .set_card {
+        min-width: 74px;
+        padding: 3px 4px 4px;
+    }
+
+    .set_card b {
+        font-size: 15px;
+        line-height: 1.15;
+    }
+}

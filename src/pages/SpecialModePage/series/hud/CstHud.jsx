@@ -1,3 +1,4 @@
+import { useScene } from "../../../../components/FitBox/compact.js";
 import { useEffect, useRef, useState } from "react";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 // eslint-disable-next-line no-unused-vars
@@ -771,6 +772,7 @@ const BANDS = [
 ];
 
 export function CstIntro({ seriesState, eventName, eventNumber, stageText, setsToWin, onDone }) {
+    const { vw } = useScene();
     const [open, setOpen] = useState(() => isFreshPemSeries(seriesState));
 
     useEffect(() => {
@@ -805,8 +807,8 @@ export function CstIntro({ seriesState, eventName, eventNumber, stageText, setsT
                             key={i}
                             className={`${css.intro_band} ${css[`intro_band_${band.tone}`]}`}
                             style={{ top: band.top }}
-                            initial={{ x: "-130vw" }}
-                            animate={{ x: "130vw" }}
+                            initial={{ x: vw(-130) }}
+                            animate={{ x: vw(130) }}
                             transition={{ duration: 1.1, delay: band.delay, ease: [0.6, 0, 0.3, 1] }}
                         />
                     ))}

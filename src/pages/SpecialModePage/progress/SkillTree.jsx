@@ -1,4 +1,6 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { FitBox } from "../../../components/FitBox/FitBox.jsx";
+import { usePhone } from "../../../components/FitBox/compact.js";
 import { SIX_SEVEN_TITLE, hasSixSeven } from "./progressConfig.js";
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "framer-motion";
@@ -122,6 +124,8 @@ import { FadeOut } from "../components/FadeOut.jsx";
 import {
     CHEST_KEY,
     CHEST_SET,
+    HAT_KEY,
+    HAT_SET,
     COSMETICS,
     COSMETIC_CATEGORIES,
     FOCUS_KINDS,
@@ -132,6 +136,7 @@ import {
     SKILL_BRANCHES,
     SKILL_NODES,
     chestOpened,
+    hatSeasonOf,
     cosmeticId,
     cosmeticRefundStatus,
     cosmeticStatus,
@@ -144,12 +149,13 @@ import {
     skillById,
     skillStatus,
     treeOf,
+    wornHatsOf,
     wornOf,
 } from "./skillTree.js";
 import { ShowmanShop } from "./ShowmanShop.jsx";
 import { WindowGarland } from "./shopDecor.jsx";
-import { useFestive } from "../../../festive/festiveState.js";
 import { SHOPKEEPER, SHOP_NAME } from "./shopkeeper.js";
+import { useFestive } from "../../../festive/festiveState.js";
 import { progressVisitShop, progressBuyCosmetic, progressBuyGSkill, progressBuySkill, progressRefundCosmetic, progressRefundGSkill, progressRefundSkill, progressResetTree, progressSetFocus, progressWearCosmetic } from "./progressStore.js";
 import { GAMBLING_BRANCHES, GAMBLING_NODES, gKeystoneTitles, gOwnedRanks, gPointsOf, gSkillById, gSkillStatus, gSpentPointsOf, gTreeOf } from "./gamblingTree.js";
 import { gRefundOf } from "./skillTree.js";
@@ -794,6 +800,7 @@ function BranchTree({ branch, progress, layerRef, api = SPECIAL_TREE }) {
     const [selected, setSelected] = useState(null);
     const tree = treeOf(progress);
 
+    const phone = usePhone();
     const layout = useMemo(() => {
         const nodes = api.nodes.filter((skill) => skill.branch === branch.key);
         const cols = Math.max(...nodes.map((skill) => skill.path)) + 1;
@@ -849,7 +856,7 @@ function BranchTree({ branch, progress, layerRef, api = SPECIAL_TREE }) {
           }
         : null;
 
-    return (
+    const map = (
         <div
             ref={wrapRef}
             className={sk.tree}
@@ -915,6 +922,8 @@ function BranchTree({ branch, progress, layerRef, api = SPECIAL_TREE }) {
             </AnimatePresence>
         </div>
     );
+
+    return phone ? <FitBox min={0.8}>{map}</FitBox> : map;
 }
 
 function CosmeticPanel({ category, item, progress, onEquip, onUnequip }) {
@@ -1087,6 +1096,8 @@ const CosmeticRow = memo(function CosmeticRow({ category, level, progress, wornK
 function ShowmanTree({ branch, progress, layerRef }) {
     const { level } = pointsOf(progress);
     const worn = wornOf(progress);
+    const { holiday } = useFestive();
+    const hats = wornHatsOf(progress, holiday);
     const nodeRefs = useRef({});
     const treeRef = useRef(null);
     const [selected, setSelected] = useState(null);
@@ -1129,6 +1140,30 @@ function ShowmanTree({ branch, progress, layerRef }) {
 
     return (
         <div ref={treeRef} className={`${sk.tree} ${sk.tree_cos}`} style={{ "--branch": branch.color, "--glow": branch.glow }} onClick={() => setSelected(null)}>
+            {hatSeasonOf(holiday) ? (
+                <div className={`${sk.ks_titles} ${sk.pantheon_row}`}>
+                    <span>Holiday gift:</span>
+                    {HAT_SET.map((item) => {
+                        const on = hats[item.category];
+                        return (
+                            <button
+                                key={item.category}
+                                type="button"
+                                className={`${css.filter} ${on ? css.filter_active : ""}`}
+                                aria-pressed={on}
+                                title={item.describe}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    progressWearCosmetic(item.category, on ? null : HAT_KEY);
+                                }}
+                            >
+                                {item.label}: {item.name}
+                            </button>
+                        );
+                    })}
+                    <span>Free until January 10</span>
+                </div>
+            ) : null}
             <div className={`${sk.ks_titles} ${sk.pantheon_row}`}>
                 <span>Pantheon set:</span>
                 {PANTHEON_SET.map((item) => {

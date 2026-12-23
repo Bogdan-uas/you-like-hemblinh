@@ -26,3 +26,17 @@
 .shrink {
     transform: scale(0);
 }
+
+@media (max-width: 1023.98px) and (max-height: 500px) and (orientation: landscape) {
+    .home_container {
+        flex-flow: row wrap;
+        align-content: center;
+        gap: 0 32px;
+        padding: 20px 16px 56px;
+    }
+
+    .home_container > :nth-child(-n + 2) {
+        flex: 0 0 100%;
+        justify-content: center;
+    }
+}

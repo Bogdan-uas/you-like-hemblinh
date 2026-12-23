@@ -288,3 +288,97 @@
 .pickem_icon[data-status="invited"] {
     color: #2b8a4a;
 }
+
+@media (max-width: 1023.98px) {
+    .sticky {
+        top: 50px;
+    }
+
+    .title {
+        font-size: 36px;
+    }
+
+    .sticky[data-official] .title {
+        font-size: 42px;
+    }
+
+    .banner {
+        padding: 20px 28px;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .banner {
+        gap: 8px;
+        padding: 14px 8px 14px 18px;
+    }
+
+    .banner_main {
+        gap: 8px;
+    }
+
+    .banner_top {
+        flex-wrap: wrap;
+        gap: 4px 10px;
+    }
+
+    .title {
+        font-size: 27px;
+    }
+
+    .sticky[data-official] .title {
+        font-size: 32px;
+    }
+
+    .trophy {
+        min-width: 92px;
+        height: 110px;
+        font-size: 84px;
+    }
+
+    .pickem {
+        display: grid;
+        grid-template-columns: auto auto 1fr auto;
+        gap: 4px 12px;
+        padding: 12px 18px;
+    }
+
+    .pickem_icon {
+        grid-row: 1 / span 2;
+    }
+
+    .pickem_title {
+        grid-column: 2 / span 2;
+        margin-right: 0;
+        font-size: 18px;
+    }
+
+    .pickem_stat {
+        grid-row: 2;
+        font-size: 14px;
+    }
+
+    .pickem_title + .pickem_stat:last-child {
+        grid-column: 2 / -1;
+    }
+
+    .pickem_diff {
+        grid-column: 4;
+        grid-row: 1 / span 2;
+        align-self: center;
+        min-width: 56px;
+        padding-left: 12px;
+    }
+
+    .section {
+        width: 92vw;
+        gap: 10px;
+    }
+
+    .section_pill {
+        padding: 7px 16px;
+        font-size: 19px;
+        text-align: center;
+        white-space: normal;
+    }
+}

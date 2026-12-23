@@ -98,6 +98,14 @@ function DayFestive({ dayKeyValue, progress, eventsOn }) {
 
 const dailyTierOf = (streak) => DAILY_TIERS.find((tier) => streak >= tier.min) ?? DAILY_TIERS[DAILY_TIERS.length - 1];
 
+const tierTip = (tier, streak) => {
+    const next = DAILY_TIERS[DAILY_TIERS.indexOf(tier) - 1];
+    if (!tier.min) return `Your streak has no stage yet. ${next.label} starts with the first day`;
+    if (!next) return `Streak stage: ${tier.label} (${tier.min} days or more). It's the highest one`;
+    const left = next.min - streak;
+    return `Streak stage: ${tier.label} (${tier.min} to ${next.min - 1} days). Next: ${next.label} at ${next.min} days, ${left} more ${left === 1 ? "day" : "days"} to go`;
+};
+
 const tierVars = (tier) => ({ "--dt-a": tier.a, "--dt-b": tier.b, "--dt-c": tier.c });
 
 const annivVars = (tint) => (tint ? { ...tint, "--dt-a": tint["--an-light"], "--dt-b": tint["--an-mid"], "--dt-c": tint["--an-dark"], "--dt-ink": tint["--an-ink"] } : null);
@@ -314,7 +322,9 @@ export function DailyStreakSection({ progress }) {
                 <span className={css.daily_info}>
                     <span className={css.daily_title}>
                         {status.streak ? `${status.streak} ${status.streak === 1 ? "day" : "days"} in a row` : "No daily streak"}
-                        <span className={css.daily_tier}>{tier.label}</span>
+                        <span className={css.daily_tier} title={tierTip(tier, status.streak)}>
+                            {tier.label}
+                        </span>
                     </span>
                     <span className={css.daily_sub}>
                         {status.today

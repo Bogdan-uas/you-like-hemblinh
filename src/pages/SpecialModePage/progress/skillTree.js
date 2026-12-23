@@ -1,9 +1,9 @@
 import { ACHIEVEMENTS, NO_PERKS, SIX_SEVEN_TITLE, hasSixSeven, levelInfo, totalXpForLevel } from "./progressConfig.js";
-import { CHEST_KEY, CHEST_PARTS, CHEST_POINTS, CHEST_SET, COSMETICS, COSMETIC_CATEGORIES, COSMETIC_COST, PANTHEON_KEY, PANTHEON_SET, RESPEC_XP_PER_POINT, SKILL_BRANCHES, SKILL_NODES, levelUpPoints, pointsForLevel, rankCost } from "./skillTreeData.js";
+import { CHEST_KEY, CHEST_PARTS, CHEST_POINTS, CHEST_SET, COSMETICS, COSMETIC_CATEGORIES, COSMETIC_COST, HAT_HOLIDAYS, HAT_KEY, HAT_SET, PANTHEON_KEY, PANTHEON_SET, RESPEC_XP_PER_POINT, SKILL_BRANCHES, SKILL_NODES, levelUpPoints, pointsForLevel, rankCost } from "./skillTreeData.js";
 
 import { gBuySkill, gKeystoneTitles, gRefundStatus, gSkillById, gWithoutRank, gOwnedRanks, gTreeOf } from "./gamblingTree.js";
 
-export { CHEST_KEY, CHEST_PARTS, CHEST_POINTS, CHEST_SET, COSMETICS, COSMETIC_CATEGORIES, PANTHEON_KEY, PANTHEON_SET, RESPEC_XP_PER_POINT, SKILL_BRANCHES, SKILL_NODES, levelUpPoints, rankCost };
+export { CHEST_KEY, CHEST_PARTS, CHEST_POINTS, CHEST_SET, COSMETICS, COSMETIC_CATEGORIES, HAT_KEY, HAT_SET, PANTHEON_KEY, PANTHEON_SET, RESPEC_XP_PER_POINT, SKILL_BRANCHES, SKILL_NODES, levelUpPoints, rankCost };
 
 export const RESPEC_MAX_PER_RANK = 12000;
 
@@ -313,12 +313,22 @@ export const ownsChestLook = (state, category, key) => key === CHEST_KEY && !!ch
 
 export const ownsPantheonLook = (state, category, key) => key === PANTHEON_KEY && !!state?.pantheon && !!pantheonItemOf(category);
 
+const isHat = (category, key) => key === HAT_KEY && HAT_SET.some((item) => item.category === category);
+
+export const hatSeasonOf = (holiday) => HAT_HOLIDAYS.includes(holiday?.id);
+
+export const wornHatsOf = (state, holiday) => {
+    const { worn } = treeOf(state);
+    const open = hatSeasonOf(holiday);
+    return { hatButton: open && worn.hatButton === HAT_KEY, hatEmblem: open && worn.hatEmblem === HAT_KEY };
+};
+
 export const wearCosmetic = (state, category, key) => {
     const tree = treeOf(state);
     const worn = { ...tree.worn };
     if (key == null) delete worn[category];
     else {
-        const ownedKey = ownsPantheonLook(state, category, key) || ownsChestLook(state, category, key) || (category === "title" && key === SIX_SEVEN_TITLE ? hasSixSeven(state) : category === "title" && String(key).startsWith("ks:") ? keystoneTitles(tree).some((title) => title.key === key) : category === "title" && String(key).startsWith("gks:") ? gKeystoneTitles(state).some((title) => title.key === key) : tree.cosmetics.includes(cosmeticId(category, key)));
+        const ownedKey = isHat(category, key) || ownsPantheonLook(state, category, key) || ownsChestLook(state, category, key) || (category === "title" && key === SIX_SEVEN_TITLE ? hasSixSeven(state) : category === "title" && String(key).startsWith("ks:") ? keystoneTitles(tree).some((title) => title.key === key) : category === "title" && String(key).startsWith("gks:") ? gKeystoneTitles(state).some((title) => title.key === key) : tree.cosmetics.includes(cosmeticId(category, key)));
         if (!ownedKey) return state;
         worn[category] = key;
     }

@@ -87,7 +87,7 @@ const PointsCard = ({ g }) => {
     return (
         <div className={ui.score_card} data-kind="points">
             <span className={ui.score_label}>Your points</span>
-            <span className={ui.score_value} data-size={sizeOf(currentPoints)}>
+            <span className={ui.score_value} data-size={sizeOf(currentPoints)} style={{ "--chars": fmt(currentPoints).length }}>
                 <CountUp
                     start={prevPointsRef.current}
                     end={currentPoints}
@@ -124,7 +124,7 @@ const GoalCard = ({ g }) => {
                 <span className={ui.score_label}>Goal</span>
                 <span className={ui.goal_percent}>{firstGambleRef.current ? goalPercentText(currentPoints, goalPoints) : "0.0%"}</span>
             </div>
-            <span className={ui.score_value} data-size={sizeOf(goalPoints)}>
+            <span className={ui.score_value} data-size={sizeOf(goalPoints)} style={{ "--chars": fmt(goalPoints).length }}>
                 <CountUp
                     start={prevGoalRef.current}
                     end={goalPoints}

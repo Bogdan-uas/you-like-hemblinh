@@ -1,8 +1,10 @@
+import { useHeaderBottom } from "../../../components/FitBox/compact.js";
 import { useLayoutEffect, useMemo, useRef, useState, useEffect } from "react";
 // eslint-disable-next-line no-unused-vars
 import { motion } from "framer-motion";
 import { FaArrowLeft, FaArrowRight, FaCrown, FaLock } from "react-icons/fa6";
 import { MdOutlineKeyboardDoubleArrowUp, MdOutlineKeyboardDoubleArrowDown } from "react-icons/md";
+import { rubberUnit } from "../../../rubber.js";
 import css from "./TeamHistory.module.css";
 import page from "../SpecialModePage.module.css";
 import pcss from "../progress/Progress.module.css";
@@ -421,8 +423,8 @@ function RatingChart({ views, team }) {
     useLayoutEffect(() => {
         const el = boxRef.current;
         if (!el) return undefined;
-        setWidth(el.clientWidth);
-        const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+        setWidth(el.clientWidth / rubberUnit());
+        const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width / rubberUnit()));
         observer.observe(el);
         return () => observer.disconnect();
     }, []);
@@ -461,7 +463,7 @@ function RatingChart({ views, team }) {
 
     const onMove = (e) => {
         const rect = e.currentTarget.getBoundingClientRect();
-        setHoverX(e.clientX - rect.left);
+        setHoverX((e.clientX - rect.left) * (width / rect.width));
     };
 
     const tipText = hover
@@ -568,12 +570,6 @@ function RatingChart({ views, team }) {
     );
 }
 
-const headerBottom = () => {
-    const header = document.querySelector("header");
-    const rect = header?.getBoundingClientRect();
-    return rect && getComputedStyle(header).position === "fixed" ? Math.max(0, rect.bottom) : 0;
-};
-
 const translateYOf = (el) => {
     const transform = el ? getComputedStyle(el).transform : "none";
     if (!transform || transform === "none") return 0;
@@ -625,7 +621,7 @@ const ringStyle = (origin, eased, scale, shadow, target) => {
 };
 
 export function ProfileFloodOverlay({ team, origin, onDone }) {
-    const [top] = useState(headerBottom);
+    const top = useHeaderBottom();
     const [box] = useState(() => ({ width: window.innerWidth, height: window.innerHeight - top }));
     const cx = origin.x;
     const cy = origin.y - top;
@@ -662,7 +658,7 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
     const rootRef = useRef(null);
     const heroRef = useRef(null);
     const flyRef = useRef(null);
-    const [top] = useState(headerBottom);
+    const top = useHeaderBottom();
     const [phase, setPhase] = useState(restored || !origin ? "shown" : flooded ? "fly" : "flood");
     const [geo, setGeo] = useState(null);
     const [shown, setShown] = useState(savedView?.shown ?? PROFILE_PAGE);

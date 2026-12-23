@@ -1285,3 +1285,82 @@
     right: -16px;
     font-size: 54px;
 }
+
+@media (max-width: 599.98px) {
+    .hero {
+        flex-wrap: wrap;
+        gap: 16px 20px;
+        padding: 60px 4px 20px;
+    }
+
+    .hero_circle {
+        width: 108px;
+        height: 108px;
+    }
+
+    .hero_side {
+        flex: 1 1 220px;
+    }
+
+    .hero_name {
+        font-size: 34px;
+    }
+
+    .hero_kicker {
+        font-size: 11px;
+        letter-spacing: 0.1em;
+    }
+
+    .big_tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 599.98px) {
+    .wide {
+        grid-template-columns: 34px minmax(0, 1fr) auto auto;
+        grid-template-areas:
+            "badge event event score"
+            "badge match match score"
+            "when when points multi";
+        gap: 6px 12px;
+        padding: 10px 12px;
+    }
+
+    .wide > :nth-child(1) {
+        grid-area: badge;
+    }
+
+    .wide > :nth-child(2) {
+        grid-area: when;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 2px 8px;
+    }
+
+    .wide > :nth-child(3) {
+        grid-area: event;
+    }
+
+    .wide > :nth-child(4) {
+        grid-area: match;
+    }
+
+    .wide > :nth-child(5) {
+        grid-area: score;
+    }
+
+    .wide > :nth-child(6) {
+        grid-area: points;
+    }
+
+    .wide > :nth-child(7) {
+        grid-area: multi;
+    }
+
+    .wide_event_name,
+    .wide_event_stage {
+        overflow: visible;
+        white-space: normal;
+    }
+}

@@ -9,17 +9,23 @@ const EASE = [0.22, 1, 0.36, 1];
 const DURATION = 0.34;
 
 const CAPTION_SPACE = 84;
+const PHONE_CAPTION_SPACE = 150;
+const PHONE_ZOOM = 2.4;
 
 const fitOf = (el, withCaption) => {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const nw = el.naturalWidth || el.width;
     const nh = el.naturalHeight || el.height;
-    const room = withCaption ? CAPTION_SPACE : 0;
-    const scale = Math.min((vw * 0.92) / nw, (vh * 0.88 - room) / nh, 1);
+    const small = vw < 600;
+    const room = withCaption ? (small ? PHONE_CAPTION_SPACE : CAPTION_SPACE) : 0;
+    const whole = Math.min((vw * 0.92) / nw, (vh * 0.88 - room) / nh, 1);
+    const large = small ? Math.min((vw * PHONE_ZOOM) / nw, (vh * 0.88 - room) / nh, 1) : whole;
+    const scale = large > whole * 1.2 ? large : whole;
     const width = Math.round(nw * scale);
     const height = Math.round(nh * scale);
-    return { width, height, left: Math.round((vw - width) / 2), top: Math.round((vh - height - room) / 2) };
+    const slide = Math.max(0, Math.round((width - vw) / 2 + 14));
+    return { width, height, slide: width > vw ? slide : 0, left: Math.round((vw - width) / 2), top: Math.round((vh - height - room) / 2) };
 };
 
 const fromRect = (rect, fit) => ({
@@ -31,6 +37,7 @@ const fromRect = (rect, fit) => ({
 
 export default function ImageLightbox({ className }) {
     const [open, setOpen] = useState(null);
+    const draggedRef = useRef(false);
     const sourceRef = useRef(null);
 
     const close = useCallback(() => {
@@ -100,7 +107,18 @@ export default function ImageLightbox({ className }) {
                     src={open.src}
                     alt={open.alt}
                     draggable={false}
-                    onClick={close}
+                    drag={open.fit.slide ? "x" : false}
+                    dragConstraints={{ left: -open.fit.slide, right: open.fit.slide }}
+                    dragElastic={0.12}
+                    onPointerDownCapture={() => {
+                        draggedRef.current = false;
+                    }}
+                    onDragStart={() => {
+                        draggedRef.current = true;
+                    }}
+                    onTap={() => {
+                        if (!draggedRef.current) close();
+                    }}
                     style={{ left: open.fit.left, top: open.fit.top, width: open.fit.width, height: open.fit.height }}
                     variants={{ from: open.from, shown: { x: 0, y: 0, scaleX: 1, scaleY: 1 }, gone: (closing) => closing ?? open.from }}
                     initial="from"

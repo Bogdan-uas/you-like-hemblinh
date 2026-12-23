@@ -908,6 +908,7 @@ export function SettingsPanel({ game = "special", settings, onChange, open, setO
             <button
                 type="button"
                 className={`${css.info_button} ${css.settings_gear} ${open ? css.settings_gear_open : ""}`}
+                data-header-dock
                 aria-label={open ? "Close settings" : "Settings"}
                 aria-haspopup="dialog"
                 aria-expanded={open}

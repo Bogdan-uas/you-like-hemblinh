@@ -12,7 +12,8 @@ import { MatchStatsOverlay } from "../components/StatsPanels.jsx";
 import { fatigueOf } from "../logic/fatigue.js";
 import { MatchMultiplierStrip } from "../components/TeamHistory.jsx";
 import { BestOfBadge } from "../components/BestOfBadge.jsx";
-import { centerOverflowX } from "../../../rubber.js";
+import { centerOverflowX, rubberUnit } from "../../../rubber.js";
+import { useCompact, usePhone, useSceneRoom } from "../../../components/FitBox/compact.js";
 import { UnbeatenStreakFire, LostStreakFire } from "../components/StreakBadges.jsx";
 import { TeamCircle } from "../components/SwissMatch.jsx";
 import CountryFlag from "../worldMap/CountryFlag.jsx";
@@ -91,10 +92,11 @@ const FinishedTeamLabel = ({ children }) => {
 
     useLayoutEffect(() => {
         const parts = [...ref.current.children];
-        const start = Math.min(...parts.map((part) => part.offsetLeft ?? 0)) - LABEL_FLAG;
+        const unit = rubberUnit();
+        const start = Math.min(...parts.map((part) => part.offsetLeft ?? 0)) - LABEL_FLAG * unit;
         const end = Math.max(...parts.map((part) => (part.offsetLeft ?? 0) + (part.offsetWidth ?? 0)));
-        const scale = Math.min(1, (LABEL_END - LABEL_START) / (end - start));
-        const shift = Math.min(Math.max(0, end * scale - LABEL_END), Math.max(0, start * scale - LABEL_START));
+        const scale = Math.min(1, ((LABEL_END - LABEL_START) * unit) / (end - start));
+        const shift = Math.min(Math.max(0, end * scale - LABEL_END * unit), Math.max(0, start * scale - LABEL_START * unit));
         setFit((prev) => (Math.abs(prev.scale - scale) < 0.005 && Math.abs(prev.shift - shift) < 0.5 ? prev : { scale, shift }));
     });
 
@@ -110,6 +112,9 @@ const FinishedTeamLabel = ({ children }) => {
 };
 
 export function MatchModal({ modal, teams, actions, labels }) {
+    const compact = useCompact();
+    const phone = usePhone();
+    const room = useSceneRoom();
     const overloadState = useOverload();
     const {
         modalLeftTeam,
@@ -244,7 +249,9 @@ export function MatchModal({ modal, teams, actions, labels }) {
         );
     const placingItems = { left: placingItemsOf(shownTeams.leftTeam), right: placingItemsOf(shownTeams.rightTeam) };
     const placingsLayout = placingsLayoutOf(placingItems.left, placingItems.right);
-    const modalSide = `min(${placingsLayout.extra}px, max(0px, (95vw - 480px) / 2))`;
+    const compactSide = phone ? 0 : Math.min(placingsLayout.extra, 70);
+    const modalSide = compact ? `${compactSide / 16}rem` : `min(${placingsLayout.extra / 16}rem, max(0px, (95vw - 30rem) / 2))`;
+    const compactZoom = compact ? Math.min(1, room.width / (phone ? 496 : 1008 + 2 * compactSide)) : 1;
     const modalWidth = { width: `calc(480px + 2 * ${modalSide})`, paddingLeft: modalSide, paddingRight: modalSide };
 
     const modalIndicatorTop = {
@@ -267,6 +274,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
             transition={{ duration: 0.15 }}
             ref={centerOverflowX}
             className={css.match_modal_overlay}
+            data-match-modal-open
             data-key-blocker
             onMouseDown={(e) => {
                 if (e.target === e.currentTarget) {
@@ -274,11 +282,17 @@ export function MatchModal({ modal, teams, actions, labels }) {
                 }
             }}
         >
+            {compact && breakdownSetIndex === null ? (
+                <button type="button" className={css.match_modal_close} aria-label="Close the match" onClick={() => closeMatchModal()}>
+                    <FaXmark size={20} />
+                </button>
+            ) : null}
             <div
                 ref={modalRef}
                 style={{
                     position: "relative",
-                    transform: `scale(${modalScale})`,
+                    transform: compact ? "none" : `scale(${modalScale})`,
+                    zoom: compact ? compactZoom : undefined,
                     transformOrigin: "center center",
                     transition: "none"
                 }}

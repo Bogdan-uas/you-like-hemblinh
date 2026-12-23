@@ -291,12 +291,38 @@ export default function CountryStage({
             }
         };
         let drag = null;
+        let pinch = null;
+        const touches = new Map();
+        const spread = () => {
+            const [a, b] = [...touches.values()];
+            const r = svg.getBoundingClientRect();
+            return { x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top, d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)) };
+        };
         const onDown = (e) => {
+            if (e.pointerType === "touch") {
+                touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                if (touches.size === 2) {
+                    wheelZoom.target = null;
+                    drag = null;
+                    delete svg.dataset.dragging;
+                    pinch = spread();
+                }
+                if (touches.size > 1) return;
+            }
             if (e.button !== 0 || e.target.closest?.(`.${css.dot}`)) return;
             wheelZoom.target = null;
             drag = { x: e.clientX, y: e.clientY, moved: false, id: e.pointerId, target: e.target };
         };
         const onMove = (e) => {
+            if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            if (pinch && touches.size === 2) {
+                const next = spread();
+                zoomAt(next.d / pinch.d, pinch.x, pinch.y);
+                const cam = camRef.current;
+                if (cam) move({ ...cam, cx: cam.cx - (next.x - pinch.x) / cam.k, cy: cam.cy - (next.y - pinch.y) / cam.k });
+                pinch = next;
+                return;
+            }
             if (!drag || e.pointerId !== drag.id) return;
             const dx = e.clientX - drag.x;
             const dy = e.clientY - drag.y;
@@ -312,6 +338,8 @@ export default function CountryStage({
             if (cam) move({ ...cam, cx: cam.cx - dx / cam.k, cy: cam.cy - dy / cam.k });
         };
         const onUp = (e) => {
+            touches.delete(e.pointerId);
+            if (touches.size < 2) pinch = null;
             if (!drag || e.pointerId !== drag.id) return;
             const wasDrag = drag.moved;
             const hit = drag.target?.closest?.("[data-code]");
@@ -358,8 +386,8 @@ export default function CountryStage({
         svg.addEventListener("wheel", onWheel, { passive: false });
         svg.addEventListener("pointerdown", onDown);
         svg.addEventListener("pointermove", onMove);
-        svg.addEventListener("pointerup", onUp);
-        svg.addEventListener("pointercancel", onUp);
+        window.addEventListener("pointerup", onUp);
+        window.addEventListener("pointercancel", onUp);
         window.addEventListener("keydown", onKeyDown);
         window.addEventListener("keyup", onKeyUp);
         window.addEventListener("blur", onBlur);
@@ -369,8 +397,8 @@ export default function CountryStage({
             svg.removeEventListener("wheel", onWheel);
             svg.removeEventListener("pointerdown", onDown);
             svg.removeEventListener("pointermove", onMove);
-            svg.removeEventListener("pointerup", onUp);
-            svg.removeEventListener("pointercancel", onUp);
+            window.removeEventListener("pointerup", onUp);
+            window.removeEventListener("pointercancel", onUp);
             window.removeEventListener("keydown", onKeyDown);
             window.removeEventListener("keyup", onKeyUp);
             window.removeEventListener("blur", onBlur);

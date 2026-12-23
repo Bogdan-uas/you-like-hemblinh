@@ -1,5 +1,6 @@
 import css from "./RollDuel.module.css";
 import { DuelSign } from "./DuelSign.jsx";
+import { FitText } from "./FitText.jsx";
 
 const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
 
@@ -18,7 +19,7 @@ export function RollDuel({ hud, official = null, sides, winner }) {
                         <span className={css.name_text}>{side.team?.name}</span>
                     </span>
                     <span className={css.value}>{side.value.toFixed(2)}</span>
-                    <span className={css.caption}>{lowerFirst(side.caption)}</span>
+                    <span className={css.caption}><FitText>{lowerFirst(side.caption)}</FitText></span>
                 </div>
             ))}
             <span className={css.mid} data-winner={winner} aria-hidden="true">

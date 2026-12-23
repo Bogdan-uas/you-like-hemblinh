@@ -17,7 +17,7 @@ const PlaceRow = ({ place, label, team, mark = null, medal = null }) => (
         <span className={css.place_mark} data-text={mark ? "" : undefined}>{mark ?? placeMarkOf(place, medal) ?? place}</span>
         <span className={css.place_circle} style={{ background: teamFill(team) }} />
         <span className={css.place_text}>
-            <span className={css.place_name} data-len={lengthTier(team?.name)}>Team {team?.name ?? "—"}</span>
+            <span className={css.place_name} data-len={(team?.name ?? "").length > 8 ? "long" : lengthTier(team?.name)}>Team {team?.name ?? "—"}</span>
             <span className={css.place_label} data-len={typeof label === "string" && label.length > 10 ? "long" : undefined} style={{ textShadow: glowOf(team?.color) }}>
                 {label}
             </span>

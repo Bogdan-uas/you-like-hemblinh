@@ -5,7 +5,8 @@ import { FaTrophy } from "react-icons/fa6";
 import css from "./Progress.module.css";
 import { DIFFICULTIES, levelInfo } from "./progressConfig.js";
 import { BarDecor, LookNumber } from "./Cosmetics.jsx";
-import { annivTint, emblemTint, useWorn } from "./cosmeticLooks.js";
+import { annivTint, emblemTint, useHats, useWorn } from "./cosmeticLooks.js";
+import { HolidayHat } from "./HolidayHat.jsx";
 import { EmblemDecor } from "./Showcase.jsx";
 import { ACHIEVEMENT_ICONS, achievementLook, formatXp, levelFx, useLevelOf, useLevelUpPulse } from "./progressUi.js";
 
@@ -143,6 +144,7 @@ export const LevelRing = ({ xpMV, size = 40, children }) => {
 export const LevelCircle = ({ xpMV, size = "lg" }) => {
     const level = useLevelOf(xpMV);
     const worn = useWorn();
+    const hats = useHats();
     const fx = levelFx(level);
     const pulse = useLevelUpPulse(level);
     const remaining = useTransform(xpMV, (x) => {
@@ -164,6 +166,7 @@ export const LevelCircle = ({ xpMV, size = "lg" }) => {
                 </>
             ) : null}
             {size === "lg" && worn.emblem ? <EmblemDecor kind={worn.emblem} tint={emblemTint(fx)} /> : null}
+            {size === "lg" && hats.hatEmblem ? <HolidayHat place="emblem" look={worn.emblem} tint={annivTint(fx)} /> : null}
             <LevelUpBurst pulse={pulse} variant={size} />
             <span className={css.circle_label}>LEVEL</span>
             <span key={`n${pulse}`} className={`${css.circle_number_slot} ${pulse ? css.lvup_pop : ""}`}>

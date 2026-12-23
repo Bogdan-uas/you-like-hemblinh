@@ -1422,6 +1422,11 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 <img src={introImg} alt="The start page of the Special Mode: the title with the question, all the team circles, the Start Game and Gambling Page buttons" className={css.image} style={{ width: '34vw', height: '35vh' }} />
             </div>
             <p className={css.info_text}>
+                The whole site also works on <b>phones, tablets and laptops</b>, held upright or sideways: every page, bracket and HUD adapts to the screen. My pictures in this guide are from a big screen, so on a smaller one, some things look different or sit in another place. <br />
+                When the buttons of the header don&apos;t fit next to each other anymore, the ones without space move into a <b>burger menu</b> on the left, while the level, the Season pill and the Settings stay where they are. <br />
+                And everything that shows a small hint on hover shows it on a touch screen as well: a tap is enough, and on buttons and other clickable things, it&apos;s a longer press, so nothing gets clicked by accident.
+            </p>
+            <p className={css.info_text}>
                 Now, we open <b>the Leaderboard</b> by clicking on the "Leaderboard" button:
             </p>
             <div className={css.image_container}>
@@ -2215,7 +2220,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             </p>
             <p className={css.info_text}>
                 Right next to the level, there is my <b>daily streak</b>: the days in a row, on which I played at least one series. The Gambling Page counts for it too: a day there counts once I finish a game, finish an Extended series or place 10 bets. A small badge hangs below the level button with a little sun and the number of days (with the "Daily streak badge" setting, it can also hang a bit lower, so it doesn&apos;t cover the level ring, or be hidden).
-                The 7 rays of the sun light up day by day through every week of the streak, and its colors change with the streak: Dawn at first, Sunrise from 7 days, Zenith from 30, Eclipse from 100 and Eternal from 365.
+                The 7 rays of the sun light up day by day through every week of the streak, and its colors change with the streak: Dawn at first, Sunrise from 7 days, Zenith from 30, Eclipse from 100 and Eternal from 365. The name of the current stage stands next to the streak in the Level tab, and hovering over it (or tapping it on a touch screen) tells how many days it covers and how many are left until the next one.
                 As long as I haven&apos;t played a series today, the badge is only outlined, so I can see that today is still open.
                 Whatever counts the day first, the first series here or the Gambling Page, gives the <b>Daily warm-up</b>: 50 XP on the first day of a streak and +5 XP for every further day (55 XP on day 2, 295 XP on day 50), and from day 51 on, it still grows by 1 XP per day.
                 A day without a series ends the streak, unless my <b>Rest Days</b> skill (it opens at Level 7) covers it: a few missed days per month don&apos;t break the streak, they just don&apos;t count as days in a row.
@@ -2359,6 +2364,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 The <b>twist</b> sometimes changes a roll during a series, like a gift for one team at Christmas, swapped numbers at New Year, a re-rolled egg at Easter or a breeze during the Sakura Festival, which carries a part of one roll over to the other team. A small tag tells, when it happened. The twists help both sides the same over time, and the results count as always.
                 Each event has 3 <b>quests</b> (like playing series, correct picks or upsets during the holiday), which give 350, 500 and 650 XP, and finishing all of them gives 1,200 XP more and the stamp of that holiday in the album. <br />
                 The <b>Sakura Festival</b> (April 29 to May 10) also gives me a <b>tree of my own</b>: it stands bare in the event at first and blooms more with every bit of quest progress, until all three quests bring it into full bloom. The one-day quest of the main day, the Full Bloom Day on May 4, hangs lanterns on it. Every year grows a different kind of sakura, and the album keeps each tree next to the stamp of its year, even an unfinished one. From 18:00 to 5:00, the lanterns of the festival light up. <br />
+                During Christmas and New Year (December 1 to January 10), the Showman tab has a <b>free gift</b>: a red <b>New Year Hat</b> with white fur for the level button and another one for the big level ring. They need no level and no Showman points, and they go on top of whatever frame or emblem I wear. After the holidays they come off on their own, and the next December they&apos;re back. <br />
                 The daily streak calendar marks the seasons and the holidays too, also for the months ahead. Both the look and the events can be turned off in the Settings.
             </p>
             <p className={css.info_text}>

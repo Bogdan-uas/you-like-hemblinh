@@ -758,3 +758,26 @@
     font-weight: 700;
 }
 
+@media (max-width: 599.98px) {
+    .head {
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        padding: 12px 14px;
+    }
+
+    .head_text {
+        flex: 1 1 180px;
+    }
+
+    .title {
+        font-size: 24px;
+    }
+
+    .counts {
+        margin-left: 0;
+    }
+
+    .close {
+        margin-left: auto;
+    }
+}

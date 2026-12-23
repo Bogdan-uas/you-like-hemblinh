@@ -2,11 +2,18 @@ import { useMemo } from "react";
 import css from "./Progress.module.css";
 import cos from "./Cosmetics.module.css";
 import { useProgress } from "./progressStore.js";
-import { wornOf } from "./skillTree.js";
+import { wornHatsOf, wornOf } from "./skillTree.js";
+import { useFestive } from "../../../festive/festiveState.js";
 
 export const useWorn = () => {
     const { progress } = useProgress();
     return useMemo(() => wornOf(progress), [progress]);
+};
+
+export const useHats = () => {
+    const { progress } = useProgress();
+    const { holiday } = useFestive();
+    return useMemo(() => wornHatsOf(progress, holiday), [progress, holiday]);
 };
 
 export const chipClassOf = (kind) => (kind ? `${css.chip_cos} ${css[`chip_${kind}`] ?? ""}` : "");

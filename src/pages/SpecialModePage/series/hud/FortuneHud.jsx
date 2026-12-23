@@ -1,3 +1,4 @@
+import { useScene } from "../../../../components/FitBox/compact.js";
 import { useRef } from "react";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 // eslint-disable-next-line no-unused-vars
@@ -459,6 +460,7 @@ export const FortuneDuel = ({ sides, winner }) => (
 );
 
 export function FortuneIntro({ seriesState, eventName, eventNumber, stageText, setsToWin, pemType = null, onDone }) {
+    const { vh, vw } = useScene();
     const [open, close] = useHudIntro(seriesState, INTRO_MS, onDone);
     const teams = [["left", seriesState.leftTeam], ["right", seriesState.rightTeam]];
     return (
@@ -467,7 +469,7 @@ export function FortuneIntro({ seriesState, eventName, eventNumber, stageText, s
                 <motion.div key="fortune-intro" className={`${css.hud} ${css.intro}`} onClick={close} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.35, delay: 0.3 } }}>
                     <span className={css.intro_rays} aria-hidden="true" />
                     {INTRO_BALLS.map((ball, i) => (
-                        <motion.span key={i} className={css.intro_ball} data-tone={i % 3} style={{ left: `${ball.x}%` }} initial={{ y: "-12vh", rotate: 0 }} animate={{ y: "112vh", rotate: 420 }} transition={{ duration: 2.6 + ball.s, delay: ball.d * 3, ease: "linear" }} aria-hidden="true">
+                        <motion.span key={i} className={css.intro_ball} data-tone={i % 3} style={{ left: `${ball.x}%` }} initial={{ y: vh(-12), rotate: 0 }} animate={{ y: vh(112), rotate: 420 }} transition={{ duration: 2.6 + ball.s, delay: ball.d * 3, ease: "linear" }} aria-hidden="true">
                             {i * 3 + 1}
                         </motion.span>
                     ))}
@@ -484,7 +486,7 @@ export function FortuneIntro({ seriesState, eventName, eventNumber, stageText, s
                         </motion.div>
                         <div className={css.intro_row}>
                             {teams.map(([side, team], i) => (
-                                <motion.div key={side} className={`${css.intro_ticket} ${side === "right" ? css.intro_ticket_right : ""}`} style={teamVars(team)} initial={{ x: side === "left" ? "40vw" : "-40vw", rotate: side === "left" ? 30 : -30, opacity: 0, scale: 0.6 }} animate={{ x: 0, rotate: side === "left" ? -3 : 3, opacity: 1, scale: 1 }} exit={{ opacity: 0, y: 60, transition: { duration: 0.25, ease: "easeIn" } }} transition={{ duration: 0.75, delay: 0.75 + i * 0.16, ease: EASE }}>
+                                <motion.div key={side} className={`${css.intro_ticket} ${side === "right" ? css.intro_ticket_right : ""}`} style={teamVars(team)} initial={{ x: side === "left" ? vw(40) : vw(-40), rotate: side === "left" ? 30 : -30, opacity: 0, scale: 0.6 }} animate={{ x: 0, rotate: side === "left" ? -3 : 3, opacity: 1, scale: 1 }} exit={{ opacity: 0, y: 60, transition: { duration: 0.25, ease: "easeIn" } }} transition={{ duration: 0.75, delay: 0.75 + i * 0.16, ease: EASE }}>
                                     <span className={css.intro_stub} aria-hidden="true" />
                                     <PemCircle team={team} className={css.intro_circle} />
                                     <span className={css.intro_name}>

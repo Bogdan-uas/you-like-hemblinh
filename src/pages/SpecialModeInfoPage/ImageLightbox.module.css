@@ -9,6 +9,7 @@
 
 .image {
     position: fixed;
+    max-width: none;
     z-index: 2147483101;
     border-radius: 8px;
     box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);

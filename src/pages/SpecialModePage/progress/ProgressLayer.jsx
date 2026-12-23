@@ -14,7 +14,8 @@ import { FrameDecor, LookNumber, PantheonCrown } from "./Cosmetics.jsx";
 import { PantheonCeremony } from "./PantheonAward.jsx";
 import { PhantomArena } from "../phantom/PhantomArena.jsx";
 import { RainbowGlint } from "../phantom/RainbowClue.jsx";
-import { achPopClassOf, annivTint, badgeClassOf, chipClassOf, trailClassesOf, useWorn, widgetClassOf } from "./cosmeticLooks.js";
+import { achPopClassOf, annivTint, badgeClassOf, chipClassOf, trailClassesOf, useHats, useWorn, widgetClassOf } from "./cosmeticLooks.js";
+import { HolidayHat } from "./HolidayHat.jsx";
 import { OverloadScreen } from "./OverloadScreen.jsx";
 import { useActiveGame } from "../../../components/GameShell/activeGame.js";
 import {
@@ -363,6 +364,7 @@ export function ProgressLayer({ autoHide = false } = {}) {
         if (prev < SIX_SEVEN_LEVEL && level >= SIX_SEVEN_LEVEL) setSixBob(true);
     }, [level]);
     const worn = useMemo(() => wornOf(progress), [progress]);
+    const hats = useHats();
     const wornTitle = useMemo(() => titleNameOf(progress), [progress]);
     const game = useActiveGame();
     const pointsReady = useMemo(() => (game === "gambling" ? hasGSkillToBuy(progress) : hasSkillToBuy(progress)) || hasShowmanToBuy(progress), [progress, game]);
@@ -442,6 +444,7 @@ export function ProgressLayer({ autoHide = false } = {}) {
             <ChestNotice />
             <button
                 type="button"
+                data-header-dock
                 className={`${css.level_button} ${ui.screen ? css.level_button_open : ""} ${sixBob ? css.level_button_six : ""} ${autoHide ? css.level_button_auto : ""} ${levelHidden ? css.level_button_hidden : ""}`}
                 aria-hidden={levelHidden || undefined}
                 tabIndex={levelHidden ? -1 : undefined}
@@ -467,9 +470,10 @@ ${dailyTitle}` : ""}`}
                 </LevelRing>
                 <FrameDecor kind={worn.frame} tint={levelTint} />
                 {progress.pantheon ? <PantheonCrown /> : null}
+                {hats.hatButton ? <HolidayHat place="button" look={progress.pantheon ? "crown" : null} tint={levelTint} /> : null}
                 {ui.eggGlint ? <RainbowGlint key={ui.eggGlint.key} glint={ui.eggGlint} /> : null}
                 {dailyBadgePlace === "hidden" ? null : <DailyStreakBadge place={dailyBadgePlace} tint={levelTint} />}
-                {pointsReady ? <span className={css.button_points} aria-hidden="true" /> : null}
+                {pointsReady ? <span className={`${css.button_points} ${hats.hatButton ? css.button_points_hat : ""}`} aria-hidden="true" /> : null}
                 {unseen ? <span className={`${css.button_new} ${badgeClassOf(worn.badge)}`}>{unseen > 9 ? "9+" : unseen}</span> : null}
             </button>
 

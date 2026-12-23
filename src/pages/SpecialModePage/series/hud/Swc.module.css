@@ -2824,3 +2824,44 @@ button.set:disabled {
         opacity: 0;
     }
 }
+
+@media (max-width: 1023.98px) {
+    .scorebug {
+        width: var(--s-bug-w);
+    }
+
+    .layout {
+        grid-template-columns: 1fr auto;
+        gap: 14px 12px;
+    }
+
+    .bug {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+
+    .side_left {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-self: start;
+        max-width: none;
+    }
+
+    .side_right {
+        justify-self: end;
+        max-width: none;
+    }
+}
+
+@media (max-width: 599.98px) {
+    [data-live-hud] .hud {
+        --s-panel-w: 250px;
+    }
+}
+
+@media (max-width: 599.98px) {
+    [data-live-hud] .sets {
+        zoom: 1.35;
+    }
+}

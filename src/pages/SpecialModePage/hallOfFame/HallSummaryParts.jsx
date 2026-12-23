@@ -7,6 +7,7 @@ import { HostBadge } from "../worldMap/HostCity.jsx";
 import { TournamentTierBadge } from "../components/TournamentTypeInfo.jsx";
 import { getAnniversaryTheme, getTournamentNumberStyle } from "../logic/winnersAndPickem.js";
 import { formatHallDate, takeHallMorphSource, playHallMorph } from "./hallCardStyle.js";
+import { rubberPx } from "../../../rubber.js";
 import css from "./HallSummary.module.css";
 
 const SPREAD_FROM = 20;
@@ -39,8 +40,8 @@ export function SummaryHero({ record, accent, tier, tierText, title, numberText,
     const cardRef = useRef(null);
     const bgRef = useRef(null);
     const viewport = useViewportWidth();
-    const cardWidth = Math.min(CARD_MAX, viewport * 0.88);
-    const [fullHeight, setFullHeight] = useState(262);
+    const cardWidth = Math.min(rubberPx(CARD_MAX), viewport * 0.88);
+    const [fullHeight, setFullHeight] = useState(() => rubberPx(262));
 
     useLayoutEffect(() => {
         const card = cardRef.current;
@@ -59,7 +60,7 @@ export function SummaryHero({ record, accent, tier, tierText, title, numberText,
     const clipPath = useTransform(progress, (p) => {
         const width = cardWidth + (viewport - cardWidth) * p;
         const inset = Math.max(0, (viewport - width) / 2);
-        const radius = RADIUS * (1 - p);
+        const radius = rubberPx(RADIUS) * (1 - p);
         const sy = 1 + (COMPACT - 1) * p;
         return `inset(0px ${inset}px 0px ${inset}px round ${radius}px / ${radius / sy}px)`;
     });
@@ -68,7 +69,7 @@ export function SummaryHero({ record, accent, tier, tierText, title, numberText,
     const shadowRadius = useTransform(progress, (p) => {
         const sx = (cardWidth + (viewport - cardWidth) * p) / cardWidth;
         const sy = 1 + (COMPACT - 1) * p;
-        const radius = RADIUS * (1 - p);
+        const radius = rubberPx(RADIUS) * (1 - p);
         return `${radius / sx}px / ${radius / sy}px`;
     });
 

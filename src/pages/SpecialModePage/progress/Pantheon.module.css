@@ -333,3 +333,39 @@
     color: #4a3208;
     font-family: Georgia, "Times New Roman", serif;
 }
+
+@media (max-width: 599.98px) {
+    .shrine {
+        flex-direction: column;
+        gap: 14px;
+        padding: 22px 20px;
+        text-align: center;
+    }
+
+    .shrine_text {
+        width: 100%;
+        align-items: stretch;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .title {
+        font-size: 52px;
+    }
+}
+
+@media (max-width: 1023.98px) and (max-height: 500px) and (orientation: landscape) {
+    .overlay {
+        flex-direction: row;
+        gap: 40px;
+        padding: 0 24px;
+    }
+
+    .text {
+        max-width: 560px;
+    }
+
+    .title {
+        font-size: 48px;
+    }
+}

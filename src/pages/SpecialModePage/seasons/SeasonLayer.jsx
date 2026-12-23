@@ -916,7 +916,7 @@ export function SeasonLayer() {
     const seasonUi = useSeasonUi();
     return (
         <>
-            <div className={css.season_dock}>
+            <div className={css.season_dock} data-header-dock>
                 <FestiveChip />
                 <SeasonButton />
             </div>

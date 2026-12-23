@@ -2452,7 +2452,7 @@
     background-color: #45475f;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1023.98px) {
     .board_grid {
         grid-template-columns: minmax(0, 1fr);
         height: auto;
@@ -3323,12 +3323,200 @@
     width: 190px;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1023.98px) {
     .refund_grid {
         gap: 6px;
     }
 
     .refund_chip {
         padding: 0 8px;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .board {
+        width: calc(100vw - 24px);
+    }
+
+    .diff_grid,
+    .hall_stats,
+    .twist_choices,
+    .twist_choices[data-four],
+    .over_main .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .kit_bar,
+    .kit_bar[data-four],
+    .rule_grid,
+    .loadout_grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .run_end_card {
+        min-width: 0;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .loadout_slots {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .board {
+        gap: 10px;
+    }
+
+    .run_bar {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+        height: auto;
+    }
+
+    .run_bar_side {
+        flex-wrap: wrap;
+        gap: 6px 10px;
+    }
+
+    .run_bar_right {
+        justify-content: flex-start;
+        gap: 8px;
+    }
+
+    .run_title,
+    .run_title[data-long] {
+        font-size: 24px;
+    }
+
+    .mode_pill {
+        padding: 5px 10px;
+        font-size: 10px;
+    }
+
+    .board_grid,
+    .table_col,
+    .bank {
+        gap: 10px;
+    }
+
+    .graph_card {
+        height: 190px;
+    }
+
+    .stage {
+        height: 280px;
+    }
+
+    .bet_bar {
+        flex-wrap: wrap;
+        gap: 10px;
+        height: auto;
+    }
+
+    .bet_inputs {
+        flex: 1 1 100%;
+        justify-content: center;
+    }
+
+    .bet_input {
+        flex: 1 1 auto;
+        width: 0;
+        min-width: 120px;
+    }
+
+    .gamble_main {
+        flex: 1 1 100%;
+        padding-top: 13px;
+        padding-bottom: 13px;
+    }
+
+    .kit_bar,
+    .kit_bar[data-four] {
+        grid-template-rows: auto;
+        row-gap: 12px;
+        height: auto;
+        padding: 12px 14px;
+    }
+}
+
+@media (min-width: 600px) and (max-width: 1023.98px) and (orientation: portrait) {
+    .kit_bar,
+    .kit_bar[data-four] {
+        grid-template-columns: 280px minmax(0, 1fr);
+        grid-template-rows: auto;
+        row-gap: 12px;
+        height: auto;
+    }
+
+    .kit_bar > .kit_group:nth-child(3) {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .twist_choices {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .twist_choice {
+        gap: 4px;
+        padding: 12px 14px 14px;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .booster_row {
+        gap: 6px;
+    }
+
+    .booster {
+        gap: 5px;
+        padding: 0 4px 0 6px;
+    }
+
+    .booster_text b {
+        font-size: 12px;
+        letter-spacing: -0.02em;
+    }
+}
+
+@media (max-width: 1023.98px) {
+    .score_card[data-kind="points"] {
+        height: 190px;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .result_big,
+    .board[data-mode="standard"] .result_big {
+        font-size: 82px;
+    }
+
+    .result_show {
+        padding: 0 10px;
+    }
+
+    .result_values {
+        gap: 12px;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .bank .score_value[style] {
+        font-size: min(48px, calc(280px / var(--chars)));
+    }
+}
+
+@media (min-width: 600px) and (max-width: 1023.98px) {
+    .run_bar_side:has(.run_title[data-long]) {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
     }
 }

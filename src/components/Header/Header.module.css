@@ -132,24 +132,85 @@
     color: #fff;
 }
 
-@media (max-width: 1023.98px) {
-    .header {
-        justify-content: flex-start;
-        gap: 12px;
-        overflow-x: auto;
-        scrollbar-width: none;
-    }
-
-    .bottom_buttons {
-        flex-shrink: 0;
-        gap: 12px;
-    }
-
-    .header button {
-        flex-shrink: 0;
-        margin-left: 0 !important;
-    }
+.bottom_buttons[data-collapsed] {
+    gap: 10px;
 }
+
+.bottom_buttons button {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.burger {
+    position: relative;
+    width: 42px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: var(--ui-radius);
+    background-color: #2e2f42;
+    color: #fff;
+    box-shadow: var(--ui-shadow);
+    transition: var(--ui-button-transition);
+}
+
+.burger:hover {
+    background-color: #404bbf;
+}
+
+.burger_icon {
+    position: absolute;
+    inset: 0;
+    width: 20px;
+    height: 20px;
+    margin: auto;
+    opacity: 0;
+    transform: rotate(90deg) scale(0.6);
+    transition: opacity 180ms ease, transform 220ms ease;
+}
+
+.burger_icon[data-on] {
+    opacity: 1;
+    transform: none;
+}
+
+.menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: max-content;
+    min-width: 260px;
+    max-width: 100vw;
+    max-height: calc(100dvh - 50px);
+    padding: 14px 16px 18px;
+    border-radius: 0 0 var(--ui-radius-card) 0;
+    background-color: var(--page-paper);
+    box-shadow: 0 14px 30px rgba(46, 47, 66, 0.26);
+    overflow-y: auto;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: opacity 180ms ease, transform 180ms ease, visibility 0s linear 180ms;
+}
+
+.menu[data-open] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 180ms ease, transform 180ms ease, visibility 0s;
+}
+
+.menu button {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+    font-size: 16px;
+}
+
 .page_link {
     background-color: gold;
 }

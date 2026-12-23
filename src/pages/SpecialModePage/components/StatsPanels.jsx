@@ -23,6 +23,7 @@ import {
 } from "../logic/teamStats.js";
 import { FormPanelBody, HeadToHeadPanelBody } from "./TeamHistory.jsx";
 import { FaBolt } from "react-icons/fa6";
+import { usePhone } from "../../../components/FitBox/compact.js";
 import { capFromInfo, overloadInfoOf, useOverload } from "../progress/overload.js";
 
 const TONE_STOPS = [
@@ -433,6 +434,17 @@ export const StatsFactorPanelBody = ({ team, statsNow, statsBefore, tab = 0 }) =
     );
 };
 
+const STACKED_STATS_STYLE = {
+    position: "relative",
+    bottom: "auto",
+    left: "auto",
+    right: "auto",
+    width: "auto",
+    minHeight: 0,
+    zIndex: 0,
+    pointerEvents: "auto",
+};
+
 const MatchStatsSidePanel = ({ side, outset, team, opponent = null, open, statsNow, statsBefore, overload = null, rowNotes = null, fatigue = null, tab: tabProp = null, onTabChange = null, form = null, formBefore = false, onOpenEntry = null, onOpenProfile = null }) => {
     const anchorProp = side === "left" ? "right" : "left";
     const [ownTab, setOwnTab] = useState(0);
@@ -443,11 +455,13 @@ const MatchStatsSidePanel = ({ side, outset, team, opponent = null, open, statsN
     const isH2hTab = hasH2h && tab === STAT_TABS.length + 1;
     const isFormTab = (!!form && tab === STAT_TABS.length) || isH2hTab;
     const defs = STAT_TABS[Math.max(0, Math.min(tab, STAT_TABS.length - 1))] ?? [];
+    const stacked = usePhone();
 
     return (
         <motion.div
             initial={false}
-            animate={{
+            className={stacked ? css.stats_stacked : undefined}
+            animate={stacked ? { x: 0, opacity: 1 } : {
                 x: open ? (side === "left" ? -262 : 262) : 0,
                 opacity: open ? 1 : 0,
             }}
@@ -475,6 +489,7 @@ const MatchStatsSidePanel = ({ side, outset, team, opponent = null, open, statsN
                 whiteSpace: "nowrap",
                 display: "flex",
                 flexDirection: "column",
+                ...(stacked ? STACKED_STATS_STYLE : null),
             }}
         >
             <StatsTabLink
@@ -823,6 +838,7 @@ export const MatchStatsOverlay = ({
             <button
                 type="button"
                 onClick={() => onToggleLeft?.()}
+                className={css.stats_toggle}
                 aria-label="Toggle left team factors"
                 style={{
                     ...MATCH_STATS_TOGGLE_CIRCLE_STYLE,
@@ -840,6 +856,7 @@ export const MatchStatsOverlay = ({
             <button
                 type="button"
                 onClick={() => onToggleRight?.()}
+                className={css.stats_toggle}
                 aria-label="Toggle right team factors"
                 style={{
                     ...MATCH_STATS_TOGGLE_CIRCLE_STYLE,

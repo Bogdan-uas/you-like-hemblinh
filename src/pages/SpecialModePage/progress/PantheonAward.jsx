@@ -10,6 +10,7 @@ import { ACHIEVEMENT_CATEGORIES, PANTHEON, pantheonProgress } from "./progressCo
 import { PANTHEON_SET, PANTHEON_SPECTRUM } from "./skillTreeData.js";
 import { formatXp } from "./progressUi.js";
 import { PantheonCrown } from "./Cosmetics.jsx";
+import { rubberPx as px } from "../../../rubber.js";
 
 const CATEGORY_ICONS = { tournaments: FaTrophy, pickem: FaBullseye, matches: FaGamepad, stories: FaBookOpen, circuits: FaRoute, milestones: FaFlagCheckered, seasons: FaCalendarDays, benefits: FaSitemap, gambling: FaDice };
 
@@ -64,8 +65,8 @@ export function PantheonCeremony({ award, onDone }) {
                     {SEATS.map((category, i) => {
                         const Icon = CATEGORY_ICONS[category.key] ?? FaTrophy;
                         const angle = (-90 + (i * 360) / SEATS.length) * (Math.PI / 180);
-                        const x = Math.cos(angle) * RING_RADIUS;
-                        const y = Math.sin(angle) * RING_RADIUS;
+                        const x = Math.cos(angle) * px(RING_RADIUS);
+                        const y = Math.sin(angle) * px(RING_RADIUS);
                         const fromAngle = rand(i + 1) * Math.PI * 2;
                         const fromR = 520 + rand(i + 11) * 240;
                         return (

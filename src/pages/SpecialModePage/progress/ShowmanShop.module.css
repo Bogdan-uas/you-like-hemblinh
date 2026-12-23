@@ -2206,3 +2206,106 @@
     flex: none;
     min-width: 84px;
 }
+
+@media (max-width: 599.98px) {
+    .door {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 18px;
+        padding: 44px 18px 0;
+    }
+
+    .door_text {
+        order: -1;
+        flex: 1 1 100%;
+        align-items: center;
+        text-align: center;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .stage {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: calc(100vw - 20px);
+        max-height: calc(100dvh - 24px);
+        aspect-ratio: auto;
+        padding-bottom: 16px;
+        overflow: hidden auto;
+    }
+
+    .scene {
+        position: relative;
+        flex: 0 0 auto;
+        height: auto;
+        aspect-ratio: 16 / 9;
+    }
+
+    .bubble {
+        position: relative;
+        left: auto;
+        top: auto;
+        order: 1;
+        flex: 0 0 auto;
+        box-sizing: border-box;
+        width: auto;
+        height: auto;
+        min-height: 104px;
+        margin: 6px 14px 0;
+        padding: 10px 16px 12px;
+        font-size: 15px;
+    }
+
+    .bubble::before,
+    .bubble::after {
+        display: none;
+    }
+
+    .speaker {
+        font-size: 11px;
+    }
+
+    .counter {
+        position: relative;
+        left: auto;
+        right: auto;
+        bottom: auto;
+        order: 2;
+        flex: 0 0 auto;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        height: auto;
+        padding: 0 14px;
+    }
+
+    .counter .plaque {
+        flex: 1 1 130px;
+        box-sizing: border-box;
+        width: auto;
+        padding: 8px 12px 10px;
+    }
+
+    .counter .plaque_wide {
+        flex: 1 1 220px;
+    }
+
+    .trade_buttons {
+        flex: 1 1 100%;
+        gap: 8px;
+    }
+
+    .stage > .leave {
+        position: relative;
+        top: auto;
+        right: auto;
+        order: 3;
+        flex: 0 0 auto;
+        align-self: center;
+    }
+
+    .choices {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

@@ -1149,3 +1149,41 @@
     padding: 3px 2px;
     font-size: 11px;
 }
+
+@media (max-width: 599.98px) {
+    .tree:not(.tree_cos) {
+        width: 940px;
+    }
+
+    .branches,
+    .branches[data-four],
+    .branches[data-six] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tree_cos {
+        padding: 12px 14px 16px;
+    }
+
+    .cos_row {
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        overscroll-behavior-x: contain;
+    }
+
+    .cos_label,
+    .cos_panel {
+        position: sticky;
+        left: 0;
+    }
+
+    .cos_track {
+        width: 900px;
+        flex-shrink: 0;
+    }
+
+    .cos_panel {
+        flex-wrap: wrap;
+    }
+}

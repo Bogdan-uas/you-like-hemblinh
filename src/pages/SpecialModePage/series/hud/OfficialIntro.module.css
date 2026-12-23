@@ -87,7 +87,7 @@
     flex-direction: column;
     align-items: center;
     gap: 14px;
-    width: min(1100px, 94vw);
+    width: min(1100px, calc(var(--scene-w, 100vw) * 0.94));
     will-change: transform;
     animation: off-drift 3600ms linear both;
 }
@@ -281,5 +281,23 @@
     100% {
         opacity: 0;
         transform: scale(3.2);
+    }
+}
+
+@media (max-width: 599.98px) {
+    .head {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        row-gap: 14px;
+    }
+
+    .head .side {
+        align-items: center !important;
+        text-align: center !important;
+        max-width: 100%;
+    }
+
+    .medal_slot {
+        order: -1;
     }
 }

@@ -463,3 +463,29 @@
 .frame_unlit .band::after {
     display: none;
 }
+
+@media (max-width: 1023.98px) {
+    .host {
+        width: 900px;
+        margin-left: 16px;
+        margin-right: 16px;
+    }
+
+    .host .frame {
+        left: 0;
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .host .frame_roof {
+        left: 50%;
+        width: 1280px;
+        margin-left: -640px;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .host {
+        width: 600px;
+    }
+}

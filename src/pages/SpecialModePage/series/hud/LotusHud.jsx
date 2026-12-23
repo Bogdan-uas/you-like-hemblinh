@@ -1,3 +1,4 @@
+import { useScene } from "../../../../components/FitBox/compact.js";
 import { useEffect, useRef, useState } from "react";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 // eslint-disable-next-line no-unused-vars
@@ -835,6 +836,7 @@ export const LotusDuel = ({ sides, winner }) => (
 );
 
 export function LotusIntro({ seriesState, eventName, eventNumber, stageText, setsToWin, pemType = null, onDone, official = false }) {
+    const { vw } = useScene();
     const [open, setOpen] = useState(() => isFreshPemSeries(seriesState));
 
     useEffect(() => {
@@ -869,10 +871,10 @@ export function LotusIntro({ seriesState, eventName, eventNumber, stageText, set
                         <motion.span className={css.intro_paper} initial={{ scaleX: 0.04 }} animate={{ scaleX: 1 }} exit={{ scaleX: 0.04, transition: roll }} transition={{ duration: 1, delay: 0.25, ease: EASE }}>
                             <span className={css.paper_fibre} />
                         </motion.span>
-                        <motion.span className={css.intro_roll} initial={{ x: 0 }} animate={{ x: "-46vw" }} exit={{ x: 0, transition: roll }} transition={{ duration: 1, delay: 0.25, ease: EASE }}>
+                        <motion.span className={css.intro_roll} initial={{ x: 0 }} animate={{ x: vw(-46) }} exit={{ x: 0, transition: roll }} transition={{ duration: 1, delay: 0.25, ease: EASE }}>
                             <Roller side="left" />
                         </motion.span>
-                        <motion.span className={css.intro_roll} initial={{ x: 0 }} animate={{ x: "46vw" }} exit={{ x: 0, transition: roll }} transition={{ duration: 1, delay: 0.25, ease: EASE }}>
+                        <motion.span className={css.intro_roll} initial={{ x: 0 }} animate={{ x: vw(46) }} exit={{ x: 0, transition: roll }} transition={{ duration: 1, delay: 0.25, ease: EASE }}>
                             <Roller side="right" />
                         </motion.span>
                         <motion.div className={css.intro_body} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: out }} transition={{ duration: 0.4, delay: 0.95 }}>

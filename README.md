@@ -61,6 +61,7 @@ The site follows the real calendar. Winter, spring, summer and autumn each have 
 
 - **Events**: every holiday adds a small twist to the rolls of a series, which is fair to both sides, and three quests for XP and a stamp.
 - **Main day**: a bonus on all XP for the whole day, and a one-day quest with a stamp of its own.
+- **New Year Hat**: a free Showman cosmetic for the level button and the big level emblem, worn over any frame or emblem from December 1 to January 10.
 - **Holiday album**: keeps the stamps of every year, with empty outlines for the years you played in but didn't finish.
 - **Sakura Festival** (April 29 to May 10): your own sakura tree blooms with your quest progress. Every year grows a different kind, the album keeps all of them, and in the evening the lanterns light up.
 
@@ -80,6 +81,7 @@ Tournaments are grouped into **Seasons**: a row of events in which no tournament
 - **World map**: every team's country and headquarters, and the host city of every tournament.
 - **Levels, XP, Tasks and Achievements**: your own progress as a player, with a skill tree that unlocks along the way. The level and the daily streak are shared with the Gambling Page, while achievements, tasks, stats, settings and the skill tree are kept apart for each game (see [Shared progress](#shared-progress)).
 - **Settings**: smooth scrolling, Escape to close windows, simulation speed and modes, faster Extended Rounds, commentary toasts and more.
+- **Phones, tablets and laptops**: every page, bracket and HUD adapts to the screen, in portrait and landscape. When the header runs out of space, its buttons move into a burger menu. On a touch screen, tap or hold something to see its tooltip.
 
 Everything is stored in the browser: the running tournament in `localStorage`, the Hall of Fame in IndexedDB. If `localStorage` ever gets full, the running tournament moves to IndexedDB by itself, so no save is lost.
 

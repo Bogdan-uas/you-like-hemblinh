@@ -360,6 +360,15 @@ export const CHEST_SET = [
     { category: "title", key: CHEST_KEY, name: "Keeper of the Key", describe: "Opened the old chest in Wendel's Wonders" },
 ];
 
+export const HAT_KEY = "newYearHat";
+
+export const HAT_HOLIDAYS = ["christmas", "newYear"];
+
+export const HAT_SET = [
+    { category: "hatButton", key: HAT_KEY, label: "Level button", name: "New Year Hat", describe: "A red hat with white fur on the level button, over any level frame" },
+    { category: "hatEmblem", key: HAT_KEY, label: "Level emblem", name: "New Year Hat", describe: "A red hat with white fur on the big LEVEL ring, over any emblem" },
+];
+
 export const KEYSTONE_COST = 40;
 
 export const COST_KNOTS = [[1, 1], [60, 1], [120, 2], [250, 4], [500, 10], [1000, 24], [2000, 52], [3500, 82], [6000, 105], [10000, 115]];

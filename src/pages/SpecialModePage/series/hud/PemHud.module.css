@@ -1063,7 +1063,7 @@ button.chip:disabled {
     align-items: stretch;
     gap: 0;
     width: var(--pem-width);
-    max-width: 95vw;
+    max-width: calc(var(--scene-w, 100vw) * 0.95);
     filter: drop-shadow(0 14px 30px rgba(6, 10, 34, 0.45));
 }
 
@@ -1307,7 +1307,7 @@ button.chip:disabled {
     position: relative;
     flex: 0 0 auto;
     width: var(--pem-width);
-    max-width: 94vw;
+    max-width: calc(var(--scene-w, 100vw) * 0.94);
     filter: drop-shadow(0 8px 16px rgba(13, 26, 94, 0.28));
 }
 
@@ -5566,4 +5566,22 @@ button.chip:disabled {
     background:
         url("./cologneShards.svg") 0 0 / 540px 180px repeat,
         linear-gradient(180deg, #2234bc 0%, #16218e 100%);
+}
+
+@media (max-width: 599.98px) {
+    [data-live-hud] .hud {
+        --pem-width: 720px;
+    }
+}
+
+@media (max-width: 599.98px) {
+    [data-live-hud] .chips {
+        zoom: 1.35;
+    }
+}
+
+@media (max-width: 599.98px) {
+    [data-live-hud] .theme_gcc.hud {
+        --pem-width: 780px;
+    }
 }

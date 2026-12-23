@@ -62,6 +62,7 @@ import { ewcStageLabel, isSingleEwcStage } from "../logic/ewc.jsx";
 import { premierStageLabel } from "../logic/premier.jsx";
 import { isFreshPemSeries, PEM_ENTRANCE_MS } from "./hud/pemHud.js";
 import { OfficialIntro } from "./hud/OfficialIntro.jsx";
+import { FitDown, FitScene } from "../../../components/FitBox/FitDown.jsx";
 import { HostBadge } from "../worldMap/HostCity.jsx";
 import { SkylinePlate, SkylineFloorFrame, SkylineStreak } from "./hud/SkylinesHud.jsx";
 import skyCss from "./hud/Skylines.module.css";
@@ -72,6 +73,8 @@ import { PhantomIntro } from "../phantom/PhantomIntro.jsx";
 import { PhantomBackdrop } from "../phantom/PhantomBackdrop.jsx";
 import { PHANTOM_TROPHY_NAME, formatEggDate } from "../phantom/phantomQuest.js";
 import { importanceOf } from "./tension.js";
+
+const INTRO_ROOM = { official: 1250, ess: 1250, swc: 1140, cst: 1120, ewc: 1100 };
 
 export function SeriesScreen({ header, series, labels, actions }) {
     const {
@@ -689,6 +692,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                     <SecretPanel key="secret-panel" secret={secret} teams={{ left: seriesState.leftTeam, right: seriesState.rightTeam }} />
                 ) : null}
             </AnimatePresence>
+            <FitScene width={INTRO_ROOM[seriesHud] ?? 960}>
             {openingMode === "intro" && phantom ? (
                 <PhantomIntro
                     seriesState={seriesState}
@@ -831,6 +835,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                     onDone={() => setIsIntroPlaying(false)}
                 />
             ) : null}
+            </FitScene>
             <Header
                 setIsRestartModalOpen={() => setIsRestartModalOpen(true)}
                 setIsTerminateModalOpen={() => setIsTerminateModalOpen(true)}
@@ -853,7 +858,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                 onLeaveExhibition={phantom ? () => (phantom.replay ? confirmTerminate() : setIsTerminateModalOpen(true)) : undefined}
             />
             <div style={{ marginTop: isBroadcastHud ? (setsToWin === 1 ? "-20px" : "-60px") : setsToWin === 1 ? "0px" : "-120px" }} className={css.series_container}>
-                <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", transition: "none" }}>
+                <div className={css.series_top} style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", transition: "none" }}>
                     {secret?.unlocked ? <button
                         type="button"
                         onClick={secret.togglePanel}
@@ -877,6 +882,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                     >
                         Secret
                     </button> : null}
+                    <FitDown live>
                     {isBroadcastHud ? (
                         seriesHud === "ess" ? (
                         <EssScorebug
@@ -1110,7 +1116,9 @@ export function SeriesScreen({ header, series, labels, actions }) {
                         />
                         )
                     ) : seriesLabelNode}
+                    </FitDown>
                 </div>
+                <FitScene width={isBroadcastHud || kitHud ? 1240 : 480}>
                 {seriesState.tiebreakerPhase === "extended" && extendedRoundDetails && (
                     seriesHud === "ess" ? (
                         <EssExtendedRoundsOverlay mark={essHudProps.mark} seriesState={seriesState} details={extendedRoundDetails} setsToWin={setsToWin} eventName={hudEventName} eventNumber={hudEventNumber} />
@@ -1134,6 +1142,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                         <ExtendedRoundsOverlay seriesState={seriesState} details={extendedRoundDetails} setsToWin={setsToWin} />
                     )
                 )}
+                </FitScene>
                 <div className={css.turn_slot_floating}>
                         <AnimatePresence mode="wait" initial={false}>
                             {!isBroadcastHud && seriesState.tiebreakerPhase === "penalties" && !seriesState.penaltyResolved ? (
@@ -1165,7 +1174,8 @@ export function SeriesScreen({ header, series, labels, actions }) {
                         </AnimatePresence>
                 </div>
                 {!isBroadcastHud ? (<>
-                <div className={`${css.scoreboard} ${seriesState.phase === "skyline" ? skyCss.host : ""}`} style={phantom ? { background: "radial-gradient(ellipse 60% 70% at 50% 50%, rgba(255, 255, 255, 0.96) 40%, rgba(255, 255, 255, 0) 100%)" } : { backgroundColor: "#fff" }}>
+                <FitDown min={0.24} spread={isPlayoffsStyleSeries ? `${seriesState.leftTeam?.name}-${seriesState.rightTeam?.name}` : null}>
+                <div className={`${css.scoreboard} ${seriesState.phase === "skyline" ? skyCss.host : ""}`} style={phantom ? { background: "radial-gradient(ellipse 60% 70% at 50% 50%, rgba(255, 255, 255, 0.96) 40%, rgba(255, 255, 255, 0) 100%)" } : undefined}>
                     {seriesState.phase === "skyline" ? <SkylineFloorFrame seriesState={seriesState} /> : null}
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", position: "relative" }}>
                         {isPlayoffsStyleSeries ? null : <ClassicCondition side="left" layout="top" seriesState={seriesState} />}
@@ -2118,6 +2128,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                         </div>
                     </div>
                 </div>
+                </FitDown>
 
                 <div className={css.game_info_text} style={{ height: "55px", flexShrink: 0, justifyContent: "flex-end", paddingBottom: "2px" }}>
                     <AnimatePresence mode="wait" initial={false}>
@@ -2169,6 +2180,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                             const attackerSucceeded = seriesState.lastPenaltyAttacker === "left"
                                 ? seriesState.lastMultiplierLeft > seriesState.lastMultiplierRight
                                 : seriesState.lastMultiplierRight > seriesState.lastMultiplierLeft;
+                            const duel = (() => {
                             if (seriesHud !== "official") {
                                 const duelSides = ["left", "right"].map((side) => {
                                     const own = side === "left" ? seriesState.lastMultiplierLeft : seriesState.lastMultiplierRight;
@@ -2228,6 +2240,8 @@ export function SeriesScreen({ header, series, labels, actions }) {
                                     <span className={css.roll_divider} aria-hidden="true" />
                                 </div>
                             );
+                            })();
+                            return <FitDown>{duel}</FitDown>;
                         })()}
                 </div>
 

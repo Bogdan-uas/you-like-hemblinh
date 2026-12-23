@@ -1,6 +1,6 @@
 .intro {
     --pem-font: "Bebas Neue", "Oswald", "Bahnschrift SemiBold Condensed", "Arial Narrow", sans-serif;
-    --u: min(1vw, 1.9vh);
+    --u: min(calc(var(--scene-w, 100vw) * 0.01), calc(var(--scene-h, 100vh) * 0.019));
     font-synthesis: none;
     --paper-out: cubic-bezier(0.16, 1, 0.3, 1);
     --paper-in: cubic-bezier(0.6, 0.02, 0.9, 0.35);
@@ -449,7 +449,7 @@
     }
 
     100% {
-        transform: translate(-72vw, 14vh) rotate(-17deg);
+        transform: translate(calc(var(--scene-w, 100vw) * -0.72), calc(var(--scene-h, 100vh) * 0.14)) rotate(-17deg);
     }
 }
 
@@ -465,6 +465,6 @@
     }
 
     100% {
-        transform: translate(72vw, 14vh) rotate(17deg);
+        transform: translate(calc(var(--scene-w, 100vw) * 0.72), calc(var(--scene-h, 100vh) * 0.14)) rotate(17deg);
     }
 }

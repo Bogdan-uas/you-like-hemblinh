@@ -1569,3 +1569,13 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+@media (max-width: 599.98px) {
+    .season_dock .season_button:not(:first-child) {
+        padding: 0 10px;
+    }
+
+    .season_button:not(:first-child) .season_button_kicker {
+        display: none;
+    }
+}

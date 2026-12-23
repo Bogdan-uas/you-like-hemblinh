@@ -1,5 +1,6 @@
 import { useState, useLayoutEffect, useRef } from "react";
 import { buildConnectorPath } from "../logic/bracketConnectors.js";
+import { layoutScale } from "../../../components/FitBox/compact.js";
 
 export const BracketConnectors = ({ links }) => {
     const svgRef = useRef(null);
@@ -11,6 +12,7 @@ export const BracketConnectors = ({ links }) => {
 
         const measure = () => {
             const base = container.getBoundingClientRect();
+            const scale = layoutScale(container);
             const next = [];
 
             links.forEach(({ from, to, toY = 0.5, reverse = false }) => {
@@ -22,10 +24,10 @@ export const BracketConnectors = ({ links }) => {
                 const rb = b.getBoundingClientRect();
 
                 next.push(buildConnectorPath(
-                    Math.round((reverse ? ra.left : ra.right) - base.left) + 0.5,
-                    Math.round(ra.top + ra.height / 2 - base.top) + 0.5,
-                    Math.round((reverse ? rb.right : rb.left) - base.left) + 0.5,
-                    Math.round(rb.top + rb.height * toY - base.top) + 0.5
+                    Math.round(((reverse ? ra.left : ra.right) - base.left) / scale) + 0.5,
+                    Math.round((ra.top + ra.height / 2 - base.top) / scale) + 0.5,
+                    Math.round(((reverse ? rb.right : rb.left) - base.left) / scale) + 0.5,
+                    Math.round((rb.top + rb.height * toY - base.top) / scale) + 0.5
                 ));
             });
 

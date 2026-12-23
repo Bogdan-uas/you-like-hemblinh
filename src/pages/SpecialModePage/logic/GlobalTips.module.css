@@ -40,3 +40,12 @@
     border-radius: 5px;
     font-size: 10.5px;
 }
+
+@media (max-width: 1023.98px) {
+    .tip,
+    .small {
+        max-width: calc(100vw - 24px);
+        padding: 7px 12px;
+        font-size: 14px;
+    }
+}

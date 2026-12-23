@@ -5,6 +5,7 @@ import { FaArrowUp, FaArrowDown, FaAnglesUp, FaAnglesDown, FaBuilding, FaCircle 
 import css from "../SpecialModePage.module.css";
 import { BracketConnectors } from "./BracketConnectors.jsx";
 import { QualifierGroupNav } from "./QualifierGroupNav.jsx";
+import { FitBox } from "../../../components/FitBox/FitBox.jsx";
 import { StickyBelow } from "./StickyBelow.jsx";
 import {
     SKYLINES_FLOOR_COUNT,
@@ -223,6 +224,7 @@ export const SkylinesBuilding = ({ skylines, roundView, currentMatchId, renderMa
     if (!round) return null;
 
     return (
+        <FitBox min={0.62}>
         <div className={css.skyline_scene}>
             <div className={css.skyline_crown}>
                 <div className={css.skyline_antenna} aria-hidden="true"><span /></div>
@@ -288,6 +290,7 @@ export const SkylinesBuilding = ({ skylines, roundView, currentMatchId, renderMa
             </div>
             <div className={css.skyline_steps} aria-hidden="true" />
         </div>
+        </FitBox>
     );
 };
 

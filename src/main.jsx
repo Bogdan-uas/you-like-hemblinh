@@ -7,18 +7,6 @@ import { installStorageGuard, preloadPageState } from './pages/SpecialModePage/l
 
 installStorageGuard();
 
-const rootElement = document.getElementById('root');
-let rubberCenteredWidth = 0;
-const rubberCenterObserver = new ResizeObserver(() => {
-  const overflow = rootElement.scrollWidth - rootElement.clientWidth;
-  if (overflow <= 0 || rootElement.scrollWidth === rubberCenteredWidth) return;
-  rubberCenteredWidth = rootElement.scrollWidth;
-  rootElement.scrollLeft = overflow / 2;
-});
-new MutationObserver(() => {
-  [...rootElement.children].forEach((child) => rubberCenterObserver.observe(child));
-}).observe(rootElement, { childList: true });
-
 const pressTarget = (event) => {
   const element = event.target.closest?.("button:not(:disabled), [role=button], a[class*=button]");
   return element && !element.closest("[data-no-press]") ? element : null;

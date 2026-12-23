@@ -1,3 +1,4 @@
+import { FitBox } from "../../../components/FitBox/FitBox.jsx";
 import { NeededPerkTag } from "../progress/HudPerks.jsx";
 import React from "react";
 import css from "../SpecialModePage.module.css";
@@ -1608,6 +1609,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
         ) : null;
 
         return (
+            <FitBox>
             <div className={css.bracket_container} style={{ transition: "none", marginLeft: hasRoundOf16 ? 28 : 0, position: "relative" }}>
                 <div className={css.bracket_inner}>
                     {stages.map(([stage, title, rectClass, columnClass]) => (
@@ -1624,6 +1626,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     {hasRoundOf16 && thirdPlaceColumn}
                 </div>
             </div>
+            </FitBox>
         );
     };
 

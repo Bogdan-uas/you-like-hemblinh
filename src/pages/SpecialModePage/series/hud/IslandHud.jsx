@@ -1,3 +1,4 @@
+import { useScene } from "../../../../components/FitBox/compact.js";
 import { useRef } from "react";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 // eslint-disable-next-line no-unused-vars
@@ -481,13 +482,14 @@ export const IslandDuel = ({ sides, winner }) => (
 );
 
 export function IslandIntro({ seriesState, eventName, eventNumber, stageText, setsToWin, pemType = null, onDone }) {
+    const { vh } = useScene();
     const [open, close] = useHudIntro(seriesState, INTRO_MS, onDone);
     const teams = [["left", seriesState.leftTeam], ["right", seriesState.rightTeam]];
     return (
         <AnimatePresence onExitComplete={onDone}>
             {open ? (
                 <motion.div key="island-intro" className={`${css.hud} ${css.intro}`} onClick={close} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.35, delay: 0.3 } }}>
-                    <motion.span className={css.intro_sun} initial={{ y: "34vh" }} animate={{ y: 0 }} transition={{ duration: 2.6, ease: [0.16, 0.8, 0.3, 1] }} aria-hidden="true" />
+                    <motion.span className={css.intro_sun} initial={{ y: vh(34) }} animate={{ y: 0 }} transition={{ duration: 2.6, ease: [0.16, 0.8, 0.3, 1] }} aria-hidden="true" />
                     <span className={`${css.wave} ${css.intro_sea_back} ${css.wave_live}`} aria-hidden="true" />
                     <span className={`${css.wave} ${css.intro_sea_front} ${css.wave_live}`} aria-hidden="true" />
                     {["left", "right"].map((side) => (
@@ -508,7 +510,7 @@ export function IslandIntro({ seriesState, eventName, eventNumber, stageText, se
                     </motion.div>
                     <div className={css.intro_teams}>
                         {teams.map(([side, team], i) => (
-                            <motion.div key={side} className={css.intro_board} style={{ ...teamVars(team), transformOrigin: "50% 100%" }} initial={{ y: "70vh", rotate: side === "left" ? -26 : 26 }} animate={{ y: 0, rotate: side === "left" ? -5 : 5 }} exit={{ y: 120, opacity: 0, transition: { duration: 0.28, ease: "easeIn" } }} transition={{ duration: 0.85, delay: 0.7 + i * 0.16, ease: [0.25, 1.15, 0.4, 1] }}>
+                            <motion.div key={side} className={css.intro_board} style={{ ...teamVars(team), transformOrigin: "50% 100%" }} initial={{ y: vh(70), rotate: side === "left" ? -26 : 26 }} animate={{ y: 0, rotate: side === "left" ? -5 : 5 }} exit={{ y: 120, opacity: 0, transition: { duration: 0.28, ease: "easeIn" } }} transition={{ duration: 0.85, delay: 0.7 + i * 0.16, ease: [0.25, 1.15, 0.4, 1] }}>
                                 <span className={css.intro_stripe} aria-hidden="true" />
                                 <PemCircle team={team} className={css.intro_circle} />
                                 <span className={css.intro_name}>

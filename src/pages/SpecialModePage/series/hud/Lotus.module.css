@@ -1707,7 +1707,7 @@ button.set:disabled {
     flex-direction: column;
     align-items: center;
     width: 1080px;
-    max-width: 96vw;
+    max-width: calc(var(--scene-w, 100vw) * 0.96);
 }
 
 .er_scroll {
@@ -2010,9 +2010,9 @@ button.set:disabled {
 .intro_paper {
     position: absolute;
     top: 24px;
-    right: 4vw;
+    right: calc(var(--scene-w, 100vw) * 0.04);
     bottom: 24px;
-    left: 4vw;
+    left: calc(var(--scene-w, 100vw) * 0.04);
     overflow: hidden;
     border-top: 1px solid var(--l-edge);
     border-bottom: 1px solid var(--l-edge);
@@ -2045,7 +2045,7 @@ button.set:disabled {
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    width: 84vw;
+    width: calc(var(--scene-w, 100vw) * 0.84);
 }
 
 .intro_kicker {
@@ -2272,5 +2272,21 @@ button.set:disabled:focus {
     to {
         opacity: 1;
         transform: none;
+    }
+}
+
+@media (max-width: 599.98px) {
+    [data-live-hud] .hud {
+        width: 840px;
+    }
+}
+
+@media (max-width: 599.98px) {
+    [data-live-hud] .hud .sets_wrap {
+        zoom: 1.35;
+    }
+
+    [data-live-hud] .hud .plaque {
+        zoom: 1.25;
     }
 }

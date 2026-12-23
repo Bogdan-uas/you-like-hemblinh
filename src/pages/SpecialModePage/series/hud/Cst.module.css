@@ -1084,7 +1084,7 @@ button.set:hover:not(:disabled) .set_inner {
 .intro_band {
     position: absolute;
     left: 0;
-    width: 120vw;
+    width: calc(var(--scene-w, 100vw) * 1.2);
     height: 14%;
     clip-path: polygon(6% 0%, 100% 0%, 94% 100%, 0% 100%);
     pointer-events: none;
@@ -1470,5 +1470,26 @@ button.set:hover:not(:disabled) .set_inner {
 
     50% {
         opacity: 0.35;
+    }
+}
+
+@media (max-width: 599.98px) {
+    [data-live-hud] .hud {
+        --c-w: 740px;
+        --c-wing: 154px;
+    }
+}
+
+@media (max-width: 599.98px) {
+    [data-live-hud] .hud .sets_wrap {
+        width: 100%;
+        max-width: 100%;
+        zoom: 1.35;
+    }
+
+    [data-live-hud] .hud .top {
+        width: 100%;
+        max-width: 100%;
+        zoom: 1.15;
     }
 }

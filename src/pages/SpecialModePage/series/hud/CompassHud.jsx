@@ -1,3 +1,4 @@
+import { useScene } from "../../../../components/FitBox/compact.js";
 import { useRef } from "react";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 // eslint-disable-next-line no-unused-vars
@@ -529,6 +530,7 @@ export const CompassDuel = ({ sides, winner }) => (
 );
 
 export function CompassIntro({ seriesState, eventName, eventNumber, stageText, setsToWin, pemType = null, onDone }) {
+    const { vw } = useScene();
     const [open, close] = useHudIntro(seriesState, INTRO_MS, onDone);
     const throne = seriesState.throne ?? null;
     const teams = [["left", seriesState.leftTeam], ["right", seriesState.rightTeam]];
@@ -556,7 +558,7 @@ export function CompassIntro({ seriesState, eventName, eventNumber, stageText, s
                     </motion.div>
                     <div className={css.intro_teams}>
                         {teams.map(([side, team], i) => (
-                            <motion.div key={side} className={`${css.intro_team} ${side === "right" ? css.intro_team_right : ""}`} style={teamVars(team)} initial={{ opacity: 0, x: side === "left" ? "-42vw" : "42vw" }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: side === "left" ? -120 : 120, transition: { duration: 0.28, ease: "easeIn" } }} transition={{ duration: 0.8, delay: 0.85 + i * 0.12, ease: EASE }}>
+                            <motion.div key={side} className={`${css.intro_team} ${side === "right" ? css.intro_team_right : ""}`} style={teamVars(team)} initial={{ opacity: 0, x: side === "left" ? vw(-42) : vw(42) }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: side === "left" ? -120 : 120, transition: { duration: 0.28, ease: "easeIn" } }} transition={{ duration: 0.8, delay: 0.85 + i * 0.12, ease: EASE }}>
                                 <span className={css.intro_edge} aria-hidden="true" />
                                 <span className={css.intro_plate} aria-hidden="true" />
                                 <span className={css.intro_avatar}>

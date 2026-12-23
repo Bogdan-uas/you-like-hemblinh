@@ -1024,3 +1024,13 @@
     border-radius: 5px;
     transition: none;
 }
+
+@media (max-width: 599.98px) {
+    .restart_modal {
+        top: 66px;
+        box-sizing: border-box;
+        width: max-content;
+        max-width: calc(100vw - 24px);
+        border-radius: var(--ui-radius-card);
+    }
+}

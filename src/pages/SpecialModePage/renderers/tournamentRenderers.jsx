@@ -1,3 +1,5 @@
+import { FitBox } from "../../../components/FitBox/FitBox.jsx";
+import { FitText } from "../series/hud/FitText.jsx";
 import { Fragment } from "react";
 import { NeededSpot } from "../components/NeededSpot.jsx";
 import { NeededPerkTag } from "../progress/HudPerks.jsx";
@@ -326,6 +328,7 @@ export function createTournamentRenderers({
         return (
             <div
                 ref={navRef}
+                className={css.phase_nav}
                 style={{
                     ...PHASE_NAV_SPOT,
                     zIndex: 19,
@@ -587,7 +590,8 @@ export function createTournamentRenderers({
         const columnOptions = { archived, record, format };
 
         return (
-            <div style={{ position: "relative", display: "flex", marginBottom: '48px', marginLeft: '156px', alignItems: "center", justifyContent: "center", transition: "none", ...(format === GPL_SWISS_FORMAT ? GPL_SWISS_BRACKET_PADDING : {}) }}>
+            <FitBox>
+            <div className={css.swiss_bracket} style={{ position: "relative", display: "flex", marginBottom: '48px', marginLeft: '156px', alignItems: "center", justifyContent: "center", transition: "none", ...(format === GPL_SWISS_FORMAT ? GPL_SWISS_BRACKET_PADDING : {}) }}>
                 <div style={{ position: 'absolute', left: '47.05%', top: format === GPL_SWISS_FORMAT ? '42px' : '-13px' }}>
                     <SwissResultBox title="3:0" tone="green" teams={q30} format={format} />
                 </div>
@@ -617,6 +621,7 @@ export function createTournamentRenderers({
                     {renderSwissColumn(stageObj, ["2:2"], columnOptions)}
                 </div>
             </div>
+            </FitBox>
         );
     };
 
@@ -1221,6 +1226,7 @@ export function createTournamentRenderers({
         ) : null;
 
         return (
+            <FitBox>
             <div
                 className={css.bracket_container}
                 style={{ transition: "none", marginLeft: hasRoundOf16 ? '28px' : 0, minWidth: bracketKind === "gpl" || (!bracketKind && !hasRoundOf16) ? 1171 : undefined }}
@@ -1304,6 +1310,7 @@ export function createTournamentRenderers({
                     {hasRoundOf16 && thirdPlaceColumn}
                 </div>
             </div>
+            </FitBox>
         );
     };
 
@@ -1484,6 +1491,7 @@ export function createTournamentRenderers({
         const displayScoreRight = bo1History ? bo1History.losses : shouldSwap ? m.scoreLeft : m.scoreRight;
         const isBo1Tie = !!bo1History && bo1History.wins === bo1History.losses;
         const isCornerScore = (score) => isBo1 && String(score ?? "").length > 1;
+        const isWideMatch = isCornerScore(displayScoreLeft) || isCornerScore(displayScoreRight);
         const scorePositions = [
             isCornerScore(displayScoreLeft) ? { right: 3 } : { left: "84%" },
             isCornerScore(displayScoreRight) ? { right: 3 } : { left: "82%" },
@@ -1549,7 +1557,7 @@ export function createTournamentRenderers({
                     style={{ color: !isPlayed ? "" : isWinner ? "#2e7d32" : "red" }}
                     className={`${css.team_name_placeholder} ${isCornerScore(score) ? `${css.bo1_team_name} ${css.wide_score_team_name}` : ""}`}
                 >
-                    {team?.name ? `Team ${team.name}` : "TBD"}
+                    {!team?.name ? "TBD" : isCornerScore(score) ? <FitText>{team.name}</FitText> : isWideMatch ? team.name : `Team ${team.name}`}
                 </div>
                 <span
                     style={{
@@ -1883,7 +1891,7 @@ export function createTournamentRenderers({
                     )}
                 </StickyBelow>
 
-                {renderPhaseNav(getSkylinesNavEntries(skylines), "34%", { value: roundView, onChange: setSkylinesRoundView, fixedRight: "calc(50% + 724px)" })}
+                {renderPhaseNav(getSkylinesNavEntries(skylines), "34%", { value: roundView, onChange: setSkylinesRoundView, fixedRight: "calc(50% + var(--skyline-side, 45.25rem))" })}
                 <SkylinesFloorNav onJump={jumpToFloor} />
 
                 {renderSkylinesBuilding(skylines, { roundView })}
@@ -1984,9 +1992,9 @@ export function createTournamentRenderers({
                     {endButtons}
 
                     {isNightfallSeries ? (
-                        <div style={{ width: "100%", marginTop: "-16px", height: "788px" }}>{renderPlayoffsBracket()}</div>
+                        <div className={css.playoffs_area} style={{ width: "100%", marginTop: "-16px", height: "788px" }}>{renderPlayoffsBracket()}</div>
                     ) : (
-                        <div style={{ width: "100%", marginTop: "180px" }}>{renderPlayoffsBracket()}</div>
+                        <div className={css.playoffs_area} style={{ width: "100%", marginTop: "180px" }}>{renderPlayoffsBracket()}</div>
                     )}
                 </div>
             );
@@ -2001,7 +2009,7 @@ export function createTournamentRenderers({
                         {headerContent}
                     </div>
 
-                    <div style={{ marginTop: 12 }}>{renderFivefoldMainBracket(pemMain?.[FM_GROUP])}</div>
+                    <div style={{ marginTop: 12, maxWidth: "100%" }}>{renderFivefoldMainBracket(pemMain?.[FM_GROUP])}</div>
                 </div>
             );
         }
@@ -2059,7 +2067,7 @@ export function createTournamentRenderers({
                     )}
                 </div>
 
-                <div style={{ marginTop: 24 }}>{renderEclBracket(ecl)}</div>
+                <div style={{ marginTop: 24, maxWidth: "100%" }}>{renderEclBracket(ecl)}</div>
             </div>
         );
     };
@@ -3072,10 +3080,10 @@ export function createTournamentRenderers({
                     const matches = groupObj?.matches || [];
                     const rounds = [...new Set(matches.map((m) => m.round))];
                     return (
-                        <div key={group} className={css.cst_group} style={{ width: 736 }}>
+                        <div key={group} className={`${css.cst_group} ${css.round_group}`}>
                             <h3 className={css.cst_group_title}>Group {group}</h3>
                             <div style={{ width: 380, transition: "none" }}>{renderLotusStandingsTable(groupObj)}</div>
-                            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 170px)", gap: "22px 18px", marginTop: 10, transition: "none" }}>
+                            <div className={css.round_grid} style={{ display: "grid", gap: "22px 18px", marginTop: 10, transition: "none" }}>
                                 {rounds.map((round) => (
                                     <div key={round} className={css.ess_ladder_rung} style={{ gap: 8 }}>
                                         <span className={css.ess_ladder_rung_label}>Round {round}</span>
@@ -3169,7 +3177,7 @@ export function createTournamentRenderers({
             style={{ display: "flex", alignItems: "center", gap: 10, width: 170, padding: "8px 10px", boxSizing: "border-box", borderRadius: 10, background: tone === "safe" ? "#e6f6ec" : "#f1f2f6", boxShadow: tone === "safe" ? "inset 0 0 0 1px rgba(46, 125, 50, 0.35)" : "inset 0 0 0 1px rgba(46, 47, 66, 0.12)", cursor: "default", transition: "none" }}
         >
             {team ? <div className={css.team_circle} style={{ background: team.color, width: 30, height: 30, flex: "0 0 auto", transition: "none" }} /> : null}
-            <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textAlign: team ? "left" : "center", fontSize: 13, fontWeight: 700, color: "#2e2f42" }}>{team ? team.name : label}</span>
+            <span style={{ flex: 1, minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textAlign: team ? "left" : "center", fontSize: 13, fontWeight: 700, color: "#2e2f42" }}><FitText>{team ? team.name : label}</FitText></span>
             {team && label ? <span style={{ flex: "0 0 auto", fontSize: 10, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "#2e7d32" }}>{label}</span> : null}
         </div>
     );
@@ -3180,8 +3188,8 @@ export function createTournamentRenderers({
         if (view === "PO") return ev.playoffs ? renderPlayoffs() : null;
         const finished = ev.phase !== "ladder";
         return (
-            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "center", gap: 34, transition: "none" }}>
-                <div style={{ width: 360, transition: "none" }}>
+            <div className={css.elo_board} style={{ display: "flex", alignItems: "flex-start", justifyContent: "center", gap: 34, transition: "none" }}>
+                <div className={css.elo_table} style={{ width: 360, transition: "none" }}>
                     <table className={css.cst_table}>
                         <thead>
                             <tr>
@@ -3215,6 +3223,8 @@ export function createTournamentRenderers({
                         </tbody>
                     </table>
                 </div>
+                <FitBox>
+                <div style={{ display: "flex", alignItems: "flex-start", gap: 34, transition: "none" }}>
                 {ev.rounds.map((round) => (
                     <div key={round.round} className={css.column_container} style={{ width: 170, transition: "none" }}>
                         <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>Round {round.round}</h4>
@@ -3230,6 +3240,8 @@ export function createTournamentRenderers({
                         </div>
                     </div>
                 ))}
+                </div>
+                </FitBox>
             </div>
         );
     };
@@ -3256,6 +3268,7 @@ export function createTournamentRenderers({
                         children: lucky ? <span role="img" aria-label="Lucky Loser" style={{ fontSize: 14 }}>🍀</span> : null,
                     });
                 }))}
+                <FitBox>
                 <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "center", gap: 72, transition: "none" }}>
                     {ev.rounds.map((round) => (
                         <div key={round.round} className={css.column_container} style={{ width: 170, transition: "none" }}>
@@ -3274,6 +3287,7 @@ export function createTournamentRenderers({
                         </div>
                     ))}
                 </div>
+                </FitBox>
             </div>
         );
     };
@@ -3940,7 +3954,7 @@ export function createTournamentRenderers({
                 {showEndButtons ? renderEndRow(champion, { chain: true }) : null}
 
                 {showingPlayoffs ? (
-                    <div style={{ width: "100%", marginTop: "-16px", height: "788px" }}>{renderPlayoffsBracket()}</div>
+                    <div className={css.playoffs_area} style={{ width: "100%", marginTop: "-16px", height: "788px" }}>{renderPlayoffsBracket()}</div>
                 ) : (
                     <>
                         <div className={css.info_text} style={{ fontSize: 14, color: "#777", marginBottom: 4 }}>
@@ -4173,7 +4187,7 @@ export function createTournamentRenderers({
                 {showEndButtons ? renderEndRow(champion, { chain: true }) : null}
 
                 {showingKnockout ? (
-                    <div style={{ width: "100%", marginTop: "24px" }}>{renderPlayoffsBracket()}</div>
+                    <div className={css.playoffs_area} style={{ width: "100%", marginTop: "24px" }}>{renderPlayoffsBracket()}</div>
                 ) : (
                     <>
                         <div className={css.info_text} style={{ fontSize: 14, color: "#777", marginBottom: 4, textAlign: "center", maxWidth: 620 }}>
@@ -4226,7 +4240,7 @@ export function createTournamentRenderers({
                     ) : null}
                 </div>
 
-                <div style={{ width: "100%", marginTop: view === "pbsFinals" ? "64px" : "24px" }}>{renderPlayoffsBracket(view)}</div>
+                <div className={css.playoffs_area} style={{ width: "100%", marginTop: view === "pbsFinals" ? "64px" : "24px" }}>{renderPlayoffsBracket(view)}</div>
 
                 {view === "pbsStage1" ? <PbsDraftSpacer active={!!pbsDraftView?.show} /> : null}
                 {pbsDraftView?.show ?? null}

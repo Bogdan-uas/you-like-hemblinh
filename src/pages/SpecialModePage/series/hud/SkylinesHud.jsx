@@ -74,7 +74,7 @@ export const SkylineFloorFrame = ({ seriesState: s, className = "" }) => {
     const winnerSide = s.banner && !s.banner.tie ? ((s.playerWonSets ?? 0) >= (s.playerLostSets ?? 0) ? "left" : "right") : null;
 
     return (
-        <span className={`${css.frame} ${roof ? css.frame_roof : ""} ${penthouse ? css.frame_penthouse : ""} ${ground ? css.frame_ground : ""} ${className}`} aria-hidden="true">
+        <span className={`${css.frame} ${roof ? css.frame_roof : ""} ${penthouse ? css.frame_penthouse : ""} ${ground ? css.frame_ground : ""} ${className}`} data-side={roof ? "roof" : undefined} aria-hidden="true">
             <span className={css.band} />
             {roof ? <span className={css.railing} /> : <span className={`${css.ledge} ${css.ledge_top}`} />}
             <span className={`${css.ledge} ${css.ledge_bottom}`} />

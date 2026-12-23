@@ -1240,7 +1240,7 @@ button.set {
     align-items: center;
     gap: 18px;
     width: 1180px;
-    max-width: 96vw;
+    max-width: calc(var(--scene-w, 100vw) * 0.96);
 }
 
 .er_panel .title_wrap {
@@ -1490,9 +1490,9 @@ button.set {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: min(96vh, 900px);
-    height: min(96vh, 900px);
-    margin: calc(min(96vh, 900px) / -2) 0 0 calc(min(96vh, 900px) / -2);
+    width: min(calc(var(--scene-m, 100vh) * 0.96), 900px);
+    height: min(calc(var(--scene-m, 100vh) * 0.96), 900px);
+    margin: calc(min(calc(var(--scene-m, 100vh) * 0.96), 900px) / -2) 0 0 calc(min(calc(var(--scene-m, 100vh) * 0.96), 900px) / -2);
 }
 
 .intro_ring {
@@ -1544,7 +1544,7 @@ button.set {
     align-items: center;
     gap: 24px;
     width: 500px;
-    max-width: 40vw;
+    max-width: calc(var(--scene-w, 100vw) * 0.4);
     height: 190px;
     padding: 0 34px 0 118px;
 }
@@ -1716,5 +1716,38 @@ button.set {
     from {
         opacity: 0;
         transform: translateX(-150px);
+    }
+}
+
+@media (max-width: 599.98px) {
+    [data-live-hud] .hud {
+        width: 740px;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .duel {
+        width: 560px;
+    }
+}
+
+@media (max-width: 599.98px) {
+    [data-live-hud] .hud .sets_wrap {
+        zoom: 1.35;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .bearing {
+        padding: 0 8px 0 34px;
+        gap: 6px;
+    }
+
+    .bearing_right {
+        padding: 0 34px 0 8px;
+    }
+
+    .bearing_caption {
+        font-size: 11.5px;
     }
 }

@@ -71,7 +71,7 @@ export const SeriesDock = ({ g }) => {
             </div>
             <div className={hud.ladder}>
                 {rows.map(([label, kind, row]) => (
-                    <div key={label} className={hud.ladder_row} data-kind={kind}>
+                    <div key={label} className={hud.ladder_row} data-kind={kind} data-many={row.length > 3 || undefined}>
                         <span className={hud.ladder_label}>{label}</span>
                         {row.map((e) => {
                             const reachable = e.a >= playerWonSets && e.b >= playerLostSets;

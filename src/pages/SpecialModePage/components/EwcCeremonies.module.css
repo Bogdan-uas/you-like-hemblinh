@@ -689,3 +689,68 @@
 .modal_key_right {
     left: calc(100% + 268px);
 }
+
+@media (max-width: 1023.98px) {
+    .modal_key {
+        top: calc(100% + 8px);
+        bottom: auto;
+    }
+
+    .modal_key_left {
+        right: auto;
+        left: 0;
+    }
+
+    .modal_key_right {
+        right: 0;
+        left: auto;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .modal_key {
+        position: relative;
+        top: auto;
+        right: auto;
+        left: auto;
+        display: inline-block;
+        margin: 10px 8px 0;
+    }
+}
+
+@media (max-width: 1023.98px) {
+    .pick_page {
+        overflow-x: clip;
+        padding: 90px 16px 40px;
+    }
+
+    .pick_body {
+        gap: 36px;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .pick_title {
+        font-size: 28px;
+        line-height: 1.25;
+    }
+
+    .pick_body {
+        flex-direction: column;
+        gap: 28px;
+    }
+
+    .pick_grid {
+        grid-template-columns: repeat(3, 134px);
+    }
+}
+
+@media (max-width: 1023.98px) and (max-height: 500px) and (orientation: landscape) {
+    .press_overlay {
+        gap: 10px;
+    }
+
+    .press_title {
+        font-size: 30px;
+    }
+}

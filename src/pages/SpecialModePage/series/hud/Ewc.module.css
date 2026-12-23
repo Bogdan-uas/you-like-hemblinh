@@ -2712,3 +2712,9 @@ button.tile:disabled {
 .sets_extra .set_value {
     font-size: 17px;
 }
+
+@media (max-width: 599.98px) {
+    [data-live-hud] .hud .tab {
+        zoom: 1.25;
+    }
+}
