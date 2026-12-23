@@ -14,6 +14,9 @@ import { EGGS, MAGIC_WORD, prizeText, talk } from "./shopTalk.js";
 import { DecorBack, DecorFront, DecorShelf, SeasonView } from "./shopDecor.jsx";
 import { tugGarland } from "./garlandRope.js";
 import { useFestive } from "../../../festive/festiveState.js";
+import { HatArt } from "./HolidayHat.jsx";
+
+const CAT_HAT_THEMES = ["christmas", "newYear"];
 
 const PAGES = {
     special: { label: "Special Mode", long: "Special Mode skill points" },
@@ -979,6 +982,11 @@ const Scene = memo(function Scene({ sky, season, decor, svgRef, dark, owl, tint,
                             </g>
                             <circle cx="1019" cy="448" r="1.8" fill="#d98a9a" />
                             <path d="M1006 448 L996 446 M1006 451 L996 452 M1032 448 L1042 446 M1032 451 L1042 452" stroke="#8a838c" strokeWidth="1" />
+                            {CAT_HAT_THEMES.includes(decor) ? (
+                                <g transform="translate(1018 445) rotate(-6) scale(0.4)">
+                                    <HatArt />
+                                </g>
+                            ) : null}
                         </g>
                     </g>
                     <g className={shop.cat_tail}>
@@ -1358,6 +1366,7 @@ export function ShowmanShop(props) {
             if (v.eggsNow.catNap && n > 7) return say(talk("catAfter"));
             if (run("catNap", 5, 7, { hint: "catHint", found: "catFound" })) return;
             if (n >= 9 && n % 3 === 0) return say(talk("catAfter"));
+            if (n === 2 && CAT_HAT_THEMES.includes(decorRef.current)) return say(talk("catHat"));
             return say(talk("cat"));
         }
         if (target === "lantern") {

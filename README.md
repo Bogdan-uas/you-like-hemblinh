@@ -61,7 +61,7 @@ The site follows the real calendar. Winter, spring, summer and autumn each have 
 
 - **Events**: every holiday adds a small twist to the rolls of a series, which is fair to both sides, and three quests for XP and a stamp.
 - **Main day**: a bonus on all XP for the whole day, and a one-day quest with a stamp of its own.
-- **New Year Hat**: a free Showman cosmetic for the level button and the big level emblem, worn over any frame or emblem from December 1 to January 10.
+- **New Year Hat**: a free Showman cosmetic for the level button and the big level emblem, worn over any frame or emblem from December 1 to January 10. Biscuit, the cat in Wendel's Wonders, wears one too.
 - **Holiday album**: keeps the stamps of every year, with empty outlines for the years you played in but didn't finish.
 - **Sakura Festival** (April 29 to May 10): your own sakura tree blooms with your quest progress. Every year grows a different kind, the album keeps all of them, and in the evening the lanterns light up.
 

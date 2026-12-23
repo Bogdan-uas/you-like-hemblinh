@@ -136,6 +136,11 @@ const T = {
         "She once caught a mouse. In twelve years. We still talk about it.",
         "Biscuit says hello. Well, she says 'mrrp', but I translate.",
     ],
+    catHat: [
+        "The hat? She picked it herself. Slept on all the others.",
+        "It took me three treats to get that hat on her. Now she won't take it off.",
+        "Everyone in this shop wears a hat in winter. Even the owner.",
+    ],
     catHint: ["Oh, she's starting to purr. Don't stop now, she hardly ever does that!"],
     catFound: ["Look at that! She's never let anyone pet her that long. You've made a friend for life, and friends of Biscuit get a little something."],
     catAfter: ["She's purring so loud the bottles are rattling.", "You've spoiled her now. She'll expect this every visit.", "Careful, any more and she'll follow you home."],
