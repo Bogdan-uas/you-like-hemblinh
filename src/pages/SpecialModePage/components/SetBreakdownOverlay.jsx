@@ -5,13 +5,17 @@ import css from "../SpecialModePage.module.css";
 import pcss from "../progress/Progress.module.css";
 import { PickBonusBadges } from "../progress/HudPerks.jsx";
 // eslint-disable-next-line no-unused-vars
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useIsPresent } from "framer-motion";
 import { FaCheck, FaXmark, FaCircle, FaCircleHalfStroke } from "react-icons/fa6";
 import { flushSync } from "react-dom";
 import Lenis from "lenis";
+import { useCoveredPageRest } from "../logic/coveredPage.js";
+import { createRowWatch } from "../logic/rowWatch.js";
 import { DeferredRound } from "./DeferredRound.jsx";
 import { createRoundGate, firstRoundsFor } from "../logic/roundGate.js";
 import { RoundCondition } from "./ConditionBadges.jsx";
+import { PickSideContext, pickLookOf } from "../logic/pickSide.js";
+import { MatchSurface, MatchTitle } from "./MatchHead.jsx";
 import { BreakdownDivider, BreakdownScoreRow, BreakdownModalScoreboard, MiniRoundTimeline } from "./BreakdownParts.jsx";
 import { BREAKDOWN_OT_NAMES, BREAKDOWN_OT_SHORT } from "../logic/breakdownStyles.js";
 import { PENALTY_DISPLAY_CIRCLES } from "../logic/gameConstants.js";
@@ -172,6 +176,7 @@ export const SetBreakdownOverlay = ({
     official = null,
     skyline = null,
     pickemBonuses = [],
+    pickIsRight = false,
 }) => {
     const isBroadcast = hud === "pem" || hud === "gpl" || hud === "pbs" || hud === "pgx" || hud === "cst" || hud === "ess" || hud === "gcc" || hud === "swc" || hud === "ewc" || hud === "faceoff" || hud === "lotus" || hud === "nightfall" || hud === "northlight" || !!kitHudOf(hud);
     const kitHud = kitHudOf(hud, official);
@@ -199,20 +204,8 @@ export const SetBreakdownOverlay = ({
     const sectionRefs = useRef({});
     const modalRef = useRef(null);
     const [activeSectionStore] = useState(createActiveSectionStore);
-    const [rowObserver] = useState(() =>
-        typeof IntersectionObserver === "function"
-            ? new IntersectionObserver((entries) => entries.forEach((item) => item.target.toggleAttribute("data-offscreen", !item.isIntersecting)), { rootMargin: "240px 0px" })
-            : null
-    );
-    useEffect(() => () => rowObserver?.disconnect(), [rowObserver]);
-    const watchRow = useCallback(
-        (node) => {
-            if (!node || !rowObserver) return undefined;
-            rowObserver.observe(node);
-            return () => rowObserver.unobserve(node);
-        },
-        [rowObserver]
-    );
+    const [watchRow] = useState(createRowWatch);
+    useCoveredPageRest(scrollRef, useIsPresent());
     const [fullModalHeight, setFullModalHeight] = useState(readStoredFullModalHeight);
     const { smoothScroll } = useSpecialModeSettings();
     const smoothScrollRef = useRef(smoothScroll);
@@ -470,7 +463,7 @@ export const SetBreakdownOverlay = ({
         for (let i = 0; i <= index; i++) {
             const set = sets[i];
 
-            if (!set.won) continue;
+            if (set.tie || !!set.won === pickIsRight) continue;
 
             if (set.winner === "left") {
                 leftSets++;
@@ -486,7 +479,7 @@ export const SetBreakdownOverlay = ({
         }
 
         return points;
-    }, [sets, index, setsToWin]);
+    }, [sets, index, setsToWin, pickIsRight]);
 
     const scrollToSection = (id) => {
         const container = scrollRef.current;
@@ -545,6 +538,7 @@ export const SetBreakdownOverlay = ({
     const edgeProps = kitHud && plan.edge ? { edge: plan.edge } : {};
     const won = !!entry.won;
     const isTieSet = !!entry.tie;
+    const pickWon = !isTieSet && won !== pickIsRight;
     const tieDecided = !!plan.tieDecidedBy;
 
     const isClinchingSet =
@@ -556,7 +550,7 @@ export const SetBreakdownOverlay = ({
     const roundsPlayed = entry.headStart ? "UF" : (entry.wins ?? 0) + (entry.losses ?? 0);
     const roundsLabel = entry.headStart
         ? "Advantage"
-        : roundsPlayed % 10 === 1 && roundsPlayed % 100 !== 11
+        : roundsPlayed === 1
             ? "Round"
             : "Rounds";
 
@@ -633,6 +627,7 @@ export const SetBreakdownOverlay = ({
                 {isBroadcast && hud !== "northlight" ? <RoundCondition hud={conditionHud} code={round.cond} raised={{ left: /point/i.test(leftLabel), right: /point/i.test(rightLabel) }} /> : null}
                 {skylineRow(isDecisive, <ScoreRow
                     official={official}
+                    {...(isSkylines && compact ? { nameLayout: "top" } : {})}
                     leftTeam={leftTeam}
                     rightTeam={rightTeam}
                     leftScore={round.scoreLeft}
@@ -706,7 +701,7 @@ export const SetBreakdownOverlay = ({
         };
     });
 
-    const pickemPoints = won ? (isClinchingSet ? 1 : 2) : 0;
+    const pickemPoints = pickWon ? (isClinchingSet ? 1 : 2) : 0;
 
     const handleSetSwitched = () => {
         lenisRef.current?.scrollTo(0, { immediate: true, force: true });
@@ -729,16 +724,16 @@ export const SetBreakdownOverlay = ({
     const bonusPoints = isLastSet ? pickemBonuses.reduce((sum, bonus) => sum + (bonus.points || 0), 0) : 0;
     const shownTotal = totalPickemPoints + bonusPoints;
     const totalTitle = [
-        !won && totalPickemPoints > 0 ? "Your pick took some sets, but not the series" : null,
+        !pickWon && totalPickemPoints > 0 ? "Your pick took some sets, but not the series" : null,
         bonusPoints > 0 ? `Includes +${bonusPoints} from your skills` : null,
     ].filter(Boolean).join(". ") || undefined;
 
     const totalPill = isClinchingSet && (!isBo1 || bonusPoints > 0) ? (
         <span
-            className={`${css.breakdown_pickem_pill} ${won ? css.breakdown_pickem_pill_total : shownTotal > 0 ? css.breakdown_pickem_pill_partial : css.breakdown_pickem_pill_loss}`}
+            className={`${css.breakdown_pickem_pill} ${pickWon ? css.breakdown_pickem_pill_total : shownTotal > 0 ? css.breakdown_pickem_pill_partial : css.breakdown_pickem_pill_loss}`}
             title={totalTitle}
         >
-            {!won ? (shownTotal > 0 ? <FaCircleHalfStroke /> : <FaXmark />) : null}
+            {!pickWon ? (shownTotal > 0 ? <FaCircleHalfStroke /> : <FaXmark />) : null}
             Total +{shownTotal}
         </span>
     ) : null;
@@ -763,8 +758,8 @@ export const SetBreakdownOverlay = ({
                 {totalPill ?? (full ? <span /> : null)}
                 <span className={pcss.pickem_stack}>
                     {bonusRow}
-                    <span className={`${css.breakdown_pickem_pill} ${won ? css.breakdown_pickem_pill_win : css.breakdown_pickem_pill_loss}`}>
-                        {won ? <FaCheck /> : <FaXmark />}
+                    <span className={`${css.breakdown_pickem_pill} ${pickWon ? css.breakdown_pickem_pill_win : css.breakdown_pickem_pill_loss}`}>
+                        {pickWon ? <FaCheck /> : <FaXmark />}
                         +{pickemPoints} Pick&apos;em point{pickemPoints !== 1 ? "s" : ""}
                     </span>
                 </span>
@@ -776,9 +771,10 @@ export const SetBreakdownOverlay = ({
     const tieTone = (own, other) => (own > other ? css.set_chip_win : own < other ? css.set_chip_loss : "");
 
     return (
-        <>
+        <PickSideContext.Provider value={`${pickIsRight ? "right" : "left"}:${pickLookOf(hud, official)}:log`}>
             <motion.div
                 ref={scrollRef}
+                data-breakdown-scroll=""
                 className={`${css.breakdown_scroll} ${hudTheme}`}
                 onScroll={updateActiveSection}
                 initial={{ opacity: 0 }}
@@ -819,7 +815,7 @@ export const SetBreakdownOverlay = ({
                             style={{ transition: "none" }}
                         >
                             <FitDown>
-                            <div className={css.breakdown_rounds}>
+                            <div className={css.breakdown_rounds} style={compact && !isBroadcast ? { minWidth: isSkylines ? "760px" : "710px" } : undefined}>
                             {entry.headStart ? (
                                 <div>
                                     <Divider to={entry.headStartLabel ?? "Advantage"} first />
@@ -1048,6 +1044,7 @@ export const SetBreakdownOverlay = ({
             </motion.div>
             <motion.div
                 ref={modalRef}
+                data-set-breakdown=""
                 className={`${css.breakdown_modal} ${hudTheme}`}
                 initial={{ opacity: 0, y: -120 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -1057,22 +1054,23 @@ export const SetBreakdownOverlay = ({
                 style={{
                     zoom: compact ? boardZoom : undefined,
                     padding: isModalHidden ? "14px 40px 12px" : "18px 40px 16px",
-                    borderColor: won ? "rgba(55, 183, 55, 0.55)" : "rgba(190, 57, 57, 0.5)",
-                    background: `linear-gradient(180deg, ${won ? "#dcffea" : "#ffe1e1"} 0%, #ffffff ${isModalHidden ? 77 : 198}px)`,
+                    borderColor: pickWon ? "#2e7d32" : "#7d2e2e",
+                    "--fade": isModalHidden ? "170px" : "260px",
                 }}
             >
+                <MatchSurface win={isTieSet ? "tie" : won ? "left" : "right"} />
                 <div className={css.breakdown_modal_mark}>
                     <AnimatePresence mode="wait" initial={false}>
                         <motion.span
-                            key={won ? "won" : "lost"}
+                            key={pickWon ? "won" : "lost"}
                             initial={{ opacity: 0, scale: 0.6, rotate: -90 }}
                             animate={{ opacity: 1, scale: 1, rotate: 0 }}
                             exit={{ opacity: 0, scale: 0.6, rotate: 90 }}
                             transition={{ duration: 0.3, ease: "easeInOut" }}
                             style={{ display: "grid", placeItems: "center", transition: "none" }}
                         >
-                            <FaCircle size={32} color={won ? "#37b737" : "#be3939"} style={{ gridArea: "1 / 1" }} />
-                            {won
+                            <FaCircle size={32} color={pickWon ? "#37b737" : "#be3939"} style={{ gridArea: "1 / 1" }} />
+                            {pickWon
                                 ? <FaCheck size={20} color="#ffffff" style={{ gridArea: "1 / 1" }} />
                                 : <FaXmark size={20} color="#ffffff" style={{ gridArea: "1 / 1" }} />}
                         </motion.span>
@@ -1090,16 +1088,13 @@ export const SetBreakdownOverlay = ({
                             style={{ width: "100%", overflow: "hidden", display: "flex", justifyContent: "center", transition: "none" }}
                         >
                             <div className={css.breakdown_modal_header}>
-                                {stageLabel ? (
-                                    <span className={css.match_modal_caption} style={{ marginBottom: 0, color: "#fff", textShadow: "0 0 4px #000" }}>{stageLabel}</span>
-                                ) : null}
-                                <span style={{ color: "#fff" }} className={css.series_label_title}>
-                                    {isSkylines ? <SkylinePlate seriesState={skyline} size={30} className={skyCss.dmb_plate} /> : null}
-                                    <span style={{ textShadow: "0 0 4px #000" }}>{matchTitle}</span>
-                                    {matchNumber ? (
-                                        <span style={{ backgroundColor: won ? "#2e7d32" : "#7d2e2e", color: "#fff" }} className={`${css.points} ${css.series_label_number}`}>#{matchNumber}</span>
-                                    ) : null}
-                                </span>
+                                <MatchTitle
+                                    caption={stageLabel}
+                                    title={matchTitle}
+                                    number={matchNumber}
+                                    result={pickWon ? "win" : "loss"}
+                                    plate={isSkylines ? <SkylinePlate seriesState={skyline} size={30} className={skyCss.dmb_plate} /> : null}
+                                />
                                 <BestOfBadge bestOf={bestOf} size={16} style={{ marginTop: 2 }} />
                                 {renderPickemPills(true)}
                             </div>
@@ -1108,7 +1103,7 @@ export const SetBreakdownOverlay = ({
                 </AnimatePresence>
 
                 {!isBo1 && isBroadcast && (
-                    <div style={{ marginTop: isModalHidden ? 0 : "12px", transition: "none" }}>
+                    <div style={{ marginTop: isModalHidden ? 0 : "6px", transition: "none" }}>
                         <BroadcastSets
                             official={official}
                             chips={setChips.map((chip) => ({
@@ -1126,7 +1121,7 @@ export const SetBreakdownOverlay = ({
                     </div>
                 )}
                 {!isBo1 && !isBroadcast && (
-                    <div style={{ marginTop: isModalHidden ? 0 : "12px", transition: "none" }}>
+                    <div style={{ marginTop: isModalHidden ? 0 : "6px", transition: "none" }}>
                         <SetPicker
                             sets={setChips}
                             totalSets={bestOf}
@@ -1251,6 +1246,6 @@ export const SetBreakdownOverlay = ({
                     </button>
                 </div>
             </motion.div>
-        </>
+        </PickSideContext.Provider>
     );
 };

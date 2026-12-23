@@ -3,6 +3,7 @@ import IntroHome from "../../worldMap/IntroHome.jsx";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
 import css from "./PemHud.module.css";
+import { HudPickSpot } from "../../components/HudPick.jsx";
 import { PemCircle, PemTrophy } from "./PemParts.jsx";
 import { STINGER_MIN_MS, getPemExtendedCue, getPemStingerCue, isFreshPemSeries } from "./pemHud.js";
 
@@ -295,7 +296,9 @@ export function GccIntro({ seriesState, eventName, eventNumber, stageText, setsT
                                         transition={{ duration: 0.55, delay: 1.05, ease: EASE }}
                                     >
                                         <span className={css.gcc_in_tile}>
-                                            <PemCircle team={team} className={css.gcc_in_circle} />
+                                            <HudPickSpot side={side} hud="intro">
+                                                <PemCircle team={team} className={css.gcc_in_circle} />
+                                            </HudPickSpot>
                                         </span>
                                         <span className={css.gcc_in_name}>
                                             <span className={css.name_prefix}>Team</span>

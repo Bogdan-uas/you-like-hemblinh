@@ -4,6 +4,7 @@ import IntroHome from "../../worldMap/IntroHome.jsx";
 import { motion, AnimatePresence } from "framer-motion";
 import { rubberUnit } from "../../../../rubber.js";
 import css from "./OfficialIntro.module.css";
+import { HudPickSpot } from "../../components/HudPick.jsx";
 import base from "../../SpecialModePage.module.css";
 import { BestOfBadge } from "../../components/BestOfBadge.jsx";
 import { isFreshPemSeries } from "./pemHud.js";
@@ -141,13 +142,15 @@ export function OfficialIntro({ seriesState, labelParts, medallion, plate = null
                                         exit={{ opacity: 0, x: dir * 90, transition: { duration: 0.28, ease: "easeIn" } }}
                                         transition={{ duration: 0.6, delay: 1.0, ease: EASE }}
                                     >
-                                        <motion.span
-                                            className={css.disc}
-                                            style={{ background: team?.gradient ?? team?.color, "--team-color": team?.color ?? "#8b909e" }}
-                                            initial={{ scale: 0.5, rotate: dir * -40 }}
-                                            animate={{ scale: 1, rotate: 0 }}
-                                            transition={{ duration: 0.7, delay: 1.0, ease: POP }}
-                                        />
+                                        <HudPickSpot side={side} hud="intro">
+                                            <motion.span
+                                                className={css.disc}
+                                                style={{ background: team?.gradient ?? team?.color, "--team-color": team?.color ?? "#8b909e" }}
+                                                initial={{ scale: 0.5, rotate: dir * -40 }}
+                                                animate={{ scale: 1, rotate: 0 }}
+                                                transition={{ duration: 0.7, delay: 1.0, ease: POP }}
+                                            />
+                                        </HudPickSpot>
                                         <span className={`${base.team_name_fancy} ${css.name}`} style={gradientText(team)}>
                                             <span className={base.team_name_prefix}>Team</span> {team?.name}
                                         </span>

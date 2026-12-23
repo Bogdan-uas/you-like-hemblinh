@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, cloneElement } from "react";
+import { HudPick, HudPickSpot } from "../../components/HudPick.jsx";
 import { watchFit } from "./fitQueue.js";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 // eslint-disable-next-line no-unused-vars
@@ -323,6 +324,7 @@ const Panel = ({ side, team, volt = 0, streak = 0, finale = null, play = false, 
                 </>
             ) : null}
             <Logo team={team} />
+            <HudPick side={side} hud="swc" />
             {result ? (
                 <span className={`${css.result} ${css[`result_${result}`]}`}>{result === "won" ? <FaCheck aria-hidden="true" /> : <FaXmark aria-hidden="true" />}</span>
             ) : null}
@@ -729,6 +731,7 @@ const splitStage = (stageText) => {
 const shortEvent = (eventName) => String(eventName ?? "").replace("Stormdraft World Championship", "Stormdraft WC");
 
 const LeftStrips = ({ s, setsToWin, eventName, eventNumber }) => {
+    const pick = s.pickIsRight ? s.rightTeam : s.leftTeam;
     const bestOf = setsToWin * 2 - 1;
     return (
         <div className={css.side_left}>
@@ -736,8 +739,8 @@ const LeftStrips = ({ s, setsToWin, eventName, eventNumber }) => {
                 <span className={css.strip_bo}>Bo{bestOf}</span>
                 <span className={css.strip_set}>{setsToWin > 1 ? pemSetLabel(s.setNumber ?? 1, bestOf) : "Single set"}</span>
                 <span className={css.strip_pick}>
-                    Your pick {s.leftTeam?.name}
-                    <Logo team={s.leftTeam} className={css.strip_logo} />
+                    Your pick {pick?.name}
+                    <Logo team={pick} className={css.strip_logo} />
                 </span>
             </span>
             <span className={`${css.strip} ${css.strip_event}`}>
@@ -1326,7 +1329,9 @@ export function SwcIntro({ seriesState, eventName, eventNumber, stageText, setsT
                                     transition={{ duration: 0.55, delay: 0.95, times: [0, 0.78, 1], ease: EASE }}
                                 >
                                     <span className={css.intro_name}>{team?.name}</span>
-                                    <Logo team={team} className={css.intro_logo} />
+                                    <HudPickSpot side={side} hud="intro">
+                                        <Logo team={team} className={css.intro_logo} />
+                                    </HudPickSpot>
                                     <IntroHome team={team} under={side === "left" ? "left" : "right"} style={{ marginTop: 8, color: "#ffffff" }} />
                                 </motion.div>
                             );

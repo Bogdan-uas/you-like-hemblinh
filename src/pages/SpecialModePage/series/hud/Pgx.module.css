@@ -54,7 +54,14 @@
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px var(--g-line), 0 12px 26px rgba(0, 0, 0, 0.38);
 }
 
-.bar_alert {
+.bar_alert::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 3px #ff3b45, 0 0 22px rgba(255, 59, 69, 0.7);
+    pointer-events: none;
+    will-change: opacity;
     animation: pgx-alert-in 420ms ease-out both, pgx-alert 1100ms ease-in-out 420ms infinite;
 }
 
@@ -1082,12 +1089,15 @@ button.set:disabled:focus {
     border-radius: inherit;
 }
 
-.glow_won .half_bg::after {
-    animation: pgx-green-in 420ms ease-out both, pgx-green 1100ms ease-in-out 420ms infinite;
+.glow_won .half_bg::after,
+.glow_lost .half_bg::after {
+    box-shadow: inset 0 0 0 3px #22c55e, inset 0 0 22px rgba(34, 197, 94, 0.55);
+    will-change: opacity;
+    animation: pgx-alert-in 420ms ease-out both, pgx-alert 1100ms ease-in-out 420ms infinite;
 }
 
 .glow_lost .half_bg::after {
-    animation: pgx-red-in 420ms ease-out both, pgx-red 1100ms ease-in-out 420ms infinite;
+    box-shadow: inset 0 0 0 3px #ff3b45, inset 0 0 22px rgba(255, 59, 69, 0.55);
 }
 
 .row_wrap {
@@ -1357,11 +1367,11 @@ button.set:disabled:focus {
 
 @keyframes pgx-alert-in {
     from {
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px var(--g-line), 0 12px 26px rgba(0, 0, 0, 0.38), 0 0 0 0 rgba(255, 59, 69, 0), 0 0 0 0 rgba(255, 59, 69, 0);
+        opacity: 0;
     }
 
     to {
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px var(--g-line), 0 12px 26px rgba(0, 0, 0, 0.38), 0 0 0 3px rgba(255, 59, 69, 1), 0 0 22px rgba(255, 59, 69, 0.7);
+        opacity: 1;
     }
 }
 
@@ -1369,55 +1379,11 @@ button.set:disabled:focus {
 
     0%,
     100% {
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px var(--g-line), 0 12px 26px rgba(0, 0, 0, 0.38), 0 0 0 3px rgba(255, 59, 69, 1), 0 0 22px rgba(255, 59, 69, 0.7);
+        opacity: 1;
     }
 
     50% {
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px var(--g-line), 0 12px 26px rgba(0, 0, 0, 0.38), 0 0 0 3px rgba(255, 59, 69, 0.5), 0 0 8px rgba(255, 59, 69, 0.3);
-    }
-}
-
-@keyframes pgx-green-in {
-    from {
-        box-shadow: inset 0 0 0 0 rgba(34, 197, 94, 0), inset 0 0 0 0 rgba(34, 197, 94, 0);
-    }
-
-    to {
-        box-shadow: inset 0 0 0 3px rgba(34, 197, 94, 1), inset 0 0 22px rgba(34, 197, 94, 0.55);
-    }
-}
-
-@keyframes pgx-green {
-
-    0%,
-    100% {
-        box-shadow: inset 0 0 0 3px rgba(34, 197, 94, 1), inset 0 0 22px rgba(34, 197, 94, 0.55);
-    }
-
-    50% {
-        box-shadow: inset 0 0 0 3px rgba(34, 197, 94, 0.5), inset 0 0 8px rgba(34, 197, 94, 0.25);
-    }
-}
-
-@keyframes pgx-red-in {
-    from {
-        box-shadow: inset 0 0 0 0 rgba(255, 59, 69, 0), inset 0 0 0 0 rgba(255, 59, 69, 0);
-    }
-
-    to {
-        box-shadow: inset 0 0 0 3px rgba(255, 59, 69, 1), inset 0 0 22px rgba(255, 59, 69, 0.55);
-    }
-}
-
-@keyframes pgx-red {
-
-    0%,
-    100% {
-        box-shadow: inset 0 0 0 3px rgba(255, 59, 69, 1), inset 0 0 22px rgba(255, 59, 69, 0.55);
-    }
-
-    50% {
-        box-shadow: inset 0 0 0 3px rgba(255, 59, 69, 0.5), inset 0 0 8px rgba(255, 59, 69, 0.25);
+        opacity: 0.48;
     }
 }
 

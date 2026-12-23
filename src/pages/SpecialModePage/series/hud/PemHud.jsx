@@ -4,22 +4,22 @@ import IntroHome from "../../worldMap/IntroHome.jsx";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaCaretLeft, FaCaretRight } from "react-icons/fa";
 import css from "./PemHud.module.css";
+import { HudPickSpot } from "../../components/HudPick.jsx";
+import { PemStinger, PemIntroBand, PemRoundSweep } from "./PemStinger.jsx";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
 import { LiveCondition } from "../../components/ConditionBadges.jsx";
 import { useHudPerksShown } from "../../progress/progressStore.js";
 import { isCheatTargeting } from "../../logic/secretCheats.js";
 import { FitText } from "./FitText.jsx";
 import { PemStreak } from "./PemStreak.jsx";
+import { useGplFinish } from "./gplFinish.js";
 import { GplIntro } from "./GplIntro.jsx";
+import { GplFinish, GplStinger } from "./GplPoster.jsx";
 import { GccHalftime, GccIntro, GccRoundFlash, GccStinger, GccStreakGlow } from "./GccHud.jsx";
-import { PemTrophy, PemCircle, PemHalf, PemMainFrame, PemMiniGrid, PemPenaltyGrid, PemNameTab, PemSetChips } from "./PemParts.jsx";
+import { PemTrophy, PemCircle, PemHalf, PemMainFrame, PemMiniGrid, PemPenaltyGrid, PemNameTab, PemRoll, PemSetChips } from "./PemParts.jsx";
 import {
-    STINGER_EDGE_MS,
-    STINGER_MIN_MS,
     buildPemSetChips,
     getPemHalfIndex,
-    getPemExtendedCue,
-    getPemStingerCue,
     isFreshPemSeries,
     isPemExtendedRoundNow,
     pemOvertimeName,
@@ -27,73 +27,6 @@ import {
 } from "./pemHud.js";
 
 const INTRO_MS = 2800;
-
-const STINGER_EDGE = { duration: STINGER_EDGE_MS / 1000, ease: "easeInOut" };
-const SHEET_EASE = [0.6, 0, 0.18, 1];
-const STINGER_MOTION = {
-    wipe: {
-        initial: { clipPath: "inset(0 100% 0 0%)" },
-        animate: { clipPath: "inset(0 0% 0 0%)", transition: STINGER_EDGE },
-        exit: { clipPath: "inset(0 0% 0 100%)", transition: STINGER_EDGE },
-    },
-    sheet: {
-        initial: { x: "-112%" },
-        animate: { x: "0%", transition: { duration: 0.52, ease: SHEET_EASE } },
-        exit: { x: "112%", transition: { duration: 0.46, ease: SHEET_EASE } },
-    },
-};
-
-const Stinger = ({ seriesState, setsToWin, pemType, variant = "wipe" }) => {
-    const action = seriesState.pendingAction;
-    const [timed, setTimed] = useState(null);
-
-    useEffect(() => {
-        if (!action?.executeAt) return undefined;
-        const remaining = action.executeAt - Date.now();
-        const cue = getPemStingerCue(seriesState, setsToWin);
-        if (!cue || remaining < STINGER_MIN_MS) return undefined;
-        setTimed({ key: action.executeAt, ...cue });
-        const timer = setTimeout(() => setTimed(null), remaining);
-        return () => clearTimeout(timer);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [action?.executeAt]);
-
-    const shown = (timed && action?.executeAt === timed.key ? timed : null) ?? getPemExtendedCue(seriesState);
-
-    return (
-        <AnimatePresence>
-            {shown ? (
-                <motion.div
-                    key={shown.key}
-                    className={css.stinger}
-                    {...STINGER_MOTION[variant]}
-                    aria-hidden="true"
-                >
-                    <span className={css.stinger_edge} />
-                    <PemTrophy type={pemType} size={40} className={css.stinger_trophy} />
-                    <span className={css.stinger_body}>
-                        <motion.span
-                            className={css.stinger_sub}
-                            initial={{ opacity: 0, y: -6 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.35, delay: STINGER_EDGE_MS / 1000 }}
-                        >
-                            {shown.sub}
-                        </motion.span>
-                        <motion.span
-                            className={css.stinger_text}
-                            initial={{ letterSpacing: "0.45em", opacity: 0 }}
-                            animate={{ letterSpacing: "0.1em", opacity: 1 }}
-                            transition={{ duration: 0.55, delay: STINGER_EDGE_MS / 1000, ease: "easeOut" }}
-                        >
-                            {shown.text}
-                        </motion.span>
-                    </span>
-                </motion.div>
-            ) : null}
-        </AnimatePresence>
-    );
-};
 
 const getCentre = ({ seriesState: s, setsToWin, displayedRound, point, penaltyAttempt, suddenDeath, winnerTeam }) => {
     if (s.banner) {
@@ -194,12 +127,14 @@ export function PemScorebug({
     overtimeToWin,
 }) {
     const perksShown = useHudPerksShown();
-    const s = seriesState;
     const bannerAtMountRef = useRef(!!seriesState.banner);
     const celebrate = !bannerAtMountRef.current;
+    const finish = useGplFinish(seriesState, theme === "gpl" && celebrate);
+    const s = finish.held ? { ...seriesState, banner: "" } : seriesState;
     const isPens = s.tiebreakerPhase === "penalties";
     const isExtended = s.tiebreakerPhase === "extended";
     const winnerSide = s.banner && !s.banner.tie ? ((s.playerWonSets ?? 0) >= (s.playerLostSets ?? 0) ? "left" : "right") : null;
+    const namedSide = seriesState.banner && !seriesState.banner.tie && finish.named ? ((s.playerWonSets ?? 0) >= (s.playerLostSets ?? 0) ? "left" : "right") : null;
     const winnerTeam = winnerSide === "left" ? s.leftTeam : winnerSide === "right" ? s.rightTeam : null;
     const centre = getCentre({ seriesState: s, setsToWin, displayedRound, point, penaltyAttempt, suddenDeath, winnerTeam });
     const attempts = Math.max(penaltyAttempts ?? 0, s.penaltyLeftResults?.length ?? 0, s.penaltyRightResults?.length ?? 0);
@@ -241,6 +176,7 @@ export function PemScorebug({
                 </div>
                 <PemMainFrame alert={!!point}>
                     {theme === "gcc" ? <GccRoundFlash seriesState={s} /> : null}
+                    {theme === "gcc" ? null : <PemRoundSweep seriesState={s} paper={theme === "gpl"} />}
                     {theme === "gcc" ? <GccStreakGlow left={streakOf("left")} right={streakOf("right")} /> : null}
                     <PemHalf
                         side="left"
@@ -249,7 +185,7 @@ export function PemScorebug({
                         setsTotal={setsToWin}
                         setsLit={s.playerWonSets ?? 0}
                         slots={slotsFor("left")}
-                        dimmed={loserOpacity === "win"}
+                        dimmed={loserOpacity === "win" && !finish.held}
                         winner={winnerSide === "left"}
                         finale={winnerSide ? (winnerSide === "left" ? "won" : "lost") : null}
                         celebrate={celebrate}
@@ -258,16 +194,25 @@ export function PemScorebug({
                         className={`${css.centre} ${css[`centre_${centre.tone}`]}`}
                         style={centre.tone === "gg" && theme !== "gcc" ? { background: winnerTeam?.gradient, color: pemInkOn(winnerTeam?.color) } : undefined}
                     >
-                        <motion.span
-                            key={centre.top}
-                            className={css.centre_top}
-                            initial={centre.tone === "gg" ? { opacity: 0, scale: 1.8 } : { opacity: 0, y: -6 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            transition={{ duration: centre.tone === "gg" ? 0.45 : 0.18, ease: [0.22, 1, 0.36, 1] }}
-                        >
-                            {centre.top}
-                        </motion.span>
-                        <span className={css.centre_bottom}>{centre.bottom}</span>
+                        {centre.tone !== "gg" ? (
+                            <>
+                                <PemRoll value={centre.top} className={`${css.centre_reel} ${css.centre_top}`} delay={0.06} />
+                                <PemRoll value={centre.bottom} className={`${css.centre_reel} ${css.centre_bottom}`} delay={0.12} />
+                            </>
+                        ) : (
+                            <>
+                                <motion.span
+                                    key={centre.top}
+                                    className={css.centre_top}
+                                    initial={{ opacity: 0, transform: theme === "gpl" ? "scale(2.4) rotate(-16deg)" : "scale(1.8)" }}
+                                    animate={{ opacity: 1, transform: theme === "gpl" ? "scale(1) rotate(-4deg)" : "scale(1)" }}
+                                    transition={{ duration: 0.45, delay: theme === "gpl" && celebrate ? 0.86 : 0, ease: [0.22, 1, 0.36, 1] }}
+                                >
+                                    {centre.top}
+                                </motion.span>
+                                <span className={css.centre_bottom}>{centre.bottom}</span>
+                            </>
+                        )}
                         {centre.tone === "gg" ? <span className={css.gg_shine} aria-hidden="true" /> : null}
                     </div>
                     <PemHalf
@@ -277,12 +222,21 @@ export function PemScorebug({
                         setsTotal={setsToWin}
                         setsLit={s.playerLostSets ?? 0}
                         slots={slotsFor("right")}
-                        dimmed={loserOpacity === "loss"}
+                        dimmed={loserOpacity === "loss" && !finish.held}
                         winner={winnerSide === "right"}
                         finale={winnerSide ? (winnerSide === "right" ? "won" : "lost") : null}
                         celebrate={celebrate}
                     />
-                    {theme === "gcc" ? <GccStinger seriesState={s} setsToWin={setsToWin} /> : <Stinger seriesState={s} setsToWin={setsToWin} pemType={pemType} variant={theme === "gpl" ? "sheet" : "wipe"} />}
+                    {theme === "gcc" ? (
+                        <GccStinger seriesState={s} setsToWin={setsToWin} />
+                    ) : theme === "gpl" ? (
+                        <>
+                            <GplStinger seriesState={s} setsToWin={setsToWin} pemType={pemType} />
+                            <GplFinish show={finish.poster} seriesState={seriesState} setsToWin={setsToWin} pemType={pemType} />
+                        </>
+                    ) : (
+                        <PemStinger seriesState={s} setsToWin={setsToWin} pemType={pemType} />
+                    )}
                 </PemMainFrame>
                 <div className={css.under}>
                     <span className={`${css.streak_slot} ${css.streak_left}`}>
@@ -291,10 +245,10 @@ export function PemScorebug({
                     <span className={`${css.streak_slot} ${css.streak_right}`}>
                         <PemStreak value={streakOf("right")} theme={theme} side="right" team={s.rightTeam} />
                     </span>
-                    <PemNameTab side="left" team={s.leftTeam} cheat={isCheatTargeting(activeCheat, "left")} finale={winnerSide ? (winnerSide === "left" ? "won" : "lost") : null} celebrate={celebrate} />
+                    <PemNameTab side="left" team={s.leftTeam} cheat={isCheatTargeting(activeCheat, "left")} finale={namedSide ? (namedSide === "left" ? "won" : "lost") : null} celebrate={celebrate} />
                     {theme === "gcc" ? <GccHalftime seriesState={s} /> : null}
                     <UnderBox seriesState={s} overtimeToWin={overtimeToWin} winnerTeam={winnerTeam} setsToWin={setsToWin} />
-                    <PemNameTab side="right" team={s.rightTeam} cheat={isCheatTargeting(activeCheat, "right")} finale={winnerSide ? (winnerSide === "right" ? "won" : "lost") : null} celebrate={celebrate} />
+                    <PemNameTab side="right" team={s.rightTeam} cheat={isCheatTargeting(activeCheat, "right")} finale={namedSide ? (namedSide === "right" ? "won" : "lost") : null} celebrate={celebrate} />
                 </div>
             </div>
         </div>
@@ -330,22 +284,17 @@ function BandIntro({ seriesState, eventName, eventNumber, stageText, setsToWin, 
                     onClick={() => setOpen(false)}
                     initial={{ opacity: 1 }}
                     animate={{ opacity: 1 }}
-                    exit={{ opacity: 0, transition: { duration: 0.35, delay: 0.25 } }}
+                    exit={{ opacity: 0, transition: { duration: 0.3, delay: 0.5 } }}
                     transition={{ duration: 0.25 }}
                 >
-                    <motion.div
-                        className={`${css.panel} ${css.intro_band}`}
-                        initial={{ clipPath: "inset(0 50% 0 50%)" }}
-                        animate={{ clipPath: "inset(0 0% 0 0%)" }}
-                        exit={{ clipPath: "inset(0 50% 0 50%)", transition: { duration: 0.35, ease: "easeIn" } }}
-                        transition={{ duration: 0.55, ease }}
-                    >
+                    <motion.div className={css.intro_band}>
+                        <PemIntroBand panelClass={css.panel} />
                         <motion.div
                             className={css.intro_head}
                             initial={{ opacity: 0, y: -16 }}
                             animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 0.4, delay: 0.35, ease }}
+                            exit={{ opacity: 0, transition: { duration: 0.16 } }}
+                            transition={{ duration: 0.5, delay: 0.6, ease }}
                         >
                             <PemTrophy type={pemType} size={64} className={css.intro_trophy} />
                             <span className={css.intro_event}>
@@ -363,10 +312,12 @@ function BandIntro({ seriesState, eventName, eventNumber, stageText, setsToWin, 
                                         className={`${css.intro_team} ${side === "right" ? css.intro_team_right : ""}`}
                                         initial={{ opacity: 0, x: side === "left" ? -120 : 120 }}
                                         animate={{ opacity: 1, x: 0 }}
-                                        exit={{ opacity: 0, x: side === "left" ? -80 : 80 }}
-                                        transition={{ duration: 0.6, delay: 0.5, ease }}
+                                        exit={{ opacity: 0, x: side === "left" ? -80 : 80, transition: { duration: 0.2, ease: "easeIn" } }}
+                                        transition={{ duration: 0.65, delay: 0.7, ease }}
                                     >
-                                        <PemCircle team={team} className={css.intro_circle} />
+                                        <HudPickSpot side={side} hud="intro">
+                                            <PemCircle team={team} className={css.intro_circle} />
+                                        </HudPickSpot>
                                         <span className={css.intro_name} style={{ position: "relative" }}>
                                             Team {team?.name}
                                             <IntroHome team={team} under={side === "left" ? "left" : "right"} />
@@ -378,8 +329,8 @@ function BandIntro({ seriesState, eventName, eventNumber, stageText, setsToWin, 
                                 className={css.intro_vs}
                                 initial={{ opacity: 0, scale: 1.8 }}
                                 animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0 }}
-                                transition={{ duration: 0.4, delay: 0.85, ease }}
+                                exit={{ opacity: 0, transition: { duration: 0.16 } }}
+                                transition={{ duration: 0.4, delay: 1.0, ease }}
                             >
                                 VS
                             </motion.span>
@@ -388,8 +339,8 @@ function BandIntro({ seriesState, eventName, eventNumber, stageText, setsToWin, 
                             className={css.intro_format}
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 0.4, delay: 1.05 }}
+                            exit={{ opacity: 0, transition: { duration: 0.16 } }}
+                            transition={{ duration: 0.4, delay: 1.15 }}
                         >
                             Best of {setsToWin * 2 - 1}
                         </motion.span>

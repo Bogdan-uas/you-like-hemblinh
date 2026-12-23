@@ -1,4 +1,5 @@
 import { useScene } from "../../../../components/FitBox/compact.js";
+import { HudPick, HudPickSpot } from "../../components/HudPick.jsx";
 import { useEffect, useRef, useState } from "react";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 // eslint-disable-next-line no-unused-vars
@@ -165,6 +166,7 @@ const Side = ({ side, team, score, setsTotal = 0, setsLit = 0, streak = 0, round
             </span>
             <span className={css.tile}>
                 <PemCircle team={team} className={css.circle} />
+                <HudPick side={side} hud="cst" />
                 {result ? (
                     <span className={`${css.result} ${css[`result_${result}`]}`}>{result === "won" ? <FaCheck aria-hidden="true" /> : <FaXmark aria-hidden="true" />}</span>
                 ) : null}
@@ -846,7 +848,9 @@ export function CstIntro({ seriesState, eventName, eventNumber, stageText, setsT
                                         transition={{ type: "spring", stiffness: 260, damping: 24, delay: 0.95 }}
                                     >
                                         <span className={css.intro_tile}>
-                                            <PemCircle team={team} className={css.intro_circle} />
+                                            <HudPickSpot side={side} hud="intro">
+                                                <PemCircle team={team} className={css.intro_circle} />
+                                            </HudPickSpot>
                                         </span>
                                         <span className={css.intro_name} style={{ position: "relative" }}>
                                             <span className={css.intro_name_text}>

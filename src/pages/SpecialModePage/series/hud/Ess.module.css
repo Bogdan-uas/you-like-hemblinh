@@ -137,15 +137,14 @@
 
 .result {
     position: absolute;
-    left: 22px;
-    top: 50%;
+    left: 14px;
+    bottom: 5px;
     z-index: 2;
     display: flex;
     align-items: center;
     justify-content: center;
     width: 18px;
     height: 18px;
-    margin-top: -9px;
     border-radius: 50%;
     font-size: 10px;
     box-shadow: 0 0 0 2px #fff;
@@ -153,7 +152,7 @@
 
 .tile_right .result {
     left: auto;
-    right: 22px;
+    right: 14px;
 }
 
 .result_won {

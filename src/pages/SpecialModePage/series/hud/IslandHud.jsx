@@ -1,4 +1,5 @@
 import { useScene } from "../../../../components/FitBox/compact.js";
+import { HudPick, HudPickSpot } from "../../components/HudPick.jsx";
 import { useRef } from "react";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 // eslint-disable-next-line no-unused-vars
@@ -136,6 +137,7 @@ const Surfboard = ({ side, team, score, setsTotal = 0, setsLit = 0, streak = 0, 
                 </span>
                 <span className={css.avatar}>
                     <PemCircle team={team} className={css.avatar_circle} />
+                    <HudPick side={side} hud="island" />
                     {result ? <span className={`${css.result} ${css[`result_${result}`]}`}>{result === "won" ? <FaCheck aria-hidden="true" /> : <FaXmark aria-hidden="true" />}</span> : null}
                 </span>
                 <span className={css.info}>
@@ -423,7 +425,9 @@ export const IslandExtendedRoundsOverlay = ({ seriesState, details, setsToWin, e
         const score = side === "left" ? er.leftScore : er.rightScore;
         return (
             <motion.div className={`${css.towel} ${er.decided ? (er.decided === side ? css.towel_won : css.towel_lost) : ""}`} style={teamVars(team)} initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2, ease: EASE }}>
-                <PemCircle team={team} className={css.towel_circle} />
+                <HudPickSpot side={side}>
+                    <PemCircle team={team} className={css.towel_circle} />
+                </HudPickSpot>
                 <span className={css.towel_name}>
                     <Fit>{team?.name}</Fit>
                 </span>
@@ -512,7 +516,9 @@ export function IslandIntro({ seriesState, eventName, eventNumber, stageText, se
                         {teams.map(([side, team], i) => (
                             <motion.div key={side} className={css.intro_board} style={{ ...teamVars(team), transformOrigin: "50% 100%" }} initial={{ y: vh(70), rotate: side === "left" ? -26 : 26 }} animate={{ y: 0, rotate: side === "left" ? -5 : 5 }} exit={{ y: 120, opacity: 0, transition: { duration: 0.28, ease: "easeIn" } }} transition={{ duration: 0.85, delay: 0.7 + i * 0.16, ease: [0.25, 1.15, 0.4, 1] }}>
                                 <span className={css.intro_stripe} aria-hidden="true" />
-                                <PemCircle team={team} className={css.intro_circle} />
+                                <HudPickSpot side={side} hud="intro">
+                                    <PemCircle team={team} className={css.intro_circle} />
+                                </HudPickSpot>
                                 <span className={css.intro_name}>
                                     <Fit>{team?.name}</Fit>
                                 </span>

@@ -186,15 +186,7 @@ export const PODIUM_QUOTES = {
     ],
 };
 
-const ANNIVERSARY_GLINT = "linear-gradient(110deg,rgba(255,255,255,0) 42%,rgba(255,255,255,0.85) 50%,rgba(255,255,255,0) 58%)";
-const ANNIVERSARY_SHINE = "anniversaryShine 4.5s ease-in-out infinite";
-
-const withShine = (theme, glint = ANNIVERSARY_GLINT) => ({
-    ...theme,
-    gradient: `${glint},${theme.gradient}`,
-    backgroundSize: "300% 100%, 100% 100%",
-    animation: ANNIVERSARY_SHINE,
-});
+const withShine = (theme, glint = "#ffffff") => ({ ...theme, glint });
 
 export const ANNIVERSARY_THEMES = [
     {
@@ -285,7 +277,7 @@ export const ANNIVERSARY_THEMES = [
         every: 1,
         gradient: "linear-gradient(180deg,#86d9ae 0%,#169158 45%,#0a5a34 100%)",
         glow: "#2ecc71",
-    }, "linear-gradient(110deg,rgba(255,255,255,0) 42%,rgba(240,255,247,0.85) 50%,rgba(255,255,255,0) 58%)"),
+    }, "#f0fff7"),
 ];
 
 export const getAnniversaryTheme = (number) =>
@@ -307,13 +299,14 @@ export const getTournamentNumberStyle = (theme) => (
         ? {
             backgroundImage: theme.gradient,
             backgroundRepeat: "no-repeat",
-            backgroundSize: theme.backgroundSize ?? (theme.animation ? "120% 120%" : "100% 100%"),
+            backgroundSize: theme.animation ? "120% 120%" : "100% 100%",
             WebkitBackgroundClip: "text",
             backgroundClip: "text",
             WebkitTextFillColor: "transparent",
             color: "transparent",
             filter: `drop-shadow(0 0 3px ${theme.glow})`,
             animation: theme.animation,
+            ...(theme.glint ? { position: "relative", whiteSpace: "nowrap", "--glint": theme.glint } : null),
         }
         : undefined
 );

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { HudPick } from "../../components/HudPick.jsx";
 import { watchFit } from "./fitQueue.js";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 import { motion, AnimatePresence, useInView } from "framer-motion";
@@ -191,6 +192,7 @@ const Panel = ({ side, team, finale = null, play = false, result = null, opacity
                 </>
             ) : null}
             <Logo team={team} className={css.panel_circle} />
+            <HudPick side={side} hud="ewc" />
             {result ? <span className={`${css.result} ${css[`result_${result}`]}`}>{result === "won" ? <FaCheck aria-hidden="true" /> : <FaXmark aria-hidden="true" />}</span> : null}
         </span>
     </div>

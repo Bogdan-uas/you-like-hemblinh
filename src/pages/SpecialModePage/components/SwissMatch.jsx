@@ -5,6 +5,10 @@ import { FaCheck, FaXmark, FaCircle } from "react-icons/fa6";
 import { buildExtendedRoundWinnerList } from "../logic/series.js";
 import { getSwissBoxSlots, GPL_SWISS_FORMAT } from "../logic/swiss.js";
 import { matchDomKey } from "../logic/matchDomKey.js";
+import { mirrorSetHistory } from "../logic/matchSides.js";
+import { LivePick } from "./LivePick.jsx";
+import { PickBadge } from "./PickBadge.jsx";
+import { layoutScale } from "../../../components/FitBox/compact.js";
 
 export const TeamCircle = ({ team, dim, specialStyle = {}, showRating = false, ratingValue = 0, beforeRatingValue = 0, shouldPlaceholderCirclesBeRendered = false }) => {
     if (!team) {
@@ -67,38 +71,15 @@ export const MatchRect = ({
     const slotA = match.slotA || null;
     const slotB = match.slotB || null;
 
-    const shouldSwap =
-        !!match.pickTeamId &&
-        slotA &&
-        slotB &&
-        match.pickTeamId === slotB.id;
+    const leftTeam = slotA;
+    const rightTeam = slotB;
+    const pickIsRight = !!match.pickTeamId && match.pickTeamId === slotB?.id;
 
-    const leftTeam = shouldSwap ? slotB : slotA;
-    const rightTeam = shouldSwap ? slotA : slotB;
+    const history = pickIsRight ? mirrorSetHistory(match.setHistory) : match.setHistory ?? [];
+    const bo1History = bestOf === 1 && history.length ? history[0] : null;
 
-    const bo1History =
-        bestOf === 1 && match.setHistory?.length
-            ? match.setHistory[0]
-            : null;
-
-    const bo1MainScore = bo1History
-        ? {
-            left: bo1History.wins,
-            right: bo1History.losses,
-        }
-        : null;
-
-    const rawLeftScore =
-        bo1MainScore?.left ?? match.scoreLeft;
-
-    const rawRightScore =
-        bo1MainScore?.right ?? match.scoreRight;
-
-    const displayScoreLeft =
-        shouldSwap ? rawRightScore : rawLeftScore;
-
-    const displayScoreRight =
-        shouldSwap ? rawLeftScore : rawRightScore;
+    const displayScoreLeft = bo1History?.wins ?? match.scoreLeft;
+    const displayScoreRight = bo1History?.losses ?? match.scoreRight;
 
     const isTieResult = isPlayed && !!match.isTie;
 
@@ -145,28 +126,29 @@ export const MatchRect = ({
         match.winnerTeamId &&
         match.pickTeamId === match.winnerTeamId;
 
+    const winnerIsLeft =
+        isPlayed && match.winnerTeamId && leftTeam && match.winnerTeamId === leftTeam.id;
+
     const resultClass = isPlayed
         ? isTieResult
             ? css.match_tie
-            : isUserWin
+            : winnerIsLeft
                 ? css.match_win
                 : css.match_loss
         : "";
 
     const boLabelResultClass = isPlayed && !isTieResult
-        ? isUserWin
+        ? winnerIsLeft
             ? css.match_win_label
             : css.match_loss_label
         : "";
 
     const noLabelResultClass = isPlayed && !isTieResult
-        ? isUserWin
+        ? winnerIsLeft
             ? css.match_win_no_label
             : css.match_loss_no_label
         : "";
 
-    const winnerIsLeft =
-        isPlayed && match.winnerTeamId && leftTeam && match.winnerTeamId === leftTeam.id;
     const winnerIsRight =
         isPlayed && match.winnerTeamId && rightTeam && match.winnerTeamId === rightTeam.id;
 
@@ -204,12 +186,12 @@ export const MatchRect = ({
             )}
             {isPlayed && (
                 isUserWin ? (
-                    <div className={css.successPickemIndicator}>
+                    <div className={css.successPickemIndicator} data-pick={pickIsRight ? "right" : "left"}>
                         <FaCircle size={12} color="#37b737" />
                         <FaCheck size={7} color="#ffffff" />
                     </div>
                 ) : (
-                    <div className={css.successPickemIndicator}>
+                    <div className={css.successPickemIndicator} data-pick={pickIsRight ? "right" : "left"}>
                         <FaCircle size={12} color="#be3939" />
                         <FaXmark size={7} color="#fff" />
                     </div>
@@ -217,17 +199,19 @@ export const MatchRect = ({
             )}
             <div className={css.team_cell_ro32}>
                 <TeamCircle team={leftTeam} shouldPlaceholderCirclesBeRendered={shouldPlaceholderCirclesBeRendered} />
+                {!!match.pickTeamId && match.pickTeamId === leftTeam?.id && <PickBadge className={css.swiss_pick} />}
+                <LivePick match={match} team={leftTeam} className={css.swiss_pick} />
             </div>
 
             <div className={css.vs_cell_ro32} style={{ textAlign: "center" }}>
                 {!isPlayed || !hasScores ? (
-                    <span style={{ fontSize: "12px", fontWeight: 600, top: "8px", left: "39px", backgroundColor: "transparent" }} className={css.vs_text}>
+                    <span className={`${css.card_vs} ${css.card_vs_swiss}`}>
                         VS
                     </span>
                 ) : (
                     <div style={{ display: "flex", alignItems: "center", flexDirection: "column", gap: "4px" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                            <span data-score={bestOf === 1 ? rawLeftScore : displayScoreLeft}
+                            <span data-score={displayScoreLeft}
                                 style={{
                                     color: isATie
                                         ? "#5a5a5a"
@@ -252,7 +236,7 @@ export const MatchRect = ({
                                             : css.swissLoserScoreShadow
                                 }
                             >
-                                {bestOf === 1 ? rawLeftScore : displayScoreLeft}
+                                {displayScoreLeft}
                             </span>
                             <div
                                 style={{
@@ -267,7 +251,7 @@ export const MatchRect = ({
                                 <div style={{ width: 4, height: 4, borderRadius: "50%", backgroundColor: "#2e2f42" }}></div>
                                 <div style={{ width: 4, height: 4, borderRadius: "50%", backgroundColor: "#2e2f42" }}></div>
                             </div>
-                            <span data-score={bestOf === 1 ? rawRightScore : displayScoreRight}
+                            <span data-score={displayScoreRight}
                                 style={{
                                     color: isATie
                                         ? "#5a5a5a"
@@ -291,7 +275,7 @@ export const MatchRect = ({
                                             : css.swissLoserScoreShadow
                                 }
                             >
-                                {bestOf === 1 ? rawRightScore : displayScoreRight}
+                                {displayScoreRight}
                             </span>
                         </div>
                         {bo1Tiebreak && (
@@ -320,6 +304,8 @@ export const MatchRect = ({
 
             <div className={css.team_cell_ro32}>
                 <TeamCircle team={rightTeam} shouldPlaceholderCirclesBeRendered={shouldPlaceholderCirclesBeRendered} />
+                {!!match.pickTeamId && match.pickTeamId === rightTeam?.id && <PickBadge className={css.swiss_pick} />}
+                <LivePick match={match} team={rightTeam} className={css.swiss_pick} />
             </div>
         </div>
     );
@@ -384,6 +370,7 @@ export const SwissResultBox = ({ title, tone, teams, format = null }) => {
     return (
         <div
             className={`${css.swiss_result_box} ${tone === "green" ? css.swiss_result_box_green : css.swiss_result_box_red}`}
+            data-swiss-box={title}
             style={{
                 maxWidth: title === "3:2" || title === "2:3" || title === '3:1' || title === '1:3' ? '79px' : '',
                 minWidth: format === GPL_SWISS_FORMAT && (title === "3:0" || title === "0:3") ? '157px' : '',
@@ -414,6 +401,7 @@ export const SwissResultBoxGradients = () => {
         if (!container) return undefined;
 
         const unite = () => {
+            const scale = layoutScale(container);
             [css.swiss_result_box_green, css.swiss_result_box_red].forEach((toneClass) => {
                 const boxes = [...container.getElementsByClassName(toneClass)];
                 if (!boxes.length) return;
@@ -423,8 +411,8 @@ export const SwissResultBoxGradients = () => {
                 const width = Math.max(...rects.map((r) => r.right)) - left;
                 const height = Math.max(...rects.map((r) => r.bottom)) - top;
                 boxes.forEach((box, i) => {
-                    box.style.backgroundSize = `${width}px ${height}px`;
-                    box.style.backgroundPosition = `${left - rects[i].left}px ${top - rects[i].top}px`;
+                    box.style.backgroundSize = `${width / scale}px ${height / scale}px`;
+                    box.style.backgroundPosition = `${(left - rects[i].left) / scale}px ${(top - rects[i].top) / scale}px`;
                     box.style.backgroundRepeat = "no-repeat";
                     box.style.transition = "none";
                 });

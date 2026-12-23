@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, cloneElement } from "react";
+import { HudPick, HudPickSpot } from "../../components/HudPick.jsx";
 import { watchFit } from "./fitQueue.js";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 // eslint-disable-next-line no-unused-vars
@@ -209,6 +210,7 @@ const Side = ({ side, team, score, setsTotal, setsLit, finale, celebrate, result
         <span className={css.fill} aria-hidden="true" />
         <span className={css.logo}>
             <PemCircle team={team} className={css.circle} />
+            <HudPick side={side} hud="pbs" />
             {result ? <span className={css.result} data-result={result}>{result === "won" ? <FaCheck aria-hidden="true" /> : <FaXmark aria-hidden="true" />}</span> : null}
             {cheat ? (
                 <span className={css.cheat_anchor}>
@@ -1235,7 +1237,9 @@ export function PbsIntro({ seriesState, eventName, eventNumber, stageText, setsT
                                         transition={{ duration: 0.52, delay: 0.38, ease: EASE }}
                                     >
                                         <span className={css.intro_tile}>
-                                            <PemCircle team={team} className={css.intro_circle} />
+                                            <HudPickSpot side={side} hud="intro">
+                                                <PemCircle team={team} className={css.intro_circle} />
+                                            </HudPickSpot>
                                         </span>
                                         <span className={css.intro_name}>
                                             <span className={css.intro_name_text}>Team {team?.name}</span>

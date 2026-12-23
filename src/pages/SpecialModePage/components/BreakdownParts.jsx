@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import css from "../SpecialModePage.module.css";
+import { HudPick } from "./HudPick.jsx";
 import { useInView } from "framer-motion";
 import { PenaltyCircles } from "./PenaltyCircles.jsx";
 import { MomentumStreakBadge } from "./StreakBadges.jsx";
@@ -242,6 +243,7 @@ export const BreakdownTeamName = ({ team, side, style, winnerDot = false }) => (
             <span className={css.team_name_prefix}>Team</span>{" "}
             <span className={css.team_name_main}>{team?.name}</span>
         </span>
+        <HudPick side={side} hud="classic" />
         {winnerDot ? (
             <span
                 className={css.breakdown_round_dot}

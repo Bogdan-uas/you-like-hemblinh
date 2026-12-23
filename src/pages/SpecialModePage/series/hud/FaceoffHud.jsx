@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { HudPick, HudPickSpot } from "../../components/HudPick.jsx";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence, useInView } from "framer-motion";
@@ -131,6 +132,7 @@ const Card = ({ side, team, setsTotal = 0, setsLit = 0, streak = 0, roundWon = n
             <span className={css.avatar}>
                 <Ring total={setsTotal || 1} lit={finale === "won" && setsTotal <= 1 ? 1 : setsLit} animated={animated} />
                 <PemCircle team={team} className={css.avatar_circle} />
+                <HudPick side={side} hud="faceoff" />
                 {result ? (
                     <span className={`${css.result} ${css[`result_${result}`]}`}>{result === "won" ? <FaCheck aria-hidden="true" /> : <FaXmark aria-hidden="true" />}</span>
                 ) : null}
@@ -241,6 +243,7 @@ const OffWing = ({ side, team, setsTotal = 0, setsLit = 0, streak = 0, roundWon 
             </span>
             <span className={css.ow_avatar}>
                 <PemCircle team={team} className={css.ow_circle} />
+                <HudPick side={side} hud="faceoff" />
                 {result ? (
                     <span className={`${css.result} ${css[`result_${result}`]}`}>{result === "won" ? <FaCheck aria-hidden="true" /> : <FaXmark aria-hidden="true" />}</span>
                 ) : null}
@@ -965,7 +968,9 @@ export function FaceoffIntro({ seriesState, eventName, eventNumber, stageText, s
                                     <span className={css.intro_team_accent} aria-hidden="true" />
                                     <span className={css.intro_avatar}>
                                         <Ring total={1} lit={1} animated={false} />
-                                        <PemCircle team={team} className={css.intro_circle} />
+                                        <HudPickSpot side={side} hud="intro">
+                                            <PemCircle team={team} className={css.intro_circle} />
+                                        </HudPickSpot>
                                     </span>
                                     <span className={css.intro_name} style={{ position: "relative" }}>
                                         <span className={css.intro_name_text}>

@@ -159,18 +159,21 @@ export const StatFactorRow = ({ label, value, max = 100, diff, marginBottom = "8
         if (inlineNoteEl) inlineNoteEl.style.display = "";
         if (barNoteEl) barNoteEl.style.display = "none";
 
+        const shownScale = rowEl.getBoundingClientRect().width / rowEl.offsetWidth || 1;
+        const widthOf = (element) => element.getBoundingClientRect().width / shownScale;
+
         const rightEl = rowEl.querySelector("[data-stat-right]");
-        const rightWidth = rightEl ? rightEl.getBoundingClientRect().width + 6 : 0;
+        const rightWidth = rightEl ? widthOf(rightEl) + 6 : 0;
         const available = rowEl.clientWidth - rightWidth;
         if (!(available > 0)) return;
 
-        let natural = labelEl.getBoundingClientRect().width;
+        let natural = widthOf(labelEl);
         if (natural <= available) return;
 
         if (inlineNoteEl && barNoteEl && fitStatRowFont(natural, available) < STAT_ROW_MIN_FONT_PX) {
             inlineNoteEl.style.display = "none";
             barNoteEl.style.display = "inline";
-            natural = labelEl.getBoundingClientRect().width;
+            natural = widthOf(labelEl);
             if (natural <= available) return;
         }
 

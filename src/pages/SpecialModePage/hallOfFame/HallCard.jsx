@@ -1,8 +1,9 @@
+import { TournamentNumber } from "../components/TournamentNumber.jsx";
 import { FaArrowTrendUp, FaCheck, FaLock, FaXmark } from "react-icons/fa6";
 import { NeededPerkTag } from "../progress/HudPerks.jsx";
 import { HostBadge } from "../worldMap/HostCity.jsx";
 import { TournamentTierBadge } from "../components/TournamentTypeInfo.jsx";
-import { getAnniversaryTheme, getTournamentNumberStyle } from "../logic/winnersAndPickem.js";
+import { getAnniversaryTheme } from "../logic/winnersAndPickem.js";
 import { teamFill, formatHallDate, glowOf, anniversaryFrameOf } from "./hallCardStyle.js";
 import { PlaceMedal } from "../components/Trophies.jsx";
 import css from "./HallCard.module.css";
@@ -85,9 +86,9 @@ export function HallCard({ item, accent, tier, tierText, title, numberText, trop
                         {numberText ? (
                             <>
                                 {" "}
-                                <span className={css.number} style={getTournamentNumberStyle(theme)}>
+                                <TournamentNumber className={css.number} theme={theme}>
                                     {numberText}
-                                </span>
+                                </TournamentNumber>
                             </>
                         ) : null}
                     </span>

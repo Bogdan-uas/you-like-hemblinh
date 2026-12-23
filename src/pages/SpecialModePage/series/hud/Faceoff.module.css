@@ -1696,6 +1696,7 @@ button.set:hover:not(:disabled) {
     font-size: 34px;
 }
 
+.oh.board .ow_sub,
 .oh.board .progress {
     display: none;
 }

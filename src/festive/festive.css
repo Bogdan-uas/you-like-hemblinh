@@ -175,6 +175,14 @@ html[data-festive] header::after {
   transition: none;
 }
 
+.festive_canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .festive_layer *,
 .festive_layer *::before,
 .festive_layer *::after,

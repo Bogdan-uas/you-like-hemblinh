@@ -2019,8 +2019,9 @@
 }
 
 .insurance:disabled {
-    border-color: #c9ccd8;
-    color: #9aa0b5;
+    border-color: #d5d8e4;
+    background: #f1f2f7;
+    color: #737894;
     cursor: not-allowed;
 }
 

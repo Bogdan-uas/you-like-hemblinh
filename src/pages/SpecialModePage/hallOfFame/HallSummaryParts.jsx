@@ -1,3 +1,4 @@
+import { TournamentNumber } from "../components/TournamentNumber.jsx";
 import { useLayoutEffect, useRef, useState } from "react";
 // eslint-disable-next-line no-unused-vars
 import { motion, useScroll, useTransform } from "framer-motion";
@@ -5,7 +6,7 @@ import { FaCheck, FaXmark, FaLock, FaArrowTrendUp } from "react-icons/fa6";
 import { NeededPerkTag } from "../progress/HudPerks.jsx";
 import { HostBadge } from "../worldMap/HostCity.jsx";
 import { TournamentTierBadge } from "../components/TournamentTypeInfo.jsx";
-import { getAnniversaryTheme, getTournamentNumberStyle } from "../logic/winnersAndPickem.js";
+import { getAnniversaryTheme } from "../logic/winnersAndPickem.js";
 import { formatHallDate, takeHallMorphSource, playHallMorph } from "./hallCardStyle.js";
 import { rubberPx } from "../../../rubber.js";
 import css from "./HallSummary.module.css";
@@ -121,9 +122,9 @@ export function SummaryHero({ record, accent, tier, tierText, title, numberText,
                                 {numberText ? (
                                     <>
                                         {" "}
-                                        <span className={css.number} style={getTournamentNumberStyle(theme)}>
+                                        <TournamentNumber className={css.number} theme={theme}>
                                             {numberText}
-                                        </span>
+                                        </TournamentNumber>
                                     </>
                                 ) : null}
                             </h2>

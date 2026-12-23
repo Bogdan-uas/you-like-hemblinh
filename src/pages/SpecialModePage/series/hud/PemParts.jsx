@@ -1,4 +1,5 @@
 import { cloneElement, useState } from "react";
+import { HudPick } from "../../components/HudPick.jsx";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
 import { FaCheck, FaXmark } from "react-icons/fa6";
@@ -67,20 +68,27 @@ export const PemPenaltyGrid = ({ results, attempts, side, nextIndex = null, anim
     );
 };
 
-export const PemScore = ({ value, team, animated = true }) => (
-    <span className={css.score_cell}>
-        <AnimatePresence mode="popLayout" initial={false}>
+export const PemRoll = ({ value, className = "", wordClass = "", reach = 115, duration = 0.46, delay = 0 }) => (
+    <span className={`${css.roll} ${className}`}>
+        <AnimatePresence initial={false}>
             <motion.span
                 key={value}
-                className={css.score}
-                initial={animated ? { y: "55%", opacity: 0 } : false}
-                animate={{ y: 0, opacity: 1 }}
-                exit={animated ? { y: "-55%", opacity: 0 } : undefined}
-                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                className={`${css.roll_word} ${wordClass}`}
+                data-text={value}
+                initial={{ transform: `translateY(${reach}%)` }}
+                animate={{ transform: "translateY(0%)" }}
+                exit={{ transform: `translateY(-${reach}%)` }}
+                transition={{ duration, delay, ease: [0.16, 1, 0.3, 1] }}
             >
                 {value}
             </motion.span>
         </AnimatePresence>
+    </span>
+);
+
+export const PemScore = ({ value, team, animated = true }) => (
+    <span className={css.score_cell}>
+        {animated ? <PemRoll value={value} wordClass={css.score} reach={135} duration={0.6} delay={0.1} /> : <span className={css.score} data-text={value}>{value}</span>}
         <span className={css.side_bar} style={{ background: team?.gradient ?? team?.color, "--team-color": team?.color }} />
     </span>
 );
@@ -124,7 +132,7 @@ export const FinaleCircleEffects = () => (
 
 export const PemHalf = ({ side, team, score, setsTotal, setsLit, slots, dimmed, opacity, winner, result = null, finale = null, celebrate = false, animated = true }) => (
     <div
-        className={`${css.half} ${side === "right" ? css.half_right : ""} ${winner ? css.half_winner : ""} ${result ? css[`half_${result}`] : ""} ${finale ? `${css[`fin_${finale}`]} ${celebrate ? css.fin_play : css.fin_static}` : ""}`}
+        className={`${css.half} ${side === "right" ? css.half_right : ""} ${result ? css[`half_${result}`] : ""} ${finale ? `${css[`fin_${finale}`]} ${celebrate ? css.fin_play : css.fin_static}` : ""}`}
         style={{ opacity: finale ? 1 : opacity ?? (dimmed ? 0.45 : 1), "--team-color": team?.color, "--team-gradient": team?.gradient ?? team?.color }}
     >
         {finale === "won" ? (
@@ -139,6 +147,7 @@ export const PemHalf = ({ side, team, score, setsTotal, setsLit, slots, dimmed, 
         <span className={css.circle_wrap}>
             {finale === "won" ? <FinaleCircleEffects /> : null}
             <PemCircle team={team} />
+            <HudPick side={side} hud="pem" />
             {result ? (
                 <span className={`${css.result_badge} ${css[`result_${result}`]}`} title={result === "won" ? `Team ${team?.name} won` : `Team ${team?.name} lost`}>
                     {result === "won" ? <FaCheck aria-hidden="true" /> : <FaXmark aria-hidden="true" />}
@@ -148,6 +157,7 @@ export const PemHalf = ({ side, team, score, setsTotal, setsLit, slots, dimmed, 
         {setsTotal > 0 ? <PemSetPips total={setsTotal} lit={setsLit} /> : <span className={css.pips} />}
         {slots ?? <span className={css.slots} />}
         <PemScore value={score} team={team} animated={animated} />
+        {winner ? <span className={css.half_flow} aria-hidden="true" /> : null}
     </div>
 );
 
@@ -158,12 +168,19 @@ export const PemMainFrame = ({ alert = false, glow = null, children }) => (
                 <span className={css.glow_shape} />
             </span>
         ) : null))}
-        <div className={`${css.panel} ${css.main} ${alert ? css.main_alert : ""}`}>{children}</div>
+        <div className={`${css.panel} ${css.main}`}>{children}</div>
     </div>
 );
 
+const CROWN_ROOM = 24;
+
+const measureTab = (tab) => {
+    if (tab) tab.style.setProperty("--tab-from", (tab.offsetWidth - CROWN_ROOM) / tab.offsetWidth);
+};
+
 export const PemNameTab = ({ side, team, cheat, finale = null, celebrate = false }) => (
     <span
+        ref={finale === "won" && celebrate ? measureTab : null}
         className={`${css.name_tab} ${side === "right" ? css.name_tab_right : ""} ${finale ? `${css[`name_${finale}`]} ${celebrate ? css.fin_play : css.fin_static}` : ""}`}
         style={{ "--team-gradient": team?.gradient ?? team?.color, "--team-color": team?.color, ...(finale === "won" ? { color: pemInkOn(team?.color) } : null) }}
     >

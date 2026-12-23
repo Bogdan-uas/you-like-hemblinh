@@ -1,69 +1,51 @@
-import { useState, useLayoutEffect, useRef } from "react";
+import { ConnectorLines } from "./ConnectorLines.jsx";
 import { buildConnectorPath } from "../logic/bracketConnectors.js";
-import { layoutScale } from "../../../components/FitBox/compact.js";
 
-export const BracketConnectors = ({ links }) => {
-    const svgRef = useRef(null);
-    const [paths, setPaths] = useState([]);
+const ROW_Y = [0.25, 0.75];
 
-    useLayoutEffect(() => {
-        const container = svgRef.current?.parentElement;
-        if (!container) return undefined;
+const measureBracket = (links) => (container, box) => {
+    const drafts = [];
 
-        const measure = () => {
-            const base = container.getBoundingClientRect();
-            const scale = layoutScale(container);
-            const next = [];
+    links.forEach(({ from, to, toY = 0.5, reverse = false }) => {
+        const a = container.querySelector(`[data-bracket-rect="${from}"]`);
+        const b = container.querySelector(`[data-bracket-rect="${to}"]`);
+        if (!a || !b) return;
 
-            links.forEach(({ from, to, toY = 0.5, reverse = false }) => {
-                const a = container.querySelector(`[data-bracket-rect="${from}"]`);
-                const b = container.querySelector(`[data-bracket-rect="${to}"]`);
-                if (!a || !b) return;
+        const { winner, winnerColor, matchKey } = a.dataset;
+        const rows = [...b.querySelectorAll("[data-row-team]")].map((row) => row.dataset.rowTeam);
+        const row = winner ? rows.indexOf(winner) : -1;
+        const isElsewhere = rows.length === 2 && rows.every(Boolean) && row < 0;
 
-                const ra = a.getBoundingClientRect();
-                const rb = b.getBoundingClientRect();
+        const ra = box(a);
+        const rb = box(b);
 
-                next.push(buildConnectorPath(
-                    Math.round(((reverse ? ra.left : ra.right) - base.left) / scale) + 0.5,
-                    Math.round((ra.top + ra.height / 2 - base.top) / scale) + 0.5,
-                    Math.round(((reverse ? rb.right : rb.left) - base.left) / scale) + 0.5,
-                    Math.round((rb.top + rb.height * toY - base.top) / scale) + 0.5
-                ));
-            });
-
-            setPaths((prev) => (prev.join("|") === next.join("|") ? prev : next));
-        };
-
-        measure();
-
-        const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
-        observer?.observe(container);
-        window.addEventListener("resize", measure);
-        document.fonts?.ready?.then(measure).catch(() => { });
-
-        return () => {
-            observer?.disconnect();
-            window.removeEventListener("resize", measure);
-        };
+        drafts.push({
+            id: `${from}>${to}`,
+            to,
+            matchKey,
+            color: winner && !isElsewhere ? winnerColor : null,
+            x1: Math.round(reverse ? ra.left : ra.right),
+            y1: Math.round(ra.top + ra.height / 2),
+            x2: Math.round(reverse ? rb.right : rb.left),
+            centerY: Math.round(rb.top + rb.height / 2),
+            y2: Math.round(rb.top + rb.height * (ROW_Y[row] ?? toY)),
+        });
     });
 
-    return (
-        <svg
-            ref={svgRef}
-            aria-hidden="true"
-            style={{
-                position: "absolute",
-                inset: 0,
-                width: "100%",
-                height: "100%",
-                pointerEvents: "none",
-                overflow: "visible",
-                transition: "none",
-            }}
-        >
-            {paths.map((d, i) => (
-                <path key={i} d={d} fill="none" stroke="#8a8a8a" strokeWidth={1} />
-            ))}
-        </svg>
-    );
+    return drafts.map(({ centerY, ...line }) => {
+        const base = { id: line.id, matchKey: line.matchKey, color: line.color };
+        const middle = (line.x1 + line.x2) / 2;
+        const side = Math.sign(line.x2 - line.x1);
+        const pathOf = (turnX) => buildConnectorPath(line.x1, line.y1, line.x2, line.y2, 17, turnX - middle);
+        const pair = drafts.filter((other) => other.to === line.to);
+
+        if (pair.length !== 2) return { ...base, d: pathOf(middle) };
+
+        const other = pair.find((item) => item.id !== line.id);
+        const isSameSide = (line.y1 - centerY) * (other.y1 - centerY) > 0;
+        const isFarther = Math.abs(line.y1 - centerY) > Math.abs(other.y1 - centerY);
+        return { ...base, d: pathOf(middle + (isSameSide ? (isFarther ? 6 : -6) * side : 0)) };
+    });
 };
+
+export const BracketConnectors = ({ links }) => <ConnectorLines measureLines={measureBracket(links)} />;

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { HudPick, HudPickSpot } from "../../components/HudPick.jsx";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { FaCrown } from "react-icons/fa";
@@ -120,6 +121,7 @@ const Ground = ({ side, team, setsTotal = 0, setsLit = 0, streak = 0, finale = n
             {finale === "won" ? <motion.span className={css.ground_win} aria-hidden="true" initial={celebrate ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: 0.7, delay: 0.2 }} /> : null}
             <span className={css.avatar}>
                 <PemCircle team={team} className={css.avatar_circle} />
+                <HudPick side={side} hud="nightfall" />
                 {result ? <span className={`${css.result} ${css[`result_${result}`]}`}>{result === "won" ? <FaCheck aria-hidden="true" /> : <FaXmark aria-hidden="true" />}</span> : null}
             </span>
             <span className={css.ground_text}>
@@ -725,7 +727,9 @@ export const NightfallExtendedRoundsOverlay = ({ seriesState, details, setsToWin
         const score = side === "left" ? er.leftScore : er.rightScore;
         return (
             <div className={`${css.er_side} ${side === "right" ? css.er_side_right : ""} ${er.decided ? (er.decided === side ? css.er_side_won : css.er_side_lost) : ""}`} style={teamVars(team)}>
-                <PemCircle team={team} className={css.er_side_circle} />
+                <HudPickSpot side={side}>
+                    <PemCircle team={team} className={css.er_side_circle} />
+                </HudPickSpot>
                 <span className={css.er_side_name}>
                     <Fit>{team?.name}</Fit>
                 </span>
@@ -868,7 +872,9 @@ export function NightfallIntro({ seriesState, eventName, eventNumber, stageText,
                             <motion.span className={css.intro_team_glow} aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: out }} transition={{ duration: 0.9, delay: 0.9 + i * 0.15 }} />
                             <span className={css.intro_team_well}>
                                 <motion.span className={css.intro_team_rise} initial={{ y: "110%" }} animate={{ y: "0%" }} exit={{ y: "110%", transition: { duration: 0.35, ease: "easeIn" } }} transition={{ duration: 0.9, delay: 0.7 + i * 0.15, ease: EASE }}>
-                                    <PemCircle team={team} className={css.intro_circle} />
+                                    <HudPickSpot side={side} hud="intro">
+                                        <PemCircle team={team} className={css.intro_circle} />
+                                    </HudPickSpot>
                                     <span className={css.intro_name}>
                                         <Fit>{team?.name}</Fit>
                                     </span>

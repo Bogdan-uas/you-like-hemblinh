@@ -1579,3 +1579,9 @@
         display: none;
     }
 }
+
+@media (max-width: 1023.98px) {
+    :root:has([data-set-breakdown]) .season_dock {
+        visibility: hidden;
+    }
+}

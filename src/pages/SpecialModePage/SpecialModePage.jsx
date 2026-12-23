@@ -1,3 +1,4 @@
+import { TournamentNumber } from "./components/TournamentNumber.jsx";
 import {
     useMemo,
     useState,
@@ -485,6 +486,7 @@ import {
 } from "./logic/qualifier.jsx";
 import { applyRatings, applyTieRatings, pullRatingsToAverage, SEASON_RATING_PULL } from "./logic/ratings.js";
 import { setStartMinis, defaultSeriesState, buildExtendedRoundWinnerList, buildExtendedRoundDetails, round2, encodeMiniRound, buildSeriesRoundKey, getLiveSetResult, getSetResultWinner } from "./logic/series.js";
+import { mirrorSetHistory, mirrorSeriesState, mirrorRoundLog } from "./logic/matchSides.js";
 import {
     resetBattleExperience,
     pullStatsTowardStart,
@@ -564,7 +566,7 @@ import {
 } from "./logic/teamStats.js";
 import { loadCurrentTournamentType, PEM_SMALL_TYPE_ID, PEM_BIG_TYPE_ID, CST_TYPE_ID, ECL_TYPE_ID, GPL_TYPE_ID, GCC_TYPE_ID, PBS_TYPE_ID, loadTournamentNumbers, saveTournamentNumbers, getTournamentTypeConfig, pickTournamentType, saveCurrentTournamentType, loadTournamentBans, saveTournamentBans, applyTournamentBan, DEFAULT_TOURNAMENT_BANS, PREMIER_GROUPS_TYPE_ID, PREMIER_SHOWDOWN_TYPE_ID, PREMIER_FINAL_TYPE_ID, PREMIER_WORLD_TYPE_ID, STORMDRAFT_CLASH_TYPE_ID } from "./logic/tournamentTypes.jsx";
 import { formatTournamentNumber, isCityNamedType, tournamentLabelOf } from "./logic/tournamentNames.js";
-import { getAnniversaryTheme as getTournamentTheme, getTournamentNumberStyle, PICKEM_STEP_MS, PICKEM_PLAYOFF_KEYS, WINNERS_TIMELINE, PODIUM_QUOTES } from "./logic/winnersAndPickem.js";
+import { getAnniversaryTheme as getTournamentTheme, PICKEM_STEP_MS, PICKEM_PLAYOFF_KEYS, WINNERS_TIMELINE, PODIUM_QUOTES } from "./logic/winnersAndPickem.js";
 import { useHallOfFame } from "./hallOfFame/useHallOfFame.js";
 import { useLeaderboard } from "./leaderboard/useLeaderboard.js";
 import { useHallOfFameManager } from "./hallOfFame/useHallOfFameManager.js";
@@ -991,7 +993,6 @@ function SpecialModeContent() {
         progressSetNeeded(neededPickemPoints);
     }, [neededPickemPoints]);
 
-    const [hoveredTeamId, setHoveredTeamId] = useState(null);
 
     const [guessedCounts, setGuessedCounts] = useState({
         stage1: 0,
@@ -1360,12 +1361,13 @@ function SpecialModeContent() {
     }, [modalContext]);
     const isBo1Modal = modalBestOf === 1;
 
-    const getPickOrientedModalView = (match, isBo1) => {
+    const getModalSidesView = (match, isBo1) => {
         if (!match) {
             return {
                 leftTeam: null,
                 rightTeam: null,
-                shouldSwap: false,
+                sets: [],
+                pickIsRight: false,
                 displayLeft: null,
                 displayRight: null,
                 didUserWin: false,
@@ -1381,15 +1383,15 @@ function SpecialModeContent() {
         const slotA = match.slotA || null;
         const slotB = match.slotB || null;
 
-        const shouldSwap =
-            !!match.pickTeamId && slotA && slotB && match.pickTeamId === slotB.id;
+        const pickIsRight = !!match.pickTeamId && !!slotA && !!slotB && match.pickTeamId === slotB.id;
+        const sets = pickIsRight ? mirrorSetHistory(match.setHistory) : match.setHistory ?? [];
 
-        const leftTeam = shouldSwap ? slotB : slotA;
-        const rightTeam = shouldSwap ? slotA : slotB;
+        const leftTeam = slotA;
+        const rightTeam = slotB;
 
         const bo1History =
-            isBo1 && match.setHistory?.length
-                ? match.setHistory[0]
+            isBo1 && sets.length
+                ? sets[0]
                 : null;
 
         const bo1MapScore = bo1History
@@ -1428,21 +1430,8 @@ function SpecialModeContent() {
                     })()
                     : null;
 
-        const slotOrientedLeft =
-            bo1MapScore && bo1MapScore.left != null ? bo1MapScore.left : match.scoreLeft;
-
-        const slotOrientedRight =
-            bo1MapScore && bo1MapScore.right != null ? bo1MapScore.right : match.scoreRight;
-
-        const displayLeft =
-            bo1MapScore
-                ? bo1MapScore.left
-                : (shouldSwap ? slotOrientedRight : slotOrientedLeft);
-
-        const displayRight =
-            bo1MapScore
-                ? bo1MapScore.right
-                : (shouldSwap ? slotOrientedLeft : slotOrientedRight);
+        const displayLeft = bo1MapScore?.left ?? match.scoreLeft;
+        const displayRight = bo1MapScore?.right ?? match.scoreRight;
 
         const didUserWin =
             !!match.played &&
@@ -1462,7 +1451,8 @@ function SpecialModeContent() {
         return {
             leftTeam,
             rightTeam,
-            shouldSwap,
+            sets,
+            pickIsRight,
             displayLeft,
             displayRight,
             bo1Tiebreak,
@@ -1479,7 +1469,7 @@ function SpecialModeContent() {
     const {
         displayLeft: modalScoreLeft,
         displayRight: modalScoreRight,
-    } = getPickOrientedModalView(
+    } = getModalSidesView(
         currentModalMatch,
         isBo1Modal
     );
@@ -1491,11 +1481,6 @@ function SpecialModeContent() {
     useLayoutEffect(() => {
         const updateScale = () => {
             if (!modalRef.current) return;
-
-            if (playedSets < 7) {
-                setModalScale(1);
-                return;
-            }
 
             const modalHeight = modalRef.current.offsetHeight;
             const availableHeight = window.innerHeight * 0.95;
@@ -2098,9 +2083,9 @@ function SpecialModeContent() {
     const gplLabel = useMemo(() => (
         <>
             Global Pro League{" "}
-            <span style={getTournamentNumberStyle(getTournamentTheme(gplEdition))}>
+            <TournamentNumber theme={getTournamentTheme(gplEdition)}>
                 {formatTournamentNumber(GPL_TYPE_ID, gplEdition)}
-            </span>
+            </TournamentNumber>
         </>
     ), [gplEdition]);
 
@@ -2110,9 +2095,9 @@ function SpecialModeContent() {
     const renderPgxLabel = useCallback((name, city = pgxCity, number = pgxEdition) => (
         <>
             {name} {city}{" "}
-            <span style={getTournamentNumberStyle(getTournamentTheme(number))}>
+            <TournamentNumber theme={getTournamentTheme(number)}>
                 #{number}
-            </span>
+            </TournamentNumber>
         </>
     ), [pgxCity, pgxEdition]);
 
@@ -2125,9 +2110,9 @@ function SpecialModeContent() {
     const renderEssLabel = useCallback((name, number = essEdition) => (
         <>
             {name}{" "}
-            <span style={getTournamentNumberStyle(getTournamentTheme(number))}>
+            <TournamentNumber theme={getTournamentTheme(number)}>
                 #{number}
-            </span>
+            </TournamentNumber>
         </>
     ), [essEdition]);
 
@@ -2140,9 +2125,9 @@ function SpecialModeContent() {
     const renderSwcLabel = useCallback((name, number = swcEdition) => (
         <>
             {name}{" "}
-            <span style={getTournamentNumberStyle(getTournamentTheme(number))}>
+            <TournamentNumber theme={getTournamentTheme(number)}>
                 #{number}
-            </span>
+            </TournamentNumber>
         </>
     ), [swcEdition]);
 
@@ -2154,9 +2139,9 @@ function SpecialModeContent() {
     const renderEwcLabel = useCallback((name, number = ewcEdition) => (
         <>
             {name}{" "}
-            <span style={getTournamentNumberStyle(getTournamentTheme(number))}>
+            <TournamentNumber theme={getTournamentTheme(number)}>
                 #{number}
-            </span>
+            </TournamentNumber>
         </>
     ), [ewcEdition]);
 
@@ -2168,16 +2153,16 @@ function SpecialModeContent() {
     const opsLabelOf = (series) => (
         <>
             {tournamentLabelOf(parallelTypeOf(series.type), series.edition)}{" "}
-            <span style={getTournamentNumberStyle(getTournamentTheme(series.edition))}>#{series.edition}</span>
+            <TournamentNumber theme={getTournamentTheme(series.edition)}>#{series.edition}</TournamentNumber>
         </>
     );
 
     const premierLabel = useMemo(() => (
         <>
             {tournamentLabelOf(premierEventType, premierEdition)}{" "}
-            <span style={getTournamentNumberStyle(getTournamentTheme(premierEdition))}>
+            <TournamentNumber theme={getTournamentTheme(premierEdition)}>
                 #{premierEdition}
-            </span>
+            </TournamentNumber>
         </>
     ), [premierEdition, premierEventType]);
     const ewcLabel = useMemo(() => renderEwcLabel("Esports World Cup"), [renderEwcLabel]);
@@ -2185,9 +2170,9 @@ function SpecialModeContent() {
     const tournamentLabel = useMemo(() => (isGplMainPhase ? gplLabel : isPgxMainPhase ? pgxGmLabel : (
         <>
             {officialNameOf(tournamentNumber)}{" "}
-            <span style={getTournamentNumberStyle(tournamentTheme)}>
+            <TournamentNumber theme={tournamentTheme}>
                 #{tournamentNumber}
-            </span>
+            </TournamentNumber>
         </>
     )), [tournamentNumber, tournamentTheme, isGplMainPhase, gplLabel, isPgxMainPhase, pgxGmLabel]);
 
@@ -2196,9 +2181,9 @@ function SpecialModeContent() {
     const gccLabel = useMemo(() => (
         <>
             Global Challenger Cup{" "}
-            <span style={getTournamentNumberStyle(getTournamentTheme(gccNumber))}>
+            <TournamentNumber theme={getTournamentTheme(gccNumber)}>
                 #{gccNumber}
-            </span>
+            </TournamentNumber>
         </>
     ), [gccNumber]);
 
@@ -2207,9 +2192,9 @@ function SpecialModeContent() {
     const pbsLabel = useMemo(() => (
         <>
             Premier Bounty Series{" "}
-            <span style={getTournamentNumberStyle(getTournamentTheme(pbsEdition))}>
+            <TournamentNumber theme={getTournamentTheme(pbsEdition)}>
                 Season {pbsEdition}
-            </span>
+            </TournamentNumber>
         </>
     ), [pbsEdition]);
 
@@ -2344,9 +2329,9 @@ function SpecialModeContent() {
     const pemLabel = useMemo(() => (
         <>
             {tournamentLabelOf(pemType, pemEdition)}{" "}
-            <span style={getTournamentNumberStyle(getTournamentTheme(pemEdition))}>
+            <TournamentNumber theme={getTournamentTheme(pemEdition)}>
                 #{pemEdition}
-            </span>
+            </TournamentNumber>
         </>
     ), [pemEdition, pemType]);
 
@@ -2360,9 +2345,9 @@ function SpecialModeContent() {
     const cstLabel = useMemo(() => (
         <>
             Champions Series Tour{" "}
-            <span style={getTournamentNumberStyle(getTournamentTheme(cstNumber))}>
+            <TournamentNumber theme={getTournamentTheme(cstNumber)}>
                 #{cstNumber}
-            </span>
+            </TournamentNumber>
         </>
     ), [cstNumber]);
 
@@ -2373,18 +2358,18 @@ function SpecialModeContent() {
     const skylinesLabel = useMemo(() => (
         <>
             Official Skylines{" "}
-            <span style={getTournamentNumberStyle(getTournamentTheme(skylinesNumber))}>
+            <TournamentNumber theme={getTournamentTheme(skylinesNumber)}>
                 #{skylinesNumber}
-            </span>
+            </TournamentNumber>
         </>
     ), [skylinesNumber]);
 
     const eclLabel = useMemo(() => (
         <>
             Elite Competition League{" "}
-            <span style={getTournamentNumberStyle(getTournamentTheme(eclNumber))}>
+            <TournamentNumber theme={getTournamentTheme(eclNumber)}>
                 #{eclNumber}
-            </span>
+            </TournamentNumber>
         </>
     ), [eclNumber]);
 
@@ -2419,9 +2404,9 @@ function SpecialModeContent() {
                 >
                     {isCityNamedType(typeId) ? tournamentLabelOf(typeId, number, city) : qualifier ? config.label : tournamentLabelOf(typeId, number)}{city && !isCityNamedType(typeId) ? ` ${city}` : ""}{qualifier ? " Qualifier" : ""}
                 </span>{" "}
-                <span style={getTournamentNumberStyle(getTournamentTheme(number))}>
+                <TournamentNumber theme={getTournamentTheme(number)}>
                     {formatTournamentNumber(typeId, number)}
-                </span>
+                </TournamentNumber>
             </>
         );
     };
@@ -4540,7 +4525,19 @@ function SpecialModeContent() {
         setHasChosen(true);
     };
 
+    const isPickOnRight =
+        hasChosen &&
+        !currentModalMatch?.played &&
+        !!modalLeftTeam &&
+        currentModalMatch?.slotB?.id === modalLeftTeam.id &&
+        currentModalMatch?.slotA?.id === modalRightTeam?.id;
+
     const handleStartMatch = () => {
+        startPickedMatch();
+        if (isPickOnRight) setSeriesState((prev) => (prev.active ? { ...prev, pickIsRight: true } : prev));
+    };
+
+    const startPickedMatch = () => {
         if (!hasChosen || !modalContext || !modalLeftTeam || !modalRightTeam) return;
         if (modalContext.readOnly) return;
 
@@ -12344,8 +12341,15 @@ function SpecialModeContent() {
             : 5;
     const lastLoggedRound = roundLogRef.current[roundLogRef.current.length - 1];
     const finalRoundMinis = seriesState.banner && lastLoggedRound?.squares
-        ? { squares: lastLoggedRound.squares, left: lastLoggedRound.miniLeft ?? 0, right: lastLoggedRound.miniRight ?? 0 }
+        ? {
+            squares: lastLoggedRound.squares,
+            left: (seriesState.pickIsRight ? lastLoggedRound.miniRight : lastLoggedRound.miniLeft) ?? 0,
+            right: (seriesState.pickIsRight ? lastLoggedRound.miniLeft : lastLoggedRound.miniRight) ?? 0,
+        }
         : null;
+    const isSeriesMirrored = !!seriesState.pickIsRight;
+    const shownSeriesState = isSeriesMirrored ? mirrorSeriesState(seriesState) : seriesState;
+    const shownRoundLog = isSeriesMirrored ? mirrorRoundLog(roundLogRef.current) : roundLogRef.current;
     const isPemHudSeries = !!pemSeries && (
         (seriesState.phase === "qualifier" && !qualifierOwner) ||
         (isPemMainPhase && ["pemGroup", "pemStage1", "playoffs"].includes(seriesState.phase))
@@ -12564,19 +12568,19 @@ function SpecialModeContent() {
                     pageLink: seriesState.phase === "phantom" ? undefined : gamblingLink,
                 }}
                 series={{
-                    seriesState,
+                    seriesState: shownSeriesState,
                     activePhase: seriesState.phase === "phantom" ? "phantom" : activePhase,
                     setsToWin,
-                    loserOpacity,
-                    extendedRoundDetails,
-                    roundLog: roundLogRef.current,
-                    isSeriesPointWins,
-                    isSetPointWins,
+                    loserOpacity: isSeriesMirrored && loserOpacity ? (loserOpacity === "loss" ? "win" : "loss") : loserOpacity,
+                    extendedRoundDetails: isSeriesMirrored && extendedRoundDetails ? buildExtendedRoundDetails(shownSeriesState.extendedRounds, shownRoundLog) : extendedRoundDetails,
+                    roundLog: shownRoundLog,
+                    isSeriesPointWins: isSeriesMirrored ? isSeriesPointLosses : isSeriesPointWins,
+                    isSetPointWins: isSeriesMirrored ? isSetPointLosses : isSetPointWins,
                     overtimeTarget,
                     displayedMiniSquares: finalRoundMinis?.squares ?? displayedMiniSquares,
                     finalRoundMinis,
-                    isSeriesPointLosses,
-                    isSetPointLosses,
+                    isSeriesPointLosses: isSeriesMirrored ? isSeriesPointWins : isSeriesPointLosses,
+                    isSetPointLosses: isSeriesMirrored ? isSetPointWins : isSetPointLosses,
                     overtimeToWin,
                 }}
                 labels={{
@@ -12619,11 +12623,11 @@ function SpecialModeContent() {
                     tensionTier,
                     hudEventName: officialHudHost ? officialNameOf(tournamentNumber) : isPremierHudSeries ? tournamentLabelOf(premierEventType, premierEdition) : seriesHud === "ess" ? (seriesState.phase === "essLq" ? "Elite Star Series Ladder Qualifier" : seriesState.phase === "essCh" ? "Elite Star Series Challenger" : seriesState.phase === "essFin" ? "Elite Star Series" : "Elite Competition League") : seriesHud === "gcc" ? "Global Challenger Cup" : seriesHud === "cst" ? "Champions Series Tour" : seriesHud === "pgx" ? `${pgxHudName} ${pgxCity}`.trim() : seriesHud === "gpl" ? "Global Pro League" : seriesHud === "pbs" ? "Premier Bounty Series" : seriesHud === "swc" ? (seriesState.phase === "swcSc" ? "Stormdraft World Championship Storm Chase" : "Stormdraft World Championship") : seriesHud === "ewc" ? (seriesState.phase === "ewcOq" ? "Esports World Cup Open Qualifier" : "Esports World Cup") : tournamentLabelOf(pemType, pemEdition),
                     hudEventNumber: officialHudHost ? (
-                        <span style={getTournamentNumberStyle(getTournamentTheme(tournamentNumber))}>#{tournamentNumber}</span>
+                        <TournamentNumber theme={getTournamentTheme(tournamentNumber)}>#{tournamentNumber}</TournamentNumber>
                     ) : (
-                        <span style={getTournamentNumberStyle(getTournamentTheme(isPremierHudSeries ? premierEdition : seriesHud === "ess" ? (seriesState.phase.startsWith("ess") ? essEdition : eclNumber) : seriesHud === "gcc" ? gccNumber : seriesHud === "cst" ? cstNumber : seriesHud === "pgx" ? pgxEdition : seriesHud === "gpl" ? gplEdition : seriesHud === "pbs" ? pbsEdition : seriesHud === "swc" ? swcEdition : seriesHud === "ewc" ? ewcEdition : pemEdition))}>
+                        <TournamentNumber theme={getTournamentTheme(isPremierHudSeries ? premierEdition : seriesHud === "ess" ? (seriesState.phase.startsWith("ess") ? essEdition : eclNumber) : seriesHud === "gcc" ? gccNumber : seriesHud === "cst" ? cstNumber : seriesHud === "pgx" ? pgxEdition : seriesHud === "gpl" ? gplEdition : seriesHud === "pbs" ? pbsEdition : seriesHud === "swc" ? swcEdition : seriesHud === "ewc" ? ewcEdition : pemEdition)}>
                             {isPremierHudSeries ? `#${premierEdition}` : seriesHud === "pbs" ? `S${pbsEdition}` : seriesHud === "gpl" ? formatTournamentNumber(GPL_TYPE_ID, gplEdition) : `#${seriesHud === "ess" ? (seriesState.phase.startsWith("ess") ? essEdition : eclNumber) : seriesHud === "gcc" ? gccNumber : seriesHud === "cst" ? cstNumber : seriesHud === "pgx" ? pgxEdition : seriesHud === "gpl" ? gplEdition : seriesHud === "swc" ? swcEdition : seriesHud === "ewc" ? ewcEdition : pemEdition}`}
-                        </span>
+                        </TournamentNumber>
                     ),
                 }}
                 actions={{ handlePenaltyShot, handleSeriesGamble, setIntroPlaying: setIsSeriesIntroPlaying, quick: quickSimActiveRef.current, simulation: { enabled: simulateEnabled, inSeries: simulateInSeries, running: !!simulation, start: startSimulation, stop: () => stopSimulation() } }}
@@ -12763,13 +12767,13 @@ function SpecialModeContent() {
         <MatchModal
             key="match-modal"
             modal={{
-                modalLeftTeam,
-                modalRightTeam,
+                modalLeftTeam: isPickOnRight ? modalRightTeam : modalLeftTeam,
+                modalRightTeam: isPickOnRight ? modalLeftTeam : modalRightTeam,
+                isPickOnRight,
                 modalRef,
                 modalScale,
                 isPlayedModal,
                 didUserWin,
-                playedSets,
                 isBo1Modal,
                 modalContext,
                 modalStageSmallLabel,
@@ -12790,9 +12794,7 @@ function SpecialModeContent() {
                 modalPotById,
                 modalPbs,
                 hasChosen,
-                hoveredTeamId,
-                setHoveredTeamId,
-                getPickOrientedModalView,
+                getModalSidesView,
                 currentModalMatch,
                 getMatchStakeText,
                 setBreakdownSetIndex,
@@ -12807,7 +12809,7 @@ function SpecialModeContent() {
                 getMatchPlacings,
             }}
             teams={{ placementColors, rankById, teamRatings, teamStats, allTeams, teamPlacings }}
-            actions={{ closeMatchModal, handleChooseLeft, handleChooseRight, handleStartMatch, handleSimulateMatch, simulateEnabled }}
+            actions={{ closeMatchModal, handleChooseLeft: isPickOnRight ? handleChooseRight : handleChooseLeft, handleChooseRight: isPickOnRight ? handleChooseLeft : handleChooseRight, handleStartMatch, handleSimulateMatch, simulateEnabled }}
             labels={{ getOvertimeShortLabel, ewcDefenderId: modalContext?.isArchivedHallOfFame ? selectedHallMatch?.record?.main?.defenderId ?? null : ewcMain?.defenderId ?? null }}
         />
     ) : null;

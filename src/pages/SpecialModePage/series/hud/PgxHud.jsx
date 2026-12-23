@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, cloneElement } from "react";
+import { HudPick, HudPickSpot } from "../../components/HudPick.jsx";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence, animate, useInView, useMotionValue, useTransform } from "framer-motion";
@@ -207,6 +208,7 @@ const Half = ({ side, team, score, setsTotal, setsLit, pills = null, momentum = 
         </span>
         <span className={css.logo}>
             <PemCircle team={team} className={css.circle} />
+            <HudPick side={side} hud="pgx" />
             {result ? (
                 <span className={`${css.result} ${css[`result_${result}`]}`}>{result === "won" ? <FaCheck aria-hidden="true" /> : <FaXmark aria-hidden="true" />}</span>
             ) : null}
@@ -1561,7 +1563,9 @@ export function PgxIntro({ seriesState, eventName, eventNumber, stageText, setsT
                                     >
                                         <span className={css.intro_glow} aria-hidden="true" />
                                         <span className={css.intro_logo}>
-                                            <PemCircle team={team} className={css.intro_circle} />
+                                            <HudPickSpot side={side} hud="intro">
+                                                <PemCircle team={team} className={css.intro_circle} />
+                                            </HudPickSpot>
                                         </span>
                                         <span className={css.intro_name}>
                                             <span className={css.intro_prefix}>Team</span>

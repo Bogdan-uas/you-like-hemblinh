@@ -96,7 +96,8 @@ function HudChip({ variant, hud, ghost, label, value, icon, tone, title, kind = 
     );
 }
 
-export function HudInsurance({ variant, hud, seriesState, ghost = false }) {
+export function HudInsurance({ variant, hud, seriesState: shownState, ghost = false }) {
+    const seriesState = shownState?.engineState ?? shownState;
     const { progress } = useProgress();
     const pick = progress.activePick;
     const chosen = pickedBonusesOf(pick);

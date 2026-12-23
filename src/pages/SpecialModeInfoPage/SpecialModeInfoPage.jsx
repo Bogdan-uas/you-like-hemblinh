@@ -1678,7 +1678,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 </div>
 
                 <div className={css.vs_cell_ro32} style={{ textAlign: "center" }}>
-                    <span style={{ fontSize: "12px", fontWeight: 600, backgroundColor: "transparent" }} className={css.vs_text}>
+                    <span className={css.vs_text}>
                         VS
                     </span>
                 </div>
@@ -1711,7 +1711,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 </div>
 
                 <div className={css.vs_cell_ro32} style={{ textAlign: "center" }}>
-                    <span style={{ fontSize: "12px", fontWeight: 600, backgroundColor: "transparent" }} className={css.vs_text}>
+                    <span className={css.vs_text}>
                         VS
                     </span>
                 </div>
@@ -1753,11 +1753,11 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             <div className={css.image_container}>
                 <img src={chosenLeftTeamModal} alt="Team Lavender chosen in the match modal: its circle gets the blue ring and stays on the left" className={css.image} style={{ width: '35vw', height: '27vh' }} />
                 <span className={css.info_text} style={{ fontStyle: 'italic', color: 'black' }}>
-                    (Your chosen team is being highlighted with blue glow and is always at the left, even if it is at the right at first)
+                    (Your chosen team is being highlighted with blue glow. Both teams keep their sides: in this modal, during the series and in the bracket. A small purple badge marks your pick in the bracket, and during the series every HUD has its own version of it)
                 </span>
             </div>
             <div className={css.image_container}>
-                <img src={chosenRightTeamModal} alt="Team Salmon chosen in the match modal: the teams swap sides, so the chosen team is on the left" className={css.image} style={{ width: '35vw', height: '27vh' }} />
+                <img src={chosenRightTeamModal} alt="Team Salmon chosen in the match modal: its circle gets the blue ring" className={css.image} style={{ width: '35vw', height: '27vh' }} />
             </div>
         </section>
         <section>

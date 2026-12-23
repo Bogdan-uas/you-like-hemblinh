@@ -1,4 +1,5 @@
 import { useScene } from "../../../../components/FitBox/compact.js";
+import { HudPick, HudPickSpot } from "../../components/HudPick.jsx";
 import { useRef } from "react";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 // eslint-disable-next-line no-unused-vars
@@ -121,6 +122,7 @@ const Ticket = ({ side, team, score, setsTotal = 0, setsLit = 0, streak = 0, fin
                 </span>
                 <span className={css.avatar}>
                     <PemCircle team={team} className={css.avatar_circle} />
+                    <HudPick side={side} hud="fortune" />
                     {result ? <span className={`${css.result} ${css[`result_${result}`]}`}>{result === "won" ? <FaCheck aria-hidden="true" /> : <FaXmark aria-hidden="true" />}</span> : null}
                 </span>
                 <span className={css.info}>
@@ -403,7 +405,9 @@ export const FortuneExtendedRoundsOverlay = ({ seriesState, details, setsToWin, 
         const score = side === "left" ? er.leftScore : er.rightScore;
         return (
             <motion.div className={`${css.er_end} ${side === "right" ? css.er_end_right : ""} ${er.decided ? (er.decided === side ? css.er_end_won : css.er_end_lost) : ""}`} style={teamVars(team)} initial={{ opacity: 0, rotate: side === "left" ? -14 : 14, y: -40 }} animate={{ opacity: 1, rotate: side === "left" ? -2 : 2, y: 0 }} transition={{ duration: 0.55, delay: 0.15, ease: EASE }}>
-                <PemCircle team={team} className={css.er_end_circle} />
+                <HudPickSpot side={side}>
+                    <PemCircle team={team} className={css.er_end_circle} />
+                </HudPickSpot>
                 <span className={css.er_end_name}>
                     <Fit>{team?.name}</Fit>
                 </span>
@@ -488,7 +492,9 @@ export function FortuneIntro({ seriesState, eventName, eventNumber, stageText, s
                             {teams.map(([side, team], i) => (
                                 <motion.div key={side} className={`${css.intro_ticket} ${side === "right" ? css.intro_ticket_right : ""}`} style={teamVars(team)} initial={{ x: side === "left" ? vw(40) : vw(-40), rotate: side === "left" ? 30 : -30, opacity: 0, scale: 0.6 }} animate={{ x: 0, rotate: side === "left" ? -3 : 3, opacity: 1, scale: 1 }} exit={{ opacity: 0, y: 60, transition: { duration: 0.25, ease: "easeIn" } }} transition={{ duration: 0.75, delay: 0.75 + i * 0.16, ease: EASE }}>
                                     <span className={css.intro_stub} aria-hidden="true" />
-                                    <PemCircle team={team} className={css.intro_circle} />
+                                    <HudPickSpot side={side} hud="intro">
+                                        <PemCircle team={team} className={css.intro_circle} />
+                                    </HudPickSpot>
                                     <span className={css.intro_name}>
                                         <Fit>{team?.name}</Fit>
                                     </span>

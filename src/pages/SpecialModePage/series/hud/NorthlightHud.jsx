@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { HudPick, HudPickSpot } from "../../components/HudPick.jsx";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence, useInView } from "framer-motion";
@@ -131,6 +132,7 @@ const Wing = ({ side, team, lead = false, streak = 0, roundWon = null, finale = 
             </span>
             <span className={css.avatar}>
                 <PemCircle team={team} className={css.avatar_circle} />
+                <HudPick side={side} hud="northlight" />
                 {result ? <span className={`${css.result} ${css[`result_${result}`]}`}>{result === "won" ? <FaCheck aria-hidden="true" /> : <FaXmark aria-hidden="true" />}</span> : null}
             </span>
             <span className={css.wing_name}>
@@ -685,7 +687,9 @@ const ResultsGrid = ({ rounds, revealedCount = rounds.length, clinchIndex = null
                 return (
                     <div key={side} className={`${css.grid_line} ${decidedWinner ? (decidedWinner === side ? css.grid_line_won : css.grid_line_lost) : ""}`} style={teamVars(team)}>
                         <span className={`${css.grid_cell} ${css.grid_team}`}>
-                            <PemCircle team={team} className={css.grid_circle} />
+                            <HudPickSpot side={side} hud="small">
+                                <PemCircle team={team} className={css.grid_circle} />
+                            </HudPickSpot>
                             <span className={css.grid_name}>
                                 <Fit>{team?.name}</Fit>
                             </span>
@@ -868,7 +872,9 @@ export function NorthlightIntro({ seriesState, eventName, eventNumber, stageText
                             <motion.div key={side} className={css.intro_lane} style={teamVars(team)} initial={{ x: 120, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -80, opacity: 0, transition: out }} transition={{ duration: 0.6, delay: 0.75 + i * 0.22, ease: EASE }}>
                                 <span className={css.intro_bib}>{i + 1}</span>
                                 <span className={css.intro_stripe} aria-hidden="true" />
-                                <PemCircle team={team} className={css.intro_circle} />
+                                <HudPickSpot side={side} hud="intro">
+                                    <PemCircle team={team} className={css.intro_circle} />
+                                </HudPickSpot>
                                 <span className={css.intro_name}>
                                     <Fit>{team?.name}</Fit>
                                 </span>

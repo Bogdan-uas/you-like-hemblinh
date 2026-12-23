@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { HudPick } from "../../components/HudPick.jsx";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence, useInView } from "framer-motion";
@@ -137,6 +138,7 @@ const Tile = ({ side, team, finale = null, celebrate = false, result = null, che
             {finale ? null : <Streak value={streak} animated={animated} />}
             {finale === "won" ? <span className={css.tile_shine} /> : null}
         </span>
+        <HudPick side={side} hud="ess" />
         <span className={css.tile_name}>
             {finale === "won" ? <FaCrown className={css.crown} aria-hidden="true" /> : null}
             <span key={finale ?? "live"} className={css.tile_name_text}>
@@ -1098,6 +1100,7 @@ export function EssIntro({ seriesState, eventName, eventNumber, stageText, setsT
                                     transition={{ duration: 0.55, delay: 1.15, ease: SWEEP }}
                                 >
                                     <span className={css.intro_flood} />
+                                    <HudPick side={side} hud="intro_tile" />
                                     <span className={css.tile_bg} aria-hidden="true">
                                         <PemCircle team={team} className={css.intro_mark} />
                                     </span>

@@ -66,6 +66,7 @@ const fitLater = (job) => {
 };
 
 export const watchFit = (node, { pad = false, px = false, valign = false, max = 4, observe = false } = {}) => {
+    node.setAttribute("data-fit", "");
     const job = { node, pad, px, valign, max, alive: true, parentWidth: null, parentHeight: null };
     fitSoon(job);
     const fonts = document.fonts;

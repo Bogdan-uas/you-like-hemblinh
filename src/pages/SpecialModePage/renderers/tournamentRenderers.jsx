@@ -97,6 +97,13 @@ import { QualifierGroupNav } from "../components/QualifierGroupNav.jsx";
 import { SkylinesBuilding, SkylinesSwitch, SkylinesFloorNav } from "../components/SkylinesView.jsx";
 import { getSkylinesNavEntries, SKYLINES_ROOF, SKYLINES_BLOCKS, SKYLINES_FLOOR_STAGES, SKYLINES_ROOF_STAGES, skylinesSlotSource, getBestOfForSkylines } from "../logic/skylines.jsx";
 import { StickyBelow } from "../components/StickyBelow.jsx";
+import { SwissConnectors } from "../components/SwissConnectors.jsx";
+import { ChampionCrown } from "../components/ChampionCrown.jsx";
+import { LivePick } from "../components/LivePick.jsx";
+import { PickBadge } from "../components/PickBadge.jsx";
+import { PickResultMark } from "../components/PickResultMark.jsx";
+import { BracketConnectors } from "../components/BracketConnectors.jsx";
+import { PLAYOFFS_CONNECTOR_LINKS, winnerDataOf } from "../logic/bracketConnectors.js";
 import { PlaceholderRect, MatchRect, SwissResultBox, SwissResultBoxGradients } from "../components/SwissMatch.jsx";
 import { getMatchWinnerTeam, getMatchLoserTeam } from "../logic/brackets.js";
 import { isCstGroupFinished, getCstStandings, CST_GROUPS, canOpenCstGroupMatch } from "../logic/cst.js";
@@ -612,6 +619,7 @@ export function createTournamentRenderers({
                 </div>
 
                 <SwissResultBoxGradients />
+                <SwissConnectors />
 
                 <div style={{ display: "flex", gap: 60, alignItems: "center", paddingRight: 250, transition: "none" }}>
                     {renderSwissColumn(stageObj, ["0:0"], columnOptions)}
@@ -867,7 +875,7 @@ export function createTournamentRenderers({
             return (a?.length ?? 0) > 0 || (b?.length ?? 0) > 0;
         };
 
-        const renderMatch = (m, stageKey, idx, baseClass, nextRect, bestOf, connectorStyle, isSingularMatch, pemLayout = false) => {
+        const renderMatch = (m, stageKey, idx, baseClass, nextRect, bestOf, isSingularMatch) => {
             const isPlayed = !!m.played;
             const pbsDraft = pbsDraftView?.plan?.round === stageKey && !m.slotA && !m.slotB ? pbsDraftView : null;
             const pbsPick = pbsDraft?.timeline?.picks?.[idx] ?? null;
@@ -887,22 +895,12 @@ export function createTournamentRenderers({
                 m.winnerTeamId &&
                 m.pickTeamId === m.winnerTeamId;
 
-            const shouldSwap =
-                !!m.pickTeamId &&
-                m.slotA &&
-                m.slotB &&
-                m.pickTeamId === m.slotB.id;
+            const leftTeam = m.slotA;
+            const rightTeam = m.slotB;
+            const displayScoreLeft = m.scoreLeft;
+            const displayScoreRight = m.scoreRight;
 
-            const leftTeam = shouldSwap ? m.slotB : m.slotA;
-            const rightTeam = shouldSwap ? m.slotA : m.slotB;
-
-            const rawLeftScore = m.scoreLeft;
-            const rawRightScore = m.scoreRight;
-
-            const displayScoreLeft = shouldSwap ? rawRightScore : rawLeftScore;
-            const displayScoreRight = shouldSwap ? rawLeftScore : rawRightScore;
-
-            const resultClass = isPlayed ? (isUserWin ? css.playoffs_match_win : css.playoffs_match_loss) : "";
+            const resultClass = isPlayed ? (m.winnerTeamId === leftTeam?.id ? css.playoffs_match_win : css.playoffs_match_loss) : "";
 
             const boLabelResultClass = isPlayed
                 ? isUserWin
@@ -952,10 +950,11 @@ export function createTournamentRenderers({
                 (canClick || (!stageStarted && previewExists));
 
             return (
-                <div key={m.id} className={connectorStyle}>
+                <div key={m.id} className={css.pem_playoffs_wrapper}>
                     <div
                         data-match-key={matchDomKey(m)}
-                        data-bracket-rect={pemLayout ? `${stageKey}-${idx}` : undefined}
+                        data-bracket-rect={`${stageKey}-${idx}`}
+                        {...winnerDataOf(m)}
                         data-pbs-match={pbsDraft ? `${stageKey}-${idx}` : undefined}
                         className={`${baseClass} ${isMatchRectLocked || isNextStage(stageKey) ? nextRect : ""
                             } ${resultClass} ${isCurrent ? css.match_current : ""} ${isNext ? css.match_next : ""} ${canHover ? baseClass : css.no_hover
@@ -970,19 +969,6 @@ export function createTournamentRenderers({
                             openPlayoffsMatchModal(stageKey, m.id, isReadOnlyView);
                         }}
                     >
-                        {isPlayed && (
-                            isUserWin ? (
-                                <div className={css.playoffsSuccessPickemIndicator}>
-                                    <FaCircle size={28} color="#37b737" />
-                                    <FaCheck size={16} color="#ffffff" />
-                                </div>
-                            ) : (
-                                <div className={css.playoffsSuccessPickemIndicator}>
-                                    <FaCircle size={28} color="#be3939" />
-                                    <FaXmark size={16} color="#fff" />
-                                </div>
-                            )
-                        )}
                         <div
                             className={`${stageKey === "thirdPlace" ? css.bo_thirdPlaceDecider_label : css.bo_playoffs_label} ${boLabelResultClass}`}
                             style={isCurrent ? { outline: '2px solid #ffd700', border: 'none', boxShadow: '0 0 12px rgba(255, 215, 0, 0.9)' } : isNext ? { outline: '2px dashed #888', border: 'none', boxShadow: '0 0 12px rgba(160, 160, 160, 0.43)' } : {}}
@@ -998,7 +984,8 @@ export function createTournamentRenderers({
                             </div>
                         ) : null}
                         <div className={css.match_content}>
-                            <div className={css.team_row}>
+                            <div className={css.team_row} data-row-team={leftTeam?.id ?? ""}>
+                                {winnerIsLeft && stageKey === "gf" && <ChampionCrown />}
                                 {pbsDraft ? renderPbsDraftSlot("slotA") : (
                                     <>
                                         <div className={css.team_cell}>
@@ -1007,7 +994,11 @@ export function createTournamentRenderers({
                                                     className={css.team_circle}
                                                     style={{ background: leftTeam.color }}
                                                     title={`Team ${leftTeam.name}`}
-                                                />
+                                                >
+                                                    {m.pickTeamId === leftTeam.id && <PickBadge />}
+                                                    <LivePick match={m} team={leftTeam} />
+                                                    {isPlayed && (!m.pickTeamId || m.pickTeamId === leftTeam.id) ? <PickResultMark won={isUserWin} /> : null}
+                                                </div>
                                             ) : (
                                                 <PlaceholderWithContenders
                                                     stageKey={stageKey}
@@ -1046,17 +1037,14 @@ export function createTournamentRenderers({
                             <div className={css.vs_row}>
                                 <div style={{ backgroundColor: isPlayed ? (isUserWin ? "#2e7d32" : "red") : "rgb(90, 90, 90)" }} className={css.divider} />
                                 {!isPlayed || m.scoreLeft == null || m.scoreRight == null ? (
-                                    <span
-                                        style={{
-                                                                                    }}
-                                        className={css.vs_text}
-                                    >
+                                    <span className={css.card_vs}>
                                         VS
                                     </span>
                                 ) : null}
                             </div>
 
-                            <div className={css.team_row}>
+                            <div className={css.team_row} data-row-team={rightTeam?.id ?? ""}>
+                                {winnerIsRight && stageKey === "gf" && <ChampionCrown />}
                                 {pbsDraft ? renderPbsDraftSlot("slotB") : (
                                     <>
                                         <div className={css.team_cell}>
@@ -1065,7 +1053,11 @@ export function createTournamentRenderers({
                                                     className={css.team_circle}
                                                     style={{ background: rightTeam.color }}
                                                     title={`Team ${rightTeam.name}`}
-                                                />
+                                                >
+                                                    {m.pickTeamId === rightTeam.id && <PickBadge />}
+                                                    <LivePick match={m} team={rightTeam} />
+                                                    {isPlayed && m.pickTeamId === rightTeam.id ? <PickResultMark won={isUserWin} /> : null}
+                                                </div>
                                             ) : (
                                                 <PlaceholderWithContenders
                                                     stageKey={stageKey}
@@ -1128,9 +1120,7 @@ export function createTournamentRenderers({
                             pbsRectClasses[stageKey],
                             css.next_rect,
                             getBestOfForPlayoffs(stageKey, bracketKind),
-                            css.pem_playoffs_wrapper,
-                            stageKey === "gf" || stageKey === "thirdPlace",
-                            true
+                            stageKey === "gf" || stageKey === "thirdPlace"
                         )
                     }
                 />
@@ -1157,9 +1147,7 @@ export function createTournamentRenderers({
                             gccRectClasses[stageKey],
                             css.next_rect,
                             getBestOfForPlayoffs(stageKey, bracketKind),
-                            css.pem_playoffs_wrapper,
-                            stageKey === "gf" || stageKey === "thirdPlace",
-                            true
+                            stageKey === "gf" || stageKey === "thirdPlace"
                         )
                     }
                 />
@@ -1185,22 +1173,12 @@ export function createTournamentRenderers({
                             pemRectClasses[stageKey],
                             css.next_rect,
                             getBestOfForPlayoffs(stageKey, bracketKind),
-                            css.pem_playoffs_wrapper,
-                            stageKey === "gf" || stageKey === "thirdPlace",
-                            true
+                            stageKey === "gf" || stageKey === "thirdPlace"
                         )
                     }
                 />
             );
         }
-
-        const connectorWrapperFor = (stageKey, idx) => {
-            const level = hasRoundOf16 ? stageKey : ({ qf: "ro16", sf: "qf" }[stageKey] ?? stageKey);
-            const down = idx % 2 === 0;
-            if (level === "ro16") return down ? css.ro16ConnectorWrapper_down : css.ro16ConnectorWrapper_up;
-            if (level === "qf") return down ? css.qfConnectorWrapper_down : css.qfConnectorWrapper_up;
-            return down ? css.sfConnectorWrapper_down : css.sfConnectorWrapper_up;
-        };
 
         const thirdPlaceColumn = playoffs.thirdPlace ? (
             <div
@@ -1217,7 +1195,6 @@ export function createTournamentRenderers({
                             css.thirdPlace_rect,
                             css.next_rect,
                             getBestOfForPlayoffs("thirdPlace", bracketKind),
-                            css.thirdPlaceDeciderConnectorWrapper,
                             true
                         )
                     )}
@@ -1232,6 +1209,7 @@ export function createTournamentRenderers({
                 style={{ transition: "none", marginLeft: hasRoundOf16 ? '28px' : 0, minWidth: bracketKind === "gpl" || (!bracketKind && !hasRoundOf16) ? 1171 : undefined }}
             >
                 <div className={css.bracket_inner}>
+                    <BracketConnectors links={PLAYOFFS_CONNECTOR_LINKS} />
                     {hasRoundOf16 && (
                         <div className={css.column_container}>
                             <h4 className={css.column_title}>Round of 16</h4>
@@ -1244,7 +1222,6 @@ export function createTournamentRenderers({
                                         css.match_rect,
                                         css.next_rect,
                                         getBestOfForPlayoffs("ro16", bracketKind),
-                                        idx % 2 === 0 ? css.ro16ConnectorWrapper_down : css.ro16ConnectorWrapper_up,
                                         false
                                     )
                                 )}
@@ -1263,7 +1240,6 @@ export function createTournamentRenderers({
                                     css.quarters_rect,
                                     css.next_rect,
                                     getBestOfForPlayoffs("qf", bracketKind),
-                                    connectorWrapperFor("qf", idx),
                                     false
                                 )
                             )}
@@ -1281,7 +1257,6 @@ export function createTournamentRenderers({
                                     css.semis_rect,
                                     css.next_rect,
                                     getBestOfForPlayoffs("sf", bracketKind),
-                                    connectorWrapperFor("sf", idx),
                                     false
                                 )
                             )}
@@ -1299,7 +1274,6 @@ export function createTournamentRenderers({
                                     css.grandFinal_rect,
                                     css.next_rect,
                                     getBestOfForPlayoffs("gf", bracketKind),
-                                    css.gfConnectorWrapper,
                                     true
                                 )
                             )}
@@ -1474,30 +1448,28 @@ export function createTournamentRenderers({
             !!m.winnerTeamId &&
             m.pickTeamId === m.winnerTeamId;
 
-        const shouldSwap =
-            !!m.pickTeamId &&
-            m.slotA &&
-            m.slotB &&
-            m.pickTeamId === m.slotB.id;
-
-        const leftTeam = shouldSwap ? m.slotB : m.slotA;
-        const rightTeam = shouldSwap ? m.slotA : m.slotB;
+        const leftTeam = m.slotA;
+        const rightTeam = m.slotB;
+        const isPickBelow = !!m.pickTeamId && m.pickTeamId === rightTeam?.id;
 
         const isBo1 = format.bestOf(stage) === 1;
         const bo1History = isBo1 && isPlayed && m.pickTeamId ? m.setHistory?.[0] ?? null : null;
-        const bo1Tiebreak = getBo1Tiebreak(bo1History);
+        const pickTiebreak = getBo1Tiebreak(bo1History);
+        const bo1Tiebreak = pickTiebreak && isPickBelow
+            ? { ...pickTiebreak, left: pickTiebreak.right, right: pickTiebreak.left }
+            : pickTiebreak;
+        const bo1Scores = bo1History ? [bo1History.wins, bo1History.losses] : null;
 
-        const displayScoreLeft = bo1History ? bo1History.wins : shouldSwap ? m.scoreRight : m.scoreLeft;
-        const displayScoreRight = bo1History ? bo1History.losses : shouldSwap ? m.scoreLeft : m.scoreRight;
+        const displayScoreLeft = bo1Scores ? bo1Scores[isPickBelow ? 1 : 0] : m.scoreLeft;
+        const displayScoreRight = bo1Scores ? bo1Scores[isPickBelow ? 0 : 1] : m.scoreRight;
         const isBo1Tie = !!bo1History && bo1History.wins === bo1History.losses;
         const isCornerScore = (score) => isBo1 && String(score ?? "").length > 1;
-        const isWideMatch = isCornerScore(displayScoreLeft) || isCornerScore(displayScoreRight);
         const scorePositions = [
             isCornerScore(displayScoreLeft) ? { right: 3 } : { left: "84%" },
             isCornerScore(displayScoreRight) ? { right: 3 } : { left: "82%" },
         ];
 
-        const resultClass = isPlayed ? (isUserWin ? css.playoffs_match_win : css.playoffs_match_loss) : "";
+        const resultClass = isPlayed ? (m.winnerTeamId === leftTeam?.id ? css.playoffs_match_win : css.playoffs_match_loss) : "";
         const boLabelResultClass = isPlayed
             ? isUserWin ? css.playoffs_match_win_label : css.playoffs_match_loss_label
             : "";
@@ -1540,14 +1512,19 @@ export function createTournamentRenderers({
         };
 
         const renderTeamRow = (team, slotKey, isWinner, isLoser, score, scorePosition) => (
-            <div className={css.team_row}>
+            <div className={css.team_row} data-row-team={team?.id ?? ""}>
+                {isWinner && stage === "gf" && !format.isGroupFinal && <ChampionCrown />}
                 <div className={css.team_cell}>
                     {team ? (
                         <div
                             className={css.team_circle}
                             style={{ background: team.color }}
                             title={`Team ${team.name}`}
-                        />
+                        >
+                            {m.pickTeamId === team.id && <PickBadge />}
+                            <LivePick match={m} team={team} />
+                            {isPlayed && (m.pickTeamId ? m.pickTeamId === team.id : slotKey === "slotA") ? <PickResultMark won={isUserWin} /> : null}
+                        </div>
                     ) : (
                         renderQualifierPlaceholder(bracket, stage, idx, slotKey, format.slotSource)
                     )}
@@ -1557,7 +1534,7 @@ export function createTournamentRenderers({
                     style={{ color: !isPlayed ? "" : isWinner ? "#2e7d32" : "red" }}
                     className={`${css.team_name_placeholder} ${isCornerScore(score) ? `${css.bo1_team_name} ${css.wide_score_team_name}` : ""}`}
                 >
-                    {!team?.name ? "TBD" : isCornerScore(score) ? <FitText>{team.name}</FitText> : isWideMatch ? team.name : `Team ${team.name}`}
+                    {!team?.name ? "TBD" : isCornerScore(score) ? <FitText>{`Team ${team.name}`}</FitText> : `Team ${team.name}`}
                 </div>
                 <span
                     style={{
@@ -1584,6 +1561,7 @@ export function createTournamentRenderers({
                 <div
                     data-match-key={matchDomKey(m)}
                     data-bracket-rect={`${stage}-${idx}`}
+                    {...winnerDataOf(m)}
                     className={`${css.match_rect} ${resultClass} ${isCurrent ? css.match_current : ""} ${isNext ? css.match_next : ""} ${canHover ? "" : css.no_hover}`}
                     style={{
                         pointerEvents: canHover ? "auto" : "none",
@@ -1592,12 +1570,6 @@ export function createTournamentRenderers({
                     }}
                     onClick={handleClick}
                 >
-                    {isPlayed && (
-                        <div className={css.playoffsSuccessPickemIndicator}>
-                            <FaCircle size={28} color={isUserWin ? "#37b737" : "#be3939"} />
-                            {isUserWin ? <FaCheck size={16} color="#ffffff" /> : <FaXmark size={16} color="#fff" />}
-                        </div>
-                    )}
                     <div className={`${css.bo_playoffs_label} ${boLabelResultClass}`} style={labelHighlight}>
                         BO{format.bestOf(stage)}
                     </div>
@@ -1607,7 +1579,7 @@ export function createTournamentRenderers({
                         </div>
                     ) : null}
                     <div className={css.match_content}>
-                        {renderTeamRow(leftTeam, shouldSwap ? "slotB" : "slotA", winnerIsLeft, isLeftLoser, displayScoreLeft, scorePositions[0])}
+                        {renderTeamRow(leftTeam, "slotA", winnerIsLeft, isLeftLoser, displayScoreLeft, scorePositions[0])}
 
                         {bo1Tiebreak ? (
                             <div className={css.tiebreak_divider_row}>
@@ -1632,14 +1604,14 @@ export function createTournamentRenderers({
                                     className={css.divider}
                                 />
                                 {!isPlayed || m.scoreLeft == null || m.scoreRight == null ? (
-                                    <span className={css.vs_text}>
+                                    <span className={css.card_vs}>
                                         VS
                                     </span>
                                 ) : null}
                             </div>
                         )}
 
-                        {renderTeamRow(rightTeam, shouldSwap ? "slotA" : "slotB", winnerIsRight, isRightLoser, displayScoreRight, scorePositions[1])}
+                        {renderTeamRow(rightTeam, "slotB", winnerIsRight, isRightLoser, displayScoreRight, scorePositions[1])}
                     </div>
                 </div>
             </div>
@@ -2669,6 +2641,7 @@ export function createTournamentRenderers({
             canOpen: (bracketHolder, stage, idx) => !archived && canOpenPremierGroupsMatch(pg, section, bracketHolder, stage, idx),
             bestOf: getBestOfForPremierGroups,
             isSingle: isSinglePremierGroupsStage,
+            isGroupFinal: true,
             open: (_group, _stage, matchId) => openEssMatchModal("pmsGroups", matchId),
             openArchived: (_record, _group, _stage, _idx, match) => openArchivedEssMatchModal("pmsGroups", record, match, section),
         };

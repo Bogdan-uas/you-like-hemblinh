@@ -17,7 +17,8 @@ const fillTip = (tip, text) => {
             if (part) tip.appendChild(document.createTextNode(part));
             return;
         }
-        const style = getTournamentNumberStyle(getAnniversaryTheme(tournamentNumberValueOf(part)));
+        const theme = getAnniversaryTheme(tournamentNumberValueOf(part));
+        const style = getTournamentNumberStyle(theme);
         if (!style) {
             tip.appendChild(document.createTextNode(part));
             return;
@@ -25,6 +26,16 @@ const fillTip = (tip, text) => {
         const span = document.createElement("span");
         span.textContent = part;
         Object.assign(span.style, style, { transition: "none" });
+        if (theme.glint) {
+            span.style.setProperty("--glint", theme.glint);
+            const shine = document.createElement("span");
+            const band = document.createElement("span");
+            shine.className = "anniversary_shine";
+            band.className = "anniversary_band";
+            band.dataset.text = part;
+            shine.appendChild(band);
+            span.appendChild(shine);
+        }
         tip.appendChild(span);
     });
 };

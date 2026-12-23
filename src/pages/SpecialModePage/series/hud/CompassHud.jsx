@@ -1,4 +1,5 @@
 import { useScene } from "../../../../components/FitBox/compact.js";
+import { HudPick, HudPickSpot } from "../../components/HudPick.jsx";
 import { useRef } from "react";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 // eslint-disable-next-line no-unused-vars
@@ -164,6 +165,7 @@ const Arm = ({ side, team, score, setsTotal = 0, setsLit = 0, streak = 0, finale
             </span>
             <span className={css.avatar}>
                 <PemCircle team={team} className={css.avatar_circle} />
+                <HudPick side={side} hud="compass" />
                 {isKing || crowned ? (
                     animated && crowned && celebrate ? (
                         <motion.span className={css.avatar_crown} initial={{ y: -34, opacity: 0, rotate: -16 }} animate={{ y: 0, opacity: 1, rotate: 0 }} transition={{ duration: 0.55, delay: 0.4, ease: POP }}>
@@ -466,7 +468,9 @@ export const CompassExtendedRoundsOverlay = ({ seriesState, details, setsToWin, 
         const score = side === "left" ? er.leftScore : er.rightScore;
         return (
             <motion.div className={`${css.port} ${side === "right" ? css.port_right : ""} ${er.decided ? (er.decided === side ? css.port_won : css.port_lost) : ""}`} style={teamVars(team)} initial={{ opacity: 0, x: side === "left" ? -60 : 60 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, delay: 0.2, ease: EASE }}>
-                <PemCircle team={team} className={css.port_circle} />
+                <HudPickSpot side={side}>
+                    <PemCircle team={team} className={css.port_circle} />
+                </HudPickSpot>
                 <span className={css.port_name}>
                     <Fit>{team?.name}</Fit>
                 </span>
@@ -562,7 +566,9 @@ export function CompassIntro({ seriesState, eventName, eventNumber, stageText, s
                                 <span className={css.intro_edge} aria-hidden="true" />
                                 <span className={css.intro_plate} aria-hidden="true" />
                                 <span className={css.intro_avatar}>
-                                    <PemCircle team={team} className={css.intro_circle} />
+                                    <HudPickSpot side={side} hud="intro">
+                                        <PemCircle team={team} className={css.intro_circle} />
+                                    </HudPickSpot>
                                     {throne?.king === side ? (
                                         <motion.span className={css.intro_crown} initial={{ y: -50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.5, delay: 1.6, ease: POP }}>
                                             <CompassCrownMark />

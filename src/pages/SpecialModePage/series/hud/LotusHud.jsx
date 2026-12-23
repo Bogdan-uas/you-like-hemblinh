@@ -1,4 +1,5 @@
 import { useScene } from "../../../../components/FitBox/compact.js";
+import { HudPick, HudPickSpot } from "../../components/HudPick.jsx";
 import { useEffect, useRef, useState } from "react";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 // eslint-disable-next-line no-unused-vars
@@ -168,6 +169,7 @@ const Side = ({ side, team, setsTotal = 0, setsLit = 0, streak = 0, finale = nul
             <span className={css.avatar}>
                 <AnimatePresence>{onStreak ? <StreakLotus key="lotus" streak={streak} animated={animated} /> : null}</AnimatePresence>
                 <PemCircle team={team} className={css.avatar_circle} />
+                <HudPick side={side} hud="lotus" />
                 {result ? <span className={`${css.result} ${css[`result_${result}`]}`}>{result === "won" ? <FaCheck aria-hidden="true" /> : <FaXmark aria-hidden="true" />}</span> : null}
             </span>
             <span className={css.side_text}>
@@ -749,7 +751,9 @@ export const LotusExtendedRoundsOverlay = ({ seriesState, details, setsToWin, ev
         const score = side === "left" ? er.leftScore : er.rightScore;
         return (
             <div className={`${css.er_end} ${er.decided ? (er.decided === side ? css.er_end_won : css.er_end_lost) : ""}`} style={teamVars(team)}>
-                <PemCircle team={team} className={css.er_end_circle} />
+                <HudPickSpot side={side}>
+                    <PemCircle team={team} className={css.er_end_circle} />
+                </HudPickSpot>
                 <span className={css.er_end_name}>
                     <Fit>{team?.name}</Fit>
                 </span>
@@ -897,7 +901,9 @@ export function LotusIntro({ seriesState, eventName, eventNumber, stageText, set
                                 ].map(([side, team], i) => (
                                     <motion.div key={side} className={`${css.intro_team} ${side === "right" ? css.intro_team_right : ""}`} style={teamVars(team)} initial={{ opacity: 0, x: side === "left" ? -30 : 30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, delay: 1.2 + i * 0.12, ease: EASE }}>
                                         <motion.span className={css.intro_seal} initial={{ scale: 1.7, rotate: side === "left" ? -20 : 20, opacity: 0 }} animate={{ scale: 1, rotate: side === "left" ? -4 : 4, opacity: 1 }} transition={{ duration: 0.4, delay: 1.45 + i * 0.12, ease: STAMP }}>
-                                            <PemCircle team={team} className={css.intro_circle} />
+                                            <HudPickSpot side={side} hud="intro">
+                                                <PemCircle team={team} className={css.intro_circle} />
+                                            </HudPickSpot>
                                         </motion.span>
                                         <span className={css.intro_name}>
                                             <Fit>{team?.name}</Fit>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 import hud from "./PemHud.module.css";
 import css from "./GplIntro.module.css";
+import { HudPick } from "../../components/HudPick.jsx";
 import { PemTrophy, PemCircle } from "./PemParts.jsx";
 import { isFreshPemSeries } from "./pemHud.js";
 import { GPL_INTRO_IMAGES, loadGplIntro } from "./gplPaper.js";
@@ -70,6 +71,7 @@ const TeamSheet = ({ side, team }) => (
         </span>
         <span className={css.sheet_circle}>
             <PemCircle team={team} className={css.circle} />
+            <HudPick side={side} hud="intro" />
         </span>
         <span className={css.sheet_name}>Team {team?.name}</span>
         <span className={css.sheet_home}>

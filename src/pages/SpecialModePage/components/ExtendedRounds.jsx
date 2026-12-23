@@ -1,4 +1,5 @@
 import css from "../SpecialModePage.module.css";
+import { HudPick } from "./HudPick.jsx";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
 import { FaCaretLeft, FaCaretRight } from "react-icons/fa";
@@ -267,6 +268,7 @@ const ExtendedRoundsSide = ({ team, score, side, dimmed }) => (
         >
             <span className={css.team_name_prefix}>Team</span>{" "}
             <span className={css.team_name_main}>{team?.name}</span>
+            <HudPick side={side} hud="board" />
         </span>
         <div className={css.ert_side_row} style={{ flexDirection: side === "left" ? "row" : "row-reverse" }}>
             <BreakdownSquares team={team} lit={Math.min(score, EXTENDED_ROUNDS_TO_WIN)} total={EXTENDED_ROUNDS_TO_WIN} side={side} />

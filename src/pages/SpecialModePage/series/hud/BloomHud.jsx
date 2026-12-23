@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { HudPick, HudPickSpot } from "../../components/HudPick.jsx";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence, useInView } from "framer-motion";
@@ -321,6 +322,7 @@ const Wing = ({ side, team, score, setsTotal = 0, setsLit = 0, streak = 0, final
             </svg>
             <span className={css.avatar}>
                 <PemCircle team={team} className={css.avatar_circle} />
+                <HudPick side={side} hud="bloom" />
                 {finale === "won" && celebrate && animated ? <span className={css.crown_ring} aria-hidden="true" /> : null}
                 {finale === "won" ? <FaCrown className={`${css.crown} ${celebrate && animated ? css.crown_drop : ""}`} aria-hidden="true" /> : null}
                 {result ? <span className={`${css.result} ${css[`result_${result}`]}`}>{result === "won" ? <FaCheck aria-hidden="true" /> : <FaXmark aria-hidden="true" />}</span> : null}
@@ -670,7 +672,9 @@ export const BloomExtendedRoundsOverlay = ({ seriesState, details, setsToWin, ev
         const score = side === "left" ? er.leftScore : er.rightScore;
         return (
             <motion.div className={`${css.er_end} ${er.decided ? (er.decided === side ? css.er_end_won : css.er_end_lost) : ""}`} style={teamVars(team)} initial={{ opacity: 0, x: side === "left" ? -60 : 60 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, delay: 0.15, ease: EASE }}>
-                <PemCircle team={team} className={css.er_end_circle} />
+                <HudPickSpot side={side}>
+                    <PemCircle team={team} className={css.er_end_circle} />
+                </HudPickSpot>
                 <span className={css.er_end_name}>
                     <Fit>{team?.name}</Fit>
                 </span>
@@ -757,7 +761,9 @@ export function BloomIntro({ seriesState, eventName, eventNumber, stageText, set
                     <div className={css.intro_row}>
                         {[["left", leftTeam], ["right", rightTeam]].map(([side, team]) => (
                             <motion.div key={side} className={`${css.intro_team} ${side === "right" ? css.intro_team_right : ""}`} style={teamVars(team)} initial={{ opacity: 0, x: side === "left" ? 120 : -120 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: side === "left" ? -60 : 60, transition: { duration: 0.28, ease: "easeIn" } }} transition={{ duration: 0.9, delay: 1.1, ease: EASE }}>
-                                <PemCircle team={team} className={css.intro_circle} />
+                                <HudPickSpot side={side} hud="intro">
+                                    <PemCircle team={team} className={css.intro_circle} />
+                                </HudPickSpot>
                                 <span className={css.intro_name}>
                                     <Fit>{team?.name}</Fit>
                                 </span>

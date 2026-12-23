@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { useFestive } from "./festiveState.js";
 import { themeOf } from "./themes.js";
+import { FestiveSky } from "./FestiveSky.jsx";
 import { SakuraGrove } from "./SakuraArt.jsx";
 import "./festive.css";
 
@@ -15,22 +16,36 @@ const particlesOf = (theme, dense) =>
         const Icon = theme.particles[i % theme.particles.length];
         const confetti = theme.confetti && i % 2 === 0;
         const duration = theme.drift === "fly" ? 18 + r(2) * 14 : 14 + r(2) * 16;
+        const motion = {
+            x: r(1) * (theme.drift === "breeze" ? 128 : 100),
+            y: 8 + r(7) * 70,
+            size: Math.round(((confetti ? 8 : 16) + r(3) * (confetti ? 6 : 16)) * (confetti ? 1 : theme.scale ?? 1)),
+            dur: duration,
+            lead: r(4) * duration,
+            sway: Math.round(24 + r(5) * 48),
+            swayDur: 3.2 + r(6) * 3,
+            spin: (r(8) - 0.5) * 4 * Math.PI,
+            flip: 4 + r(10) * 5,
+            tone: theme.colors[i % theme.colors.length],
+            alpha: 0.45 + r(9) * 0.35,
+        };
         return {
             key: i,
             Icon: confetti ? null : Icon,
             confetti,
+            motion,
             style: {
-                "--x": `${(r(1) * (theme.drift === "breeze" ? 128 : 100)).toFixed(2)}vw`,
-                "--y": `${(8 + r(7) * 70).toFixed(2)}vh`,
-                "--size": `${Math.round(((confetti ? 8 : 16) + r(3) * (confetti ? 6 : 16)) * (confetti ? 1 : theme.scale ?? 1))}px`,
-                "--dur": `${duration.toFixed(2)}s`,
-                "--delay": `${(-r(4) * duration).toFixed(2)}s`,
-                "--sway": `${Math.round(24 + r(5) * 48)}px`,
-                "--sway-dur": `${(3.2 + r(6) * 3).toFixed(2)}s`,
-                "--spin": `${Math.round((r(8) - 0.5) * 720)}deg`,
-                "--flip": `${(4 + r(10) * 5).toFixed(2)}s`,
-                "--tone": theme.colors[i % theme.colors.length],
-                "--alpha": (0.45 + r(9) * 0.35).toFixed(2),
+                "--x": `${motion.x.toFixed(2)}vw`,
+                "--y": `${motion.y.toFixed(2)}vh`,
+                "--size": `${motion.size}px`,
+                "--dur": `${motion.dur.toFixed(2)}s`,
+                "--delay": `${(-motion.lead).toFixed(2)}s`,
+                "--sway": `${motion.sway}px`,
+                "--sway-dur": `${motion.swayDur.toFixed(2)}s`,
+                "--spin": `${Math.round((motion.spin * 180) / Math.PI)}deg`,
+                "--flip": `${motion.flip.toFixed(2)}s`,
+                "--tone": motion.tone,
+                "--alpha": motion.alpha.toFixed(2),
             },
         };
     });
@@ -61,16 +76,7 @@ export default function FestiveLayer() {
 
     return (
         <>
-            <div className="festive_sky" data-drift={theme.drift} data-dense={dense ? "" : undefined} aria-hidden="true">
-                {particles.map((particle) => {
-                    const Glyph = particle.Icon;
-                    return (
-                        <span key={particle.key} className="festive_particle" style={particle.style}>
-                            <span className="festive_sway">{particle.confetti ? <span className="festive_confetti" /> : <Glyph className="festive_glyph" />}</span>
-                        </span>
-                    );
-                })}
-            </div>
+            <FestiveSky key={`${themeId}-${dense}`} particles={particles} drift={theme.drift} />
             <div className="festive_layer" aria-hidden="true">
                 {theme.scenery === "sakura" ? (
                     <SakuraGrove evening={festive.evening} />

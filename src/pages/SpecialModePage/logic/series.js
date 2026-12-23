@@ -83,7 +83,7 @@ export const setStartMinis = (edge) => ({ miniWins: edge === "left" ? 1 : 0, min
 
 export const round2 = (n) => Number(n.toFixed(2));
 
-const MINI_CODE_LENGTH = 2;
+export const MINI_CODE_LENGTH = 2;
 const MINI_CODE_MAX = 36 ** MINI_CODE_LENGTH - 1;
 
 const encodeMultiplier = (value) =>

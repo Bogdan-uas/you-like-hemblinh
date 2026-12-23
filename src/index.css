@@ -103,6 +103,10 @@ body,
   transition: all 500ms ease-in-out;
 }
 
+:where([data-fit]) {
+  transition: all 500ms ease-in-out, font-size 0s;
+}
+
 *:disabled {
   cursor: not-allowed;
 }
@@ -194,17 +198,60 @@ main {
   clip: rect(0 0 0 0);
   overflow: hidden;
 }
-@keyframes anniversaryShine {
+.anniversary_shine,
+.anniversary_band,
+.anniversary_band::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  transition: none;
+  pointer-events: none;
+}
+
+.anniversary_shine {
+  right: 0;
+  overflow: hidden;
+}
+
+.anniversary_band {
+  width: 300%;
+  -webkit-mask-image: linear-gradient(110deg, transparent 42%, rgba(0, 0, 0, 0.85) 50%, transparent 58%);
+  mask-image: linear-gradient(110deg, transparent 42%, rgba(0, 0, 0, 0.85) 50%, transparent 58%);
+  animation: anniversary-band 4.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.anniversary_band::before {
+  content: attr(data-text);
+  display: grid;
+  align-content: center;
+  width: 33.3333%;
+  color: var(--glint);
+  -webkit-text-fill-color: var(--glint);
+  animation: anniversary-ink 4.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes anniversary-band {
   0% {
-    background-position: 100% 0, 0 0;
+    transform: translateX(-66.6667%);
   }
 
-  55% {
-    background-position: 0% 0, 0 0;
-  }
-
+  55%,
   100% {
-    background-position: 0% 0, 0 0;
+    transform: translateX(0%);
+  }
+}
+
+@keyframes anniversary-ink {
+  0% {
+    transform: translateX(200%);
+  }
+
+  55%,
+  100% {
+    transform: translateX(0%);
   }
 }
 

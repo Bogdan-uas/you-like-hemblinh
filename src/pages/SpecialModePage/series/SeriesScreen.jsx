@@ -41,6 +41,9 @@ import { useSpecialModeSettings, shortKeyCode } from "../logic/settings.js";
 import { SimulateAttachment } from "../components/SimulateAttachment.jsx";
 import { SecretPanel } from "../components/SecretPanel.jsx";
 import { isCheatTargeting } from "../logic/secretCheats.js";
+import { PickSideContext, pickLookOf } from "../logic/pickSide.js";
+import { HudPick } from "../components/HudPick.jsx";
+import { mirrorDeep } from "../logic/matchSides.js";
 import { PemScorebug, PemIntro } from "./hud/PemHud.jsx";
 import { PemExtendedRoundsOverlay } from "./hud/PemExtendedRounds.jsx";
 import { PbsScorebug, PbsIntro, PbsExtendedRoundsOverlay } from "./hud/PbsHud.jsx";
@@ -153,6 +156,8 @@ export function SeriesScreen({ header, series, labels, actions }) {
         hostTitle = null,
         tensionTier = "official",
     } = labels;
+    const engineState = seriesState.engineState ?? seriesState;
+    const shownCheat = seriesState.pickIsRight ? mirrorDeep(secret?.activeCheat) : secret?.activeCheat;
     const isBroadcastHud = seriesHud === "pem" || seriesHud === "gpl" || seriesHud === "pbs" || seriesHud === "pgx" || seriesHud === "cst" || seriesHud === "ess" || seriesHud === "gcc" || seriesHud === "swc" || seriesHud === "ewc" || seriesHud === "faceoff" || seriesHud === "lotus" || seriesHud === "nightfall" || seriesHud === "northlight" || !!kitHudOf(seriesHud);
     const kitHud = kitHudOf(seriesHud, officialHost?.id);
     const toastHud = seriesHud === "lotus" && officialHost?.id === "lotus" ? "bloom" : seriesHud;
@@ -682,14 +687,14 @@ export function SeriesScreen({ header, series, labels, actions }) {
     });
 
     return (
-        <>
+        <PickSideContext.Provider value={phantom ? null : `${seriesState.pickIsRight ? "right" : "left"}:${pickLookOf(seriesHud, officialHost?.id, seriesState.phase)}`}>
             {phantom ? <PhantomBackdrop replay={!!phantom.replay} /> : null}
             <TensionLayer seriesState={seriesState} importance={importanceOf(labelParts?.big, seriesState.phase === "skyline" ? labelParts?.stage : null)} setsToWin={setsToWin} tier={tensionTier} disabled={quick} />
             {seriesState.phase === "phantom" ? null : <SixSevenCue seriesState={seriesState} disabled={quick} />}
             {host ? <HostBadge host={host} title={hostTitle} className={css.host_corner} /> : null}
             <AnimatePresence>
                 {secret?.unlocked && secret.panelOpen ? (
-                    <SecretPanel key="secret-panel" secret={secret} teams={{ left: seriesState.leftTeam, right: seriesState.rightTeam }} />
+                    <SecretPanel key="secret-panel" secret={secret} teams={{ left: engineState.leftTeam, right: engineState.rightTeam }} />
                 ) : null}
             </AnimatePresence>
             <FitScene width={INTRO_ROOM[seriesHud] ?? 960}>
@@ -897,7 +902,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                             displayedMiniSquares={displayedMiniSquares}
                             overtimeToWin={overtimeToWin}
                             point={banner ? null : hudPoint}
-                            activeCheat={secret?.activeCheat}
+                            activeCheat={shownCheat}
                             finalRoundMinis={finalRoundMinis}
                             penaltyAttempt={currentAttempt}
                             suddenDeath={inSuddenDeath}
@@ -917,7 +922,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                             displayedMiniSquares={displayedMiniSquares}
                             overtimeToWin={overtimeToWin}
                             point={banner ? null : hudPoint}
-                            activeCheat={secret?.activeCheat}
+                            activeCheat={shownCheat}
                             finalRoundMinis={finalRoundMinis}
                             penaltyAttempt={currentAttempt}
                             suddenDeath={inSuddenDeath}
@@ -936,7 +941,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                             displayedMiniSquares={displayedMiniSquares}
                             overtimeToWin={overtimeToWin}
                             point={banner ? null : hudPoint}
-                            activeCheat={secret?.activeCheat}
+                            activeCheat={shownCheat}
                             finalRoundMinis={finalRoundMinis}
                             penaltyAttempt={currentAttempt}
                             suddenDeath={inSuddenDeath}
@@ -955,7 +960,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                             displayedMiniSquares={displayedMiniSquares}
                             overtimeToWin={overtimeToWin}
                             point={banner ? null : hudPoint}
-                            activeCheat={secret?.activeCheat}
+                            activeCheat={shownCheat}
                             finalRoundMinis={finalRoundMinis}
                             penaltyAttempt={currentAttempt}
                             suddenDeath={inSuddenDeath}
@@ -974,7 +979,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                             displayedMiniSquares={displayedMiniSquares}
                             overtimeToWin={overtimeToWin}
                             point={banner ? null : hudPoint}
-                            activeCheat={secret?.activeCheat}
+                            activeCheat={shownCheat}
                             finalRoundMinis={finalRoundMinis}
                             penaltyAttempt={currentAttempt}
                             suddenDeath={inSuddenDeath}
@@ -994,7 +999,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                             displayedMiniSquares={displayedMiniSquares}
                             overtimeToWin={overtimeToWin}
                             point={banner ? null : hudPoint}
-                            activeCheat={secret?.activeCheat}
+                            activeCheat={shownCheat}
                             finalRoundMinis={finalRoundMinis}
                             penaltyAttempt={currentAttempt}
                             suddenDeath={inSuddenDeath}
@@ -1012,7 +1017,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                             displayedMiniSquares={displayedMiniSquares}
                             overtimeToWin={overtimeToWin}
                             point={banner ? null : hudPoint}
-                            activeCheat={secret?.activeCheat}
+                            activeCheat={shownCheat}
                             finalRoundMinis={finalRoundMinis}
                             penaltyAttempt={currentAttempt}
                             suddenDeath={inSuddenDeath}
@@ -1034,7 +1039,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                             displayedMiniSquares={displayedMiniSquares}
                             overtimeToWin={overtimeToWin}
                             point={banner ? null : hudPoint}
-                            activeCheat={secret?.activeCheat}
+                            activeCheat={shownCheat}
                             finalRoundMinis={finalRoundMinis}
                             penaltyAttempt={currentAttempt}
                             suddenDeath={inSuddenDeath}
@@ -1050,7 +1055,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                             stageText={hudStageText}
                             displayedMiniSquares={displayedMiniSquares}
                             point={banner ? null : hudPoint}
-                            activeCheat={secret?.activeCheat}
+                            activeCheat={shownCheat}
                             finalRoundMinis={finalRoundMinis}
                             penaltyAttempt={currentAttempt}
                             suddenDeath={inSuddenDeath}
@@ -1068,7 +1073,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                             stageText={hudStageText}
                             displayedMiniSquares={displayedMiniSquares}
                             point={banner ? null : hudPoint}
-                            activeCheat={secret?.activeCheat}
+                            activeCheat={shownCheat}
                             finalRoundMinis={finalRoundMinis}
                             penaltyAttempt={currentAttempt}
                             suddenDeath={inSuddenDeath}
@@ -1088,7 +1093,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                             displayedMiniSquares={displayedMiniSquares}
                             overtimeToWin={overtimeToWin}
                             point={banner ? null : hudPoint}
-                            activeCheat={secret?.activeCheat}
+                            activeCheat={shownCheat}
                             finalRoundMinis={finalRoundMinis}
                             penaltyAttempt={currentAttempt}
                             suddenDeath={inSuddenDeath}
@@ -1108,7 +1113,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                             overtimeToWin={overtimeToWin}
                             point={banner ? null : hudPoint}
                             loserOpacity={loserOpacity}
-                            activeCheat={secret?.activeCheat}
+                            activeCheat={shownCheat}
                             finalRoundMinis={finalRoundMinis}
                             penaltyAttempt={currentAttempt}
                             suddenDeath={inSuddenDeath}
@@ -1226,7 +1231,8 @@ export function SeriesScreen({ header, series, labels, actions }) {
                                 className={`${css.team_name_left} ${css.team_name_fancy}`} data-side="left">
                                 <span className={css.team_name_prefix}>Team</span>{" "}
                                 <span className={css.team_name_main}>{seriesState.leftTeam?.name}</span>
-                                {isCheatTargeting(secret?.activeCheat, "left") ? <span className={`${css.cheat_indicator} ${css.cheat_indicator_left}`} aria-hidden="true" /> : null}
+                                <HudPick side="left" hud="classic" />
+                                {isCheatTargeting(shownCheat, "left") ? <span className={`${css.cheat_indicator} ${css.cheat_indicator_left}`} aria-hidden="true" /> : null}
                             </motion.span>
                         ) : null}
 
@@ -1609,7 +1615,8 @@ export function SeriesScreen({ header, series, labels, actions }) {
                                     className={`${css.team_name_left} ${css.team_name_fancy}`} data-side="left">
                                     <span className={css.team_name_prefix}>Team</span>{" "}
                                     <span className={css.team_name_main}>{seriesState.leftTeam?.name}</span>
-                                    {isCheatTargeting(secret?.activeCheat, "left") ? <span className={`${css.cheat_indicator} ${css.cheat_indicator_left}`} aria-hidden="true" /> : null}
+                                    <HudPick side="left" hud="classic" />
+                                    {isCheatTargeting(shownCheat, "left") ? <span className={`${css.cheat_indicator} ${css.cheat_indicator_left}`} aria-hidden="true" /> : null}
                                 </motion.span>
                             ) : null}
                         </div>
@@ -1732,7 +1739,8 @@ export function SeriesScreen({ header, series, labels, actions }) {
                                 className={`${css.team_name_right} ${css.team_name_fancy}`} data-side="right">
                                 <span className={css.team_name_prefix}>Team</span>{" "}
                                 <span className={css.team_name_main}>{seriesState.rightTeam?.name}</span>
-                                {isCheatTargeting(secret?.activeCheat, "right") ? <span className={`${css.cheat_indicator} ${css.cheat_indicator_right}`} aria-hidden="true" /> : null}
+                                <HudPick side="right" hud="classic" />
+                                {isCheatTargeting(shownCheat, "right") ? <span className={`${css.cheat_indicator} ${css.cheat_indicator_right}`} aria-hidden="true" /> : null}
                             </motion.span>
                         ) : null}
 
@@ -2122,7 +2130,8 @@ export function SeriesScreen({ header, series, labels, actions }) {
                                     className={`${css.team_name_right} ${css.team_name_fancy}`} data-side="right">
                                     <span className={css.team_name_prefix}>Team</span>{" "}
                                     <span className={css.team_name_main}>{seriesState.rightTeam?.name}</span>
-                                    {isCheatTargeting(secret?.activeCheat, "right") ? <span className={`${css.cheat_indicator} ${css.cheat_indicator_right}`} aria-hidden="true" /> : null}
+                                    <HudPick side="right" hud="classic" />
+                                    {isCheatTargeting(shownCheat, "right") ? <span className={`${css.cheat_indicator} ${css.cheat_indicator_right}`} aria-hidden="true" /> : null}
                                 </motion.span>
                             ) : null}
                         </div>
@@ -2278,6 +2287,6 @@ export function SeriesScreen({ header, series, labels, actions }) {
                 exhibition={phantom ? (phantom.replay ? "replay" : "live") : null}
                 controls={{ isRestartModalOpen, confirmRestart, isTerminateModalOpen, confirmTerminate, setIsRestartModalOpen, setIsTerminateModalOpen }}
             />
-        </>
+        </PickSideContext.Provider>
     );
 }

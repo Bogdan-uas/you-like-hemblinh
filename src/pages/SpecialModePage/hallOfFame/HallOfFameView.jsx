@@ -1,7 +1,12 @@
+import { TournamentNumber } from "../components/TournamentNumber.jsx";
 import { FitBox } from "../../../components/FitBox/FitBox.jsx";
 import { NeededPerkTag } from "../progress/HudPerks.jsx";
 import React from "react";
 import css from "../SpecialModePage.module.css";
+import { ChampionCrown } from "../components/ChampionCrown.jsx";
+import { PickBadge } from "../components/PickBadge.jsx";
+import { BracketConnectors } from "../components/BracketConnectors.jsx";
+import { PLAYOFFS_CONNECTOR_LINKS, winnerDataOf } from "../logic/bracketConnectors.js";
 import Header from "../../../components/Header/Header.jsx";
 import { FaCircle, FaCheck, FaXmark, FaLock, FaArrowTrendUp } from "react-icons/fa6";
 import { ReactFitty } from "react-fitty";
@@ -34,7 +39,7 @@ import { formatOrdinal, buildLeaderboard, loadTeamRatings } from "../logic/teamD
 import { PBS_POT_SIZE } from "../logic/pbsConfig.js";
 import { getTournamentTypeConfig, PEM_SMALL_TYPE_ID, PEM_BIG_TYPE_ID } from "../logic/tournamentTypes.jsx";
 import { formatTournamentNumber, nameCityOf, tournamentLabelOf, tournamentLongLabelOf } from "../logic/tournamentNames.js";
-import { getTournamentNumberStyle, EWC_PODIUM_TROPHY_SIZE, EWC_PODIUM_TROPHY_STYLE, EPIC_PODIUM_TROPHY_SIZE, EPIC_PODIUM_TROPHY_STYLE, SLIM_PODIUM_TROPHY_STYLE, WIDE_PODIUM_TROPHY_SIZE, WIDE_PODIUM_TROPHY_STYLE, OFFICIAL_HOST_PODIUM_TROPHY_SIZE, officialHostPodiumStyle } from "../logic/winnersAndPickem.js";
+import { EWC_PODIUM_TROPHY_SIZE, EWC_PODIUM_TROPHY_STYLE, EPIC_PODIUM_TROPHY_SIZE, EPIC_PODIUM_TROPHY_STYLE, SLIM_PODIUM_TROPHY_STYLE, WIDE_PODIUM_TROPHY_SIZE, WIDE_PODIUM_TROPHY_STYLE, OFFICIAL_HOST_PODIUM_TROPHY_SIZE, officialHostPodiumStyle } from "../logic/winnersAndPickem.js";
 import { HallManagerModals } from "./HallManagerModals.jsx";
 import { TournamentNumberText } from "../components/TournamentNumberText.jsx";
 import { HallCard } from "./HallCard.jsx";
@@ -367,7 +372,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             <span style={{ display: "block" }}>Masters</span>
             <span style={{ display: "block", whiteSpace: "nowrap", fontSize: `${city ?? ""} #${number}`.length > 14 ? 32 : 40 }}>
                 {city ? `${city} ` : ""}
-                <span style={getTournamentNumberStyle(getTournamentTheme(number))}>#{number}</span>
+                <TournamentNumber theme={getTournamentTheme(number)}>#{number}</TournamentNumber>
             </span>
         </>
     ) : (
@@ -376,7 +381,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             {city ? <span style={{ display: "block", whiteSpace: "nowrap", fontSize: city.length > 11 ? 32 : 40 }}>{city}</span> : null}
             <span style={{ display: "block", whiteSpace: "nowrap", fontSize: 34 }}>
                 <span>{getPemSeriesConfig(type).sizeWord}</span>{" "}
-                <span style={getTournamentNumberStyle(getTournamentTheme(number))}>#{number}</span>
+                <TournamentNumber theme={getTournamentTheme(number)}>#{number}</TournamentNumber>
             </span>
         </>
     );
@@ -394,14 +399,14 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             {formatTournamentNumber(item.type, item.number).startsWith("#") ? (
                 <span style={{ display: "block", whiteSpace: "nowrap", fontSize: 30, fontStyle: "normal" }}>
                     Open Qualifier{" "}
-                    <span style={getTournamentNumberStyle(getTournamentTheme(item.number))}>{formatTournamentNumber(item.type, item.number)}</span>
+                    <TournamentNumber theme={getTournamentTheme(item.number)}>{formatTournamentNumber(item.type, item.number)}</TournamentNumber>
                 </span>
             ) : (
                 <>
                     <span style={{ display: "block", fontSize: 30, fontStyle: "normal" }}>Open Qualifier</span>
-                    <span style={{ display: "block", whiteSpace: "nowrap", ...getTournamentNumberStyle(getTournamentTheme(item.number)) }}>
+                    <TournamentNumber style={{ display: "block", whiteSpace: "nowrap" }} theme={getTournamentTheme(item.number)}>
                         {formatTournamentNumber(item.type, item.number)}
-                    </span>
+                    </TournamentNumber>
                 </>
             )}
         </>
@@ -416,7 +421,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             ))}
             <span style={{ display: "block", whiteSpace: "nowrap", fontSize: getPgxGmCitySize(item) }}>
                 {item.city}{" "}
-                <span style={getTournamentNumberStyle(getTournamentTheme(item.number))}>#{item.number}</span>
+                <TournamentNumber theme={getTournamentTheme(item.number)}>#{item.number}</TournamentNumber>
             </span>
         </>
     );
@@ -428,7 +433,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             ))}
             <span style={{ display: "block", whiteSpace: "nowrap", fontSize: `${item.city ?? ""} #${item.number}`.length > 14 ? 32 : 36 }}>
                 {item.city}{" "}
-                <span style={getTournamentNumberStyle(getTournamentTheme(item.number))}>#{item.number}</span>
+                <TournamentNumber theme={getTournamentTheme(item.number)}>#{item.number}</TournamentNumber>
             </span>
         </span>
     );
@@ -442,7 +447,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             ))}
             <span style={{ display: "block", whiteSpace: "nowrap", fontSize: 30, fontStyle: "normal" }}>
                 {subtitle}{" "}
-                <span style={getTournamentNumberStyle(getTournamentTheme(item.number))}>#{item.number}</span>
+                <TournamentNumber theme={getTournamentTheme(item.number)}>#{item.number}</TournamentNumber>
             </span>
         </>
     );
@@ -453,7 +458,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             <span style={{ display: "block" }}>Star</span>
             <span style={{ display: "block", whiteSpace: "nowrap" }}>
                 Series{" "}
-                <span style={getTournamentNumberStyle(getTournamentTheme(number))}>#{number}</span>
+                <TournamentNumber theme={getTournamentTheme(number)}>#{number}</TournamentNumber>
             </span>
         </span>
     );
@@ -465,7 +470,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             ))}
             <span style={{ display: "block", whiteSpace: "nowrap", fontSize: 30, fontStyle: "normal" }}>
                 {subtitle}{" "}
-                <span style={getTournamentNumberStyle(getTournamentTheme(item.number))}>#{item.number}</span>
+                <TournamentNumber theme={getTournamentTheme(item.number)}>#{item.number}</TournamentNumber>
             </span>
         </>
     );
@@ -476,7 +481,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             <span style={{ display: "block" }}>World</span>
             <span style={{ display: "block", whiteSpace: "nowrap" }}>
                 Championship{" "}
-                <span style={getTournamentNumberStyle(getTournamentTheme(number))}>#{number}</span>
+                <TournamentNumber theme={getTournamentTheme(number)}>#{number}</TournamentNumber>
             </span>
         </span>
     );
@@ -488,7 +493,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             ))}
             <span style={{ display: "block", whiteSpace: "nowrap", fontSize: 30, fontStyle: "normal" }}>
                 {subtitle}{" "}
-                <span style={getTournamentNumberStyle(getTournamentTheme(item.number))}>#{item.number}</span>
+                <TournamentNumber theme={getTournamentTheme(item.number)}>#{item.number}</TournamentNumber>
             </span>
         </>
     );
@@ -498,7 +503,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             <span style={{ display: "block" }}>Esports</span>
             <span style={{ display: "block", whiteSpace: "nowrap" }}>
                 World Cup{" "}
-                <span style={getTournamentNumberStyle(getTournamentTheme(number))}>#{number}</span>
+                <TournamentNumber theme={getTournamentTheme(number)}>#{number}</TournamentNumber>
             </span>
         </span>
     );
@@ -756,7 +761,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                             <span style={{ display: "block" }}>{secondWord}</span>
                             <span style={{ display: "block", whiteSpace: "nowrap" }}>
                                 {lastWord}{" "}
-                                <span style={getTournamentNumberStyle(getTournamentTheme(item.number))}>#{item.number}</span>
+                                <TournamentNumber theme={getTournamentTheme(item.number)}>#{item.number}</TournamentNumber>
                             </span>
                         </>
                     )}
@@ -827,7 +832,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             <span style={{ display: "block" }}>Global</span>
             <span style={{ display: "block" }}>Pro</span>
             <span style={{ display: "block" }}>League</span>
-            <span style={{ display: "block", whiteSpace: "nowrap", ...getTournamentNumberStyle(getTournamentTheme(number)) }}>{formatTournamentNumber(GPL_TYPE_ID, number)}</span>
+            <TournamentNumber style={{ display: "block", whiteSpace: "nowrap" }} theme={getTournamentTheme(number)}>{formatTournamentNumber(GPL_TYPE_ID, number)}</TournamentNumber>
         </span>
     );
 
@@ -841,7 +846,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                 ))}
                 <span style={{ display: "block", whiteSpace: "nowrap" }}>
                     {last}{" "}
-                    <span style={getTournamentNumberStyle(getTournamentTheme(number))}>#{number}</span>
+                    <TournamentNumber theme={getTournamentTheme(number)}>#{number}</TournamentNumber>
                 </span>
             </span>
         );
@@ -853,7 +858,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             <span style={{ display: "block" }}>Bounty</span>
             <span style={{ display: "block" }}>Series</span>
             <span style={{ display: "block", whiteSpace: "nowrap" }}>
-                <span style={getTournamentNumberStyle(getTournamentTheme(number))}>Season {number}</span>
+                <TournamentNumber theme={getTournamentTheme(number)}>Season {number}</TournamentNumber>
             </span>
         </span>
     );
@@ -1382,7 +1387,6 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
     const renderArchivedPlayoffsBracket = (record, pbsView = null) => {
         const bracketKind = record.playoffs?.kind ?? null;
         const hasRoundOf16 = (record.playoffs?.ro16?.length ?? 0) > 0;
-        const connectorLevelOf = (stage) => (hasRoundOf16 ? stage : ({ qf: "ro16", sf: "qf" }[stage] ?? stage));
         const stages = [
             ["ro16", "Round of 16", css.match_rect, css.columnRo16],
             ["qf", "Quarterfinals", css.quarters_rect, hasRoundOf16 ? css.columnQuarters : css.columnRo16],
@@ -1390,7 +1394,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             ["gf", "Grand Final", css.grandFinal_rect, css.columnGrandFinal],
         ].filter(([stage]) => stage !== "ro16" || hasRoundOf16);
 
-        const renderArchivedMatch = (match, stage, index, rectClass, pemLayout = false) => {
+        const renderArchivedMatch = (match, stage, index, rectClass) => {
             if (!match) return null;
 
             const displayMatch = match;
@@ -1400,19 +1404,12 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                 displayMatch.winnerTeamId &&
                 displayMatch.pickTeamId === displayMatch.winnerTeamId;
 
-            const shouldSwap =
-                !!displayMatch.pickTeamId &&
-                displayMatch.slotA &&
-                displayMatch.slotB &&
-                displayMatch.pickTeamId === displayMatch.slotB.id;
-
-            const leftTeam = shouldSwap ? displayMatch.slotB : displayMatch.slotA;
-            const rightTeam = shouldSwap ? displayMatch.slotA : displayMatch.slotB;
-            const displayScoreLeft = shouldSwap ? displayMatch.scoreRight : displayMatch.scoreLeft;
-            const displayScoreRight = shouldSwap ? displayMatch.scoreLeft : displayMatch.scoreRight;
+            const leftTeam = displayMatch.slotA;
+            const rightTeam = displayMatch.slotB;
+            const displayScoreLeft = displayMatch.scoreLeft;
+            const displayScoreRight = displayMatch.scoreRight;
 
             const winnerIsLeft =
-                isUserWin &&
                 displayMatch.winnerTeamId &&
                 leftTeam &&
                 displayMatch.winnerTeamId === leftTeam.id;
@@ -1420,26 +1417,17 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             return (
                 <div
                     key={displayMatch.id || `${stage}-${index}`}
-                    className={
-                        pemLayout
-                            ? css.pem_playoffs_wrapper
-                            : connectorLevelOf(stage) === "ro16"
-                                ? (index % 2 === 0 ? css.ro16ConnectorWrapper_down : css.ro16ConnectorWrapper_up)
-                                : connectorLevelOf(stage) === "qf"
-                                    ? (index % 2 === 0 ? css.qfConnectorWrapper_down : css.qfConnectorWrapper_up)
-                                    : connectorLevelOf(stage) === "sf"
-                                        ? (index % 2 === 0 ? css.sfConnectorWrapper_down : css.sfConnectorWrapper_up)
-                                        : css.gfConnectorWrapper
-                    }
+                    className={css.pem_playoffs_wrapper}
                 >
                     <button
                         type="button"
                         data-match-key={matchDomKey(displayMatch)}
-                        data-bracket-rect={pemLayout ? `${stage}-${index}` : undefined}
+                        data-bracket-rect={`${stage}-${index}`}
+                        {...winnerDataOf(displayMatch)}
                         data-no-press=""
                         className={`${rectClass} ${winnerIsLeft ? css.playoffs_match_win : css.playoffs_match_loss}`}
                         onClick={() => openArchivedHallMatchModal(record, stage, index, displayMatch)}
-                        style={{ cursor: "pointer", borderColor: winnerIsLeft ? "#2e7d32" : "#7d2e2e" }}
+                        style={{ cursor: "pointer", borderColor: isUserWin ? "#2e7d32" : "#7d2e2e" }}
                     >
                         {isUserWin ? (
                             <div className={css.hallOfFameSuccessPickemIndicator}>
@@ -1488,14 +1476,17 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                             </div>
                                         )}
 
-                                        <div className={css.team_row}>
+                                        <div className={css.team_row} data-row-team={team?.id ?? ""}>
+                                            {won && stage === "gf" && <ChampionCrown />}
                                             <div className={css.team_cell}>
                                                 {team ? (
                                                     <div
                                                         className={css.team_circle}
                                                         style={{ background: team.color }}
                                                         title={`Team ${team.name}`}
-                                                    />
+                                                    >
+                                                        {displayMatch.pickTeamId === team.id && <PickBadge />}
+                                                    </div>
                                                 ) : (
                                                     <div className={css.placeholder_circle}>?</div>
                                                 )}
@@ -1553,7 +1544,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     bracket={record.playoffs}
                     view={pbsView ?? "pbsStage1"}
                     renderMatch={(match, stage, index) =>
-                        renderArchivedMatch(match, stage, index, pbsRectClasses[stage], true)
+                        renderArchivedMatch(match, stage, index, pbsRectClasses[stage])
                     }
                 />
             );
@@ -1572,7 +1563,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                 <GccKnockoutLayout
                     bracket={record.playoffs}
                     renderMatch={(match, stage, index) =>
-                        renderArchivedMatch(match, stage, index, gccRectClasses[stage], true)
+                        renderArchivedMatch(match, stage, index, gccRectClasses[stage])
                     }
                 />
             );
@@ -1590,7 +1581,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                 <PemPlayoffsLayout
                     bracket={record.playoffs}
                     renderMatch={(match, stage, index) =>
-                        renderArchivedMatch(match, stage, index, pemRectClasses[stage], true)
+                        renderArchivedMatch(match, stage, index, pemRectClasses[stage])
                     }
                 />
             );
@@ -1612,6 +1603,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             <FitBox>
             <div className={css.bracket_container} style={{ transition: "none", marginLeft: hasRoundOf16 ? 28 : 0, position: "relative" }}>
                 <div className={css.bracket_inner}>
+                    <BracketConnectors links={PLAYOFFS_CONNECTOR_LINKS} />
                     {stages.map(([stage, title, rectClass, columnClass]) => (
                         <div
                             className={css.column_container}
@@ -2420,9 +2412,9 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                 <h2 style={{ fontStyle: "oblique", textTransform: "none", display: "inline-flex", alignItems: "center", gap: 12 }} className={css.game_title}>
                                     <span>
                                         Champions Series Tour{" "}
-                                        <span style={getTournamentNumberStyle(getTournamentTheme(record.number))}>
+                                        <TournamentNumber theme={getTournamentTheme(record.number)}>
                                             #{record.number}
-                                        </span>
+                                        </TournamentNumber>
                                     </span>
                                 </h2>
                                 <div
@@ -2549,9 +2541,9 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                 <h2 style={{ fontStyle: "oblique", textTransform: "none" }} className={css.game_title}>
                                     <span>
                                         Global Challenger Cup{" "}
-                                        <span style={getTournamentNumberStyle(getTournamentTheme(record.number))}>
+                                        <TournamentNumber theme={getTournamentTheme(record.number)}>
                                             #{record.number}
-                                        </span>
+                                        </TournamentNumber>
                                     </span>
                                 </h2>
                                 {renderHallChallengeInfo(record)}
@@ -2629,9 +2621,9 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                 <h2 style={{ fontStyle: "oblique", textTransform: "none" }} className={css.game_title}>
                                     <span>
                                         Global Pro League{" "}
-                                        <span style={getTournamentNumberStyle(getTournamentTheme(record.number))}>
+                                        <TournamentNumber theme={getTournamentTheme(record.number)}>
                                             {formatTournamentNumber(GPL_TYPE_ID, record.number)}
-                                        </span>
+                                        </TournamentNumber>
                                     </span>
                                 </h2>
                                 {renderHallChallengeInfo(record)}
@@ -2736,9 +2728,9 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                 <h2 style={{ fontStyle: "oblique", textTransform: "none" }} className={css.game_title}>
                                     <span>
                                         Premier Bounty Series{" "}
-                                        <span style={getTournamentNumberStyle(getTournamentTheme(record.number))}>
+                                        <TournamentNumber theme={getTournamentTheme(record.number)}>
                                             Season {record.number}
-                                        </span>
+                                        </TournamentNumber>
                                     </span>
                                 </h2>
                                 {renderHallChallengeInfo(record)}
@@ -3062,9 +3054,9 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             const titleLabel = (
                 <>
                     {titleName}{" "}
-                    <span style={getTournamentNumberStyle(getTournamentTheme(record.number))}>
+                    <TournamentNumber theme={getTournamentTheme(record.number)}>
                         #{record.number}
-                    </span>
+                    </TournamentNumber>
                 </>
             );
 
@@ -3204,9 +3196,9 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             const titleLabel = (
                 <>
                     {titleName}{" "}
-                    <span style={getTournamentNumberStyle(getTournamentTheme(record.number))}>
+                    <TournamentNumber theme={getTournamentTheme(record.number)}>
                         #{record.number}
-                    </span>
+                    </TournamentNumber>
                 </>
             );
 
@@ -3358,9 +3350,9 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             const titleLabel = (
                 <>
                     {titleName}{" "}
-                    <span style={getTournamentNumberStyle(getTournamentTheme(record.number))}>
+                    <TournamentNumber theme={getTournamentTheme(record.number)}>
                         #{record.number}
-                    </span>
+                    </TournamentNumber>
                 </>
             );
 
@@ -3576,17 +3568,17 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                         label: (
                                             <>
                                                 {titleName} {record.city}{" "}
-                                                <span style={getTournamentNumberStyle(getTournamentTheme(record.number))}>
+                                                <TournamentNumber theme={getTournamentTheme(record.number)}>
                                                     #{record.number}
-                                                </span>
+                                                </TournamentNumber>
                                             </>
                                         ),
                                     }) : (
                                         <span>
                                             {titleName} {record.city}{" "}
-                                            <span style={getTournamentNumberStyle(getTournamentTheme(record.number))}>
+                                            <TournamentNumber theme={getTournamentTheme(record.number)}>
                                                 #{record.number}
-                                            </span>
+                                            </TournamentNumber>
                                         </span>
                                     )}
                                 </h2>
@@ -3636,9 +3628,9 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                 <h2 style={{ fontStyle: "oblique", textTransform: "none" }} className={css.game_title}>
                                     <span>
                                         Official Skylines{" "}
-                                        <span style={getTournamentNumberStyle(getTournamentTheme(record.number))}>
+                                        <TournamentNumber theme={getTournamentTheme(record.number)}>
                                             #{record.number}
-                                        </span>
+                                        </TournamentNumber>
                                     </span>
                                 </h2>
                                 {renderHallChallengeInfo(record)}
@@ -3711,9 +3703,9 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                 <h2 style={{ fontStyle: "oblique", textTransform: "none" }} className={css.game_title}>
                                     <span>
                                         Elite Competition League{" "}
-                                        <span style={getTournamentNumberStyle(getTournamentTheme(record.number))}>
+                                        <TournamentNumber theme={getTournamentTheme(record.number)}>
                                             #{record.number}
-                                        </span>
+                                        </TournamentNumber>
                                     </span>
                                 </h2>
                                 {renderHallChallengeInfo(record)}
@@ -3767,7 +3759,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                 <h2 style={{ fontStyle: "oblique", textTransform: "none" }} className={css.game_title}>
                                     <span>
                                         {tournamentLongLabelOf(record.type, record.number, cityOfItem(record))}{" "}
-                                        <span style={getTournamentNumberStyle(getTournamentTheme(record.number))}>#{record.number}</span>
+                                        <TournamentNumber theme={getTournamentTheme(record.number)}>#{record.number}</TournamentNumber>
                                     </span>
                                 </h2>
                                 {renderHallChallengeInfo(record)}
@@ -3891,9 +3883,9 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                 <h2 style={{ fontStyle: "oblique", textTransform: "none" }} className={css.game_title}>
                                     <span>
                                         {tournamentLongLabelOf(record.type, record.number, cityOfItem(record))}{" "}
-                                        <span style={getTournamentNumberStyle(getTournamentTheme(record.number))}>
+                                        <TournamentNumber theme={getTournamentTheme(record.number)}>
                                             #{record.number}
-                                        </span>
+                                        </TournamentNumber>
                                     </span>
                                 </h2>
                                 {renderHallChallengeInfo(record)}
@@ -4003,9 +3995,9 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                     <span style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
                                         <span>
                                             {tournamentLongLabelOf(record.type, record.number, cityOfItem(record))}{" "}
-                                            <span style={getTournamentNumberStyle(getTournamentTheme(record.number))}>
+                                            <TournamentNumber theme={getTournamentTheme(record.number)}>
                                                 #{record.number}
-                                            </span>
+                                            </TournamentNumber>
                                         </span>
                                     </span>
                                 </h2>
@@ -4098,9 +4090,9 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                         label: (
                                             <>
                                                 {openOwner ? `${getTournamentTypeConfig(record.type).label} Open Qualifier` : tournamentLongLabelOf(record.type, record.number, cityOfItem(record))}{" "}
-                                                <span style={getTournamentNumberStyle(getTournamentTheme(record.number))}>
+                                                <TournamentNumber theme={getTournamentTheme(record.number)}>
                                                     {openOwner ? formatTournamentNumber(record.type, record.number) : `#${record.number}`}
-                                                </span>
+                                                </TournamentNumber>
                                             </>
                                         ),
                                     })}
