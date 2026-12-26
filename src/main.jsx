@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from "react-router-dom";
 import './index.css'
 import App from './components/App/App'
+import { pressMotion, releaseMotion } from './pressMotion.js'
 import { installStorageGuard, preloadPageState } from './pages/SpecialModePage/logic/pageStateStore.js'
 
 installStorageGuard();
@@ -15,17 +16,14 @@ let pressedElement = null;
 const pressDown = (element) => {
   if (!element) return;
   releasePress();
-  delete element.dataset.uiReleased;
-  element.dataset.uiPressed = "";
+  pressMotion(element);
   pressedElement = element;
 };
 const releasePress = () => {
   const element = pressedElement;
   if (!element) return;
   pressedElement = null;
-  delete element.dataset.uiPressed;
-  element.dataset.uiReleased = "";
-  setTimeout(() => delete element.dataset.uiReleased, 320);
+  releaseMotion(element);
 };
 document.addEventListener("pointerdown", (event) => {
   if (event.button === 0) pressDown(pressTarget(event));

@@ -611,10 +611,11 @@ export const bonusCapPoints = (needed, pct) => (pct && Number.isFinite(needed) &
 
 export const bonusPointsUsed = (event) => (event?.perkUses ?? []).reduce((sum, use) => sum + (BONUS_PERK_TYPES.includes(use.type) ? use.points || 0 : 0), 0);
 
-export const applyNeededPerk = (points, perks) => {
+export const applyNeededPerk = ({ points, min }, perks) => {
     const cut = perks?.needed;
-    if (!cut || !Number.isFinite(points)) return points;
-    return Math.max(1, Math.round(points * (1 - cut / 100)));
+    const above = points - min;
+    if (!cut || !(above > 0)) return points;
+    return points - Math.max(1, Math.round((above * cut) / 100));
 };
 
 export const insurancePayout = (fullPoints, basePoints, pct, roundUp = false) => {

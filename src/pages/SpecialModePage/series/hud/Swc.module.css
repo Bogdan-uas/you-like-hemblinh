@@ -2677,7 +2677,7 @@ button.set:disabled {
 
 
 .off {
-    --s-panel: url("./stormClouds.svg") 0 0 / 420px 140px repeat, linear-gradient(180deg, #1d263b 0%, #0f1422 100%);
+    --s-panel: linear-gradient(180deg, #2b323e 0%, #14181f 100%);
     --s-box: linear-gradient(180deg, #0b1020 0%, #05070d 100%);
     --s-gold: #f3c34a;
     --s-gold-deep: #a8770f;
@@ -2745,9 +2745,9 @@ button.set:disabled {
 
 .off.intro {
     background:
-        radial-gradient(70% 70% at 50% 42%, rgba(18, 30, 56, 0.55) 0%, rgba(5, 8, 16, 0.9) 100%),
-        url("./stormClouds.svg") 50% 50% / 1680px 560px repeat,
-        #070b16;
+        radial-gradient(70% 70% at 50% 42%, rgba(31, 176, 239, 0.16) 0%, rgba(5, 8, 16, 0) 100%),
+        url("./stormBars.svg") 50% 50% / cover no-repeat,
+        #0c111a;
 }
 
 .off .intro_mark {
@@ -2761,68 +2761,25 @@ button.set:disabled {
     color: transparent;
 }
 
-.off .panel {
-    background: linear-gradient(180deg, #1d263b 0%, #0f1422 100%);
+.off :is(.panel, .intro_team) {
+    background:
+        linear-gradient(108deg, var(--team-color) 0 26px, transparent 26.6px 30px, var(--team-color) 30.6px 34px, transparent 34.6px),
+        var(--s-panel);
 }
 
-.off .panel_clip::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: calc(100% + 420px);
-    background: url("./stormCloudsOnly.svg") 0 50% / 420px 140px repeat;
-    animation: swc-off-drift 24s linear infinite;
-    will-change: transform;
+.off :is(.panel_right, .intro_team_right) {
+    background:
+        linear-gradient(-108deg, var(--team-color) 0 26px, transparent 26.6px 30px, var(--team-color) 30.6px 34px, transparent 34.6px),
+        var(--s-panel);
 }
 
-.off .panel_right .panel_clip::before {
-    animation-duration: 31s;
-    animation-delay: -11s;
+.off .storm_grow,
+.off .storm_flash {
+    display: none;
 }
 
-.off .panel_clip::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: url("./stormBolts.svg") 50% 50% / 380px 100% no-repeat;
-    opacity: 0;
-    animation: swc-off-strike 7.6s linear infinite;
-}
-
-.off .panel_right .panel_clip::after {
-    animation-delay: -3.8s;
-}
-
-@keyframes swc-off-drift {
-    to {
-        transform: translateX(-420px);
-    }
-}
-
-@keyframes swc-off-strike {
-    0%,
-    84%,
-    100% {
-        opacity: 0;
-    }
-
-    85% {
-        opacity: 0.95;
-    }
-
-    86.2% {
-        opacity: 0.2;
-    }
-
-    87.6% {
-        opacity: 0.8;
-    }
-
-    91% {
-        opacity: 0;
-    }
+.off .storm_sky {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--team-color) 60%, transparent) 0%, transparent 100%);
 }
 
 @media (max-width: 1023.98px) {

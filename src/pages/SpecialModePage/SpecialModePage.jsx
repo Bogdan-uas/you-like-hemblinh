@@ -325,6 +325,7 @@ import {
     progressApplyNeededPerk as perkNeeded,
     progressUseEventSlot,
     progressBuildPickPerks,
+    progressRecallPick,
     progressClearSnapshot,
     progressEnsureSnapshot,
     progressEventFinished,
@@ -486,7 +487,8 @@ import {
 } from "./logic/qualifier.jsx";
 import { applyRatings, applyTieRatings, pullRatingsToAverage, SEASON_RATING_PULL } from "./logic/ratings.js";
 import { setStartMinis, defaultSeriesState, buildExtendedRoundWinnerList, buildExtendedRoundDetails, round2, encodeMiniRound, buildSeriesRoundKey, getLiveSetResult, getSetResultWinner } from "./logic/series.js";
-import { mirrorSetHistory, mirrorSeriesState, mirrorRoundLog } from "./logic/matchSides.js";
+import { mirrorSetHistory, mirrorSeriesState, mirrorRoundLog, mirrorDeep } from "./logic/matchSides.js";
+import { isFreshPemSeries } from "./series/hud/pemHud.js";
 import {
     resetBattleExperience,
     pullStatsTowardStart,
@@ -576,15 +578,19 @@ import { useTournamentNumberAdmin } from "./leaderboard/useTournamentNumberAdmin
 import { useHallDragScroll } from "./hallOfFame/useHallDragScroll.js";
 import { useHallPendingScroll } from "./hallOfFame/useHallPendingScroll.js";
 import { HallOfFameView } from "./hallOfFame/HallOfFameView.jsx";
+import { ScreenFitContext } from "../../components/FitBox/compact.js";
+import { runLenisLoop } from "./logic/lenisLoop.js";
 import { LeaderboardView } from "./leaderboard/LeaderboardView.jsx";
 import { LeaderboardAdminModals } from "./leaderboard/LeaderboardAdminModals.jsx";
 import { createTournamentRenderers } from "./renderers/tournamentRenderers.jsx";
+import { skinOf } from "./logic/tournamentSkins.js";
 import { SeriesScreen } from "./series/SeriesScreen.jsx";
 import { loadGplIntro } from "./series/hud/gplPaper.js";
 import { MatchModal } from "./matchModal/MatchModal.jsx";
 import { createPortal } from "react-dom";
 import { ProfileFloodOverlay } from "./components/TeamHistory.jsx";
 import { matchTitleOf, matchSmallLabelOf } from "./logic/matchLabels.js";
+import { getBreakdownSet, setBreakdownSet } from "./logic/breakdownSet.js";
 import { useGlobalTips } from "./logic/useGlobalTips.js";
 import { PAGE_SCROLL_LOCK_EVENT, isPageScrollLocked, registerPageScroller } from "../../components/PageScrollbar/scrollLock.js";
 import { useMatchSpotlight, playSpotlight } from "./logic/useMatchSpotlight.js";
@@ -1082,14 +1088,7 @@ function SpecialModeContent() {
 
         lenisRef.current = lenis;
 
-        let rafId;
-
-        const raf = (time) => {
-            lenis.raf(time);
-            rafId = requestAnimationFrame(raf);
-        };
-
-        rafId = requestAnimationFrame(raf);
+        const endLoop = runLenisLoop(lenis);
 
         const onLock = () => (isPageScrollLocked() ? lenis.stop() : lenis.start());
         window.addEventListener(PAGE_SCROLL_LOCK_EVENT, onLock);
@@ -1099,7 +1098,7 @@ function SpecialModeContent() {
         return () => {
             window.removeEventListener(PAGE_SCROLL_LOCK_EVENT, onLock);
             unregister();
-            cancelAnimationFrame(rafId);
+            endLoop();
             lenis.destroy();
             lenisRef.current = null;
         };
@@ -1246,7 +1245,7 @@ function SpecialModeContent() {
         isStatsAdminModalOpen,
         setIsScoreBoardResetModalOpen,
     } = statsAdmin;
-    const tournamentNumberAdmin = useTournamentNumberAdmin({ getTypeNumber: (...args) => getTypeNumber(...args), setTypeNumber: (...args) => setTypeNumber(...args) });
+    const tournamentNumberAdmin = useTournamentNumberAdmin({ getTypeNumber: (...args) => getTypeNumber(...args), setTypeNumber: (...args) => setTypeNumberByAdmin(...args) });
     const {
         isTournamentNumberCodeModalOpen,
         isTournamentNumberTypeModalOpen,
@@ -1536,7 +1535,7 @@ function SpecialModeContent() {
         }
     };
 
-    const [breakdownSetIndex, setBreakdownSetIndex] = useState(null);
+    useEffect(() => () => setBreakdownSet(null), []);
 
 
     const navRef = useRef(null);
@@ -2305,6 +2304,8 @@ function SpecialModeContent() {
                 return "main";
         }
     };
+    const skippedNumberOf = (plan, chain) =>
+        ({ gpl: plan.steps.includes("gcc") ? null : GCC_TYPE_ID, pgx: PGX_CM_TYPE_ID, ess: ESS_LQ_TYPE_ID, swc: SWC_SC_TYPE_ID, ewc: EWC_OQ_TYPE_ID, lotus: LOTUS_CH_TYPE_ID })[chain.kind];
     const exhibitionChain = chainById(exhibitionPlan?.chain);
     const exhibitionHasNext = exhibitionChain ? !!planNextStep(exhibitionPlan, currentExhibitionStep(exhibitionChain)) : null;
 
@@ -2315,7 +2316,7 @@ function SpecialModeContent() {
         const plan = exhibitionPlanRef.current;
         const chain = chainById(plan?.chain);
         if (!chain) return;
-        const skippedNumber = { gpl: plan.steps.includes("gcc") ? null : GCC_TYPE_ID, pgx: PGX_CM_TYPE_ID, ess: ESS_LQ_TYPE_ID, swc: SWC_SC_TYPE_ID, ewc: EWC_OQ_TYPE_ID, lotus: LOTUS_CH_TYPE_ID }[chain.kind];
+        const skippedNumber = skippedNumberOf(plan, chain);
         if (skippedNumber) setTypeNumber(skippedNumber, Math.max(0, getTypeNumber(skippedNumber) - 1));
         startExhibitionStep(chain, step);
     });
@@ -2391,6 +2392,35 @@ function SpecialModeContent() {
         });
     };
 
+    const setTypeNumberByAdmin = (typeId, next) => {
+        const extras = loadRestartExtras();
+        if (extras?.numbers) {
+            const change = next - getTypeNumber(typeId);
+            const { official, types } = extras.numbers;
+            const numbers = typeId === "Official"
+                ? { official: Math.max(0, official + change), types }
+                : { official, types: { ...types, [typeId]: Math.max(0, (types?.[typeId] ?? 0) + change) } };
+            saveRestartExtras({ ...extras, numbers });
+        }
+        setTypeNumber(typeId, next);
+    };
+
+    const startedTypesOf = () => {
+        if (premierSeries) {
+            const twin = premierSeries.parallel ? opsTwinRef.current?.series : null;
+            return [premierSeries, ...(twin ? [twin] : [])].flatMap((series) =>
+                series.event === "lotusCh" || series.event === "lotusMain" ? [LOTUS_TYPE_ID, LOTUS_CH_TYPE_ID] : [series.type]);
+        }
+        if (ewcSeries) return [EWC_TYPE_ID, EWC_OQ_TYPE_ID];
+        if (swcSeries) return [SWC_TYPE_ID, SWC_SC_TYPE_ID];
+        if (essSeries) return [ESS_TYPE_ID, ESS_LQ_TYPE_ID, ...(essSeries.event === "lq" ? [] : [ESS_CH_TYPE_ID])];
+        if (pgxSeries) return [PGX_GM_TYPE_ID, PGX_CM_TYPE_ID, ...(pgxSeries.event === "cm" ? [] : [PGX_IM_TYPE_ID])];
+        if (pbs || qualifierOwner === "pbs") return [PBS_TYPE_ID];
+        if (gplSeries) return [GCC_TYPE_ID, ...(gplSeries.event === "gpl" ? [GPL_TYPE_ID] : [])];
+        if (pemSeries) return [pemType, ...(pemSeries.cstNumber ? [CST_TYPE_ID] : []), ...(pemSeries.eclNumber ? [ECL_TYPE_ID] : [])];
+        return [...(skylines ? [SKYLINES_TYPE_ID] : []), ...(skylines?.only ? [] : ["Official"])];
+    };
+
     const renderTournamentLabelFor = (typeId, number, { highlightName = true, qualifier = false, city = null } = {}) => {
         const config = getTournamentTypeConfig(typeId);
         const highlight = highlightName && config.highlightCard;
@@ -2414,14 +2444,17 @@ function SpecialModeContent() {
     const confirmRestart = () => {
         pendingSaveRef.current = null;
         clearPageState();
-        if (exhibitionPlanRef.current) {
+        const plan = exhibitionPlanRef.current;
+        const planChain = chainById(plan?.chain);
+        const skippedType = planChain && exhibitionJumpOf(plan) ? skippedNumberOf(plan, planChain) : null;
+        if (plan) {
             seasonEndExhibition();
             updateExhibitionPlan(null);
         }
         const extras = loadRestartExtras();
         const midway = !!extras?.midway;
         let droppedRecordIds = [];
-        if (!tournamentResults || midway) {
+        if (!tournamentResults || extras) {
             seasonCancelLive();
             if (extras) {
                 const kept = new Set(extras.hofIds || []);
@@ -2450,58 +2483,16 @@ function SpecialModeContent() {
                     saveLastTournamentChanges(extras.lastChanges);
                 }
             }
-            if (premierSeries) {
-                const twinSeries = premierSeries.parallel && opsTwinRef.current && (midway || opsTwinRef.current.event?.phase !== "done") ? [opsTwinRef.current.series] : [];
-                [premierSeries, ...twinSeries].forEach((series) => {
-                    const types = series.event === "lotusCh" || series.event === "lotusMain" ? [LOTUS_TYPE_ID, LOTUS_CH_TYPE_ID] : [series.type];
-                    types.forEach((typeId) => setTypeNumber(typeId, Math.max(0, getTypeNumber(typeId) - 1)));
-                });
-            } else if (ewcSeries?.event === "oq") {
-                setTypeNumber(EWC_TYPE_ID, Math.max(0, getTypeNumber(EWC_TYPE_ID) - 1));
-                setTypeNumber(EWC_OQ_TYPE_ID, Math.max(0, getTypeNumber(EWC_OQ_TYPE_ID) - 1));
-            } else if (!ewcSeries && swcSeries?.event === "sc") {
-                setTypeNumber(SWC_TYPE_ID, Math.max(0, getTypeNumber(SWC_TYPE_ID) - 1));
-                setTypeNumber(SWC_SC_TYPE_ID, Math.max(0, getTypeNumber(SWC_SC_TYPE_ID) - 1));
-            } else if (swcSeries || ewcSeries) {
-                // ignore
-            } else if (essSeries?.event === "lq") {
-                setTypeNumber(ESS_TYPE_ID, Math.max(0, getTypeNumber(ESS_TYPE_ID) - 1));
-                setTypeNumber(ESS_LQ_TYPE_ID, Math.max(0, getTypeNumber(ESS_LQ_TYPE_ID) - 1));
-            } else if (essSeries?.event === "ch") {
-                setTypeNumber(ESS_CH_TYPE_ID, Math.max(0, getTypeNumber(ESS_CH_TYPE_ID) - 1));
-            } else if (essSeries) {
-                // ignore
-            } else if (pgxSeries?.event === "cm") {
-                setTypeNumber(PGX_GM_TYPE_ID, Math.max(0, getTypeNumber(PGX_GM_TYPE_ID) - 1));
-                setTypeNumber(PGX_CM_TYPE_ID, Math.max(0, getTypeNumber(PGX_CM_TYPE_ID) - 1));
-            } else if (pgxSeries?.event === "im") {
-                setTypeNumber(PGX_IM_TYPE_ID, Math.max(0, getTypeNumber(PGX_IM_TYPE_ID) - 1));
-            } else if (pgxSeries) {
-                // ignore
-            } else if (pbs) {
-                setTypeNumber(PBS_TYPE_ID, Math.max(0, getTypeNumber(PBS_TYPE_ID) - 1));
-            } else if (gplSeries?.event === "gcc" || gplSeries?.event === "openQualifier") {
-                setTypeNumber(GCC_TYPE_ID, Math.max(0, getTypeNumber(GCC_TYPE_ID) - 1));
-            } else if (qualifierOwner === "pbs") {
-                setTypeNumber(PBS_TYPE_ID, Math.max(0, getTypeNumber(PBS_TYPE_ID) - 1));
-            } else if (gplSeries?.event === "gpl") {
-                setTypeNumber(GPL_TYPE_ID, Math.max(0, getTypeNumber(GPL_TYPE_ID) - 1));
-            } else if (pemSeries?.event === "cst" || pemSeries?.event === "ecl" || pemSeries?.event === "main") {
-                const steps = midway ? [pemType, ...(pemSeries.cstNumber ? [CST_TYPE_ID] : []), ...(pemSeries.eclNumber ? [ECL_TYPE_ID] : [])] : [];
-                if (pemSeries.event === "cst" && !steps.includes(CST_TYPE_ID)) steps.push(CST_TYPE_ID);
-                if (pemSeries.event === "ecl" && !steps.includes(ECL_TYPE_ID)) steps.push(ECL_TYPE_ID);
-                steps.forEach((typeId) => setTypeNumber(typeId, Math.max(0, getTypeNumber(typeId) - 1)));
-            } else if (pemSeries) {
-                setTypeNumber(pemType, Math.max(0, getTypeNumber(pemType) - 1));
+            if (extras?.numbers) {
+                const { official, types } = extras.numbers;
+                setTournamentNumber(official);
+                saveTournamentNumber(official);
+                setTournamentNumbers(types);
+                saveTournamentNumbers(types);
             } else {
-                if (skylines && !skylines.finished) {
-                    setTypeNumber(SKYLINES_TYPE_ID, Math.max(0, getTypeNumber(SKYLINES_TYPE_ID) - 1));
-                }
-                setTournamentNumber((prev) => {
-                    const next = Math.max(0, prev - 1);
-                    saveTournamentNumber(next);
-                    return next;
-                });
+                startedTypesOf()
+                    .filter((typeId) => typeId !== skippedType)
+                    .forEach((typeId) => setTypeNumber(typeId, Math.max(0, getTypeNumber(typeId) - 1)));
             }
         }
 
@@ -2607,6 +2598,7 @@ function SpecialModeContent() {
         pendingSaveRef.current = null;
         clearPageState();
         clearRoundLog();
+        clearRestartExtras();
         setLastTournamentChanges(null);
         saveLastTournamentChanges(null);
 
@@ -2683,7 +2675,8 @@ function SpecialModeContent() {
         setIsTerminateModalOpen(false);
     };
 
-    const closeTournamentSnapshots = (midway = false) => {
+    const closeTournamentSnapshots = (hasNextStep = false) => {
+        const midway = hasNextStep && exhibitionHasNext !== false;
         const extras = loadRestartExtras();
         if (ratingsSnapshotRef.current) {
             const changes = { before: extras?.stepRatings ?? ratingsSnapshotRef.current, after: { ...teamRatingsRef.current } };
@@ -2917,7 +2910,7 @@ function SpecialModeContent() {
         statsSnapshotRef.current = statsBeforeStart;
         saveStatsSnapshot(statsBeforeStart);
         progressTakeSnapshot();
-        saveRestartExtras({ startedAt: Date.now(), placings: teamPlacings, placingsRaw: localStorage.getItem(TEAM_PLACINGS_LS_KEY), bans: tournamentBans, lastChanges: loadLastTournamentChanges(), hofIds: hallOfFame.map((record) => record.id) });
+        saveRestartExtras({ startedAt: Date.now(), placings: teamPlacings, placingsRaw: localStorage.getItem(TEAM_PLACINGS_LS_KEY), bans: tournamentBans, lastChanges: loadLastTournamentChanges(), hofIds: hallOfFame.map((record) => record.id), numbers: { official: tournamentNumber, types: tournamentNumbers ?? {} } });
 
         const statsWithFreshExperience = resetBattleExperience(pullStatsTowardStart(teamStatsRef.current, pulledTeamIds));
         setTeamStats(statsWithFreshExperience);
@@ -3766,6 +3759,12 @@ function SpecialModeContent() {
         setIsMatchModalOpen(true);
     };
 
+    const openBuiltMatch = (match, { current = false, next = false, playable = false }, open) => {
+        open();
+        if (match.played) return;
+        setModalContext((prev) => (prev && !prev.readOnly ? { ...prev, look: current ? "current" : next ? "next" : null, locked: !playable } : prev));
+    };
+
     const openArchivedSwissMatchModal = (record, stageKey, net, index, match) => {
         if (!match || !match.slotA || !match.slotB) return;
 
@@ -4202,7 +4201,7 @@ function SpecialModeContent() {
 
     const launchHistoryEntry = (entry) => {
         const { ctx, match, idx, record } = entry;
-        setBreakdownSetIndex(null);
+        setBreakdownSet(null);
         if (entry.source === "hall") {
             if (!isHallOfFameOpen) setIsHallOfFameOpen(true);
             if (selectedHallTournament?.id !== record.id) hall.openLinkedHallRecord(record);
@@ -4263,7 +4262,7 @@ function SpecialModeContent() {
     };
 
     const restoreHistory = (snap) => {
-        setBreakdownSetIndex(null);
+        setBreakdownSet(null);
         if (snap.kind === "profile") {
             setIsMatchModalOpen(false);
             setModalContext(null);
@@ -4432,7 +4431,7 @@ function SpecialModeContent() {
             isLeaderboardOpen,
             teamProfile,
         });
-        setBreakdownSetIndex(null);
+        setBreakdownSet(null);
         setIsMatchModalOpen(false);
         setModalContext(null);
         setModalLeftTeam(null);
@@ -4487,7 +4486,7 @@ function SpecialModeContent() {
         setModalLeftTeam(null);
         setModalRightTeam(null);
         setHasChosen(false);
-        setBreakdownSetIndex(null);
+        setBreakdownSet(null);
 
         if (isArchivedHallModal) {
             setSelectedHallMatch(null);
@@ -4502,9 +4501,9 @@ function SpecialModeContent() {
                 setIsRestartModalOpen(false);
             } else if (isTerminateModalOpen) {
                 setIsTerminateModalOpen(false);
-            } else if (breakdownSetIndex !== null) {
-                setBreakdownSetIndex(-1);
-                requestAnimationFrame(() => setBreakdownSetIndex(null));
+            } else if (getBreakdownSet() !== null) {
+                setBreakdownSet(-1);
+                requestAnimationFrame(() => setBreakdownSet(null));
             } else if (isMatchModalOpen) {
                 closeMatchModal();
             }
@@ -4512,14 +4511,15 @@ function SpecialModeContent() {
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [closeWithEscape, isRestartModalOpen, isTerminateModalOpen, breakdownSetIndex, isMatchModalOpen, modalContext]);
+    }, [closeWithEscape, isRestartModalOpen, isTerminateModalOpen, isMatchModalOpen, modalContext]);
 
     const handleChooseLeft = () => {
+        if (modalContext?.locked) return;
         setHasChosen(true);
     };
 
     const handleChooseRight = () => {
-        if (!modalLeftTeam || !modalRightTeam) return;
+        if (!modalLeftTeam || !modalRightTeam || modalContext?.locked) return;
         setModalLeftTeam(modalRightTeam);
         setModalRightTeam(modalLeftTeam);
         setHasChosen(true);
@@ -4539,7 +4539,7 @@ function SpecialModeContent() {
 
     const startPickedMatch = () => {
         if (!hasChosen || !modalContext || !modalLeftTeam || !modalRightTeam) return;
-        if (modalContext.readOnly) return;
+        if (modalContext.readOnly || modalContext.locked) return;
 
         toast("First Half begins", {
             icon: "🏁",
@@ -5211,6 +5211,223 @@ function SpecialModeContent() {
         }
     };
 
+    const updateSeriesMatch = (update) => {
+        if (seriesState.phase === "cstGroup" && seriesState.cstGroup && seriesState.cstMatchId) {
+            const group = seriesState.cstGroup;
+            const matchId = seriesState.cstMatchId;
+
+            setCst((prev) => {
+                if (!prev?.[group]) return prev;
+                const matches = (prev[group].matches || []).map((m) =>
+                    m.id === matchId ? update(m) : m
+                );
+                const next = { ...prev, [group]: { ...prev[group], matches } };
+                cstRef.current = next;
+                return next;
+            });
+            return;
+        }
+        if (seriesState.phase === "gccLeague" && seriesState.gccMatchday && seriesState.gccMatchId) {
+            const dayIndex = seriesState.gccMatchday - 1;
+            const matchId = seriesState.gccMatchId;
+
+            setGcc((prev) => {
+                if (!prev?.matchdays?.[dayIndex]) return prev;
+                const matchdays = prev.matchdays.map((day, i) =>
+                    i === dayIndex
+                        ? day.map((m) => (m.id === matchId ? update(m) : m))
+                        : day
+                );
+                const next = { ...prev, matchdays };
+                gccRef.current = next;
+                return next;
+            });
+            return;
+        }
+        if (seriesState.phase === "qualifier" && seriesState.qualifierGroup && seriesState.qualifierStage && seriesState.qualifierMatchId) {
+            const group = seriesState.qualifierGroup;
+            const stageKey = seriesState.qualifierStage;
+            const matchId = seriesState.qualifierMatchId;
+
+            setQualifier((prev) => {
+                if (!prev?.[group]) return prev;
+                const arr = [...(prev[group][stageKey] || [])];
+                const idx = arr.findIndex((m) => m.id === matchId);
+                if (idx < 0) return prev;
+                arr[idx] = update(arr[idx]);
+                const next = { ...prev, [group]: { ...prev[group], [stageKey]: arr } };
+                qualifierRef.current = next;
+                return next;
+            });
+            return;
+        }
+        if (seriesState.phase === "pemGroup" && seriesState.pemGroup && seriesState.pemGroupStage && seriesState.pemGroupMatchId) {
+            const group = seriesState.pemGroup;
+            const stageKey = seriesState.pemGroupStage;
+            const matchId = seriesState.pemGroupMatchId;
+
+            setPemMain((prev) => {
+                if (!prev?.[group]) return prev;
+                const arr = [...(prev[group][stageKey] || [])];
+                const idx = arr.findIndex((m) => m.id === matchId);
+                if (idx < 0) return prev;
+                arr[idx] = update(arr[idx]);
+                const next = { ...prev, [group]: { ...prev[group], [stageKey]: arr } };
+                pemMainRef.current = next;
+                return next;
+            });
+            return;
+        }
+        if (seriesState.phase === "ecl" && seriesState.eclStage && seriesState.eclMatchId) {
+            const stageKey = seriesState.eclStage;
+            const matchId = seriesState.eclMatchId;
+
+            setEcl((prev) => {
+                if (!prev?.[stageKey]) return prev;
+                const arr = [...prev[stageKey]];
+                const idx = arr.findIndex((m) => m.id === matchId);
+                if (idx < 0) return prev;
+                arr[idx] = update(arr[idx]);
+                const next = { ...prev, [stageKey]: arr };
+                eclRef.current = next;
+                return next;
+            });
+            return;
+        }
+        if ((seriesState.phase === "essLq" || seriesState.phase === "essCh" || seriesState.phase === "essFin" || isSwcType(seriesState.phase) || isEwcType(seriesState.phase) || isPremierType(seriesState.phase)) && seriesState.essMatchId) {
+            const matchId = seriesState.essMatchId;
+            if (isPremierType(seriesState.phase)) {
+                const premierHistoryOps = premierOpsOf(seriesState.phase);
+                setPremierEvent((prev) => {
+                    const next = premierHistoryOps.update(prev, matchId, update);
+                    premierEventRef.current = next;
+                    return next;
+                });
+            } else if (seriesState.phase === "ewcOq") {
+                setEwcOq((prev) => {
+                    const next = updateEwcOqMatch(prev, matchId, update);
+                    ewcOqRef.current = next;
+                    return next;
+                });
+            } else if (seriesState.phase === "ewcMain") {
+                setEwcMain((prev) => {
+                    const next = updateEwcMainMatch(prev, matchId, update);
+                    ewcMainRef.current = next;
+                    return next;
+                });
+            } else if (seriesState.phase === "swcSc") {
+                setSwcSc((prev) => {
+                    const next = updateSwcScMatch(prev, matchId, update);
+                    swcScRef.current = next;
+                    return next;
+                });
+            } else if (seriesState.phase === "swcMain") {
+                setSwcMain((prev) => {
+                    const next = updateSwcMainMatch(prev, matchId, update);
+                    swcMainRef.current = next;
+                    return next;
+                });
+            } else if (seriesState.phase === "essLq") {
+                setEssLq((prev) => {
+                    const next = updateEssLadderMatch(prev, matchId, update);
+                    essLqRef.current = next;
+                    return next;
+                });
+            } else if (seriesState.phase === "essCh") {
+                setEssCh((prev) => {
+                    const next = updateEssChallengerMatch(prev, matchId, update);
+                    essChRef.current = next;
+                    return next;
+                });
+            } else {
+                setEssFin((prev) => {
+                    const next = updateEssFinalMatch(prev, matchId, update);
+                    essFinRef.current = next;
+                    return next;
+                });
+            }
+            return;
+        }
+        if ((seriesState.phase === "pgxCm" || seriesState.phase === "pgxIm") && seriesState.pgxMatchId) {
+            const matchId = seriesState.pgxMatchId;
+            if (seriesState.phase === "pgxCm") {
+                setPgxCm((prev) => {
+                    const next = updatePgxCandidateMatch(prev, matchId, update);
+                    pgxCmRef.current = next;
+                    return next;
+                });
+            } else {
+                setPgxIm((prev) => {
+                    const next = updatePgxInternationalMatch(prev, matchId, update);
+                    pgxImRef.current = next;
+                    return next;
+                });
+            }
+            return;
+        }
+        if (seriesState.phase === "skyline" && seriesState.skylineMatchId) {
+            const matchId = seriesState.skylineMatchId;
+            setSkylines((prev) => {
+                const next = updateSkylinesMatch(prev, matchId, update);
+                skylinesRef.current = next;
+                return next;
+            });
+            return;
+        }
+        if (seriesState.phase === "pemStage1" && seriesState.pemStage1Group && seriesState.pemStage1Stage && seriesState.pemStage1MatchId) {
+            const group = seriesState.pemStage1Group;
+            const stageKey = seriesState.pemStage1Stage;
+            const matchId = seriesState.pemStage1MatchId;
+
+            setPemStage1((prev) => {
+                if (!prev?.[group]) return prev;
+                const arr = [...(prev[group][stageKey] || [])];
+                const idx = arr.findIndex((m) => m.id === matchId);
+                if (idx < 0) return prev;
+                arr[idx] = update(arr[idx]);
+                const next = { ...prev, [group]: { ...prev[group], [stageKey]: arr } };
+                pemStage1Ref.current = next;
+                return next;
+            });
+            return;
+        }
+        if (seriesState.phase === "playoffs" && playoffs && seriesState.playoffsStage && seriesState.playoffsMatchId) {
+            const stageKey = seriesState.playoffsStage;
+            const matchId = seriesState.playoffsMatchId;
+
+            setPlayoffs((prev) => {
+                if (!prev) return prev;
+                const copy = { ...prev, [stageKey]: [...prev[stageKey]] };
+                const idx = copy[stageKey].findIndex((m) => m.id === matchId);
+                if (idx < 0) return prev;
+                copy[stageKey][idx] = update(copy[stageKey][idx]);
+                return copy;
+            });
+            return;
+        }
+        const stageKey = seriesState.swissStageKey;
+        const net = seriesState.swissNet;
+        const matchId = seriesState.swissMatchId;
+
+        const apply = (setter, stg) => {
+            const copy = {
+                ...stg,
+                teams: stg.teams.map((t) => ({ ...t })),
+                matchesByNet: { ...stg.matchesByNet },
+            };
+            const arr = [...(copy.matchesByNet[net] || [])];
+            const idx = arr.findIndex((m) => m.id === matchId);
+            if (idx < 0) return;
+            arr[idx] = update(arr[idx]);
+            copy.matchesByNet[net] = arr;
+            setter(copy);
+        };
+
+        if (stageKey === "stage1" && stage1) apply(setStage1, stage1);
+        if (stageKey === "stage2" && stage2) apply(setStage2, stage2);
+        if (stageKey === "stage3" && stage3) apply(setStage3, stage3);
+    };
+
     const appendSetToCurrentMatchHistory = (
         wins,
         losses,
@@ -5234,226 +5451,43 @@ function SpecialModeContent() {
                 ...extra,
             },
         ];
-        if (seriesState.phase === "cstGroup" && seriesState.cstGroup && seriesState.cstMatchId) {
-            const group = seriesState.cstGroup;
-            const matchId = seriesState.cstMatchId;
+        updateSeriesMatch((m) => ({ ...m, setHistory: setEntry(m.setHistory) }));
+    };
 
-            setCst((prev) => {
-                if (!prev?.[group]) return prev;
-                const matches = (prev[group].matches || []).map((m) =>
-                    m.id === matchId ? { ...m, setHistory: setEntry(m.setHistory) } : m
-                );
-                const next = { ...prev, [group]: { ...prev[group], matches } };
-                cstRef.current = next;
-                return next;
-            });
-            return;
-        }
-        if (seriesState.phase === "gccLeague" && seriesState.gccMatchday && seriesState.gccMatchId) {
-            const dayIndex = seriesState.gccMatchday - 1;
-            const matchId = seriesState.gccMatchId;
+    const canRecallSeries =
+        isFreshPemSeries(seriesState) &&
+        seriesState.phase !== "phantom" &&
+        (seriesState.tiebreakerPhase ?? "idle") === "idle" &&
+        !simulation &&
+        !quickSimActiveRef.current;
 
-            setGcc((prev) => {
-                if (!prev?.matchdays?.[dayIndex]) return prev;
-                const matchdays = prev.matchdays.map((day, i) =>
-                    i === dayIndex
-                        ? day.map((m) => (m.id === matchId ? { ...m, setHistory: setEntry(m.setHistory) } : m))
-                        : day
-                );
-                const next = { ...prev, matchdays };
-                gccRef.current = next;
-                return next;
-            });
-            return;
-        }
-        if (seriesState.phase === "qualifier" && seriesState.qualifierGroup && seriesState.qualifierStage && seriesState.qualifierMatchId) {
-            const group = seriesState.qualifierGroup;
-            const stageKey = seriesState.qualifierStage;
-            const matchId = seriesState.qualifierMatchId;
+    const recallSeries = () => {
+        if (!canRecallSeries || isButtonLocked) return;
+        const s = seriesState;
+        updateSeriesMatch((m) => {
+            const next = { ...m, pickTeamId: null, setHistory: [] };
+            delete next.perks;
+            return next;
+        });
+        progressRecallPick();
+        clearRoundLog();
+        peekedRawRef.current = null;
+        setPeekedRoll(null);
+        setActiveCheat(null);
+        setSeriesState(defaultSeriesState);
 
-            setQualifier((prev) => {
-                if (!prev?.[group]) return prev;
-                const arr = [...(prev[group][stageKey] || [])];
-                const idx = arr.findIndex((m) => m.id === matchId);
-                if (idx < 0) return prev;
-                arr[idx] = { ...arr[idx], setHistory: setEntry(arr[idx].setHistory) };
-                const next = { ...prev, [group]: { ...prev[group], [stageKey]: arr } };
-                qualifierRef.current = next;
-                return next;
-            });
-            return;
-        }
-        if (seriesState.phase === "pemGroup" && seriesState.pemGroup && seriesState.pemGroupStage && seriesState.pemGroupMatchId) {
-            const group = seriesState.pemGroup;
-            const stageKey = seriesState.pemGroupStage;
-            const matchId = seriesState.pemGroupMatchId;
-
-            setPemMain((prev) => {
-                if (!prev?.[group]) return prev;
-                const arr = [...(prev[group][stageKey] || [])];
-                const idx = arr.findIndex((m) => m.id === matchId);
-                if (idx < 0) return prev;
-                arr[idx] = { ...arr[idx], setHistory: setEntry(arr[idx].setHistory) };
-                const next = { ...prev, [group]: { ...prev[group], [stageKey]: arr } };
-                pemMainRef.current = next;
-                return next;
-            });
-            return;
-        }
-        if (seriesState.phase === "ecl" && seriesState.eclStage && seriesState.eclMatchId) {
-            const stageKey = seriesState.eclStage;
-            const matchId = seriesState.eclMatchId;
-
-            setEcl((prev) => {
-                if (!prev?.[stageKey]) return prev;
-                const arr = [...prev[stageKey]];
-                const idx = arr.findIndex((m) => m.id === matchId);
-                if (idx < 0) return prev;
-                arr[idx] = { ...arr[idx], setHistory: setEntry(arr[idx].setHistory) };
-                const next = { ...prev, [stageKey]: arr };
-                eclRef.current = next;
-                return next;
-            });
-            return;
-        }
-        if ((seriesState.phase === "essLq" || seriesState.phase === "essCh" || seriesState.phase === "essFin" || isSwcType(seriesState.phase) || isEwcType(seriesState.phase) || isPremierType(seriesState.phase)) && seriesState.essMatchId) {
-            const matchId = seriesState.essMatchId;
-            const historyUpdate = (m) => ({ ...m, setHistory: setEntry(m.setHistory) });
-            if (isPremierType(seriesState.phase)) {
-                const premierHistoryOps = premierOpsOf(seriesState.phase);
-                setPremierEvent((prev) => {
-                    const next = premierHistoryOps.update(prev, matchId, historyUpdate);
-                    premierEventRef.current = next;
-                    return next;
-                });
-            } else if (seriesState.phase === "ewcOq") {
-                setEwcOq((prev) => {
-                    const next = updateEwcOqMatch(prev, matchId, historyUpdate);
-                    ewcOqRef.current = next;
-                    return next;
-                });
-            } else if (seriesState.phase === "ewcMain") {
-                setEwcMain((prev) => {
-                    const next = updateEwcMainMatch(prev, matchId, historyUpdate);
-                    ewcMainRef.current = next;
-                    return next;
-                });
-            } else if (seriesState.phase === "swcSc") {
-                setSwcSc((prev) => {
-                    const next = updateSwcScMatch(prev, matchId, historyUpdate);
-                    swcScRef.current = next;
-                    return next;
-                });
-            } else if (seriesState.phase === "swcMain") {
-                setSwcMain((prev) => {
-                    const next = updateSwcMainMatch(prev, matchId, historyUpdate);
-                    swcMainRef.current = next;
-                    return next;
-                });
-            } else if (seriesState.phase === "essLq") {
-                setEssLq((prev) => {
-                    const next = updateEssLadderMatch(prev, matchId, historyUpdate);
-                    essLqRef.current = next;
-                    return next;
-                });
-            } else if (seriesState.phase === "essCh") {
-                setEssCh((prev) => {
-                    const next = updateEssChallengerMatch(prev, matchId, historyUpdate);
-                    essChRef.current = next;
-                    return next;
-                });
-            } else {
-                setEssFin((prev) => {
-                    const next = updateEssFinalMatch(prev, matchId, historyUpdate);
-                    essFinRef.current = next;
-                    return next;
-                });
-            }
-            return;
-        }
-        if ((seriesState.phase === "pgxCm" || seriesState.phase === "pgxIm") && seriesState.pgxMatchId) {
-            const matchId = seriesState.pgxMatchId;
-            const historyUpdate = (m) => ({ ...m, setHistory: setEntry(m.setHistory) });
-            if (seriesState.phase === "pgxCm") {
-                setPgxCm((prev) => {
-                    const next = updatePgxCandidateMatch(prev, matchId, historyUpdate);
-                    pgxCmRef.current = next;
-                    return next;
-                });
-            } else {
-                setPgxIm((prev) => {
-                    const next = updatePgxInternationalMatch(prev, matchId, historyUpdate);
-                    pgxImRef.current = next;
-                    return next;
-                });
-            }
-            return;
-        }
-        if (seriesState.phase === "skyline" && seriesState.skylineMatchId) {
-            const matchId = seriesState.skylineMatchId;
-            setSkylines((prev) => {
-                const next = updateSkylinesMatch(prev, matchId, (m) => ({ ...m, setHistory: setEntry(m.setHistory) }));
-                skylinesRef.current = next;
-                return next;
-            });
-            return;
-        }
-        if (seriesState.phase === "pemStage1" && seriesState.pemStage1Group && seriesState.pemStage1Stage && seriesState.pemStage1MatchId) {
-            const group = seriesState.pemStage1Group;
-            const stageKey = seriesState.pemStage1Stage;
-            const matchId = seriesState.pemStage1MatchId;
-
-            setPemStage1((prev) => {
-                if (!prev?.[group]) return prev;
-                const arr = [...(prev[group][stageKey] || [])];
-                const idx = arr.findIndex((m) => m.id === matchId);
-                if (idx < 0) return prev;
-                arr[idx] = { ...arr[idx], setHistory: setEntry(arr[idx].setHistory) };
-                const next = { ...prev, [group]: { ...prev[group], [stageKey]: arr } };
-                pemStage1Ref.current = next;
-                return next;
-            });
-            return;
-        }
-        if (seriesState.phase === "playoffs" && playoffs && seriesState.playoffsStage && seriesState.playoffsMatchId) {
-            const stageKey = seriesState.playoffsStage;
-            const matchId = seriesState.playoffsMatchId;
-
-            setPlayoffs((prev) => {
-                if (!prev) return prev;
-                const copy = { ...prev, [stageKey]: [...prev[stageKey]] };
-                const idx = copy[stageKey].findIndex((m) => m.id === matchId);
-                if (idx < 0) return prev;
-                const m = { ...copy[stageKey][idx] };
-                m.setHistory = setEntry(m.setHistory);
-                copy[stageKey][idx] = m;
-                return copy;
-            });
-            return;
-        }
-        const stageKey = seriesState.swissStageKey;
-        const net = seriesState.swissNet;
-        const matchId = seriesState.swissMatchId;
-
-        const apply = (setter, stg) => {
-            const copy = {
-                ...stg,
-                teams: stg.teams.map((t) => ({ ...t })),
-                matchesByNet: { ...stg.matchesByNet },
-            };
-            const arr = [...(copy.matchesByNet[net] || [])];
-            const idx = arr.findIndex((m) => m.id === matchId);
-            if (idx < 0) return;
-            const m = { ...arr[idx] };
-            m.setHistory = setEntry(m.setHistory);
-            arr[idx] = m;
-            copy.matchesByNet[net] = arr;
-            setter(copy);
-        };
-
-        if (stageKey === "stage1" && stage1) apply(setStage1, stage1);
-        if (stageKey === "stage2" && stage2) apply(setStage2, stage2);
-        if (stageKey === "stage3" && stage3) apply(setStage3, stage3);
+        if (s.phase === "cstGroup") openCstGroupMatchModal(s.cstGroup, s.cstMatchId);
+        else if (s.phase === "gccLeague") openGccLeagueMatchModal(s.gccMatchId);
+        else if (s.phase === "qualifier") openQualifierMatchModal(s.qualifierGroup, s.qualifierStage, s.qualifierMatchId);
+        else if (s.phase === "pemGroup") openPemGroupMatchModal(s.pemGroup, s.pemGroupStage, s.pemGroupMatchId);
+        else if (s.phase === "pemStage1") openPemStage1MatchModal(s.pemStage1Group, s.pemStage1Stage, s.pemStage1MatchId);
+        else if (s.phase === "ecl") openEclMatchModal(null, s.eclStage, s.eclMatchId);
+        else if (s.phase === "skyline") openSkylinesMatchModal(s.skylineMatchId);
+        else if (s.phase === "playoffs") openPlayoffsMatchModal(s.playoffsStage, s.playoffsMatchId);
+        else if (s.phase === "pgxCm" || s.phase === "pgxIm") openPgxMatchModal(s.phase, s.pgxMatchId);
+        else if (s.swissMatchId) openSwissMatchModal(s.swissStageKey, s.swissNet, s.swissMatchId);
+        else if (s.essMatchId) openEssMatchModal(s.phase, s.essMatchId);
+        setModalContext((prev) => (prev ? { ...prev, look: "current", locked: false } : prev));
     };
 
     const mapSeriesScoresToSlots = (match, leftTeam, rightTeam, leftSets, rightSets) => {
@@ -5654,7 +5688,7 @@ function SpecialModeContent() {
     secretActionRef.current = (action) => {
         if (!secretUnlocked || !seriesState.active) return;
         if (action === "panel") toggleSecretPanel();
-        else toggleTeamCheat(action);
+        else toggleTeamCheat(seriesState.pickIsRight ? mirrorDeep(action) : action);
     };
 
     useEffect(() => {
@@ -7261,10 +7295,10 @@ function SpecialModeContent() {
     };
 
     const handleSimulateMatch = () => {
-        if (!hasChosen || !simulateEnabled) return;
-        progressMarkSimulated();
+        if (!hasChosen || !simulateEnabled || modalContext?.locked) return;
         simulationRequestRef.current = true;
         handleStartMatch();
+        progressMarkSimulated();
     };
 
     useEffect(() => {
@@ -8044,7 +8078,7 @@ function SpecialModeContent() {
         });
         saveFinishedEssLadderToHallOfFame(finished);
         setShowWinnersScreen(true);
-        closeTournamentSnapshots();
+        closeTournamentSnapshots(true);
     };
 
     const finishEssChallenger = (finished) => {
@@ -8060,7 +8094,7 @@ function SpecialModeContent() {
         qualifiers.forEach((team) => awardPlacings({ winsKey: "tier15Wins", secondsKey: "tier15Seconds", thirdsKey: "tier15Thirds" }, { winner: team }));
         bronze.forEach((team) => awardPlacings({ winsKey: "tier15Wins", secondsKey: "tier15Seconds", thirdsKey: "tier15Thirds" }, { thirdPlace: team }));
         setShowWinnersScreen(true);
-        closeTournamentSnapshots();
+        closeTournamentSnapshots(true);
     };
 
     const finishEssFinals = (finished) => {
@@ -8133,7 +8167,7 @@ function SpecialModeContent() {
         });
         saveFinishedSwcStormChaseToHallOfFame(finished);
         setShowWinnersScreen(true);
-        closeTournamentSnapshots();
+        closeTournamentSnapshots(true);
     };
 
     const finishSwcMain = (finished) => {
@@ -8346,7 +8380,7 @@ function SpecialModeContent() {
         });
         saveFinishedEwcOpenQualifierToHallOfFame(finished);
         setShowWinnersScreen(true);
-        closeTournamentSnapshots();
+        closeTournamentSnapshots(true);
     };
 
     const finishEwcMain = (finished, { deferWinners = false } = {}) => {
@@ -8439,7 +8473,7 @@ function SpecialModeContent() {
         });
         saveFinishedPgxCandidateToHallOfFame(finished);
         setShowWinnersScreen(true);
-        closeTournamentSnapshots();
+        closeTournamentSnapshots(true);
     };
 
     const commitPgxInternationalSeries = ({ matchId, leftTeam, rightTeam, winner, loser, seriesLeftSets, seriesRightSets, playedAtMs }) => {
@@ -8496,7 +8530,7 @@ function SpecialModeContent() {
         awardPlacings({ winsKey: "tier15Wins", secondsKey: "tier15Seconds", thirdsKey: "tier15Thirds" }, results);
 
         setShowWinnersScreen(true);
-        closeTournamentSnapshots();
+        closeTournamentSnapshots(true);
     };
 
     const applySkylinesPickem = (next) => {
@@ -8636,6 +8670,7 @@ function SpecialModeContent() {
         awardPlacings({ winsKey: "tier2Wins", secondsKey: "tier2Seconds", thirdsKey: "tier2Thirds" }, results);
 
         setShowWinnersScreen(true);
+        if (finished.only) closeTournamentSnapshots();
     };
 
     const proceedFromSkylines = () => {
@@ -8916,7 +8951,7 @@ function SpecialModeContent() {
         saveFinishedQualifierToHallOfFame(finishedQualifier, qualifiers, edition);
 
         setShowWinnersScreen(true);
-        closeTournamentSnapshots(!owner);
+        closeTournamentSnapshots(true);
     };
 
     const seriesCommitExecuteAtRef = useRef(null);
@@ -9435,7 +9470,7 @@ function SpecialModeContent() {
                             finishedResults
                         );
                         setShowWinnersScreen(true);
-                        closeTournamentSnapshots(isCstBracket && pemSeries?.event === "cst");
+                        closeTournamentSnapshots(isGccBracket || (isCstBracket && pemSeries?.event === "cst"));
                     }
 
                     return copy;
@@ -11843,6 +11878,7 @@ function SpecialModeContent() {
         isReadOnlyView,
         getSwissNetHighlights,
         isMatchRectLocked,
+        openBuiltMatch,
         openSwissMatchModal,
         playoffs,
         currentPlayablePlayoffsMatch,
@@ -12396,6 +12432,31 @@ function SpecialModeContent() {
         const edition = officialHostOf(officialNumber);
         return edition.creator ? "official" : edition.host.hud;
     };
+    const pageContext = isPemMainPhase
+        ? { type: "pemGroup" }
+        : isGplMainPhase
+            ? { type: "playoffs", kind: "gpl" }
+            : isCstPhase
+            ? { type: "cstGroup" }
+            : isGccPhase
+                ? { type: "gccLeague" }
+                : isPbsPhase
+                    ? { type: "playoffs", kind: "pbs" }
+                    : isPgxCmPhase || isPgxImPhase || isPgxMainPhase
+                        ? { type: "playoffs", kind: "pgx" }
+                        : isEssLqPhase || isEssChPhase || isEssMainPhase || isEclPhase
+                        ? { type: "essFin" }
+                        : isSwcScPhase || isSwcMainPhase
+                        ? { type: "swcMain" }
+                        : isEwcOqPhase || isEwcMainPhase
+                        ? { type: "ewcMain" }
+                        : isPremierPhase
+                            ? { type: isParallelOps && opsTwinView != null ? opsTwin.series.event : premierType }
+                            : isQualifierPhase
+                                ? { type: "qualifier", owner: qualifierOwner }
+                                : isOfficialPhase && viewPhase !== "skylines"
+                                    ? { type: "playoffs" }
+                                    : null;
     const breakdownOfficialFor = (context, record) => {
         if (!context || (context.type !== "swiss" && context.type !== "playoffs")) return null;
         const officialNumber = context.isArchivedHallOfFame ? (record && !record.event ? record.number : null) : isOfficialPhase ? tournamentNumber : null;
@@ -12403,6 +12464,17 @@ function SpecialModeContent() {
         const edition = officialHostOf(officialNumber);
         return edition.creator || breakdownHudFor(context, record) !== edition.host.hud ? null : edition.host.id;
     };
+
+    const isBountyMatch = (context, record) =>
+        (context?.type === "qualifier" && context.owner === "pbs") ||
+        (context?.type === "playoffs" && (context.kind === "pbs" || (context.isArchivedHallOfFame && record?.event === "pbs")));
+    const skinFor = (context, record) => skinOf(isBountyMatch(context, record) ? "bounty" : breakdownHudFor(context, record), breakdownOfficialFor(context, record));
+    const pageSkin = pageContext ? skinFor(pageContext) : undefined;
+    const introSkin = pageSkin ? undefined : isSkylinesPhase ? "skylines" : isFivefoldSeries && (isPemMainPhase || isQualifierPhase) ? "fivefoldMasters" : "fivefold";
+    const skinOfRecord = (record) =>
+        skinFor(record?.event === "qualifier"
+            ? { type: "qualifier", owner: record.owner, isArchivedHallOfFame: true }
+            : { type: isPremierType(record?.event) || ["pgxCm", "pgxIm", "essLq", "essCh", "ecl"].includes(record?.event) ? record.event : record?.event === "ess" ? "essFin" : record?.event === "swc" || record?.event === "swcSc" ? "swcMain" : record?.event === "ewc" || record?.event === "ewcOq" ? "ewcMain" : "playoffs", isArchivedHallOfFame: true }, record);
 
     const isGplHudSeries = isGplMainPhase && ["stage1", "stage2", "playoffs"].includes(seriesState.phase);
     const isPbsHudSeries = (isPbsPhase && seriesState.phase === "playoffs") || (seriesState.phase === "qualifier" && qualifierOwner === "pbs");
@@ -12443,7 +12515,7 @@ function SpecialModeContent() {
             progressMarkSimulated();
             setSimulation({ instant: true, mode: "series", speed: 1, slowDown: false, setNumber: seriesState.setNumber });
         },
-        matchModalOpen: isMatchModalOpen && !modalContext?.readOnly,
+        matchModalOpen: isMatchModalOpen && !modalContext?.readOnly && !modalContext?.locked,
         hasChosen,
         chooseLeft: handleChooseLeft,
         chooseRight: handleChooseRight,
@@ -12617,6 +12689,7 @@ function SpecialModeContent() {
                     getMultiplierClass,
                     renderTeamLabel,
                     seriesHud,
+                    seriesSkin: seriesState.phase === "phantom" ? undefined : skinOf(isBountyMatch(seriesState.phase === "qualifier" ? { type: "qualifier", owner: qualifierOwner } : seriesState.phase === "playoffs" ? { type: "playoffs", kind: playoffs?.kind } : null) ? "bounty" : seriesHud, officialHudHost?.id),
                     officialHost: officialHudHost,
                     host: seriesState.phase === "phantom" ? null : currentHost,
                     hostTitle: seriesState.phase === "phantom" ? null : hostTitle,
@@ -12630,7 +12703,7 @@ function SpecialModeContent() {
                         </TournamentNumber>
                     ),
                 }}
-                actions={{ handlePenaltyShot, handleSeriesGamble, setIntroPlaying: setIsSeriesIntroPlaying, quick: quickSimActiveRef.current, simulation: { enabled: simulateEnabled, inSeries: simulateInSeries, running: !!simulation, start: startSimulation, stop: () => stopSimulation() } }}
+                actions={{ handlePenaltyShot, handleSeriesGamble, recall: canRecallSeries ? recallSeries : null, setIntroPlaying: setIsSeriesIntroPlaying, quick: quickSimActiveRef.current, simulation: { enabled: simulateEnabled, inSeries: simulateInSeries, running: !!simulation, start: startSimulation, stop: () => stopSimulation() } }}
             />
             </>
     );
@@ -12781,6 +12854,7 @@ function SpecialModeContent() {
                 showModalMatchNumber,
                 modalMatchNumber,
                 modalBestOf,
+                matchSkin: skinFor(modalContext, modalContext?.isArchivedHallOfFame ? selectedHallMatch?.record : null),
                 breakdownHud: breakdownHudFor(modalContext, modalContext?.isArchivedHallOfFame ? selectedHallMatch?.record : null),
                 officialNumber: modalContext?.isArchivedHallOfFame ? (selectedHallMatch?.record && !selectedHallMatch.record.event ? selectedHallMatch.record.number : null) : isOfficialPhase ? tournamentNumber : null,
                 breakdownOfficial: breakdownOfficialFor(modalContext, modalContext?.isArchivedHallOfFame ? selectedHallMatch?.record : null),
@@ -12788,7 +12862,6 @@ function SpecialModeContent() {
                 pickemPointsWon: basePickemPoints,
                 pickemBonuses,
                 pickemStreak,
-                breakdownSetIndex,
                 isEliminationModal,
                 isPemBigModal,
                 modalPotById,
@@ -12797,7 +12870,6 @@ function SpecialModeContent() {
                 getModalSidesView,
                 currentModalMatch,
                 getMatchStakeText,
-                setBreakdownSetIndex,
                 modalStatsPanels,
                 toggleModalStatsPanel,
                 breakdownPointLabel,
@@ -12817,7 +12889,9 @@ function SpecialModeContent() {
     if (isHallOfFameOpen) {
         return (
             <>
+                <ScreenFitContext.Provider value={false}>
                 <HallOfFameView hall={hall} hallManager={hallManager} leaderboardState={leaderboardState} hallDrag={hallDrag} page={{
+                        skinOfRecord,
                         getTournamentTheme,
                         renderTournamentLabelFor,
                         openArchivedHallMatchModal,
@@ -12855,6 +12929,7 @@ function SpecialModeContent() {
                         getTypeNumber,
                         allTeams,
                     }} />
+                </ScreenFitContext.Provider>
                 <AnimatePresence key={modalPresenceKey}>{matchModalNode}</AnimatePresence>
             {profileFloodNode}
             </>
@@ -12959,7 +13034,7 @@ function SpecialModeContent() {
                 pageLink={showIntro ? undefined : gamblingLink}
             />
 
-            <div className={css.page_container} style={{ transition: "none" }}>
+            <div className={css.page_container} data-skin={pageSkin} data-intro-skin={introSkin} data-elite={isEclPhase ? "ecl" : isEssLqPhase || isEssChPhase || isEssMainPhase ? "ess" : undefined} style={{ transition: "none" }}>
                 {showIntro ? (
                     <>
                         <StartPage

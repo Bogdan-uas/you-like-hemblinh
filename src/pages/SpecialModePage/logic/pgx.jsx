@@ -45,16 +45,7 @@ export const PGX_CM_QUALIFIER_COUNT = 4;
 export { PGX_SWISS_FORMAT } from "./swiss.js";
 
 export const PGX_CITIES = [
-    "Atlanta", "Austin", "Boston", "Columbus", "Dallas", "Fort Worth", "Las Vegas", "Los Angeles", "New York", "Orlando",
-    "Washington", "Montreal", "Toronto", "Vancouver",
-    "Cologne", "Katowice", "Berlin", "Hamburg", "Leipzig", "Copenhagen", "Aarhus", "Odense", "Stockholm", "Malmö",
-    "Jönköping", "Oslo", "Helsinki", "London", "Birmingham", "Paris", "Marseille", "Lyon", "Antwerp", "Brussels",
-    "Amsterdam", "Rotterdam", "Utrecht", "Madrid", "Valencia", "Barcelona", "Málaga", "Lisbon", "Porto", "Bucharest",
-    "Cluj-Napoca", "Belgrade", "Budapest", "Kraków", "Warsaw", "Prague", "Vienna", "Zürich", "Milan", "Rome",
-    "Istanbul", "Sofia", "Athens", "Dublin",
-    "Shanghai", "Chengdu", "Chongqing", "Beijing", "Shenzhen", "Macau", "Hong Kong", "Taipei", "Singapore", "Bangkok",
-    "Kuala Lumpur", "Manila", "Jakarta", "Tokyo", "Osaka", "Seoul", "Busan", "Riyadh", "Abu Dhabi", "Dubai", "Doha",
-    "Melbourne", "Sydney", "Brisbane", "Perth",
+    "Bucharest", "Cluj-Napoca", "Antwerp", "Kraków", "Belgrade", "Vienna", "Singapore", "Kuala Lumpur", "Copenhagen", "Fort Worth", "Vancouver", "Astana",
 ];
 
 export const rememberPgxCity = (city) => {

@@ -67,6 +67,8 @@ export function SummaryHero({ record, accent, tier, tierText, title, numberText,
     });
 
     const shadowScaleX = useTransform(progress, (p) => (cardWidth + (viewport - cardWidth) * p) / cardWidth);
+    const shadowVisibility = useTransform(progress, (p) => (p < 1 ? "visible" : "hidden"));
+    const shadeVisibility = useTransform(progress, (p) => (p < 1 ? "hidden" : "visible"));
     const shadowRadius = useTransform(progress, (p) => {
         const sx = (cardWidth + (viewport - cardWidth) * p) / cardWidth;
         const sy = 1 + (COMPACT - 1) * p;
@@ -94,7 +96,8 @@ export function SummaryHero({ record, accent, tier, tierText, title, numberText,
         <>
             <div ref={stickyRef} className={css.sticky} data-hall-hero="" data-sticky-anchor={anchor ?? undefined} data-official={official || undefined} data-anniversary={theme ? "" : undefined} style={{ ...vars, height: compactHeight }}>
                 <motion.div ref={bgRef} className={css.bg} style={{ height: fullHeight, scaleY: bgScaleY }} aria-hidden="true">
-                    <motion.span className={css.bg_shadow} style={{ width: cardWidth, marginLeft: -cardWidth / 2, scaleX: shadowScaleX, borderRadius: shadowRadius }} />
+                    <motion.span className={css.bg_shadow} style={{ width: cardWidth, marginLeft: -cardWidth / 2, scaleX: shadowScaleX, borderRadius: shadowRadius, visibility: shadowVisibility }} />
+                    <motion.span className={css.bg_shade} style={{ visibility: shadeVisibility }} />
                     <motion.div className={css.bg_layer} style={{ clipPath }}>
                         <span className={css.bg_banner} data-bg="banner">
                             <span className={css.banner_pattern} />

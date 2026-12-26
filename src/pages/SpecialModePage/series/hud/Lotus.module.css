@@ -2283,6 +2283,7 @@ button.set:disabled:focus {
 
 @media (max-width: 599.98px) {
     [data-live-hud] .hud .sets_wrap {
+        width: auto;
         zoom: 1.35;
     }
 

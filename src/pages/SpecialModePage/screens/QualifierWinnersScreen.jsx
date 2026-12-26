@@ -32,6 +32,7 @@ export function QualifierWinnersScreen({ winners, labels, actions }) {
 
             {showProceed && (
                 <motion.button
+                    data-own-motion=""
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4 }}

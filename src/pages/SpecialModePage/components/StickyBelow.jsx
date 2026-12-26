@@ -3,7 +3,6 @@ import css from "../SpecialModePage.module.css";
 
 export const StickyBelow = ({ anchor, style, children }) => {
     const ref = useRef(null);
-    const joinedRef = useRef(false);
     const [layout, setLayout] = useState({ top: null, reach: 0 });
 
     useLayoutEffect(() => {
@@ -18,10 +17,7 @@ export const StickyBelow = ({ anchor, style, children }) => {
             const sticks = !!ref.current && window.getComputedStyle(ref.current).position === "sticky";
             const stuck = sticks && !!rect && rect.top <= top + 1 && rect.bottom > top + 1;
 
-            if (stuck) element.setAttribute("data-joined", "true");
-            else if (joinedRef.current) element.removeAttribute("data-joined");
             ref.current?.setAttribute("data-stuck", String(stuck));
-            joinedRef.current = stuck;
 
             setLayout((prev) => (prev.top === top && prev.reach === reach ? prev : { top, reach }));
         };
@@ -37,8 +33,6 @@ export const StickyBelow = ({ anchor, style, children }) => {
             observer?.disconnect();
             window.removeEventListener("resize", measure);
             window.removeEventListener("scroll", measure);
-            if (joinedRef.current) element.removeAttribute("data-joined");
-            joinedRef.current = false;
         };
     }, [anchor]);
 
@@ -46,7 +40,7 @@ export const StickyBelow = ({ anchor, style, children }) => {
         <div
             ref={ref}
             className={css.sticky_join}
-            style={{ top: layout.top ?? 0, "--join-reach": `${layout.reach}px`, ...style }}
+            style={{ top: layout.top ?? 0, "--join-reach": `${layout.reach}px`, "--join-top": `${(layout.top ?? 0) - layout.reach}px`, ...style }}
         >
             {children}
         </div>

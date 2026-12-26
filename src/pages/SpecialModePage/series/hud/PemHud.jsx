@@ -196,8 +196,8 @@ export function PemScorebug({
                     >
                         {centre.tone !== "gg" ? (
                             <>
-                                <PemRoll value={centre.top} className={`${css.centre_reel} ${css.centre_top}`} delay={0.06} />
-                                <PemRoll value={centre.bottom} className={`${css.centre_reel} ${css.centre_bottom}`} delay={0.12} />
+                                <PemRoll value={centre.top} className={`${css.centre_reel} ${css.centre_top}`} delay={0.06} fit />
+                                <PemRoll value={centre.bottom} className={`${css.centre_reel} ${css.centre_bottom}`} delay={0.12} fit />
                             </>
                         ) : (
                             <>

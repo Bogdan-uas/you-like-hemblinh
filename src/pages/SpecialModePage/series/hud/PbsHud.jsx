@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, cloneElement } from "react";
 import { HudPick, HudPickSpot } from "../../components/HudPick.jsx";
 import { watchFit } from "./fitQueue.js";
+import { PointLabel } from "./FitText.jsx";
 import IntroHome from "../../worldMap/IntroHome.jsx";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence, useInView } from "framer-motion";
@@ -187,7 +188,7 @@ const Wing = ({ side, team, pane = null, wonLabel = "Round win", pointLabel = ""
                     <span className={css.pane_text}><Fit>{track.won}</Fit></span>
                 </span>
                 <span className={css.pane} data-kind="point">
-                    <span className={css.pane_text}><Fit>{track.point}</Fit></span>
+                    <span className={css.pane_text}><PointLabel>{track.point}</PointLabel></span>
                     <span className={css.point_block}>
                         <span className={css.point_pulse} />
                         <Icon aria-hidden="true" />
@@ -739,7 +740,7 @@ export function PbsScorebug({
     return (
         <div className={`${css.hud} ${css.scorebug} ${entrance ? css.entrance : ""}`} data-bo1={hasStrip ? "false" : "true"}>
             <div className={css.top}>
-                <div className={css.corner_left}>
+                <div className={css.corner_left} data-long={setsToWin > 2 ? "true" : undefined}>
                     {hasStrip ? (
                         <Rotor face={leftFace} a={<PbsSets chips={buildPemSetChips(s)} bestOf={setsToWin * 2 - 1} animated />} b={stageText ? stageSlab : null} />
                     ) : (

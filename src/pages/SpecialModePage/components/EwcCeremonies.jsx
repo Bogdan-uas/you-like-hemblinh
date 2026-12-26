@@ -120,7 +120,7 @@ export function EwcPressCeremony({ loser, winner, title, stageLabel, onDone }) {
 
             <div className={css.press_foot}>
                 {phase === "done" ? (
-                    <motion.button type="button" className={css.continue_button} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} onClick={() => onDone?.()}>
+                    <motion.button data-own-motion="" type="button" className={css.continue_button} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} onClick={() => onDone?.()}>
                         Continue
                     </motion.button>
                 ) : (
@@ -188,7 +188,7 @@ export function EwcKeyPickScreen({ champion, candidates, title, motto, onConfirm
             </div>
             <div className={css.pick_foot}>
                 {sealed ? (
-                    <motion.button type="button" className={css.continue_button} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }} onClick={() => onConfirm(picked)}>
+                    <motion.button data-own-motion="" type="button" className={css.continue_button} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }} onClick={() => onConfirm(picked)}>
                         Continue
                     </motion.button>
                 ) : (

@@ -745,7 +745,7 @@
 }
 
 .duel[data-official="stormdraft"] {
-    --rd-bg: url("./stormClouds.svg") 0 0 / 420px 140px repeat, linear-gradient(180deg, #1d263b 0%, #0f1422 100%);
+    --rd-bg: linear-gradient(180deg, #2b323e 0%, #14181f 100%);
     --rd-mid-bg: #05070d;
 }
 

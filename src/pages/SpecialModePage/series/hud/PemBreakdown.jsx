@@ -3,6 +3,7 @@ import { useInView } from "framer-motion";
 import { FaCaretLeft, FaCaretRight } from "react-icons/fa";
 import css from "./PemHud.module.css";
 import { PemStreak } from "./PemStreak.jsx";
+import { FitText } from "./FitText.jsx";
 import { PemHalf, PemMainFrame, PemMiniGrid, PemNameTab, PemPenaltyGrid } from "./PemParts.jsx";
 import { pemInkOn } from "./pemHud.js";
 
@@ -18,7 +19,7 @@ const Centre = ({ tone, top, bottom, team, onBottomClick = null }) => (
         className={`${css.centre} ${css[`centre_${tone}`]}`}
         style={tone === "gg" ? { background: team?.gradient, color: pemInkOn(team?.color) } : undefined}
     >
-        <span className={css.centre_top}>{top}</span>
+        <span className={`${css.centre_top} ${tone === "alert" ? css.centre_fit : ""}`}>{tone === "alert" ? <FitText>{top}</FitText> : top}</span>
         {onBottomClick ? (
             <button type="button" className={`${css.centre_bottom} ${css.bd_link}`} onClick={onBottomClick} title="Show this round in the Extended Rounds">
                 {bottom}

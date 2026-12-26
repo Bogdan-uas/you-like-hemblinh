@@ -27,6 +27,8 @@ import {
     setsToWinOf,
     stepSeries,
 } from "./series.js";
+import { getFestive } from "../../../festive/festiveState.js";
+import { gamblingTwistOf, twistBet, twistSeriesRoll } from "../../../festive/gamblingTwists.js";
 import { DIFFICULTY_LOADING_MESSAGES } from "./messages.js";
 import { fmt, fmtX } from "./look.js";
 import { downsample, hallOfFameReady, newRunId, peekHallOfFame, preloadHallOfFame, saveRunToHall, subscribeHallOfFame } from "./hallOfFame.js";
@@ -177,6 +179,8 @@ const useGamblingGame = () => {
     const [riskBets, setRiskBets] = useState({});
     const [dailyKey, setDailyKey] = useState(null);
     const [lastEffects, setLastEffects] = useState([]);
+    const [betTwist, setBetTwist] = useState(null);
+    const [seriesTwist, setSeriesTwist] = useState(null);
     const [rawRoll, setRawRoll] = useState(null);
     const [lastSaves, setLastSaves] = useState([]);
     const [daily, setDaily] = useState(loadDaily);
@@ -773,6 +777,8 @@ const useGamblingGame = () => {
         setRiskBets({});
         setDailyKey(dailyRun);
         setLastEffects([]);
+        setBetTwist(null);
+        setSeriesTwist(null);
         setLastSaves([]);
         setStreakShields(0);
         setLifelineUsed(false);
@@ -871,6 +877,8 @@ const useGamblingGame = () => {
         if (seriesLock === "stake") return toast.error(`Type a stake between ${MIN_STAKE} and ${fmt(currentPoints)} points first!`);
         const stake = parseInt(bet, 10);
         setSeries(newSeries(setsToWinOf(difficulty), stake));
+        setBetTwist(null);
+        setSeriesTwist(null);
         setSeriesResult(null);
         setBetsSinceSeries(0);
         if (rules >= 5) setSeriesBets((n) => n + 1);
@@ -909,18 +917,27 @@ const useGamblingGame = () => {
             change: outcome.change,
             lastSet: last,
             streak: wins,
+            festiveTwists: done.twists ?? 0,
         });
     };
 
     const rollSeries = () => {
         if (!series || series.phase !== "live" || isCalculating) return;
-        const won = Math.random() < rollChanceOf(series, runPerks);
-        const x = seriesRollX(won, DIFFICULTIES[difficulty].multiplier);
+        const range = DIFFICULTIES[difficulty].multiplier;
+        const chance = rollChanceOf(series, runPerks);
+        const natural = () => {
+            const good = Math.random() < chance;
+            return { won: good, x: seriesRollX(good, range) };
+        };
+        const rolled = natural();
+        const turned = twistSeriesRoll(getFestive().event?.id, rolled.x, { min: range[0], max: range[1], reroll: () => natural().x });
+        const { won, x } = turned ?? rolled;
         setIsCalculating(true);
         setTimeout(() => {
-            const { state, event, took, wonSet } = stepSeries(series, won);
+            const { state, event, took, wonSet } = stepSeries(turned ? { ...series, twists: (series.twists ?? 0) + 1 } : series, won);
             setMultiplier(x);
             setResultMessage(seriesRollMessage(x));
+            if (turned) setSeriesTwist({ ...turned.twist, key: state.rolls });
             setSeries(state);
             const ot = series.ot;
             if (event === "round") toast(`The ${ot ? "OT " : ""}round has been ${took ? "won" : "lost"}!`, { icon: took ? "😜" : "🥺", duration: 2000 });
@@ -999,6 +1016,7 @@ const useGamblingGame = () => {
         setResultMessage(randomLoadingMsg);
         setMultiplier(null);
         setPointsChange(null);
+        setBetTwist(null);
         setIsCalculating(true);
 
         const config = DIFFICULTIES[difficulty];
@@ -1031,8 +1049,22 @@ const useGamblingGame = () => {
             }
         }
         const rolledRaw = Math.round(roll.raw * 100) / 100;
-        let rawMultiplier = rolledRaw;
         const jackpotTypeLocal = roll.jackpotType;
+        const holiday = getFestive().event?.id ?? null;
+        const twistRng = dailyKey ? seededRng(`${dailyKey}:${runBets}:${holiday}`) : Math.random;
+        const turned =
+            holiday && !jackpotTypeLocal && !armedBooster
+                ? twistBet(holiday, rolledRaw, {
+                      min,
+                      max: config.multiplier[1],
+                      center: (rules >= 2 && curveOf(difficulty)?.center) || (min + config.multiplier[1]) / 1.7,
+                      reroll: () => rollMultiplier({ ...config, jackpot: null, superjackpot: null }, { rng: twistRng, rules, curve: curveOf(difficulty) }).raw,
+                      rng: twistRng,
+                  })
+                : null;
+        if (turned) effects.push(`${gamblingTwistOf(holiday).name} ${turned.twist.text}`);
+        const twistedRaw = turned?.x ?? rolledRaw;
+        let rawMultiplier = twistedRaw;
         if (jackpotTypeLocal && runPerks.gBigSpender) {
             const boost = 1 + 0.5 * runPerks.gBigSpender;
             rawMultiplier *= boost;
@@ -1070,7 +1102,7 @@ const useGamblingGame = () => {
         if (!jackpotTypeLocal) {
             const helpers = SAVE_SKILLS.filter(([label]) => effects.some((e) => e.startsWith(label))).map(([, id]) => id);
             if (helpers.length) {
-                const bare = Math.round(shapeMultiplier(rolledRaw, { risk, modifiers, min, betShare: betAmount / Math.max(currentPoints, 1), betIndex: runBets + 1, perks: {}, rules }, []) * 100) / 100;
+                const bare = Math.round(shapeMultiplier(twistedRaw, { risk, modifiers, min, betShare: betAmount / Math.max(currentPoints, 1), betIndex: runBets + 1, perks: {}, rules }, []) * 100) / 100;
                 if (bare < 1 && roundedMultiplier > 1) saves.push({ ids: helpers, text: `turned a ${fmtX(bare)} roll into a win` });
                 else if (bare <= 0 && roundedMultiplier > 0) saves.push({ ids: helpers, wipe: true, text: `saved you from a ${fmtX(bare)} wipe-out` });
             }
@@ -1183,6 +1215,7 @@ const useGamblingGame = () => {
             setResultMessage(message);
             setJackpotType(jackpotTypeLocal);
             setLastEffects(effects);
+            setBetTwist(turned ? { ...turned.twist, key: `${runId}-${runBets + 1}` } : null);
             setRawRoll(rolledRaw);
             setLastSaves(saves.filter((save) => !save.wipe || winnings > 0));
 
@@ -1236,6 +1269,7 @@ const useGamblingGame = () => {
                     rerollSaved,
                     rerollOverpaid,
                     streak: newConsecutiveWins,
+                    festiveTwists: turned ? 1 : 0,
                 });
 
                 const nextRunBets = runBets + 1;
@@ -1796,6 +1830,8 @@ const useGamblingGame = () => {
         outOfBets,
         dailyKey,
         lastEffects,
+        betTwist,
+        seriesTwist,
         rawRoll,
         lastSaves,
         daily,

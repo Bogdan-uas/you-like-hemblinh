@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import css from "./FitBox.module.css";
-import { useCompact, usePhone } from "./compact.js";
+import { ScreenFitContext, useCompact, usePhone } from "./compact.js";
 
 const FOCUS = "[class*='match_current']";
 
@@ -37,6 +37,8 @@ const FittedBox = ({ children, min, focus }) => {
             edges();
         };
 
+        const host = box.parentElement;
+        host?.setAttribute("data-fit-host", "");
         fit();
         const observer = new ResizeObserver(fit);
         observer.observe(box);
@@ -44,6 +46,7 @@ const FittedBox = ({ children, min, focus }) => {
         box.addEventListener("scroll", edges, { passive: true });
         return () => {
             observer.disconnect();
+            host?.removeAttribute("data-fit-host");
             box.removeEventListener("scroll", edges);
         };
     }, [min]);
@@ -70,8 +73,96 @@ const FittedBox = ({ children, min, focus }) => {
     );
 };
 
-export const FitBox = ({ children, min, focus = FOCUS }) => {
+const TALL_MIN = 0.7;
+const TALL_FLOOR = 18;
+const TALL_AIR = 12;
+const TALL_PARTS = "[data-bracket-rect], [class*='column_title']";
+const TALL_TITLE = "[class*='stage_title']";
+const TALL_ABOVE = "[class*='end_row'] button, [class*='resultsNavigationButton'], [class*='pickem_buttons']";
+
+const shown = (list) => list.map((element) => element.getBoundingClientRect()).filter((rect) => rect.width && rect.height);
+
+const ScreenFit = ({ children }) => {
+    const markRef = useRef(null);
+
+    useLayoutEffect(() => {
+        const target = markRef.current?.firstElementChild;
+        const main = target?.closest("main");
+        if (!target || !main) return undefined;
+
+        const clear = () => {
+            for (const name of ["zoom", "position", "top", "transition"]) target.style.removeProperty(name);
+            main.style.removeProperty("max-height");
+            main.style.removeProperty("overflow-y");
+        };
+
+        const measure = () => {
+            const parts = shown([...target.querySelectorAll(TALL_PARTS)]);
+            const above = shown([...document.querySelectorAll(TALL_ABOVE)].filter((element) => !target.contains(element)));
+            const title = shown([...document.querySelectorAll(TALL_TITLE)]);
+            const bottom = Math.max(...parts.map((rect) => rect.bottom)) + window.scrollY;
+            let room = Math.min(...parts.map((rect) => rect.top)) - Math.max(0, ...title.map((rect) => rect.bottom)) - TALL_AIR;
+            for (const part of parts) {
+                for (const item of above) {
+                    if (part.left < item.right + TALL_AIR && part.right > item.left - TALL_AIR && part.top > item.top) room = Math.min(room, part.top - item.bottom - TALL_AIR);
+                }
+            }
+            const lift = Math.max(0, bottom - (window.innerHeight - TALL_FLOOR));
+            const even = (Math.max(0, room) - (window.innerHeight - bottom)) / 2;
+            return { parts, lift: Math.max(lift, even), spare: Math.max(0, room) - lift };
+        };
+
+        const fit = () => {
+            clear();
+            if (document.documentElement.scrollHeight <= window.innerHeight + 1) return;
+            target.style.transition = "none";
+            let zoom = 1;
+            let state = measure();
+            if (!state.parts.length) return;
+            for (let step = 0; step < 6 && state.spare < 0; step++) {
+                const top = Math.min(...state.parts.map((rect) => rect.top));
+                const height = Math.max(...state.parts.map((rect) => rect.bottom)) - top;
+                zoom = Math.floor(zoom * (1 + Math.min(state.spare, -4) / height) * 200) / 200;
+                if (zoom < TALL_MIN) {
+                    clear();
+                    return;
+                }
+                target.style.zoom = zoom;
+                state = measure();
+            }
+            if (state.lift > 0) {
+                target.style.position = "relative";
+                target.style.top = `${-Math.ceil(state.lift) / zoom}px`;
+            }
+            main.style.maxHeight = "100vh";
+            main.style.overflowY = "clip";
+        };
+
+        fit();
+        const observer = new ResizeObserver(fit);
+        observer.observe(target);
+        for (let element = target.parentElement; element && element !== main; element = element.parentElement) {
+            if (element !== markRef.current) observer.observe(element);
+        }
+        window.addEventListener("resize", fit);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener("resize", fit);
+            clear();
+        };
+    }, []);
+
+    return (
+        <div ref={markRef} style={{ display: "contents" }}>
+            {children}
+        </div>
+    );
+};
+
+export const FitBox = ({ children, min, focus = FOCUS, tall = false }) => {
     const compact = useCompact();
     const phone = usePhone();
+    const screen = useContext(ScreenFitContext);
+    if (!compact && tall && screen) return <ScreenFit>{children}</ScreenFit>;
     return compact ? <FittedBox min={min ?? (phone ? 0.72 : 0.54)} focus={focus}>{children}</FittedBox> : children;
 };

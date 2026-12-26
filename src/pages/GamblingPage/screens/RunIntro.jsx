@@ -31,7 +31,7 @@ const RunIntro = ({ g }) => {
     const cap = streakCapText(difficulty, 1);
     const ratio = currentPoints > 0 ? goalPoints / currentPoints : 0;
     return (
-        <div className={ui.picker_overlay}>
+        <div className={ui.picker_overlay} data-festive-clear="">
             <div className={ui.intro} style={lookStyle(difficulty)}>
                 <div className={ui.intro_hero}>
                     <span className={ui.mode_pill} data-mode={dailyKey ? "daily" : extended ? "extended" : "standard"}>

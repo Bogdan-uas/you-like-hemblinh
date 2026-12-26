@@ -41,7 +41,7 @@ const TeamGrid = ({ teams, size }) => (
 
 const PREVIEW_ICON = { invited: <FaLock aria-hidden="true" />, predicted: <FaArrowTrendUp aria-hidden="true" /> };
 
-export function HallCard({ item, accent, tier, tierText, title, numberText, trophy, host, hostTitle, champion, places = [], medal = null, qualified = null, badge = null, onOpen, dimmed = false, chosen = false, preview = null }) {
+export function HallCard({ item, accent, tier, tierText, title, numberText, trophy, host, hostTitle, champion, places = [], medal = null, qualified = null, badge = null, onOpen, preview = null }) {
     const won = !!item.pickemWon;
     const needed = Number(item.neededPickemPoints) || 0;
     const achieved = Number(item.achievedPickemPoints) || 0;
@@ -59,8 +59,6 @@ export function HallCard({ item, accent, tier, tierText, title, numberText, trop
             data-preview={preview?.status}
             data-official={official || undefined}
             data-anniversary={theme ? "" : undefined}
-            data-dimmed={dimmed || undefined}
-            data-chosen={chosen || undefined}
             onClick={onOpen}
             style={{
                 "--accent": accent.base,

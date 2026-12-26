@@ -56,6 +56,18 @@ export const QUALIFIER_CONNECTOR_LINKS = (() => {
     return links;
 })();
 
+const SHIFT = { M: [1, 1], L: [1, 1], C: [1, 1], H: [1, 0], V: [0, 1] };
+
+export const shiftPath = (path, dx, dy) =>
+    path.replace(/([MLCHV])([^A-Za-z]*)/g, (_, command, numbers) => {
+        const [moveX, moveY] = SHIFT[command];
+        const moved = numbers.trim().split(/[\s,]+/).map((value, i) => {
+            const isX = command === "V" ? false : command === "H" || i % 2 === 0;
+            return +(Number(value) + (isX ? dx * moveX : dy * moveY)).toFixed(2);
+        });
+        return `${command}${moved.join(" ")} `;
+    }).trim();
+
 export const buildConnectorPath = (x1, y1, x2, y2, radius = 8, shift = 0) => {
     if (Math.abs(y2 - y1) < 1) return `M${x1} ${y1} H${x2}`;
 

@@ -136,6 +136,8 @@ export const EVENTS = {
     },
 };
 
+export const SHARED_KEYS = ["twists", "days"];
+
 export const eventOf = (holidayId) => EVENTS[holidayId] ?? null;
 
 export const emptyRun = (holiday) => ({ id: holiday.id, year: holiday.year, series: 0, correct: 0, twists: 0, days: [], upset: 0, comeback: 0, sweep: 0, decider: 0, overtime: 0, done: [], complete: null });
@@ -152,7 +154,7 @@ export const mainValue = (run, key) => run?.main?.[key] ?? 0;
 
 export const editionsOf = (progress, holidayId) =>
     Object.values(runsOf(progress))
-        .filter((run) => run.id === holidayId && (run.complete || run.main?.done || run.series > 0))
+        .filter((run) => run.id === holidayId && (run.complete || run.main?.done || run.series > 0 || run.twists > 0 || run.days?.length > 0))
         .sort((a, b) => a.year - b.year);
 
 export const albumOf = (progress) =>

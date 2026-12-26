@@ -6,6 +6,7 @@ import { motion, AnimatePresence, animate, useInView, useMotionValue, useTransfo
 import { FaCaretLeft, FaCaretRight, FaCrown, FaFire } from "react-icons/fa";
 import { FaCheck, FaXmark } from "react-icons/fa6";
 import { GiChessBishop, GiChessKing, GiChessKnight, GiChessPawn, GiChessQueen, GiChessRook } from "react-icons/gi";
+import { HEAT_MIN, feedHeat, heatLevelOf, lightHeat } from "./pgxHeat.js";
 import css from "./Pgx.module.css";
 import { FitText } from "./FitText.jsx";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
@@ -34,7 +35,7 @@ import {
 
 const REGULATION_ROUNDS = 24;
 const OT_ROUNDS = 6;
-const STREAK_MIN = 5;
+const STREAK_MIN = HEAT_MIN;
 const BAR_W = 782;
 const BAR_H = 80;
 const TAB_W = 236;
@@ -44,53 +45,10 @@ const INTRO_MS = 3400;
 const EASE = [0.22, 1, 0.36, 1];
 const SWEEP = [0.7, 0, 0.3, 1];
 const OT_TAB = "#f39a1e";
-const HEAT_COLS = Array.from({ length: 32 }, (_, i) => ({
-    h: Math.pow(1 - i / 32, 0.75) * (0.7 + ((i * 47) % 31) / 100),
-    dur: `${1000 + ((i * 131) % 700)}ms`,
-    delay: `${-((i * 173) % 1400)}ms`,
-    bx: `${i * 10}px`,
-}));
-const HEAT_COLORS = ["#5c0812", "#8f0d1b", "#c81024", "#ee1d2a", "#ff4520", "#ff7a1c", "#ffac2e", "#ffd84a", "#fff3b0"];
-const HEAT_LEVELS = 6;
-
-const HEAT_CELL = 5;
-const HEAT_GRID = 12;
-const HEAT_SIZE = HEAT_CELL * HEAT_GRID;
-const heatTiles = new Map();
-
-const heatTile = (level) => {
-    if (heatTiles.has(level)) return heatTiles.get(level);
-    const canvas = (size) => Object.assign(document.createElement("canvas"), { width: size, height: size });
-    const cells = canvas(HEAT_SIZE);
-    const cellCtx = cells.getContext("2d");
-    for (let y = 0; y < HEAT_GRID; y++) {
-        for (let x = 0; x < HEAT_GRID; x++) {
-            const r = (((Math.sin((x + 1) * 12.9898 + (y + 1) * 78.233) * 43758.5453) % 1) + 1) % 1;
-            cellCtx.fillStyle = HEAT_COLORS[Math.min(HEAT_COLORS.length - 1, Math.floor(Math.pow(r, 1.5 - level * 0.16) * (6 + level)))];
-            cellCtx.fillRect(x * HEAT_CELL, y * HEAT_CELL, HEAT_CELL, HEAT_CELL);
-        }
-    }
-    const tiled = canvas(HEAT_SIZE * 3);
-    const tiledCtx = tiled.getContext("2d");
-    for (let i = 0; i < 9; i++) tiledCtx.drawImage(cells, (i % 3) * HEAT_SIZE, Math.floor(i / 3) * HEAT_SIZE);
-    const blurred = canvas(HEAT_SIZE * 3);
-    const blurredCtx = blurred.getContext("2d");
-    blurredCtx.filter = "blur(1.6px)";
-    blurredCtx.drawImage(tiled, 0, 0);
-    const out = canvas(HEAT_SIZE);
-    out.getContext("2d").drawImage(blurred, HEAT_SIZE, HEAT_SIZE, HEAT_SIZE, HEAT_SIZE, 0, 0, HEAT_SIZE, HEAT_SIZE);
-    const url = `url("${out.toDataURL()}")`;
-    heatTiles.set(level, url);
-    return url;
-};
-
 const heatStyle = (value) => {
-    const level = Math.min(HEAT_LEVELS - 1, Math.max(0, value - STREAK_MIN));
+    const level = heatLevelOf(value);
     return {
-        "--heat": 0.9 + level * 0.1,
         "--heat-glow": 0.4 + level * 0.12,
-        "--spd": 1 - level * 0.05,
-        "--heat-tile": heatTile(level),
     };
 };
 
@@ -146,6 +104,20 @@ const SetDots = ({ total, lit }) =>
         </span>
     ) : null;
 
+const HeatFire = ({ level }) => {
+    const ref = useRef(null);
+    const levelRef = useRef(level);
+
+    useEffect(() => lightHeat(ref.current, levelRef.current), []);
+
+    useEffect(() => {
+        levelRef.current = level;
+        feedHeat(ref.current, level);
+    }, [level]);
+
+    return <canvas ref={ref} className={css.heat_fire} />;
+};
+
 const Heat = ({ value = 0, animated = true }) => (
     <AnimatePresence initial={false}>
         {value >= STREAK_MIN ? (
@@ -160,9 +132,7 @@ const Heat = ({ value = 0, animated = true }) => (
             >
                 <span className={css.heat_glow} />
                 <span className={css.heat}>
-                    {HEAT_COLS.map((c, i) => (
-                        <span key={i} className={css.heat_col} style={{ "--h": c.h, "--dur": c.dur, "--delay": c.delay, "--bx": c.bx }} />
-                    ))}
+                    <HeatFire level={heatLevelOf(value)} />
                 </span>
             </motion.span>
         ) : null}
@@ -272,7 +242,7 @@ const Centre = ({ tone, big, bigKey = null, small, team, celebrate = true, delay
                 </button>
             ) : (
                 <motion.span key={`s-${small}`} className={css.centre_small} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={tone === "gg" && celebrate ? { duration: 0.5, delay: delay + 0.18 } : { duration: 0.2 }}>
-                    {small}
+                    {tone === "alert" ? <FitText>{small}</FitText> : small}
                 </motion.span>
             )
         ) : null}

@@ -1,5 +1,6 @@
 import { FestiveChip } from "../../../festive/FestiveEvent.jsx";
 import { FestiveBackdrop } from "../../../festive/FestiveBackdrop.jsx";
+import { FestiveShelf } from "../../../festive/FestiveShelf.jsx";
 import { useEffect, useMemo, useState } from "react";
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion } from "framer-motion";
@@ -376,9 +377,10 @@ function SeasonScreen() {
     };
 
     return (
-        <motion.div ref={wrapperRef} className={prog.screen} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+        <motion.div ref={wrapperRef} className={prog.screen} data-festive-clear="" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
             <FestiveBackdrop />
-            <div ref={contentRef} className={prog.screen_inner} style={{ paddingTop: 28 }}>
+            <FestiveShelf />
+            <div ref={contentRef} className={prog.screen_inner} style={{ paddingTop: 28, paddingBottom: 0 }}>
                 <div className={css.hero}>
                     <span className={css.hero_glow} aria-hidden="true" />
                     <span className={css.hero_kicker}>Season</span>
@@ -442,7 +444,7 @@ function SeasonScreen() {
                         />
                     </div>
                 ) : null}
-                <div className={prog.summary_buttons}>
+                <div className={prog.summary_buttons} data-page-floor="">
                     <button type="button" className={page.gamble_button} onClick={closeSeasonScreen}>
                         Close
                     </button>
@@ -717,8 +719,9 @@ function SeasonSummary({ summary }) {
     const eventCount = events.filter((event) => !isStageSlot(event.slot)).length;
 
     return (
-        <motion.div ref={wrapperRef} className={prog.screen} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
-            <div ref={contentRef} className={prog.screen_inner} style={{ paddingTop: 28 }}>
+        <motion.div ref={wrapperRef} className={prog.screen} data-festive-clear="" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
+            <FestiveShelf />
+            <div ref={contentRef} className={prog.screen_inner} style={{ paddingTop: 28, paddingBottom: 0 }}>
                 <div className={`${css.hero} ${css.hero_end}`}>
                     <span className={css.hero_glow} aria-hidden="true" />
                     <span className={css.hero_kicker}>Season summary</span>
@@ -902,13 +905,21 @@ function SeasonSummary({ summary }) {
                     </>
                 ) : null}
 
-                <div className={prog.summary_buttons}>
+                <div className={prog.summary_buttons} data-page-floor="">
                     <button type="button" className={page.gamble_button} onClick={closeSeasonSummary}>
                         {summary.replay ? "Close" : "Continue"}
                     </button>
                 </div>
             </div>
         </motion.div>
+    );
+}
+
+export function FestiveDock() {
+    return (
+        <div className={css.season_dock} data-header-dock>
+            <FestiveChip />
+        </div>
     );
 }
 

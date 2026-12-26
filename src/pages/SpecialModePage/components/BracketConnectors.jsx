@@ -24,9 +24,10 @@ const measureBracket = (links) => (container, box) => {
             to,
             matchKey,
             color: winner && !isElsewhere ? winnerColor : null,
-            x1: Math.round(reverse ? ra.left : ra.right),
+            x1: Math.round((reverse ? ra.left : ra.right) * 2) / 2,
             y1: Math.round(ra.top + ra.height / 2),
-            x2: Math.round(reverse ? rb.right : rb.left),
+            startY: +(ra.top + ra.height / 2).toFixed(1),
+            x2: Math.round((reverse ? rb.right : rb.left) * 2) / 2,
             centerY: Math.round(rb.top + rb.height / 2),
             y2: Math.round(rb.top + rb.height * (ROW_Y[row] ?? toY)),
         });
@@ -36,7 +37,7 @@ const measureBracket = (links) => (container, box) => {
         const base = { id: line.id, matchKey: line.matchKey, color: line.color };
         const middle = (line.x1 + line.x2) / 2;
         const side = Math.sign(line.x2 - line.x1);
-        const pathOf = (turnX) => buildConnectorPath(line.x1, line.y1, line.x2, line.y2, 17, turnX - middle);
+        const pathOf = (turnX) => buildConnectorPath(line.x1, line.startY, line.x2, line.y2, 17, turnX - middle);
         const pair = drafts.filter((other) => other.to === line.to);
 
         if (pair.length !== 2) return { ...base, d: pathOf(middle) };

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
-import { FaGear, FaCheck, FaXmark, FaKeyboard, FaLock, FaLockOpen } from "react-icons/fa6";
+import { FaGear, FaCheck, FaXmark, FaKeyboard, FaBroom, FaLock, FaLockOpen } from "react-icons/fa6";
 import css from "../SpecialModePage.module.css";
 import toast from "../logic/renderSafeToast.js";
 import { SECRET_KEY_CODE_HASH } from "../logic/storageKeys.js";
@@ -23,6 +23,7 @@ import {
 import { checkResetCode, checkSecretCode, isResetCodeConfigured, isSecretCodeConfigured } from "../logic/codeHash.js";
 import { ResetEverything } from "../progress/ResetEverything.jsx";
 import { ScrollBox } from "./ScrollBox.jsx";
+import { clearPile } from "../../../festive/pileTouch.js";
 
 const CUSTOM_KEY = "custom";
 const SECRET_REVEAL_CLICKS = 5;
@@ -519,7 +520,7 @@ export function SettingsPanel({ game = "special", settings, onChange, open, setO
                                 />
                                 <SettingsChoice
                                     label="Show the Quick simulate button"
-                                    hint="A button in the bottom-right corner of every tournament, which plays the current stage, the current event or the whole tournament by itself, with a random pick for every match."
+                                    hint="A button in the bottom-left corner of every tournament, which plays the current stage, the current event or the whole tournament by itself, with a random pick for every match."
                                     value={settings.quickSimEnabled}
                                     options={SIMULATE_YES_NO}
                                     onChange={update("quickSimEnabled")}
@@ -768,13 +769,33 @@ export function SettingsPanel({ game = "special", settings, onChange, open, setO
                                     checked={settings.festiveLook}
                                     onChange={update("festiveLook")}
                                 />
-                                {special ? <SettingsSwitch
+                                <SettingsSwitch
                                     id="settings-festive-events"
                                     label="Holiday events"
-                                    hint="During a holiday, series get a themed twist and the event has its own quests, XP and album stamp. Turned off, series play as usual."
+                                    hint={special
+                                        ? "During a holiday, series get a themed twist and the event has its own quests, XP and album stamp. Turned off, series play as usual."
+                                        : "During a holiday, bets and series rolls get a themed twist now and then, and its main day gives bonus XP. The twists and the days you play here count for its quests too. Turned off, there are no events on either page."}
                                     checked={settings.festiveEvents}
                                     onChange={update("festiveEvents")}
-                                /> : null}
+                                />
+                            </div>
+                            <div className={css.settings_row}>
+                                <SettingsSwitch
+                                    id="settings-festive-keep-piles"
+                                    label="Keep the piles"
+                                    hint="The piles at the bottom of the screen and everyone you built from them are still there after a reload or a new visit. Turned off, every visit starts clean."
+                                    checked={settings.festiveKeepPiles}
+                                    disabled={!settings.festiveLook}
+                                    onChange={update("festiveKeepPiles")}
+                                />
+                                <div className={css.settings_option}>
+                                    <p className={css.settings_info_text}>Clean up the piles</p>
+                                    <p className={css.settings_hint}>Sweeps the whole pile off the screen, together with everyone you built. New ones pile up over time.</p>
+                                    <button type="button" className={`${css.cancel_button} ${css.settings_lock_button}`} onClick={clearPile}>
+                                        <FaBroom aria-hidden="true" />
+                                        Sweep it all away
+                                    </button>
+                                </div>
                             </div>
 
                             {special ? (

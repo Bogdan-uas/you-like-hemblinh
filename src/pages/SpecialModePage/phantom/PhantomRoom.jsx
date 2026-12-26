@@ -29,7 +29,7 @@ export function PhantomRoomTrophy({ team }) {
     return (
         <span className={ph.room_trophy}>
             <button type="button" className={ph.room_trophy_item} onClick={() => progressRequestPhantomSeries({ replayId: egg.won.attemptId })} title={canRewatch(egg.attempts.find((attempt) => attempt.id === egg.won.attemptId)) ? `${PHANTOM_TROPHY_NAME} · rewatch the win` : PHANTOM_TROPHY_NAME}>
-                <EpicTrophyIcon variant="phantom" size={96} />
+                <EpicTrophyIcon variant="phantom" size="10em" />
             </button>
             <span className={ph.room_trophy_base}>
                 <span className={ph.room_trophy_plate}>

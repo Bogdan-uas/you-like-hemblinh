@@ -2,6 +2,15 @@ const soon = new Set();
 const later = new Set();
 let soonQueued = false;
 let laterFrame = null;
+const parked = new WeakMap();
+
+const park = (job) => {
+    const row = job.node.closest("[data-offscreen]");
+    if (!row) return false;
+    if (!parked.has(row)) parked.set(row, new Set());
+    parked.get(row).add(job);
+    return true;
+};
 
 const roomOf = (job, parent) => {
     if (!job.pad) return parent.clientWidth;
@@ -10,7 +19,7 @@ const roomOf = (job, parent) => {
 };
 
 const runJobs = (jobs) => {
-    const live = [...jobs].filter((job) => job.alive && job.node.isConnected && job.node.parentElement);
+    const live = [...jobs].filter((job) => job.alive && job.node.isConnected && job.node.parentElement && !park(job));
     jobs.clear();
     if (!live.length) return;
     live.forEach((job) => {
@@ -63,6 +72,12 @@ const fitLater = (job) => {
     if (soon.has(job)) return;
     later.add(job);
     if (laterFrame == null) laterFrame = requestAnimationFrame(flushLater);
+};
+
+export const releaseFits = (row) => {
+    const jobs = parked.get(row);
+    parked.delete(row);
+    jobs?.forEach((job) => job.alive && fitSoon(job));
 };
 
 export const watchFit = (node, { pad = false, px = false, valign = false, max = 4, observe = false } = {}) => {

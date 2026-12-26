@@ -33,7 +33,7 @@ Every match is played with the same multiplier duels as the [Gambling Page](#the
 - **Momentum**: a team on a run of rounds gets a visible streak in the HUD.
 - **Condition during a series**: teams feel what happens to them. They can tilt or get fired up after a lost set, relax after an easy one, get tired in a long series and shake when they are one round away from winning. Small badges show it in every HUD and in the Detailed Match Results.
 
-You can play every round yourself, simulate a whole series, or quick-simulate entire stages.
+You can play every round yourself, simulate a whole series, or quick-simulate entire stages. A series you've just opened can be recalled before its first mini-round, and every match that is already drawn can be opened to look at its odds and stats, while only the current one can be started.
 
 ### Pick'em
 
@@ -41,7 +41,7 @@ Before each match you pick the team you believe in. Correct picks earn **Pick'em
 
 ### Tournaments
 
-All of these run on the same match engine, but each has its own format, its own broadcast HUD and its own trophy:
+All of these run on the same match engine, but each has its own format, its own broadcast HUD, its own trophy and medals and its own look: the intro screen, the background, the match cards, the match window and the Detailed Match Results all follow the style of the tournament, while the layout stays the same everywhere.
 
 - **The Official**: the biggest event, a Swiss Stage over three stages followed by Playoffs. It is played by the top 32 teams of the Leaderboard, while the other 32 play the **Official Skylines**, a tower to climb floor by floor up to the Rooftop. Every Official after the first one is hosted by one of seven rotating **hosts** (PEM, PGX, Premier, Elite, Stormdraft, Lotus, Faceoff), each with its own trophy and HUD.
 - **PEM Small Tournament** and **PEM Big Tournament**: each comes with a Qualifier and its own side event (Champions Series Tour, Elite Competition League).
@@ -59,8 +59,10 @@ All of these run on the same match engine, but each has its own format, its own 
 
 The site follows the real calendar. Winter, spring, summer and autumn each have their own colors and decorations, and ten holidays take over around their dates: New Year, Valentine's Day, Lunar New Year, St. Patrick's Day, April Fools' Day, Easter, the Sakura Festival, Midsummer, Halloween and Christmas.
 
+- **Piles**: snow, leaves, petals, eggs, hearts and confetti fall with real physics and pile up at the bottom of the screen. Drag through the snow to roll snowballs and stack three into a snowman (leaves work too in autumn and during Halloween), or brush the pile away. Smash a ball against something and it falls apart into everything it was made of. A shovel, rake or broom stands in the pile to clean it up by hand, and a setting decides whether piles survive a reload.
 - **Events**: every holiday adds a small twist to the rolls of a series, which is fair to both sides, and three quests for XP and a stamp.
-- **Main day**: a bonus on all XP for the whole day, and a one-day quest with a stamp of its own.
+- **Main day**: a bonus on all XP for the whole day, on the Special Mode and the Gambling Page alike, and a one-day quest with a stamp of its own.
+- **On both pages**: the event shows up on the Gambling Page too, with a twist of its own for bets and Extended series, which helps you as often as the House. The quests for twists and days played count on both pages, the other quests belong to the Special Mode.
 - **New Year Hat**: a free Showman cosmetic for the level button and the big level emblem, worn over any frame or emblem from December 1 to January 10. Biscuit, the cat in Wendel's Wonders, wears one too.
 - **Holiday album**: keeps the stamps of every year, with empty outlines for the years you played in but didn't finish.
 - **Sakura Festival** (April 29 to May 10): your own sakura tree blooms with your quest progress. Every year grows a different kind, the album keeps all of them, and in the evening the lanterns light up.
@@ -77,7 +79,7 @@ Tournaments are grouped into **Seasons**: a row of events in which no tournament
 - **Team profiles and match history**: recent form, head-to-head records, points over time, and every match a team ever played.
 - **Detailed Match Results**: a round-by-round replay of any finished match in its original HUD, mini-round by mini-round.
 - **Hall of Fame**: a card for every finished tournament with a full summary of its stages, its podium and your Pick'em result.
-- **Trophy room**: a room for every team, where all its trophies and medals stand on shelves.
+- **Trophy room**: a hall for every team to walk through, with its best trophy on a pedestal, glass cabinets and medal boards. Forgotten trophies collect dust and cobwebs, until you clean them.
 - **World map**: every team's country and headquarters, and the host city of every tournament.
 - **Levels, XP, Tasks and Achievements**: your own progress as a player, with a skill tree that unlocks along the way. The level and the daily streak are shared with the Gambling Page, while achievements, tasks, stats, settings and the skill tree are kept apart for each game (see [Shared progress](#shared-progress)).
 - **Settings**: smooth scrolling, Escape to close windows, simulation speed and modes, faster Extended Rounds, commentary toasts and more.
@@ -213,11 +215,12 @@ src/
       hallOfFame/      Hall of Fame cards and summaries
       progress/        levels, XP, tasks, achievements, perks
       seasons/         the Season screen and its layers
+      trophyRoom/      the walkable Trophy room and its dust and cobwebs
       worldMap/        world map data, country reveals, host cities
       renderers/       tournament pages and brackets
       screens/         intro, Winners' and summary screens
       quickSim/        fast simulation of whole stages
-      components/      shared Special Mode parts (breakdowns, trophy room, settings…)
+      components/      shared Special Mode parts (breakdowns, settings…)
     SpecialModeInfoPage/   the illustrated guide
     GamblingPage/      the classic game: logic (game hook, config, Hall of Fame), screens and components
     GetOutPage/        the exit

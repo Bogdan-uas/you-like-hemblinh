@@ -125,6 +125,7 @@ const PGX_CITY_INFO = {
     "Abu Dhabi": ["AE", 24.45, 54.38],
     Dubai: ["AE", 25.2, 55.27],
     Doha: ["QA", 25.29, 51.53],
+    Astana: ["KZ", 51.17, 71.43],
     Melbourne: ["AU", -37.81, 144.96],
     Sydney: ["AU", -33.87, 151.21],
     Brisbane: ["AU", -27.47, 153.03],

@@ -150,7 +150,7 @@ const ModePicker = ({ g }) => {
         </div>
     );
     return (
-        <div className={ui.picker_overlay}>
+        <div className={ui.picker_overlay} data-festive-clear="">
             <div className={ui.picker}>
                 <aside className={ui.picker_rail}>
                     <div className={ui.picker_head}>

@@ -192,7 +192,7 @@ export function NeededPerkTag({ value, cut = null, fallback = true }) {
     const found = cut ?? (fallback ? findCut(progress, value) : null);
     if (!found || found.after !== value || found.before <= found.after) return null;
     return (
-        <span className={css.needed_tag} title={`Your skill: ${found.pct}% fewer needed Pick'em points (${found.before} → ${found.after})`}>
+        <span className={css.needed_tag} title={found.min == null ? `Your skill: ${found.pct}% fewer needed Pick'em points (${found.before} → ${found.after})` : `Trimmed Target: the needed points above ${found.min}, the lowest possible target, are cut by ${found.pct}% (${found.before} → ${found.after})`}>
             −{found.before - found.after}
         </span>
     );

@@ -3,9 +3,9 @@ import { watchFit } from "./fitQueue.js";
 
 const FIT_STYLE = { display: "inline-block", whiteSpace: "nowrap", flex: "0 0 auto" };
 
-export const FitText = ({ children, className }) => {
+export const FitText = ({ children, className, watch }) => {
     const ref = useRef(null);
-    const fitKey = typeof children === "number" ? String(children) : children;
+    const fitKey = watch ?? (typeof children === "number" ? String(children) : children);
 
     useLayoutEffect(() => {
         const node = ref.current;
@@ -17,5 +17,16 @@ export const FitText = ({ children, className }) => {
         <span ref={ref} className={className} style={FIT_STYLE}>
             {children}
         </span>
+    );
+};
+
+const LINE_STYLE = { display: "block" };
+
+export const PointLabel = ({ children: label }) => {
+    const words = label.length > 11 && / point$/i.test(label) ? [label.slice(0, -6), label.slice(-5)] : [label];
+    return (
+        <FitText watch={label}>
+            {words.length > 1 ? words.map((word) => <span key={word} style={LINE_STYLE}>{word}</span>) : label}
+        </FitText>
     );
 };

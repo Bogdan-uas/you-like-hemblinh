@@ -120,7 +120,7 @@ export const bloomOf = (run) => {
 };
 
 export const stageOf = (bloom) => {
-    if (bloom <= 0) return { id: 0, name: "Bare branches", next: "Play a series and the first buds show up." };
+    if (bloom <= 0) return { id: 0, name: "Bare branches", next: "Make some quest progress and the first buds show up." };
     if (bloom < 0.25) return { id: 1, name: "Buds", next: "The buds are waiting. The quests make them open." };
     if (bloom < 0.6) return { id: 2, name: "First flowers", next: "The first flowers are open. Keep going!" };
     if (bloom < 1) return { id: 3, name: "Half bloom", next: "Finish all three quests for the full bloom." };

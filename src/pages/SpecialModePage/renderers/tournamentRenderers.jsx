@@ -97,8 +97,9 @@ import { QualifierGroupNav } from "../components/QualifierGroupNav.jsx";
 import { SkylinesBuilding, SkylinesSwitch, SkylinesFloorNav } from "../components/SkylinesView.jsx";
 import { getSkylinesNavEntries, SKYLINES_ROOF, SKYLINES_BLOCKS, SKYLINES_FLOOR_STAGES, SKYLINES_ROOF_STAGES, skylinesSlotSource, getBestOfForSkylines } from "../logic/skylines.jsx";
 import { StickyBelow } from "../components/StickyBelow.jsx";
+import { trackStuck } from "../logic/trackStuck.js";
 import { SwissConnectors } from "../components/SwissConnectors.jsx";
-import { ChampionCrown } from "../components/ChampionCrown.jsx";
+import { ChampionCrown, NameCrown } from "../components/ChampionCrown.jsx";
 import { LivePick } from "../components/LivePick.jsx";
 import { PickBadge } from "../components/PickBadge.jsx";
 import { PickResultMark } from "../components/PickResultMark.jsx";
@@ -139,8 +140,11 @@ import { qualifierSlotSource, canOpenQualifierMatch, getBestOfForQualifier, isSi
 import { getQualifiedBy, getEliminatedBy, getBo1Tiebreak } from "../logic/series.js";
 import { matchDomKey } from "../logic/matchDomKey.js";
 import { isNetUnlocked, teamsInNet, getBestOfForSwissNet, getSwissLayoutFormat, GPL_SWISS_FORMAT } from "../logic/swiss.js";
+import { cardVarsOf } from "../logic/tournamentSkins.js";
 
 const PHASE_NAV_SPOT = { position: "fixed", top: 98, right: "calc(50% + 559px)" };
+
+const isBuiltMatch = (match) => !!match?.slotA && !!match?.slotB && !match.bye;
 
 export function createTournamentRenderers({
     exhibitionHasNext,
@@ -155,6 +159,7 @@ export function createTournamentRenderers({
     isReadOnlyView,
     getSwissNetHighlights,
     isMatchRectLocked,
+    openBuiltMatch,
     openSwissMatchModal,
     playoffs,
     currentPlayablePlayoffsMatch,
@@ -520,7 +525,7 @@ export function createTournamentRenderers({
                                     {(unlocked ? matches : buildLockedPlaceholdersForNet(net, format)).map((m, idx, arr) => {
                                         const isClickable = archived
                                             ? unlocked && !!m.played
-                                            : unlocked && !isMatchRectLocked && (m.played || canOpenSwissMatch(stageObj, net, m));
+                                            : unlocked && !isMatchRectLocked && (m.played || isBuiltMatch(m));
 
                                         const highlightClass =
                                             unlocked && m.id === currentId ? css.match_current :
@@ -549,7 +554,7 @@ export function createTournamentRenderers({
                                                             ? () => {
                                                                 if (m.played) openArchivedSwissMatchModal(record, stageObj.stageKey, net, idx, m);
                                                             }
-                                                            : () => openSwissMatchModal(stageObj.stageKey, net, m.id, isReadOnlyView)
+                                                            : () => openBuiltMatch(m, { current: m.id === currentId, next: m.id === nextId, playable: canOpenSwissMatch(stageObj, net, m) }, () => openSwissMatchModal(stageObj.stageKey, net, m.id, isReadOnlyView))
                                                 }
                                                 className={highlightClass}
                                                 dataNet={net}
@@ -786,6 +791,7 @@ export function createTournamentRenderers({
                 if (!team) {
                     return (
                         <div
+                            className={pos === "tl" ? css.slot_unknown_first : css.slot_unknown_second}
                             style={{
                                 ...common,
                                 background: "rgba(0,0,0,0.25)",
@@ -800,6 +806,7 @@ export function createTournamentRenderers({
 
                 return (
                     <div
+                        className={css.slot_mini}
                         style={{
                             ...common,
                             background: team.color,
@@ -824,6 +831,7 @@ export function createTournamentRenderers({
                     <Mini team={contenders[1] ?? null} pos="br" />
 
                     <span
+                        className={css.slot_vs}
                         style={{
                             fontSize: 10,
                             fontWeight: 700,
@@ -934,16 +942,12 @@ export function createTournamentRenderers({
             const isRightLoser =
                 isPlayed && m.loserTeamId && rightTeam && m.loserTeamId === rightTeam.id;
 
-            const isClickable =
-                !isMatchRectLocked &&
-                (isReadOnlyView ? !!m.played : (m.played || canOpenPlayoffsMatch(playoffs, stageKey, idx)));
-
             const stageStarted = hasStageStarted(stageKey);
             const previewExists = hasPreviewContenders(stageKey, idx);
 
             const canClick =
                 !isMatchRectLocked &&
-                (m.played || (stageStarted && isClickable));
+                (m.played || (!isReadOnlyView && isBuiltMatch(m)));
 
             const canHover =
                 !isMatchRectLocked &&
@@ -954,19 +958,21 @@ export function createTournamentRenderers({
                     <div
                         data-match-key={matchDomKey(m)}
                         data-bracket-rect={`${stageKey}-${idx}`}
+                        data-finale={stageKey === "thirdPlace" ? "bronze" : stageKey === "gf" ? "bastion" : undefined}
                         {...winnerDataOf(m)}
                         data-pbs-match={pbsDraft ? `${stageKey}-${idx}` : undefined}
                         className={`${baseClass} ${isMatchRectLocked || isNextStage(stageKey) ? nextRect : ""
                             } ${resultClass} ${isCurrent ? css.match_current : ""} ${isNext ? css.match_next : ""} ${canHover ? baseClass : css.no_hover
                             }`}
                         style={{
+                            ...cardVarsOf(leftTeam, rightTeam, bestOf, displayScoreLeft, displayScoreRight, [leftTeam ? null : contendersForSlot(stageKey, idx, "slotA"), rightTeam ? null : contendersForSlot(stageKey, idx, "slotB")]),
                             pointerEvents: canHover ? "auto" : "none",
                             cursor: canClick || isPlayed ? "pointer" : canHover ? "default" : "default",
                             borderColor: isPlayed ? (isUserWin ? "#2e7d32" : "#7d2e2e") : ""
                         }}
                         onClick={() => {
                             if (!canClick) return;
-                            openPlayoffsMatchModal(stageKey, m.id, isReadOnlyView);
+                            openBuiltMatch(m, { current: isCurrent, next: isNext, playable: stageStarted && canOpenPlayoffsMatch(playoffs, stageKey, idx) }, () => openPlayoffsMatchModal(stageKey, m.id, isReadOnlyView));
                         }}
                     >
                         <div
@@ -1012,6 +1018,7 @@ export function createTournamentRenderers({
                                             style={{ color: !isPlayed ? "" : winnerIsLeft ? "#2e7d32" : "red" }}
                                             className={css.team_name_placeholder}
                                         >
+                                            {winnerIsLeft && stageKey === "gf" && <NameCrown />}
                                             {leftTeam?.name ? `Team ${leftTeam?.name}` : "TBD"}
                                         </div>
                                     </>
@@ -1071,6 +1078,7 @@ export function createTournamentRenderers({
                                             style={{ color: !isPlayed ? "" : winnerIsRight ? "#2e7d32" : "red" }}
                                             className={css.team_name_placeholder}
                                         >
+                                            {winnerIsRight && stageKey === "gf" && <NameCrown />}
                                             {rightTeam?.name ? `Team ${rightTeam?.name}` : "TBD"}
                                         </div>
                                     </>
@@ -1203,7 +1211,7 @@ export function createTournamentRenderers({
         ) : null;
 
         return (
-            <FitBox>
+            <FitBox tall>
             <div
                 className={css.bracket_container}
                 style={{ transition: "none", marginLeft: hasRoundOf16 ? '28px' : 0, minWidth: bracketKind === "gpl" || (!bracketKind && !hasRoundOf16) ? 1171 : undefined }}
@@ -1321,6 +1329,7 @@ export function createTournamentRenderers({
         canOpen: canOpenEclMatch,
         bestOf: getBestOfForEcl,
         isSingle: isSingleEclStage,
+        prizes: { gf: "ecl", cf: "bronze" },
         open: openEclMatchModal,
         openArchived: openArchivedEclMatchModal,
     };
@@ -1344,6 +1353,11 @@ export function createTournamentRenderers({
             : [sourceMatch.slotA, sourceMatch.slotB].filter(Boolean);
 
         return { source, sourceMatch, contenders };
+    };
+
+    const slotFeedOf = (bracket, stage, idx, slotKey, slotSource) => {
+        const { sourceMatch } = getQualifierSlotContenders(bracket, stage, idx, slotKey, slotSource);
+        return sourceMatch ? [sourceMatch.slotA, sourceMatch.slotB] : null;
     };
 
     const renderQualifierPlaceholder = (bracket, stage, idx, slotKey, slotSource = qualifierSlotSource) => {
@@ -1381,6 +1395,7 @@ export function createTournamentRenderers({
             if (!team) {
                 return (
                     <div
+                        className={pos === "tl" ? css.slot_unknown_first : css.slot_unknown_second}
                         style={{
                             ...common,
                             background: "rgba(0,0,0,0.25)",
@@ -1393,7 +1408,7 @@ export function createTournamentRenderers({
                 );
             }
 
-            return <div style={{ ...common, background: team.color }} />;
+            return <div className={css.slot_mini} style={{ ...common, background: team.color }} />;
         };
 
         return (
@@ -1405,6 +1420,7 @@ export function createTournamentRenderers({
                 {mini(teamA, "tl")}
                 {mini(teamB, "br")}
                 <span
+                    className={css.slot_vs}
                     style={{
                         fontSize: 10,
                         fontWeight: 700,
@@ -1493,7 +1509,7 @@ export function createTournamentRenderers({
 
         const canClick = archived
             ? isPlayed
-            : !isMatchRectLocked && (isPlayed || format.canOpen(bracket, stage, idx));
+            : !isMatchRectLocked && (isPlayed || isBuiltMatch(m));
         const canHover = canClick || (!archived && !isMatchRectLocked && hasPreview);
 
         const labelHighlight = isCurrent
@@ -1508,7 +1524,7 @@ export function createTournamentRenderers({
                 format.openArchived(record, bracket.group, stage, idx, m);
                 return;
             }
-            format.open(bracket.group, stage, m.id);
+            openBuiltMatch(m, { current: isCurrent, next: isNext, playable: format.canOpen(bracket, stage, idx) }, () => format.open(bracket.group, stage, m.id));
         };
 
         const renderTeamRow = (team, slotKey, isWinner, isLoser, score, scorePosition) => (
@@ -1534,7 +1550,8 @@ export function createTournamentRenderers({
                     style={{ color: !isPlayed ? "" : isWinner ? "#2e7d32" : "red" }}
                     className={`${css.team_name_placeholder} ${isCornerScore(score) ? `${css.bo1_team_name} ${css.wide_score_team_name}` : ""}`}
                 >
-                    {!team?.name ? "TBD" : isCornerScore(score) ? <FitText>{`Team ${team.name}`}</FitText> : `Team ${team.name}`}
+                    {isWinner && stage === "gf" && !format.isGroupFinal && <NameCrown />}
+                    {team?.name ? `Team ${team.name}` : "TBD"}
                 </div>
                 <span
                     style={{
@@ -1561,9 +1578,11 @@ export function createTournamentRenderers({
                 <div
                     data-match-key={matchDomKey(m)}
                     data-bracket-rect={`${stage}-${idx}`}
+                    data-finale={format.prizes?.[stage]}
                     {...winnerDataOf(m)}
                     className={`${css.match_rect} ${resultClass} ${isCurrent ? css.match_current : ""} ${isNext ? css.match_next : ""} ${canHover ? "" : css.no_hover}`}
                     style={{
+                        ...cardVarsOf(leftTeam, rightTeam, format.bestOf(stage), displayScoreLeft, displayScoreRight, [leftTeam ? null : slotFeedOf(bracket, stage, idx, "slotA", format.slotSource), rightTeam ? null : slotFeedOf(bracket, stage, idx, "slotB", format.slotSource)]),
                         pointerEvents: canHover ? "auto" : "none",
                         cursor: canClick ? "pointer" : "default",
                         borderColor: isPlayed ? (isUserWin ? "#2e7d32" : "#7d2e2e") : "",
@@ -1977,7 +1996,7 @@ export function createTournamentRenderers({
                 <div className={css.qualifier_page} style={{ position: "relative", minWidth: 1464, paddingTop: 84 }}>
                     {renderPemNav("98px")}
 
-                    <div className={css.ecl_header} style={{ minHeight: 114, justifyContent: "center", padding: "8px 0 18px" }}>
+                    <div ref={trackStuck} className={css.ecl_header} style={{ minHeight: 114, justifyContent: "center", padding: "8px 0 18px" }}>
                         {headerContent}
                     </div>
 
@@ -2017,7 +2036,7 @@ export function createTournamentRenderers({
 
         return (
             <div className={css.cst_page} style={{ paddingTop: 56 }}>
-                <div className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
+                <div ref={trackStuck} className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
                     <div className={css.stage_title} style={{ marginBottom: 0 }}>
                         {eclLabel}
                     </div>
@@ -2215,7 +2234,7 @@ export function createTournamentRenderers({
         return (
             <div className={css.cst_page} style={{ paddingTop: isCm ? 112 : 56 }}>
                 {phaseNav}
-                <div className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
+                <div ref={trackStuck} className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
                     <div className={css.stage_title} style={{ marginBottom: 0 }}>
                         {title}
                     </div>
@@ -2272,6 +2291,7 @@ export function createTournamentRenderers({
         canOpen: (holder, stage, idx) => !archived && canOpenEssChallengerMatch(ch, section, holder, stage, idx),
         bestOf: getBestOfForEssChallenger,
         isSingle: (stage) => !["uo", "qf", "sf"].includes(stage),
+        prizes: { sf: "bronze" },
         open: (_group, _stage, matchId) => openEssMatchModal("essCh", matchId),
         openArchived: (_record, _group, _stage, _idx, match) => openArchivedEssMatchModal("essCh", record, match, section),
     });
@@ -2313,6 +2333,7 @@ export function createTournamentRenderers({
         canOpen: (bracket, stage, idx) => !archived && canOpenEssFinalMatch(bracket, stage, idx),
         bestOf: getBestOfForEssFinal,
         isSingle: isSingleEssFinalStage,
+        prizes: { gf: "ess", cf: "bronze" },
         open: (_group, _stage, matchId) => openEssMatchModal("essFin", matchId),
         openArchived: (_record, _group, _stage, _idx, match) => openArchivedEssMatchModal("essFin", record, match, "finals"),
     });
@@ -2400,7 +2421,7 @@ export function createTournamentRenderers({
         return (
             <div className={css.cst_page} style={{ paddingTop: isCh ? 112 : 56 }}>
                 {phaseNav}
-                <div className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
+                <div ref={trackStuck} className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
                     <div className={css.stage_title} style={{ marginBottom: 0 }}>
                         {title}
                     </div>
@@ -2720,7 +2741,7 @@ export function createTournamentRenderers({
             <div className={css.cst_page} style={{ paddingTop: 112 }}>
                 {phaseNav}
                 {side}
-                <div className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
+                <div ref={trackStuck} className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
                     <div className={css.stage_title} style={{ marginBottom: 0 }}>
                         {title}
                     </div>
@@ -2842,7 +2863,7 @@ export function createTournamentRenderers({
             <div className={css.cst_page} style={{ paddingTop: 112 }}>
                 {phaseNav}
                 {side}
-                <div className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
+                <div ref={trackStuck} className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
                     <div className={css.stage_title} style={{ marginBottom: 0 }}>
                         {title}
                     </div>
@@ -2871,16 +2892,16 @@ export function createTournamentRenderers({
     };
 
     const renderNorthlightLivesBoard = (ev) => (
-        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10, maxWidth: 940, margin: "0 auto 30px", transition: "none" }}>
+        <div className={css.lives_board}>
             {(ev?.teams || []).map((team) => {
                 const lives = ev.lives?.[String(team.id)] ?? 0;
                 return (
-                    <div key={team.id} title={`Team ${team.name}: ${lives} ${lives === 1 ? "life" : "lives"} left`} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 12px 6px 6px", borderRadius: 999, background: "#fff", boxShadow: "0 2px 8px rgba(0, 0, 0, 0.08)", opacity: lives > 0 ? 1 : 0.42, transition: "none" }}>
-                        <div className={css.team_circle} style={{ background: team.color, width: 26, height: 26, flex: "0 0 auto" }} />
-                        <span style={{ fontSize: 13, fontWeight: 700, color: "#2e2f42", textDecoration: lives > 0 ? "none" : "line-through" }}>{team.name}</span>
-                        <span style={{ display: "flex", gap: 3 }}>
+                    <div key={team.id} title={`Team ${team.name}: ${lives} ${lives === 1 ? "life" : "lives"} left`} className={css.lives_team} data-out={lives > 0 ? undefined : ""}>
+                        <div className={css.lives_circle} style={{ background: team.color }} />
+                        <span className={css.lives_name}>{team.name}</span>
+                        <span className={css.lives_crystals}>
                             {Array.from({ length: NORTHLIGHT_LIVES }, (_, i) => (
-                                <span key={i} style={{ width: 8, height: 11, clipPath: "polygon(50% 0, 100% 28%, 100% 72%, 50% 100%, 0 72%, 0 28%)", background: i < lives ? "linear-gradient(160deg, #7dffcf, #21c7b5 55%, #138a83)" : "#d6d8e2", transition: "none" }} />
+                                <span key={i} className={css.life_crystal} data-on={i < lives ? "" : undefined} />
                             ))}
                         </span>
                     </div>
@@ -2940,11 +2961,12 @@ export function createTournamentRenderers({
                 <div
                     key={`${kind}-${team.id}`}
                     title={safe ? `Team ${team.name} is the only team left with ${lives} ${lives === 1 ? "life" : "lives"}, so nobody can catch it: it rests until the Semifinals` : `Team ${team.name} rests in Round ${round.round}`}
-                    style={{ display: "flex", alignItems: "center", gap: 10, width: 170, padding: "8px 10px", boxSizing: "border-box", borderRadius: 10, background: safe ? "#e6f6ec" : "#f1f2f6", boxShadow: safe ? "inset 0 0 0 1px rgba(46, 125, 50, 0.35)" : "inset 0 0 0 1px rgba(46, 47, 66, 0.12)", cursor: "default", transition: "none" }}
+                    className={css.resting_team}
+                    data-safe={safe ? "" : undefined}
                 >
-                    <div className={css.team_circle} style={{ background: team.color, width: 30, height: 30, flex: "0 0 auto", transition: "none" }} />
-                    <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textAlign: "left", fontSize: 13, fontWeight: 700, color: "#2e2f42" }}>Team {team.name}</span>
-                    <span style={{ flex: "0 0 auto", fontSize: 10, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: safe ? "#2e7d32" : "#6b6e85" }}>{safe ? "Safe" : "Rest"}</span>
+                    <div className={css.resting_circle} style={{ background: team.color }} />
+                    <span className={css.resting_name}>Team {team.name}</span>
+                    <span className={css.resting_note}>{safe ? "Safe" : "Rest"}</span>
                 </div>
             );
         });
@@ -3062,7 +3084,7 @@ export function createTournamentRenderers({
                                         <span className={css.ess_ladder_rung_label}>Round {round}</span>
                                         {matches.filter((m) => m.round === round).map((m) => {
                                             const idx = matches.indexOf(m);
-                                            const isClickable = archived ? m.played : !isMatchRectLocked && (m.played || canOpenLotusGroupMatch(ev, m));
+                                            const isClickable = archived ? m.played : !isMatchRectLocked && (m.played || isBuiltMatch(m));
                                             return (
                                                 <MatchRect
                                                     key={m.id}
@@ -3074,7 +3096,7 @@ export function createTournamentRenderers({
                                                     onClick={() => {
                                                         if (!isClickable) return;
                                                         if (archived) openArchivedEssMatchModal("lotusMain", record, m, "groups");
-                                                        else openEssMatchModal("lotusMain", m.id);
+                                                        else openBuiltMatch(m, { current: m === current, next: m === next, playable: canOpenLotusGroupMatch(ev, m) }, () => openEssMatchModal("lotusMain", m.id));
                                                     }}
                                                     className={m === current ? css.match_current : m === next ? css.match_next : ""}
                                                     dataIdx={idx + 1}
@@ -3129,29 +3151,20 @@ export function createTournamentRenderers({
     };
 
     const renderTeamPill = (team, { out = false, faded = 0.42, title, children = null, accent = null } = {}) => (
-        <div
-            key={team.id}
-            title={title}
-            style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 12px 6px 6px", borderRadius: 999, background: "#fff", boxShadow: `0 2px 8px rgba(0, 0, 0, 0.08)${accent ? `, inset 0 0 0 2px ${accent}` : ""}`, opacity: out ? faded : 1, transition: "none" }}
-        >
-            <div className={css.team_circle} style={{ background: team.color, width: 26, height: 26, flex: "0 0 auto" }} />
-            <span style={{ fontSize: 13, fontWeight: 700, color: "#2e2f42", textDecoration: out ? "line-through" : "none" }}>{team.name}</span>
+        <div key={team.id} title={title} className={css.team_pill} data-out={out || undefined} style={{ "--pill-accent": accent ?? undefined, opacity: out ? faded : 1 }}>
+            <div className={css.team_circle} style={{ background: team.color }} />
+            <span className={css.team_pill_name}>{team.name}</span>
             {children}
         </div>
     );
 
-    const renderPillBoard = (pills) => (
-        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10, maxWidth: 980, margin: "0 auto 30px", transition: "none" }}>{pills}</div>
-    );
+    const renderPillBoard = (pills) => <div className={css.team_pill_board}>{pills}</div>;
 
     const renderNoteCard = (team, label, { title, tone = "safe" } = {}) => (
-        <div
-            title={title}
-            style={{ display: "flex", alignItems: "center", gap: 10, width: 170, padding: "8px 10px", boxSizing: "border-box", borderRadius: 10, background: tone === "safe" ? "#e6f6ec" : "#f1f2f6", boxShadow: tone === "safe" ? "inset 0 0 0 1px rgba(46, 125, 50, 0.35)" : "inset 0 0 0 1px rgba(46, 47, 66, 0.12)", cursor: "default", transition: "none" }}
-        >
-            {team ? <div className={css.team_circle} style={{ background: team.color, width: 30, height: 30, flex: "0 0 auto", transition: "none" }} /> : null}
-            <span style={{ flex: 1, minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textAlign: team ? "left" : "center", fontSize: 13, fontWeight: 700, color: "#2e2f42" }}><FitText>{team ? team.name : label}</FitText></span>
-            {team && label ? <span style={{ flex: "0 0 auto", fontSize: 10, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "#2e7d32" }}>{label}</span> : null}
+        <div title={title} className={css.note_card} data-tone={tone}>
+            {team ? <div className={css.team_circle} style={{ background: team.color }} /> : null}
+            <span className={css.note_card_name} data-center={!team || undefined}><FitText>{team ? team.name : label}</FitText></span>
+            {team && label ? <span className={css.note_card_label}>{label}</span> : null}
         </div>
     );
 
@@ -3188,7 +3201,7 @@ export function createTournamentRenderers({
                                         </td>
                                         <td>{row.w}</td>
                                         <td>{row.l}</td>
-                                        <td style={{ color: row.last > 0 ? "#2e7d32" : row.last < 0 ? "#be3939" : "#999" }}>{row.last == null ? "-" : row.last > 0 ? `+${row.last}` : row.last}</td>
+                                        <td className={css.elo_last} data-trend={row.last > 0 ? "up" : row.last < 0 ? "down" : undefined}>{row.last == null ? "-" : row.last > 0 ? `+${row.last}` : row.last}</td>
                                         <td title={`Started with ${row.start} Elo`}>{row.elo}</td>
                                     </tr>
                                 );
@@ -3205,7 +3218,7 @@ export function createTournamentRenderers({
                             {round.matches.map((match) => (
                                 <div key={match.id} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, width: 170, transition: "none" }}>
                                     {renderRoundMatch(match, round.matches, `el-r${round.round}`, `R${round.round}`)}
-                                    <span style={{ fontSize: 11, fontWeight: 700, color: match.played ? "#2e7d32" : "#6b6e85" }}>
+                                    <span className={css.elo_note} data-played={match.played || undefined}>
                                         {match.played ? `+${match.eloDelta} Elo for ${String(match.winnerTeamId) === String(match.slotA.id) ? match.slotA.name : match.slotB.name}` : `${Math.abs(match.eloA - match.eloB)} Elo apart`}
                                     </span>
                                 </div>
@@ -3285,12 +3298,12 @@ export function createTournamentRenderers({
         return (
             <div key={archived ? "hall-cmp" : "cmp"} style={{ width: "100%", transition: "none" }}>
                 {king ? (
-                    <div style={{ display: "flex", justifyContent: "center", marginBottom: 22, transition: "none" }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "10px 22px 10px 12px", borderRadius: 16, background: "#fff", boxShadow: "0 4px 16px rgba(0, 0, 0, 0.12), inset 0 0 0 2px #d8a441", transition: "none" }}>
-                            <div className={css.team_circle} style={{ background: king.team.color, width: 46, height: 46, flex: "0 0 auto" }} />
-                            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 6 }}>
-                                <span style={{ fontSize: 17, fontWeight: 800, color: "#2e2f42" }}>👑 King Team {king.team.name}</span>
-                                <span style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 12, fontWeight: 700, color: "#6b6e85" }}>
+                    <div className={css.king_spot}>
+                        <div className={css.king_card}>
+                            <div className={css.team_circle} style={{ background: king.team.color }} />
+                            <div className={css.king_info}>
+                                <span className={css.king_name}>👑 King Team {king.team.name}</span>
+                                <span className={css.king_note}>
                                     {pips(ev.streak, COMPASS_CROWN_DEFENCES, "#d8a441", "gem")}
                                     {ev.streak} of {COMPASS_CROWN_DEFENCES} defences, {king.wins} {king.wins === 1 ? "win" : "wins"} in total
                                 </span>
@@ -3314,10 +3327,10 @@ export function createTournamentRenderers({
                         ),
                     }),
                 ))}
-                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", justifyContent: "center", gap: "30px 34px", maxWidth: 1240, margin: "0 auto", transition: "none" }}>
+                <div className={css.reign_board}>
                     {getCompassReigns(ev).map((reign) => (
                         <div key={reign.key} className={css.ess_ladder_rung} style={{ gap: 10 }}>
-                            <span className={css.ess_ladder_rung_label} style={{ display: "flex", alignItems: "center", gap: 6, color: reign.crowned ? "#a9741a" : undefined }}>
+                            <span className={`${css.ess_ladder_rung_label} ${css.reign_label}`} data-crowned={reign.crowned || undefined}>
                                 {reign.crowned ? "👑 " : ""}King {reign.king?.name}
                             </span>
                             {reign.matches.map((match) => (
@@ -3493,12 +3506,12 @@ export function createTournamentRenderers({
         const view = phases.some((phase) => phase.id === wanted) ? wanted : phases[phases.length - 1]?.id ?? null;
         const label = viewingParked ? parallelOps.labelOf(parked.series) : premierLabel;
         const title = <>{label} | {phases.find((phase) => phase.id === view)?.label ?? (pageType === "sdClash" || pageType === "lotusCh" ? "Bracket" : "Main Event")}</>;
-        const phaseNav = phases.length > 1 ? renderPhaseNav(phases, "10%", { value: view, onChange: viewingParked ? parallelOps.setView : setPremierView }) : null;
+        const phaseNav = phases.length > 1 ? renderPhaseNav(phases, "10%", { value: view, onChange: viewingParked ? parallelOps.setView : setPremierView, ...(pageType === "nlMain" ? { fixedRight: "min(calc(50% + 846px), calc(100% - 172px))", fixedTop: 114 } : {}) }) : null;
         const isChainStep = !opsEventOf(type)?.main || !!parallelOps?.pending;
         const endRow = showEndButtons ? renderEndRow(highlightTeam, { chain: isChainStep }) : null;
         const needed = viewingParked ? parked.needed : neededPickemPoints;
         const side = showEndButtons || (viewingParked && parked.ev?.phase === "done") ? null : (
-            <NeededSpot top={parallelOps ? 150 : 96}>
+            <NeededSpot top={parallelOps ? 150 : 96} right={pageType === "nlMain" ? "max(16px, calc(50% - 990px))" : undefined}>
                 <span className={css.match_modal_prompt}>Needed Pick&apos;em points:</span>
                 <span className={css.points}>
                     <CountUp start={0} duration={1.2} end={needed} key={`${pageType}-${needed}`} />
@@ -3521,7 +3534,7 @@ export function createTournamentRenderers({
                 <div className={css.cst_page} style={{ paddingTop: parallelOps ? 110 : 56 }}>
                     {phaseNav}
                     {side}
-                    <div className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
+                    <div ref={trackStuck} className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
                         <div className={css.stage_title} style={{ marginBottom: 0 }}>
                             {title}
                         </div>
@@ -3555,7 +3568,7 @@ export function createTournamentRenderers({
         return (
             <div className={css.cst_page} style={{ paddingTop: 56 }}>
                 {side}
-                <div className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
+                <div ref={trackStuck} className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
                     <div className={css.stage_title} style={{ marginBottom: 0 }}>
                         {title}
                     </div>
@@ -3660,7 +3673,7 @@ export function createTournamentRenderers({
         return (
             <div className={css.cst_page} style={{ paddingTop: 112 }}>
                 {phaseNav}
-                <div className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
+                <div ref={trackStuck} className={css.ecl_header} style={{ padding: "6px 0 16px" }}>
                     <div className={css.stage_title} style={{ marginBottom: 0 }}>
                         {title}
                     </div>
@@ -3789,7 +3802,7 @@ export function createTournamentRenderers({
                                         const idx = columnIdx * 5 + columnRow;
                                         const isClickable = archived
                                             ? m.played
-                                            : !isMatchRectLocked && (m.played || canOpenCstGroupMatch(groupObj, idx));
+                                            : !isMatchRectLocked && (m.played || isBuiltMatch(m));
                                         const highlightClass =
                                             idx === currentIndex ? css.match_current : idx === nextIndex ? css.match_next : "";
 
@@ -3804,7 +3817,7 @@ export function createTournamentRenderers({
                                                 onClick={() => {
                                                     if (!isClickable) return;
                                                     if (archived) openArchivedCstGroupMatchModal(record, group, idx, m);
-                                                    else openCstGroupMatchModal(group, m.id, false);
+                                                    else openBuiltMatch(m, { current: idx === currentIndex, next: idx === nextIndex, playable: canOpenCstGroupMatch(groupObj, idx) }, () => openCstGroupMatchModal(group, m.id, false));
                                                 }}
                                                 className={highlightClass}
                                                 dataIdx={idx + 1}
@@ -4095,7 +4108,7 @@ export function createTournamentRenderers({
                                 {day.map((m, idx) => {
                                     const isClickable = archived
                                         ? m.played
-                                        : !isMatchRectLocked && (m.played || canOpenGccLeagueMatch(league, dayIndex, idx));
+                                        : !isMatchRectLocked && (m.played || isBuiltMatch(m));
                                     const highlightClass =
                                         current?.id === m.id ? css.match_current : next?.id === m.id ? css.match_next : "";
 
@@ -4110,7 +4123,7 @@ export function createTournamentRenderers({
                                             onClick={() => {
                                                 if (!isClickable) return;
                                                 if (archived) openArchivedGccLeagueMatchModal(record, dayIndex, idx, m);
-                                                else openGccLeagueMatchModal(m.id, false);
+                                                else openBuiltMatch(m, { current: current?.id === m.id, next: next?.id === m.id, playable: canOpenGccLeagueMatch(league, dayIndex, idx) }, () => openGccLeagueMatchModal(m.id, false));
                                             }}
                                             className={highlightClass}
                                             dataIdx={idx + 1}
@@ -4163,7 +4176,7 @@ export function createTournamentRenderers({
                     <div className={css.playoffs_area} style={{ width: "100%", marginTop: "24px" }}>{renderPlayoffsBracket()}</div>
                 ) : (
                     <>
-                        <div className={css.info_text} style={{ fontSize: 14, color: "#777", marginBottom: 4, textAlign: "center", maxWidth: 620 }}>
+                        <div className={css.info_text} style={{ fontSize: 14, color: "#777", marginTop: showEndButtons ? 12 : 0, marginBottom: 4, textAlign: "center", maxWidth: 620 }}>
                             Every team plays one team of every Pot. Places 1-4 go straight to the Quarterfinals,
                             places 5-12 play the Knockout Play-offs, places 13-16 are out. Ties in the table are broken
                             by Sets Difference, Rounds Difference and then the opponents&apos; wins.
@@ -4192,7 +4205,7 @@ export function createTournamentRenderers({
             <div className={css.cst_page} style={{ paddingBottom: 16 }}>
                 {entries.length > 1 ? renderPhaseNav(entries, "98px") : null}
 
-                <div className={css.ecl_header} style={{ padding: "0 0 20px", margin: "0 -24px -20px" }}>
+                <div ref={trackStuck} className={css.ecl_header} style={{ padding: "0 0 20px", margin: "0 -24px -20px" }}>
                     <div className={css.stage_title} style={{ marginBottom: 0 }}>
                         {pbsLabel} | {PBS_STAGE_TITLES[view]}
                     </div>

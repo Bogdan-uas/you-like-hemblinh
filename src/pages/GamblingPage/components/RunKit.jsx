@@ -157,6 +157,7 @@ export const TwistOffer = ({ g }) => {
                         const m = twistOf(key, g.rules);
                         return (
                             <motion.button
+                                data-own-motion=""
                                 key={`${directorUsed ? "b" : "a"}-${key}`}
                                 type="button"
                                 className={ui.twist_choice}

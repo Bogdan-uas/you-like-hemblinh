@@ -882,6 +882,10 @@
     pointer-events: none;
 }
 
+.hero_bg.hero_bg::before {
+    display: none;
+}
+
 .hero_glow {
     position: absolute;
     z-index: 0;
@@ -1363,4 +1367,8 @@
         overflow: visible;
         white-space: normal;
     }
+}
+
+.unsettled {
+    height: 1600px;
 }

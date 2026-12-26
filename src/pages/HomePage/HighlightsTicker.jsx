@@ -86,7 +86,7 @@ export default function HighlightsTicker({ records }) {
         ));
 
     return (
-        <div className={css.ticker} aria-label="Highlights" data-home-ticker>
+        <div className={css.ticker} aria-label="Highlights" data-home-ticker data-page-floor="">
             <span className={css.live}>Highlights</span>
             <div ref={viewRef} className={css.viewport}>
                 <div key={`${reps}-${items.map((item) => item.key).join("|")}`} ref={trackRef} className={css.track}>

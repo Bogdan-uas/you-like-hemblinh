@@ -90,6 +90,7 @@ export const ExtendedRoundsTrack = ({
                         <AnimatePresence mode="wait" initial={false}>
                             {revealed ? (
                                 <motion.button
+                                    data-own-motion=""
                                     type="button"
                                     key="face"
                                     disabled={!clickable}

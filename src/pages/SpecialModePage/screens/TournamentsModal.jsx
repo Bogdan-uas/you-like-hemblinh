@@ -4,7 +4,8 @@ import css from "../SpecialModePage.module.css";
 import { TournamentTierInfo, TournamentTierBadge } from "../components/TournamentTypeInfo.jsx";
 import { CHAIN_GROUPS, TOURNAMENT_CHAINS, chainById, chainPickOf, isStepPicked } from "../logic/tournamentChains.jsx";
 import { openSeasonScreen } from "../logic/seasons.js";
-import { HOST_CITIES } from "../logic/hostCities.js";
+import { HOST_CITIES, pgxHostOf } from "../logic/hostCities.js";
+import { PGX_CITIES } from "../logic/pgx.jsx";
 import { isPemSeriesType } from "../logic/pemConfig.js";
 import { isOpsMainType } from "../logic/eventKinds.js";
 import CountryFlag from "../worldMap/CountryFlag.jsx";
@@ -53,7 +54,7 @@ const onKeyActivate = (handler) => (event) => {
 };
 
 const ChainHosts = ({ typeId }) => {
-    const cities = HOST_CITIES[typeId] ?? [];
+    const cities = typeId === PGX_GM_TYPE_ID ? PGX_CITIES.map((city) => pgxHostOf(city)) : HOST_CITIES[typeId] ?? [];
     if (cities.length === 0) return null;
     return (
         <span className={css.tm_hosts}>

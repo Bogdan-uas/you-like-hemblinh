@@ -68,7 +68,7 @@ export const PemPenaltyGrid = ({ results, attempts, side, nextIndex = null, anim
     );
 };
 
-export const PemRoll = ({ value, className = "", wordClass = "", reach = 115, duration = 0.46, delay = 0 }) => (
+export const PemRoll = ({ value, className = "", wordClass = "", reach = 115, duration = 0.46, delay = 0, fit = false }) => (
     <span className={`${css.roll} ${className}`}>
         <AnimatePresence initial={false}>
             <motion.span
@@ -80,7 +80,7 @@ export const PemRoll = ({ value, className = "", wordClass = "", reach = 115, du
                 exit={{ transform: `translateY(-${reach}%)` }}
                 transition={{ duration, delay, ease: [0.16, 1, 0.3, 1] }}
             >
-                {value}
+                {fit ? <FitText>{value}</FitText> : value}
             </motion.span>
         </AnimatePresence>
     </span>

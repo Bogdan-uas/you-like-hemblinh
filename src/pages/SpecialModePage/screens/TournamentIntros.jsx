@@ -1,4 +1,5 @@
 import css from "../SpecialModePage.module.css";
+import "./IntroSkins.css";
 import { TeamCircle } from "../components/SwissMatch.jsx";
 import { CST_GROUPS } from "../logic/cst.js";
 import { PEM_QUALIFIED_HIGHLIGHT } from "../logic/pemConfig.js";
@@ -20,7 +21,7 @@ function SeasonIntroTag() {
     if (!position) return null;
     const text = season.exhibition ? "Exhibition · outside the Season" : position.live ? `Season ${position.number} · ${position.label}` : null;
     if (!text) return null;
-    return <span className={css.season_intro_tag}>{text}</span>;
+    return <span data-intro-tag className={css.season_intro_tag}>{text}</span>;
 }
 
 const PBS_INTRO_STAGES = { ro16: "Stage II", qf: "Finals" };
@@ -33,10 +34,11 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
     const isPgxPhase = isPgxCmPhase || isPgxImPhase || isPgxMainPhase || isEssLqPhase || isEssChPhase || isEssMainPhase || isSwcScPhase || isSwcMainPhase || isEwcOqPhase || isEwcMainPhase || isPmsGroupsPhase || isPmsShowdownPhase || isPmsFinalPhase || isPmWorldPhase || isOpsEventPhase;
 
     const renderTeamsIntro = (titleNode, sections) => (
-        <div className={css.intro_overlay}>
+        <div data-intro className={css.intro_overlay}>
             <div className={css.intro_content}>
                 <div className={css.fade_in}>
                     <div
+                        data-intro-title
                         className={css.game_title}
                         style={{ fontSize: "44px", fontStyle: "italic", marginBottom: 18, textTransform: "none" }}
                     >
@@ -50,10 +52,10 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                         className={[css.fade_in, css.fade_in_delay, css.fade_in_delay_more][Math.min(i, 2)]}
                         style={{ marginTop: i ? 22 : 0, width: "100%" }}
                     >
-                        <div className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
+                        <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                             {section.title}
                         </div>
-                        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", width: section.width ?? "60%", margin: "0 auto" }}>
+                        <div data-intro-teams style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", maxWidth: section.width ?? "60%", margin: "0 auto" }}>
                             {(section.teams || []).map((t) => (
                                 <TeamCircle
                                     key={t.id}
@@ -98,10 +100,11 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
         <>
                 {showTournamentIntro ? <SeasonIntroTag /> : null}
                 <FadeOut variant="overlay">{showTournamentIntro && isQualifierPhase && (
-                    <div className={css.intro_overlay}>
+                    <div data-intro className={css.intro_overlay}>
                         <div className={css.intro_content}>
                             <div className={css.fade_in}>
                                 <div
+                                    data-intro-title
                                     className={css.game_title}
                                     style={{
                                         fontSize: "44px",
@@ -119,11 +122,11 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                                         className={groupIndex === 0 ? undefined : css.fade_in_delay}
                                         style={{ marginTop: groupIndex === 0 ? 0 : 22 }}
                                     >
-                                        <div className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
+                                        <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                             {group === PLAY_IN_GROUP ? "Play-in" : `Group ${group}`}
                                         </div>
 
-                                        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", width: "60%", margin: "0 auto" }}>
+                                        <div data-intro-teams style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", maxWidth: "60%", margin: "0 auto" }}>
                                             {(qualifier?.[group]?.teams || []).map((t, i) => (t ? (
                                                 <TeamCircle
                                                     key={t.id}
@@ -149,10 +152,11 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                     </div>
                 )}</FadeOut>
                 <FadeOut variant="overlay">{showTournamentIntro && isCstPhase && (
-                    <div className={css.intro_overlay}>
+                    <div data-intro className={css.intro_overlay}>
                         <div className={css.intro_content}>
                             <div className={css.fade_in}>
                                 <div
+                                    data-intro-title
                                     className={css.game_title}
                                     style={{
                                         fontSize: "44px",
@@ -167,12 +171,12 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
 
                             <div className={css.fade_in_delay} style={{ flexDirection: "row", alignItems: "flex-start", gap: 56, justifyContent: "center" }}>
                                 {CST_GROUPS.map((group) => (
-                                    <div key={group} style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                                        <div className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
+                                    <div key={group} data-intro-group style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                                        <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                             Group {group}
                                         </div>
 
-                                        <div style={{ display: "flex", flexDirection: "row", gap: 10, alignItems: "center" }}>
+                                        <div data-intro-teams style={{ display: "flex", flexDirection: "row", gap: 10, alignItems: "center" }}>
                                             {(cst?.[group]?.teams || []).map((t) => (
                                                 <TeamCircle
                                                     key={t.id}
@@ -196,10 +200,11 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                     </div>
                 )}</FadeOut>
                 <FadeOut variant="overlay">{showTournamentIntro && isEclPhase && (
-                    <div className={css.intro_overlay}>
+                    <div data-intro className={css.intro_overlay}>
                         <div className={css.intro_content}>
                             <div className={css.fade_in}>
                                 <div
+                                    data-intro-title
                                     className={css.game_title}
                                     style={{
                                         fontSize: "44px",
@@ -213,11 +218,11 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                             </div>
 
                             <div className={css.fade_in_delay}>
-                                <div className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
+                                <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                     All teams
                                 </div>
 
-                                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", width: "60%", margin: "0 auto" }}>
+                                <div data-intro-teams style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", maxWidth: "60%", margin: "0 auto" }}>
                                     {(ecl?.teams || []).map((t) => (
                                         <TeamCircle
                                             key={t.id}
@@ -239,10 +244,11 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                     </div>
                 )}</FadeOut>
                 <FadeOut variant="overlay">{showTournamentIntro && isPemMainPhase && isPemBigSeries && (
-                    <div className={css.intro_overlay}>
+                    <div data-intro className={css.intro_overlay}>
                         <div className={css.intro_content}>
                             <div className={css.fade_in}>
                                 <div
+                                    data-intro-title
                                     className={css.game_title}
                                     style={{
                                         fontSize: "44px",
@@ -254,11 +260,11 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                                     {pemLabel}
                                 </div>
 
-                                <div className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
+                                <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                     {pemSeries?.type === FIVEFOLD_MASTERS_TYPE_ID ? "Auto-qualifiers to the Main Bracket" : "Auto-qualifiers to Stage II"}
                                 </div>
 
-                                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", width: "36%", margin: "0 auto" }}>
+                                <div data-intro-teams style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", maxWidth: "36%", margin: "0 auto" }}>
                                     {(pemSeries?.seeds?.mainEvent || []).slice(0, PEM_BIG_STAGE2_AUTO_COUNT).map((t) => (
                                         <TeamCircle
                                             key={t.id}
@@ -272,11 +278,11 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                             </div>
 
                             <div className={css.fade_in_delay} style={{ marginTop: 22 }}>
-                                <div className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
+                                <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                     Qualifiers to Stage I
                                 </div>
 
-                                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", margin: "0 auto" }}>
+                                <div data-intro-teams style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", margin: "0 auto" }}>
                                     {buildPemStage1Teams(pemSeries).map((t) => (
                                         <TeamCircle
                                             key={t.id}
@@ -295,12 +301,12 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
 
                             <div className={css.fade_in_delay_more} style={{ display: "flex", flexDirection: "row", alignItems: "flex-start", gap: 72, justifyContent: "center", marginTop: 22 }}>
                                 {PEM_MAIN_GROUPS.map((group) => (
-                                    <div key={group} style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                                        <div className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
+                                    <div key={group} data-intro-group style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                                        <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                             Group {group}
                                         </div>
 
-                                        <div style={{ display: "flex", flexDirection: "row", gap: 10, alignItems: "center" }}>
+                                        <div data-intro-teams style={{ display: "flex", flexDirection: "row", gap: 10, alignItems: "center" }}>
                                             {(pemStage1?.[group]?.teams || []).map((t) => (
                                                 <TeamCircle
                                                     key={t.id}
@@ -324,10 +330,11 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                     </div>
                 )}</FadeOut>
                 <FadeOut variant="overlay">{showTournamentIntro && isPemMainPhase && !isPemBigSeries && (
-                    <div className={css.intro_overlay}>
+                    <div data-intro className={css.intro_overlay}>
                         <div className={css.intro_content}>
                             <div className={css.fade_in}>
                                 <div
+                                    data-intro-title
                                     className={css.game_title}
                                     style={{
                                         fontSize: "44px",
@@ -343,11 +350,11 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                                     <span>{pemLabel}</span>
                                 </div>
 
-                                <div className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
+                                <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                     All teams
                                 </div>
 
-                                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", width: "100%", margin: "0 auto" }}>
+                                <div data-intro-teams style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", maxWidth: "100%", margin: "0 auto" }}>
                                     {buildPemMainEventTeams(pemSeries).map((t) => (
                                         <TeamCircle
                                             key={t.id}
@@ -366,12 +373,12 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
 
                             <div className={css.fade_in_delay} style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: pemSeries?.type === NIGHTFALL_MASTERS_TYPE_ID ? 48 : 72, justifyContent: "center", marginTop: 22 }}>
                                 {(pemSeries?.type === NIGHTFALL_MASTERS_TYPE_ID ? pemStage1GroupsOf(pemStage1) : PEM_MAIN_GROUPS).map((group) => (
-                                    <div key={group} style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                                        <div className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
+                                    <div key={group} data-intro-group style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                                        <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                             Group {group}
                                         </div>
 
-                                        <div style={{ display: "flex", flexDirection: "row", gap: 10, alignItems: "center" }}>
+                                        <div data-intro-teams style={{ display: "flex", flexDirection: "row", gap: 10, alignItems: "center" }}>
                                             {((pemSeries?.type === NIGHTFALL_MASTERS_TYPE_ID ? pemStage1 : pemMain)?.[group]?.teams || []).map((t) => (
                                                 <TeamCircle
                                                     key={t.id}
@@ -395,10 +402,11 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                     </div>
                 )}</FadeOut>
                 <FadeOut variant="overlay">{showTournamentIntro && isGccPhase && (
-                    <div className={css.intro_overlay}>
+                    <div data-intro className={css.intro_overlay}>
                         <div className={css.intro_content}>
                             <div className={css.fade_in}>
                                 <div
+                                    data-intro-title
                                     className={css.game_title}
                                     style={{
                                         fontSize: "44px",
@@ -410,11 +418,11 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                                     {gccLabel}
                                 </div>
 
-                                <div className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
+                                <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                     All teams
                                 </div>
 
-                                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", width: "60%", margin: "0 auto" }}>
+                                <div data-intro-teams style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", maxWidth: "60%", margin: "0 auto" }}>
                                     {(gcc?.teams || []).map((t) => (
                                         <TeamCircle
                                             key={t.id}
@@ -429,12 +437,12 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
 
                             <div className={css.fade_in_delay} style={{ flexDirection: "row", alignItems: "flex-start", gap: 56, justifyContent: "center", marginTop: 22 }}>
                                 {(gcc?.pots || []).map((pot, potIndex) => (
-                                    <div key={potIndex} style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                                        <div className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
+                                    <div key={potIndex} data-intro-group style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                                        <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                             Pot {potIndex + 1}
                                         </div>
 
-                                        <div style={{ display: "flex", flexDirection: "row", gap: 10, alignItems: "center" }}>
+                                        <div data-intro-teams style={{ display: "flex", flexDirection: "row", gap: 10, alignItems: "center" }}>
                                             {pot.map((t) => (
                                                 <TeamCircle
                                                     key={t.id}
@@ -458,10 +466,11 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                     </div>
                 )}</FadeOut>
                 <FadeOut variant="overlay">{showTournamentIntro && isGplMainPhase && (
-                    <div className={css.intro_overlay}>
+                    <div data-intro className={css.intro_overlay}>
                         <div className={css.intro_content}>
                             <div className={css.fade_in}>
                                 <div
+                                    data-intro-title
                                     className={css.game_title}
                                     style={{
                                         fontSize: "44px",
@@ -473,11 +482,11 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                                     {tournamentLabel}
                                 </div>
 
-                                <div className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
+                                <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                     {pemSeries?.type === FIVEFOLD_MASTERS_TYPE_ID ? "Auto-qualifiers to the Main Bracket" : "Auto-qualifiers to Stage II"}
                                 </div>
 
-                                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", width: "36%", margin: "0 auto" }}>
+                                <div data-intro-teams style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", maxWidth: "36%", margin: "0 auto" }}>
                                     {(gplSeries?.seeds?.stage2Auto || []).map((t) => (
                                         <TeamCircle
                                             key={t.id}
@@ -491,11 +500,11 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                             </div>
 
                             <div className={css.fade_in_delay} style={{ marginTop: 22 }}>
-                                <div className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
+                                <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                     Qualifiers to Stage I
                                 </div>
 
-                                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", width: "60%", margin: "0 auto" }}>
+                                <div data-intro-teams style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", maxWidth: "60%", margin: "0 auto" }}>
                                     {(gplSeries?.seeds?.stage1 || []).map((t) => (
                                         <TeamCircle
                                             key={t.id}
@@ -517,10 +526,11 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                     </div>
                 )}</FadeOut>
                 <FadeOut variant="overlay">{showTournamentIntro && isPbsPhase && (
-                    <div className={css.intro_overlay}>
+                    <div data-intro className={css.intro_overlay}>
                         <div className={css.intro_content}>
                             <div className={css.fade_in}>
                                 <div
+                                    data-intro-title
                                     className={css.game_title}
                                     style={{
                                         fontSize: "44px",
@@ -533,11 +543,11 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                                     {pbsStageTitle ? <> | {pbsStageTitle}</> : null}
                                 </div>
 
-                                <div className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
+                                <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                     {pbsStageTitle ? `All teams to ${pbsStageTitle}` : "All teams"}
                                 </div>
 
-                                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", width: "100%", margin: "0 auto" }}>
+                                <div data-intro-teams style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", maxWidth: "100%", margin: "0 auto" }}>
                                     {[...pbsHigh, ...pbsLow].map(renderPbsCircle)}
                                 </div>
                             </div>
@@ -545,10 +555,10 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                             <div className={`${css.fade_in_delay} ${css.pbs_intro_pots}`}>
                                 {[["High-Seed Pot", pbsHigh], ["Low-Seed Pot", pbsLow]].map(([title, ids]) => (
                                     <div key={title} className={css.pbs_intro_pot}>
-                                        <div className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
+                                        <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                             {title}
                                         </div>
-                                        <div className={css.pbs_intro_row}>
+                                        <div data-intro-pot className={css.pbs_intro_row}>
                                             {ids.map((teamId) => (
                                                 <div key={teamId} className={css.pbs_intro_team}>
                                                     {renderPbsCircle(teamId)}
@@ -696,10 +706,11 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                     ]
                 )}</FadeOut>
                 <FadeOut variant="overlay">{showTournamentIntro && isSkylinesPhase && (
-                    <div className={css.intro_overlay}>
+                    <div data-intro className={css.intro_overlay}>
                         <div className={css.intro_content}>
                             <div className={css.fade_in}>
                                 <div
+                                    data-intro-title
                                     className={css.game_title}
                                     style={{
                                         fontSize: "44px",
@@ -710,19 +721,20 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                                 >
                                     {skylinesLabel}
                                 </div>
-                                <div className={css.skylines_intro_caption}>
+                                <div data-intro-caption className={css.skylines_intro_caption}>
                                     Places {skylines?.firstPlace ?? 33}-{(skylines?.firstPlace ?? 33) + 31} of the Leaderboard move into the building. 1st on a Floor goes up 2 Floors, 2nd up 1, 3rd down 1 and 4th down 2.
                                 </div>
                             </div>
 
-                            <div className={`${css.fade_in_delay} ${css.skylines_intro_tower}`}>
+                            <div data-intro-tower className={`${css.fade_in_delay} ${css.skylines_intro_tower}`}>
                                 {(skylines?.startFloors || []).map((teams, i) => (
                                     <div
                                         key={i}
+                                        data-intro-floor
                                         className={`${css.skylines_intro_floor} ${i === 0 ? css.skylines_intro_floor_penthouse : ""} ${i === SKYLINES_FLOOR_COUNT - 1 ? css.skylines_intro_floor_ground : ""}`}
                                     >
-                                        <span className={css.skylines_intro_floor_name}>{getSkylinesFloorName(i + 1)}</span>
-                                        <div className={css.skylines_intro_floor_teams}>
+                                        <span data-intro-floor-name className={css.skylines_intro_floor_name}>{getSkylinesFloorName(i + 1)}</span>
+                                        <div data-intro-floor-teams className={css.skylines_intro_floor_teams}>
                                             {teams.map((t) => (
                                                 <TeamCircle
                                                     key={t.id}
@@ -746,10 +758,11 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                     </div>
                 )}</FadeOut>
                 <FadeOut variant="overlay">{showTournamentIntro && !isQualifierPhase && !isCstPhase && !isEclPhase && !isPemMainPhase && !isGccPhase && !isGplMainPhase && !isPbsPhase && !isSkylinesPhase && !isPgxPhase && (
-                    <div className={css.intro_overlay}>
+                    <div data-intro className={css.intro_overlay}>
                         <div className={css.intro_content}>
                             <div className={css.fade_in}>
                                 <div
+                                    data-intro-title
                                     className={css.game_title}
                                     style={{
                                         fontSize: "44px",
@@ -760,11 +773,11 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                                     {tournamentLabel}
                                 </div>
 
-                                <div className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
+                                <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                     Auto-qualifiers for Stage III
                                 </div>
 
-                                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", width: "50%", margin: "0 auto" }}>
+                                <div data-intro-teams style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", maxWidth: "50%", margin: "0 auto" }}>
                                     {leaderboard.sorted.slice(0, OFFICIAL_STAGE3_AUTO_COUNT).map((t) => (
                                         <TeamCircle
                                             key={t.id}
@@ -778,11 +791,11 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                             </div>
 
                             <div className={css.fade_in_delay} style={{ marginTop: 22, width: "100%" }}>
-                                <div className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
+                                <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                     Auto-qualifiers for Stage II
                                 </div>
 
-                                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", width: "50%", margin: "0 auto" }}>
+                                <div data-intro-teams style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", maxWidth: "50%", margin: "0 auto" }}>
                                     {leaderboard.sorted.slice(OFFICIAL_STAGE3_AUTO_COUNT, OFFICIAL_STAGE3_AUTO_COUNT + OFFICIAL_STAGE2_AUTO_COUNT).map((t) => (
                                         <TeamCircle
                                             key={t.id}
@@ -796,11 +809,11 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                             </div>
 
                             <div className={css.fade_in_delay_more} style={{ marginTop: 22, width: "100%" }}>
-                                <div className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
+                                <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                     Qualifiers for Stage I
                                 </div>
 
-                                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", width: "50%", margin: "0 auto" }}>
+                                <div data-intro-teams style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", alignItems: "center", maxWidth: "50%", margin: "0 auto" }}>
                                     {leaderboard.sorted.slice(OFFICIAL_STAGE3_AUTO_COUNT + OFFICIAL_STAGE2_AUTO_COUNT, OFFICIAL_TEAM_COUNT).map((t) => (
                                         <TeamCircle
                                             key={t.id}

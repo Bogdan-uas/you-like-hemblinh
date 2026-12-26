@@ -12,7 +12,7 @@ export const OFFICIAL_CREATOR = {
 
 export const OFFICIAL_HOSTS = [
     { id: "pem", name: "PEM", longName: "Pro Extreme Masters", trophyName: "The Paragon", hud: "pem", cities: PEM_OFFICIAL_CITIES },
-    { id: "pgx", name: "PGX", trophyName: "The Dominion", hud: "pgx", cities: ["Antwerp", "Bucharest", "Kraków", "Vienna", "Singapore"] },
+    { id: "pgx", name: "PGX", trophyName: "The Dominion", hud: "pgx", cities: ["Antwerp", "Bucharest", "Kraków", "Copenhagen", "Singapore"], firstCities: ["Antwerp", "Bucharest", "Kraków", "Vienna", "Singapore"] },
     { id: "premier", name: "Premier", trophyName: "The Apex", hud: "pbs", cities: ["Copenhagen", "Paris", "Lisbon", "Austin", "Abu Dhabi"] },
     { id: "elite", name: "Elite", trophyName: "The Bastion", hud: "ess", cities: ["Budapest", "Madrid", "Kyiv", "Warsaw", "Prague"] },
     { id: "stormdraft", name: "Stormdraft", trophyName: "The Tempest", hud: "swc", cities: ["Malta", "Athens", "Istanbul", "Dubai", "Belgrade"] },
@@ -72,6 +72,8 @@ const writeStore = (store) => {
     }
 };
 
+const hasHosted = (host, city) => !!host && (host.cities.includes(city) || !!host.firstCities?.includes(city));
+
 const hostById = (id) => (id === OFFICIAL_CREATOR.id ? OFFICIAL_CREATOR : OFFICIAL_HOSTS.find((host) => host.id === id) ?? null);
 
 export const officialHostById = hostById;
@@ -89,7 +91,7 @@ const resolveSequence = (upTo, store) => {
             const pool = eligible.length ? eligible : OFFICIAL_HOSTS;
             host = pool[hashOf(`${store.salt}#host#${n}`) % pool.length];
         }
-        let city = picked?.city && host.cities.includes(picked.city) ? picked.city : null;
+        let city = picked?.city && hasHosted(host, picked.city) ? picked.city : null;
         if (!city) {
             const cities = host.cities.filter((item) => item !== previousCity);
             city = cities[hashOf(`${store.salt}#city#${n}`) % cities.length];
@@ -179,10 +181,10 @@ export const officialHostField = (number) => {
 
 const pickOfRecord = (record) => {
     const saved = record.officialHost;
-    if (saved?.id && hostById(saved.id)?.cities.includes(saved.city)) return { host: saved.id, city: saved.city };
+    if (saved?.id && hasHosted(hostById(saved.id), saved.city)) return { host: saved.id, city: saved.city };
     const city = record.host?.city;
     if (!city || OFFICIAL_CREATOR.cities.includes(city)) return LEGACY_PICK;
-    const host = OFFICIAL_HOSTS.find((item) => item.cities.includes(city));
+    const host = OFFICIAL_HOSTS.find((item) => item.id !== "pem" && (item.firstCities ?? item.cities).includes(city)) ?? OFFICIAL_HOSTS.find((item) => item.cities.includes(city));
     return host ? { host: host.id, city } : LEGACY_PICK;
 };
 

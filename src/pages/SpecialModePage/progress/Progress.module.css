@@ -20,14 +20,14 @@
 }
 
 .level_button_auto {
-    transition: translate 0.2s ease, box-shadow 0.2s ease, opacity 320ms ease, scale 320ms ease;
+    transition: var(--ui-button-colors), translate 150ms ease, opacity 320ms ease, scale 320ms ease !important;
 }
 
 .level_button_hidden {
     opacity: 0;
     scale: 0.8;
     pointer-events: none;
-    transition: translate 0.2s ease, box-shadow 0.2s ease, opacity 520ms ease 700ms, scale 520ms ease 700ms;
+    transition: var(--ui-button-colors), translate 150ms ease, opacity 520ms ease 700ms, scale 520ms ease 700ms !important;
 }
 
 .level_button_open {
@@ -1305,6 +1305,10 @@
     font-weight: 700;
 }
 
+.table td {
+    background: #ffffff;
+}
+
 .table tr:nth-child(even) td {
     background: #f6f7fb;
 }
@@ -2023,6 +2027,18 @@
     background: #f1f2f7;
     color: #737894;
     cursor: not-allowed;
+}
+
+[data-match-skin] .insurance:not(:disabled) {
+    border-color: var(--sk-accent);
+}
+
+[data-match-skin] .insurance:not(:disabled, .insurance_on) {
+    color: var(--sk-accent);
+}
+
+[data-match-skin] .insurance_on:not(:disabled) {
+    background: var(--sk-accent);
 }
 
 .perk_hint {
@@ -6687,6 +6703,10 @@
     box-shadow: 0 -8px 20px rgba(46, 47, 66, 0.08);
 }
 
+.screen:has(> [data-festive-scene]) .summary_buttons[data-page-floor]::before {
+    bottom: 0;
+}
+
 .summary_total_side {
     display: inline-flex;
     align-items: center;
@@ -6857,5 +6877,11 @@
     .ach_pop {
         width: calc(100vw - 24px);
         margin-left: calc(12px - 50vw);
+    }
+}
+
+@media (max-width: 1023.98px) {
+    :root:has([data-set-breakdown]) .level_button {
+        visibility: hidden;
     }
 }

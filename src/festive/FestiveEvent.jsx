@@ -6,10 +6,13 @@ import { useFestive } from "./festiveState.js";
 import { HOLIDAYS, upcomingHolidays } from "./calendar.js";
 import { themeOf } from "./themes.js";
 import { twistOf } from "./twists.js";
+import { gamblingTwistOf } from "./gamblingTwists.js";
 import { bloomOf, stageOf, varietyOf } from "./sakuraTree.js";
 import { SakuraTree } from "./SakuraArt.jsx";
-import { COMPLETE_XP, MAIN_QUEST_XP, QUEST_XP, editionsOf, eventOf, mainValue, runOf, runValue } from "./quests.js";
+import { COMPLETE_XP, MAIN_QUEST_XP, QUEST_XP, SHARED_KEYS, editionsOf, eventOf, mainValue, runOf, runValue } from "./quests.js";
+import { GAMBLING_DAY_BETS } from "../pages/SpecialModePage/progress/progressConfig.js";
 import { useProgress } from "../pages/SpecialModePage/progress/progressStore.js";
+import { useActiveGame } from "../components/GameShell/activeGame.js";
 import { lockPageScroll } from "../components/PageScrollbar/scrollLock.js";
 import page from "../pages/SpecialModePage/SpecialModePage.module.css";
 import fx from "./Festive.module.css";
@@ -56,14 +59,24 @@ export function FestiveChip() {
     );
 }
 
-function QuestRow({ quest, index, run, accent }) {
+const sharedText = (event, gambling) => {
+    const days = event.quests.some((quest) => quest.key === "days");
+    const base = `The twists${days ? " and the days" : ""} count on both pages`;
+    if (!gambling) return `${base}, here and on the Gambling Page.`;
+    return `${base}, the rest is played in the Special Mode.${days ? ` A day counts here once you finish a run or an Extended series, or place ${GAMBLING_DAY_BETS} bets.` : ""}`;
+};
+
+function QuestRow({ quest, index, run, accent, where = null }) {
     const value = Math.min(quest.goal, runValue(run, quest.key));
     const done = run?.done?.includes(index);
     return (
         <li className={fx.quest} data-done={done ? "" : undefined} style={{ "--fx-accent": accent, "--fx-fill": value / quest.goal }}>
             <span className={fx.quest_mark}>{done ? <FaCheck /> : index + 1}</span>
             <span className={fx.quest_body}>
-                <span className={fx.quest_label}>{quest.label}</span>
+                <span className={fx.quest_label}>
+                    {quest.label}
+                    {where ? <span className={fx.quest_where}>{where}</span> : null}
+                </span>
                 <span className={fx.quest_bar}>
                     <span className={fx.quest_fill} />
                 </span>
@@ -188,6 +201,7 @@ function AlbumTree({ run }) {
 function FestivePanel({ onClose }) {
     const festive = useFestive();
     const { progress } = useProgress();
+    const gambling = useActiveGame() === "gambling";
     const holiday = festive.event;
 
     useEffect(() => lockPageScroll(), []);
@@ -210,6 +224,7 @@ function FestivePanel({ onClose }) {
 
     return (
         <Motion.div
+            data-key-blocker=""
             className={fx.backdrop}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -244,11 +259,13 @@ function FestivePanel({ onClose }) {
 
                 {twist ? (
                     <div className={fx.card}>
-                        <span className={fx.card_kicker}>Series twist</span>
+                        <span className={fx.card_kicker}>{gambling ? "Holiday twist" : "Series twist"}</span>
                         <span className={fx.card_title}>{twist.name}</span>
-                        <p className={fx.card_text}>{twist.rule}</p>
+                        <p className={fx.card_text}>{gambling ? gamblingTwistOf(holiday.id).rule : twist.rule}</p>
                         <p className={fx.card_note}>
-                            It can land on either side, so no team gets an edge. Results count as usual.
+                            {gambling
+                                ? "It works for bets and for the rolls of an Extended series, and it helps you as often as the House. Jackpots and bets with a booster are left alone."
+                                : "It can land on either side, so no team gets an edge. Results count as usual."}
                             {run?.twists ? ` So far: ${run.twists} ${twist.plural}.` : ""}
                         </p>
                     </div>
@@ -261,9 +278,10 @@ function FestivePanel({ onClose }) {
                         <span className={fx.card_kicker}>Main day · today only</span>
                         <span className={fx.card_title}>{event.mainDay}</span>
                         <p className={fx.card_text}>
-                            Every XP you earn today gets +{event.mainBonus}%, whatever it comes from.
+                            Every XP you earn today gets +{event.mainBonus}%, whatever it comes from{gambling ? ", bets, series and runs here included" : ""}.
                             {run?.main?.bonusXp ? ` So far: +${run.main.bonusXp.toLocaleString("en-US")} XP.` : ""}
                         </p>
+                        {gambling ? <p className={fx.card_note}>The one-day quest is played in the Special Mode.</p> : null}
                         <ul className={fx.quests}>
                             <MainQuestRow quest={event.mainQuest} run={run} accent={theme.accent} />
                         </ul>
@@ -281,9 +299,10 @@ function FestivePanel({ onClose }) {
                 {event ? (
                     <div className={fx.card}>
                         <span className={fx.card_kicker}>Quests</span>
+                        <p className={fx.card_note}>{sharedText(event, gambling)}</p>
                         <ul className={fx.quests}>
                             {event.quests.map((quest, index) => (
-                                <QuestRow key={quest.key} quest={quest} index={index} run={run} accent={theme.accent} />
+                                <QuestRow key={quest.key} quest={quest} index={index} run={run} accent={theme.accent} where={gambling && !SHARED_KEYS.includes(quest.key) ? "Special Mode" : null} />
                             ))}
                         </ul>
                         <div className={fx.stamp_line} data-done={run?.complete ? "" : undefined}>

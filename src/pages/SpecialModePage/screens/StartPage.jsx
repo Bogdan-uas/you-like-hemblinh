@@ -30,7 +30,7 @@ function SeasonNextUp() {
     const number = nextNumberOf(slot.typeId);
     const host = slotHostOf(slot, number);
     return (
-        <button type="button" className={css.season_next} onClick={openSeasonScreen} title="Open the Season">
+        <button type="button" className={css.season_next} data-festive-ledge="" onClick={openSeasonScreen} title="Open the Season">
             <span className={css.season_next_kicker}>
                 Season {position.number} · {position.label}
             </span>
@@ -124,7 +124,7 @@ export function StartPage({ intro, picker, actions }) {
 
             <SeasonNextUp />
 
-            <footer className={css.intro_footer}>
+            <footer className={css.intro_footer} data-page-floor="">
                 <div className={css.start_split}>
                     <button
                         className={`${css.gamble_button} ${css.start_split_main}`}

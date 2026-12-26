@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef } from "react";
 import CountUp from "react-countup";
 import css from "../SpecialModePage.module.css";
-import { FaCheck, FaXmark, FaCircle } from "react-icons/fa6";
 import { buildExtendedRoundWinnerList } from "../logic/series.js";
 import { getSwissBoxSlots, GPL_SWISS_FORMAT } from "../logic/swiss.js";
 import { matchDomKey } from "../logic/matchDomKey.js";
+import { cardVarsOf } from "../logic/tournamentSkins.js";
 import { mirrorSetHistory } from "../logic/matchSides.js";
 import { LivePick } from "./LivePick.jsx";
 import { PickBadge } from "./PickBadge.jsx";
@@ -169,6 +169,7 @@ export const MatchRect = ({
             data-idx={dataIdx}
             data-not-started={dataNotStarted}
             style={{
+                ...cardVarsOf(leftTeam, rightTeam),
                 pointerEvents: isClickable && !isButtonLocked ? "auto" : "none",
                 marginBottom: 8,
             }}
@@ -185,17 +186,7 @@ export const MatchRect = ({
                 </div>
             )}
             {isPlayed && (
-                isUserWin ? (
-                    <div className={css.successPickemIndicator} data-pick={pickIsRight ? "right" : "left"}>
-                        <FaCircle size={12} color="#37b737" />
-                        <FaCheck size={7} color="#ffffff" />
-                    </div>
-                ) : (
-                    <div className={css.successPickemIndicator} data-pick={pickIsRight ? "right" : "left"}>
-                        <FaCircle size={12} color="#be3939" />
-                        <FaXmark size={7} color="#fff" />
-                    </div>
-                )
+                <div className={css.successPickemIndicator} data-won={isUserWin ? "" : undefined} data-pick={pickIsRight ? "right" : "left"} />
             )}
             <div className={css.team_cell_ro32}>
                 <TeamCircle team={leftTeam} shouldPlaceholderCirclesBeRendered={shouldPlaceholderCirclesBeRendered} />
@@ -210,7 +201,7 @@ export const MatchRect = ({
                     </span>
                 ) : (
                     <div style={{ display: "flex", alignItems: "center", flexDirection: "column", gap: "4px" }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                        <div className={css.swiss_score}>
                             <span data-score={displayScoreLeft}
                                 style={{
                                     color: isATie
@@ -223,7 +214,7 @@ export const MatchRect = ({
                                     position: "relative",
                                     zIndex: 0,
                                     fontSize: "12px",
-                                    textAlign: "left",
+                                    textAlign: "right",
                                     marginBottom: -2,
                                     marginRight: 1,
                                     opacity: isATie ? 0.9 : isLeftLoser ? 0.55 : 1
@@ -280,6 +271,7 @@ export const MatchRect = ({
                         </div>
                         {bo1Tiebreak && (
                             <div
+                                className={css.swiss_tiebreak}
                                 style={{
                                     fontSize: "8px",
                                     marginTop: 2,

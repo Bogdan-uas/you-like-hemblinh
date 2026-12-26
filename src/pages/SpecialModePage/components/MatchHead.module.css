@@ -81,3 +81,370 @@
 .number[data-result="loss"] {
     background: #7d2e2e;
 }
+
+[data-match-skin] .caption {
+    color: var(--sk-chip-text);
+    font-family: var(--sk-font);
+    font-weight: 600;
+}
+
+[data-match-skin] .title {
+    color: #ffffff;
+    font-family: var(--sk-font);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    text-shadow: 0 2px 4px rgba(6, 14, 60, 0.45);
+}
+
+[data-match-skin] .number {
+    text-shadow: none;
+}
+
+[data-match-skin] .number:not([data-result]) {
+    background: #ffffff;
+    color: var(--sk-ink);
+}
+
+[data-match-skin] .number[data-result] {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+
+[data-match-skin="cst"] .title {
+    font-family: var(--cst-tall);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+}
+
+[data-match-skin="cst"] .number[data-result="win"] {
+    background: #7a2bd0;
+}
+
+[data-match-skin="cst"] .number[data-result="loss"] {
+    background: #3b3a42;
+}
+
+[data-match-skin="northlight"] .title {
+    color: #ffffff;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}
+
+[data-match-skin="northlight"] .number[data-result="win"] {
+    background: #138a83;
+}
+
+[data-match-skin="northlight"] .number[data-result="loss"] {
+    background: #2b5a6d;
+}
+
+[data-match-skin="bounty"] .title {
+    color: #ffffff;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+}
+
+[data-match-skin="bounty"] .number[data-result="win"] {
+    background: #00bdb9;
+}
+
+[data-match-skin="bounty"] .number[data-result="loss"] {
+    background: #22338f;
+}
+
+[data-match-skin="fortune"] .title {
+    font-family: var(--sk-display);
+    text-transform: none;
+    color: #ffe9b0;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+}
+
+[data-match-skin="fortune"] .number[data-result="win"] {
+    background: #1e9a5b;
+}
+
+[data-match-skin="fortune"] .number[data-result="loss"] {
+    background: #c9342b;
+}
+
+[data-match-skin="island"] .title {
+    font-family: var(--sk-display);
+    color: #ffffff;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    text-transform: none;
+}
+
+[data-match-skin="island"] .number[data-result="win"] {
+    background: #1fa06a;
+}
+
+[data-match-skin="island"] .number[data-result="loss"] {
+    background: #d63c4a;
+}
+
+[data-match-skin="bloom"] .title {
+    font-family: var(--sk-display);
+    color: #fbe9bd;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    text-transform: none;
+}
+
+[data-match-skin="bloom"] .number:not([data-result]) {
+    background: #e6c27a;
+    color: #171433;
+}
+
+[data-match-skin="bloom"] .number[data-result="win"] {
+    background: #2f9d78;
+}
+
+[data-match-skin="bloom"] .number[data-result="loss"] {
+    background: #c93a5b;
+}
+
+[data-match-skin="tempest"] .title {
+    font-family: var(--sk-display);
+    color: #ffffff;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+[data-match-skin="tempest"] .number:not([data-result]) {
+    background: linear-gradient(180deg, #ffe08a 0%, #e2a527 100%);
+    color: #2a1d02;
+}
+
+[data-match-skin="tempest"] .number[data-result="win"] {
+    background: #1fa866;
+}
+
+[data-match-skin="tempest"] .number[data-result="loss"] {
+    background: #d63548;
+}
+
+[data-match-skin="apex"] .title {
+    font-family: var(--sk-display);
+    color: #ffffff;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+[data-match-skin="apex"] .number:not([data-result]) {
+    background: linear-gradient(180deg, #c9fdfb 0%, #35cfe0 100%);
+    color: #0d1040;
+}
+
+[data-match-skin="apex"] .number[data-result="win"] {
+    background: #17a673;
+}
+
+[data-match-skin="apex"] .number[data-result="loss"] {
+    background: #dc3560;
+}
+
+[data-match-skin="bastion"] .title {
+    font-family: var(--sk-display);
+    color: #ffffff;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+[data-match-skin="bastion"] .number:not([data-result]) {
+    background: linear-gradient(180deg, #ffe9a8 0%, #dba52c 100%);
+    color: #1c2430;
+}
+
+[data-match-skin="bastion"] .number[data-result="win"] {
+    background: #1f9d62;
+}
+
+[data-match-skin="bastion"] .number[data-result="loss"] {
+    background: #cf3548;
+}
+
+[data-match-skin="dominion"] .title {
+    font-family: var(--sk-display);
+    color: #ffffff;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+[data-match-skin="dominion"] .number:not([data-result]) {
+    background: #e8142e;
+    color: #ffffff;
+}
+
+[data-match-skin="dominion"] .number[data-result="win"] {
+    background: #1aa862;
+}
+
+[data-match-skin="dominion"] .number[data-result="loss"] {
+    background: #d8253c;
+}
+
+[data-match-skin="paragon"] .title {
+    font-family: var(--sk-display);
+    color: #ffffff;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+[data-match-skin="paragon"] .number:not([data-result]) {
+    background: #ffffff;
+    color: #16218e;
+}
+
+[data-match-skin="paragon"] .number[data-result="win"] {
+    background: #1fa866;
+}
+
+[data-match-skin="paragon"] .number[data-result="loss"] {
+    background: #d8384a;
+}
+
+[data-match-skin="sovereign"] .title {
+    font-family: var(--sk-display);
+    color: #ffffff;
+    font-style: italic;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+[data-match-skin="sovereign"] .number:not([data-result]) {
+    background: #ff6a1a;
+    color: #ffffff;
+}
+
+[data-match-skin="sovereign"] .number[data-result="win"] {
+    background: #1fa866;
+}
+
+[data-match-skin="sovereign"] .number[data-result="loss"] {
+    background: #d8384a;
+}
+
+[data-match-skin="compass"] .title {
+    font-family: var(--sk-display);
+    color: #ffe3ae;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: none;
+}
+
+[data-match-skin="compass"] .number[data-result="win"] {
+    background: #3da66b;
+}
+
+[data-match-skin="compass"] .number[data-result="loss"] {
+    background: #d4482f;
+}
+
+[data-match-skin="faceoff"] .title {
+    color: #ffffff;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+}
+
+[data-match-skin="faceoff"] .number[data-result="win"] {
+    background: #ff5500;
+}
+
+[data-match-skin="faceoff"] .number[data-result="loss"] {
+    background: #46464f;
+}
+
+[data-match-skin="lotus"] .title {
+    color: #f6e6c2;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: none;
+}
+
+[data-match-skin="lotus"] .number[data-result="win"] {
+    background: #2f7d4b;
+}
+
+[data-match-skin="lotus"] .number[data-result="loss"] {
+    background: #57434b;
+}
+
+[data-match-skin] .surface {
+    background: var(--sk-sheet);
+}
+
+[data-match-skin] .surface[data-staged] .wash {
+    display: none;
+}
+
+[data-match-skin] .surface:not([data-staged])::before,
+[data-match-skin] .wash {
+    inset: 0 0 var(--stage-end, 100px);
+    clip-path: var(--sk-stage-clip, none);
+    border-radius: var(--sk-stage-radius, 0);
+    background-blend-mode: var(--sk-stage-blend-win, normal);
+}
+
+[data-match-skin] .surface:not([data-staged])::before {
+    content: "";
+    position: absolute;
+    background: var(--sk-stage-tie);
+    background-blend-mode: var(--sk-stage-blend, normal);
+}
+
+[data-match-skin] .wash::after {
+    clip-path: var(--sk-stage-line, inset(50%));
+    background: var(--sk-stage-edge, transparent);
+}
+
+[data-match-skin] .wash[data-side="left"] {
+    background: var(--sk-stage-left);
+    background-blend-mode: var(--sk-stage-blend-win, normal);
+}
+
+[data-match-skin] .wash[data-side="right"] {
+    background: var(--sk-stage-right);
+    background-blend-mode: var(--sk-stage-blend-win, normal);
+}
+
+[data-match-skin] .wash[data-side="tie"] {
+    background: var(--sk-stage-tie);
+    background-blend-mode: var(--sk-stage-blend, normal);
+}
+
+[data-match-skin="gpl"] .wash::after {
+    inset: auto 0 -11px;
+    height: 22px;
+    clip-path: none;
+    background: url("../series/hud/gpl/tear.webp") center / 100% 100% no-repeat;
+}
+
+:where([data-look="current"]) .surface {
+    background: linear-gradient(180deg, #ffeeb0 0%, #fff8dc 34%, #fffefa 100%);
+}
+
+:where([data-look="next"]) .surface {
+    background: linear-gradient(180deg, #e6e8f3 0%, #f3f4fa 34%, #ffffff 100%);
+}
+
+[data-match-skin] [data-look] .title {
+    color: var(--look-ink);
+    text-shadow: var(--look-shadow);
+}
+
+[data-match-skin] [data-look] .caption {
+    color: color-mix(in srgb, var(--look-ink) 80%, transparent);
+}
+
+[data-match-skin] [data-look] .number:not([data-result]) {
+    background: var(--look-plate);
+    color: var(--look-plate-ink);
+}

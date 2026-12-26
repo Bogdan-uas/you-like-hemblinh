@@ -42,7 +42,8 @@ import { SkylinePlate, SkylineFloorFrame } from "../series/hud/SkylinesHud.jsx";
 import skyCss from "../series/hud/Skylines.module.css";
 import { lockPageScroll } from "../../../components/PageScrollbar/scrollLock.js";
 
-const ROUNDS_DELAY_MS = 700;
+const ROUNDS_DELAY_MS = 340;
+const ROUND_ROOM = <div className={css.breakdown_wait} aria-hidden="true" />;
 
 const rootFontSize = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
 
@@ -217,6 +218,12 @@ export const SetBreakdownOverlay = ({
 
     useEffect(() => {
         return lockPageScroll();
+    }, []);
+
+    useLayoutEffect(() => {
+        const content = contentRef.current;
+        const row = content?.querySelector("[data-round-key]");
+        if (row) content.style.setProperty("--round-room", `${row.offsetHeight + parseFloat(getComputedStyle(row).marginTop)}px`);
     }, []);
 
     useEffect(() => {
@@ -622,8 +629,8 @@ export const SetBreakdownOverlay = ({
             : { leftOpacity: 1, rightOpacity: 1 };
 
         return (
-            <DeferredRound key={key} gate={gate} order={ordinal}>
-            <div ref={watchRow} data-round-key={round.key} className={css.breakdown_round} style={isBroadcast ? { maxWidth: kitHud ? kitHud.rowWidth : hud === "pbs" ? "620px" : hud === "swc" ? "780px" : hud === "ewc" ? "800px" : hud === "cst" ? "900px" : hud === "faceoff" ? "930px" : hud === "lotus" || hud === "nightfall" || hud === "northlight" ? "940px" : hud === "ess" ? "740px" : "812px", padding: "14px 0" } : undefined}>
+            <DeferredRound key={key} gate={gate} order={ordinal} room={ROUND_ROOM}>
+            <div ref={watchRow} data-late={gate.isLate(ordinal) ? "" : undefined} data-round-key={round.key} className={css.breakdown_round} style={isBroadcast ? { maxWidth: kitHud ? kitHud.rowWidth : hud === "pbs" ? "620px" : hud === "swc" ? "780px" : hud === "ewc" ? "800px" : hud === "cst" ? "900px" : hud === "faceoff" ? "930px" : hud === "lotus" || hud === "nightfall" || hud === "northlight" ? "940px" : hud === "ess" ? "740px" : "812px", padding: "14px 0" } : undefined}>
                 {isBroadcast && hud !== "northlight" ? <RoundCondition hud={conditionHud} code={round.cond} raised={{ left: /point/i.test(leftLabel), right: /point/i.test(rightLabel) }} /> : null}
                 {skylineRow(isDecisive, <ScoreRow
                     official={official}
@@ -860,12 +867,10 @@ export const SetBreakdownOverlay = ({
                             )}
 
                             {plan.secondHalf.length > 0 && (
-                                <DeferredRound gate={gate} order={plan.firstHalf.length}>
                                 <div ref={(node) => { sectionRefs.current.secondHalf = node; }}>
                                     <Divider from="First Half" to="Second Half" />
                                     {plan.secondHalf.map((round, i) => renderRound(round, `s${index}-sh-${i}`, plan.firstHalf.length + i))}
                                 </div>
-                                </DeferredRound>
                             )}
 
                             {plan.overtimes.map(({ block, rounds }, i) => {
@@ -880,14 +885,13 @@ export const SetBreakdownOverlay = ({
                                     + plan.overtimes.slice(0, i).reduce((sum, ot) => sum + ot.rounds.length, 0);
 
                                 return (
-                                    <DeferredRound key={`ot-${block}`} gate={gate} order={offset}>
                                     <div
+                                        key={`ot-${block}`}
                                         ref={(node) => { sectionRefs.current[`ot${block}`] = node; }}
                                     >
                                         <Divider from={previousLabel} to={label} section="overtime" level={block} />
                                         {rounds.map((round, j) => renderRound(round, `s${index}-ot-${block}-${j}`, offset + j))}
                                     </div>
-                                    </DeferredRound>
                                 );
                             })}
 
@@ -1045,6 +1049,7 @@ export const SetBreakdownOverlay = ({
             <motion.div
                 ref={modalRef}
                 data-set-breakdown=""
+                data-won={pickWon || undefined}
                 className={`${css.breakdown_modal} ${hudTheme}`}
                 initial={{ opacity: 0, y: -120 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -1081,6 +1086,7 @@ export const SetBreakdownOverlay = ({
                     {!isModalHidden && (
                         <motion.div
                             key="breakdown-modal-header"
+                            className={css.breakdown_modal_top}
                             initial={{ height: 0, opacity: 0 }}
                             animate={{ height: "auto", opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}

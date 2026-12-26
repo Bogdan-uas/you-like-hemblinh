@@ -7,6 +7,7 @@ import ui from "../GamblingUi.module.css";
 import PointsGraph from "../components/PointsGraph.jsx";
 import RunStats from "../components/RunStats.jsx";
 import { QualifierGroupNav } from "../../SpecialModePage/components/QualifierGroupNav.jsx";
+import { FestiveShelf } from "../../../festive/FestiveShelf.jsx";
 import { useScreenLenis } from "../../SpecialModePage/progress/progressUi.js";
 import { useSpecialModeSettings } from "../../SpecialModePage/logic/settings.js";
 import { difficultyName } from "../logic/config.js";
@@ -154,11 +155,13 @@ const HallOfFame = ({ g }) => {
         <motion.div
             ref={wrapperRef}
             className={ui.hall_overlay}
+            data-festive-clear=""
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
         >
+            <FestiveShelf />
             <div ref={contentRef} className={ui.hall}>
                 <div className={ui.hall_top}>
                     <div className={ui.picker_head}>

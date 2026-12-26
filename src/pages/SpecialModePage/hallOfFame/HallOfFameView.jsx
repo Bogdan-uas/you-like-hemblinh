@@ -3,8 +3,9 @@ import { FitBox } from "../../../components/FitBox/FitBox.jsx";
 import { NeededPerkTag } from "../progress/HudPerks.jsx";
 import React from "react";
 import css from "../SpecialModePage.module.css";
-import { ChampionCrown } from "../components/ChampionCrown.jsx";
+import { ChampionCrown, NameCrown } from "../components/ChampionCrown.jsx";
 import { PickBadge } from "../components/PickBadge.jsx";
+import { PickResultMark } from "../components/PickResultMark.jsx";
 import { BracketConnectors } from "../components/BracketConnectors.jsx";
 import { PLAYOFFS_CONNECTOR_LINKS, winnerDataOf } from "../logic/bracketConnectors.js";
 import Header from "../../../components/Header/Header.jsx";
@@ -48,15 +49,19 @@ import { medalVariantOf } from "../logic/placeMedals.js";
 import { HALL_FOCUS_EVENT, peekHallFocus, takeHallFocus, useSeason, seasonNumberByRecord, seasonPosition, openSeasonSummary, seasonSlotInfo } from "../logic/seasons.js";
 import { buildSeasonPreview } from "../logic/seasonFields.js";
 import { seasonRace } from "../logic/seasonStandings.js";
+import { HallCardSlot } from "./HallCardSlot.jsx";
+import { showHallCard } from "./hallCardWait.js";
 import { SeasonPillar } from "../seasons/SeasonHall.jsx";
 import { PhantomHall } from "../phantom/PhantomHall.jsx";
 import scss from "../seasons/Season.module.css";
 import { GPL_TYPE_ID, PBS_TYPE_ID, PGX_GM_TYPE_ID, ESS_TYPE_ID, SWC_TYPE_ID, EWC_TYPE_ID, FACEOFF_ELO_TYPE_ID } from "../logic/tournamentTypes.jsx";
-import { setHallMorphSource, setHallReturnSource, takeHallReturnSource, playHallReturn } from "./hallCardStyle.js";
+import { setHallMorphSource, setHallReturnSource, takeHallReturnSource, peekHallReturnId, playHallReturn } from "./hallCardStyle.js";
 import hcss from "./HallCard.module.css";
 import { SummaryHero, ModernSectionTitle } from "./HallSummaryParts.jsx";
 import { isSecretUnlocked, useSpecialModeSettings } from "../logic/settings.js";
 import { matchDomKey } from "../logic/matchDomKey.js";
+import { cardVarsOf } from "../logic/tournamentSkins.js";
+import { eliteOf } from "../logic/tournamentSkins.js";
 import { SixSevenStamp } from "../components/SixSeven.jsx";
 
 const SEASON_PREVIEW_EVENT = {
@@ -83,11 +88,14 @@ const SEASON_PREVIEW_EVENT = {
     "Clutch Island": "islandMain",
 };
 
+const EAGER_CARDS = 8;
+const EAGER_AROUND = 3;
+
 export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, page }) {
     const hallSettings = useSpecialModeSettings();
     const { classicHallCards, classicHallSummary } = hallSettings;
     const secretUnlocked = isSecretUnlocked(hallSettings);
-    const [morphingId, setMorphingId] = React.useState(null);
+    const morphingRef = React.useRef(null);
 
     const leaveWithMorph = () => {
         if (!classicHallCards && !classicHallSummary && selectedHallTournament) {
@@ -169,6 +177,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
         pageLink,
         renderCstGroupStage,
         renderEclBracket,
+        skinOfRecord,
         renderPemStage1Bracket,
         renderPemGroupBracket,
         renderQualifierTitle,
@@ -218,6 +227,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
         const run = () => {
             const focus = peekHallFocus();
             const container = hallScrollRef.current;
+            if (focus && container) showHallCard(focus.recordId);
             const card = focus && container ? container.querySelector(`[data-hall-id="${CSS.escape(String(focus.recordId))}"]`) : null;
             if (!card) {
                 if (focus && tries++ < 90) frame = requestAnimationFrame(run);
@@ -1133,19 +1143,8 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                         Qualified to PGX Grandmasters
                     </span>
                 ) : null}
-                dimmed={!!morphingId && morphingId !== item.id}
-                chosen={morphingId === item.id}
                 onOpen={(e) => {
-                    if (morphingId) return;
-                    const element = e?.currentTarget ?? null;
-                    setMorphingId(item.id);
-                    window.setTimeout(() => {
-                        setHallMorphSource(element);
-                        setHallQualifierGroup("A");
-                        setHallStage1Group("A");
-                        setSelectedHallTournament(item);
-                        setMorphingId(null);
-                    }, 320);
+                    openWithMorph(item, e?.currentTarget ?? null);
                 }}
             />
         );
@@ -1427,20 +1426,8 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                         data-no-press=""
                         className={`${rectClass} ${winnerIsLeft ? css.playoffs_match_win : css.playoffs_match_loss}`}
                         onClick={() => openArchivedHallMatchModal(record, stage, index, displayMatch)}
-                        style={{ cursor: "pointer", borderColor: isUserWin ? "#2e7d32" : "#7d2e2e" }}
+                        style={{ ...cardVarsOf(leftTeam, rightTeam, getBestOfForPlayoffs(stage, bracketKind), displayScoreLeft, displayScoreRight), cursor: "pointer", borderColor: isUserWin ? "#2e7d32" : "#7d2e2e" }}
                     >
-                        {isUserWin ? (
-                            <div className={css.hallOfFameSuccessPickemIndicator}>
-                                <FaCircle size={28} color="#37b737" />
-                                <FaCheck size={16} color="#fff" />
-                            </div>
-                        ) : (
-                            <div className={css.hallOfFameSuccessPickemIndicator}>
-                                <FaCircle size={28} color="#be3939" />
-                                <FaXmark size={16} color="#fff" />
-                            </div>
-                        )}
-
                         <div
                             style={{ padding: "4.2px 4px" }}
                             className={`${stage === "thirdPlace" ? css.bo_thirdPlaceDecider_label : css.bo_playoffs_label} ${isUserWin ? css.playoffs_match_win_label : css.playoffs_match_loss_label}`}
@@ -1486,6 +1473,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                                         title={`Team ${team.name}`}
                                                     >
                                                         {displayMatch.pickTeamId === team.id && <PickBadge />}
+                                                        {(displayMatch.pickTeamId ? displayMatch.pickTeamId === team.id : side === 0) ? <PickResultMark won={!!isUserWin} /> : null}
                                                     </div>
                                                 ) : (
                                                     <div className={css.placeholder_circle}>?</div>
@@ -1500,6 +1488,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                                 }}
                                                 className={css.team_name_placeholder}
                                             >
+                                                {won && stage === "gf" && <NameCrown />}
                                                 {team ? `Team ${team.name}` : "TBD"}
                                             </div>
 
@@ -1729,6 +1718,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
     const renderHallPlaceEntry = (entry, placementColors) => (
         <div
             key={`${entry.place}-${entry.team?.id}`}
+            className={css.hall_place}
             style={{ display: "flex", alignItems: "center", flexDirection: "column", gap: 4, color: "#2e2f42" }}
         >
             {hallTeamCircle(entry.team, 42)}
@@ -1787,6 +1777,26 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
     };
 
     const season = useSeason();
+    React.useEffect(() => {
+        morphingRef.current = null;
+    }, [selectedHallTournament]);
+
+    const openWithMorph = (item, element) => {
+        if (morphingRef.current) return;
+        morphingRef.current = item.id;
+        hallScrollRef.current?.querySelectorAll("[data-hall-id]").forEach((card) => card.setAttribute(card === element ? "data-chosen" : "data-dimmed", ""));
+        const heading = document.querySelector("[data-hall-heading]");
+        if (heading) heading.style.opacity = "0";
+        window.setTimeout(() => {
+            setHallMorphSource(element);
+            React.startTransition(() => {
+                setHallQualifierGroup("A");
+                setHallStage1Group("A");
+                setSelectedHallTournament(item);
+            });
+        }, 320);
+    };
+
     const seasonOfRecord = React.useMemo(() => seasonNumberByRecord(hallOfFame, season), [hallOfFame, season]);
     const seasonBoard = buildLeaderboard(allTeams, loadTeamRatings(allTeams));
 
@@ -1987,7 +1997,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                 closeHallOfFame();
                 return;
             }
-            if (morphingId) return;
+            if (morphingRef.current) return;
             const element = e?.currentTarget ?? null;
             if (classicHallCards) {
                 setHallStage1Group("A");
@@ -1995,14 +2005,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                 setSelectedHallTournament(record);
                 return;
             }
-            setMorphingId(record.id);
-            window.setTimeout(() => {
-                setHallStage1Group("A");
-                setHallQualifierGroup("A");
-                setHallMorphSource(element);
-                setSelectedHallTournament(record);
-                setMorphingId(null);
-            }, 320);
+            openWithMorph(record, element);
         };
         if (classicHallCards) return renderClassicPreviewCard(record, status, texts, places, openPreview);
         return (
@@ -2020,8 +2023,6 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                 champion={null}
                 places={[]}
                 preview={{ status, ...texts, placesTitle: "Top seeds", places }}
-                dimmed={!!morphingId && morphingId !== record.id}
-                chosen={morphingId === record.id}
                 onOpen={openPreview}
             />
         );
@@ -2036,6 +2037,8 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
 
     const buildHallRow = () => {
         const nodes = [];
+        const startId = peekHallReturnId() ?? peekHallFocus()?.recordId ?? null;
+        const startIndex = startId == null ? -1 : hallOfFame.findIndex((record) => String(record.id) === String(startId));
         nodes.push(<PhantomHall key="phantom-hall" />);
         if (season) {
             const position = seasonPosition(season);
@@ -2046,20 +2049,25 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                 [roleSlotOf(slot, true), roleSlotOf(slot)]
                     .filter((roleSlot, i) => roleSlot.status !== "done" && (i === 1 || roleSlot !== slot))
                     .forEach((roleSlot) => {
+                        const id = previewRecordOf(roleSlot, index, "current", season.number).id;
+                        if (!classicHallCards) {
+                            nodes.push(<HallCardSlot key={id} id={id} eager={id === startId || (startIndex <= EAGER_AROUND && nodes.length < EAGER_CARDS)}>{() => renderSeasonPreviewCard(roleSlot, index, "current", season.number)}</HallCardSlot>);
+                            return;
+                        }
                         const preview = renderSeasonPreviewCard(roleSlot, index, "current", season.number);
                         nodes.push(classicHallCards && preview ? <div key={preview.key} className={hcss.classic_slot}>{preview}</div> : preview);
                     });
             });
         }
         let group = season?.number ?? null;
-        hallOfFame.forEach((record) => {
+        hallOfFame.forEach((record, order) => {
             const number = seasonOfRecord.get(record.id) ?? group;
             if (number != null && number !== group) {
                 group = number;
                 const hasSummary = !!(season?.history ?? []).find((item) => item.number === number && item.slots?.length);
                 nodes.push(
                     <SeasonPillar
-                        key={`pillar-${number}`}
+                        key={`pillar-${number}-${record.id}`}
                         number={number}
                         champion={seasonChampionOf(number)}
                         classic={classicHallCards}
@@ -2067,7 +2075,11 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     />,
                 );
             }
-            nodes.push(classicHallCards ? <div key={record.id} className={hcss.classic_slot}>{renderHallCard(record)}</div> : renderHallCard(record));
+            nodes.push(classicHallCards ? <div key={record.id} className={hcss.classic_slot}>{renderHallCard(record)}</div> : (
+                <HallCardSlot key={record.id} id={record.id} eager={startIndex >= 0 ? Math.abs(order - startIndex) <= EAGER_AROUND : nodes.length < EAGER_CARDS}>
+                    {() => renderHallCard(record)}
+                </HallCardSlot>
+            ));
         });
         return nodes;
     };
@@ -2089,15 +2101,15 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
         const tier = finale ? "official" : getTournamentTypeConfig(slot.typeId).tier;
         const { title, numberText } = hallCardTitle(record);
         const opening = built.opening;
-        const staticBlock = (node) => <div className={scss.preview_static}>{node}</div>;
-        const navBlock = (groups, render, labelOf = undefined) => {
+        const staticBlock = (node, skin) => <div className={scss.preview_static} data-skin={skin}>{node}</div>;
+        const navBlock = (groups, render, labelOf = undefined, skin = undefined) => {
             const value = groups.includes(hallStage1Group) ? hallStage1Group : groups[0];
             return (
                 <div style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center" }}>
                     <StickyBelow anchor='[data-sticky-anchor="hall-preview"]' style={{ width: "calc(100% + 12vw)", margin: "0 -6vw", paddingTop: 6 }}>
                         <QualifierGroupNav value={value} onChange={setHallStage1Group} groups={groups} labelOf={labelOf} anchorId="hall-preview-groups" />
                     </StickyBelow>
-                    {staticBlock(render(value))}
+                    {staticBlock(render(value), skin)}
                 </div>
             );
         };
@@ -2111,7 +2123,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     <HallOfFameSectionTitle text="Joining in Stage II" marginTop="64px" />
                     {teamRow(get("stage2")?.teams)}
                     <HallOfFameSectionTitle text="Stage I" marginTop="64px" />
-                    {staticBlock(renderSwissBracket(opening.stage1, { archived: true, record }))}
+                    {staticBlock(renderSwissBracket(opening.stage1, { archived: true, record }), skinOfRecord(record))}
                     <HallOfFameSectionTitle text="Official Skylines · Round 1" marginTop="64px" />
                     {staticBlock(renderSkylinesBuilding(opening.skylines, { archived: true, record, roundView: 0 }))}
                 </>
@@ -2123,7 +2135,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     <HallOfFameSectionTitle text="Invited to the main event" marginTop="64px" />
                     {teamRow(get("main")?.teams)}
                     <HallOfFameSectionTitle text="Qualifier" marginTop="64px" />
-                    {navBlock(QUALIFIER_GROUPS, (group) => renderQualifierBracket(opening.qualifier?.[group], { archived: true, record }))}
+                    {navBlock(QUALIFIER_GROUPS, (group) => renderQualifierBracket(opening.qualifier?.[group], { archived: true, record }), undefined, skinOfRecord({ ...record, event: "qualifier", owner: null }))}
                     {second ? (
                         <>
                             <HallOfFameSectionTitle text={second.label} marginTop="64px" />
@@ -2153,7 +2165,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                         </>
                     )}
                     <HallOfFameSectionTitle text="Open Qualifier" marginTop="64px" />
-                    {navBlock([PLAY_IN_GROUP, ...QUALIFIER_GROUPS], (group) => renderQualifierBracket(oq?.[group], { archived: true, record }))}
+                    {navBlock([PLAY_IN_GROUP, ...QUALIFIER_GROUPS], (group) => renderQualifierBracket(oq?.[group], { archived: true, record }), undefined, skinOfRecord({ ...record, event: "qualifier", owner: isGpl ? "gpl" : "pbs" }))}
                 </>
             );
         } else if (slot.typeId === PGX_GM_TYPE_ID) {
@@ -2166,7 +2178,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     <HallOfFameSectionTitle text="Candidate Masters · Group Stage" marginTop="64px" />
                     {teamRow(get("cmGroups")?.teams)}
                     <HallOfFameSectionTitle text="Candidate Masters · Play-ins" marginTop="64px" />
-                    {staticBlock(renderPgxCandidateSection(opening.candidate, "P", { archived: true, record }))}
+                    {staticBlock(renderPgxCandidateSection(opening.candidate, "P", { archived: true, record }), skinOfRecord({ ...record, event: "pgxCm" }))}
                 </>
             );
         } else if (slot.typeId === ESS_TYPE_ID) {
@@ -2335,7 +2347,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                         <div className={css.header_row}>
                             <div
                                 className={css.game_title}
-                                data-hall-fade="" style={{ fontSize: "40px", textShadow: "0 0 4px #000", textTransform: "none", opacity: morphingId ? 0 : 1, transition: "opacity 280ms ease" }}
+                                data-hall-fade="" data-hall-heading="" style={{ fontSize: "40px", textShadow: "0 0 4px #000", textTransform: "none", opacity: 1, transition: "opacity 280ms ease" }}
                             >
                                 Hall of Fame
                             </div>
@@ -2356,6 +2368,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                 alignItems: "flex-start",
                                 overflowX: "auto",
                                 overflowY: "hidden",
+                                willChange: "transform",
                                 gap: 28,
                                 width: "100vw",
                                 padding: classicHallCards ? "24px 6vw 128px" : "18px 6vw 128px",
@@ -2396,6 +2409,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     {hallHeader}
                     <div
                         className={css.page_container}
+                        data-skin={skinOfRecord(record)}
                         style={{ position: "relative", padding: "12vh 6vw 32px" }}
                     >
                         <button
@@ -2485,20 +2499,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
 
                         <HallOfFameSectionTitle text="5th - 8th places" marginTop="82px" />
                         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-                            {restPlaces.map((entry) => (
-                                <div
-                                    key={`${entry.place}-${entry.team?.id}`}
-                                    style={{ display: "flex", alignItems: "center", flexDirection: "column", gap: 4, color: "#2e2f42" }}
-                                >
-                                    {hallTeamCircle(entry.team, 42)}
-                                    <div>
-                                        <span className={css.leaderboard_rank} style={{ color: placementColors[entry.place] || "#2e2f42" }}>
-                                            {formatOrdinal(entry.place)}
-                                        </span>{" "}
-                                        <span style={{ fontWeight: "700" }}>Team {entry.team?.name}</span>
-                                    </div>
-                                </div>
-                            ))}
+                            {restPlaces.map((entry) => renderHallPlaceEntry(entry, placementColors))}
                         </div>
 
                         {renderHallManagerModals()}
@@ -2525,6 +2526,8 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     {hallHeader}
                     <div
                         className={css.page_container}
+                        data-skin={skinOfRecord(record)}
+                        data-elite={eliteOf(record.event)}
                         style={{ position: "relative", padding: "12vh 6vw 32px" }}
                     >
                         <button
@@ -2605,6 +2608,8 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     {hallHeader}
                     <div
                         className={css.page_container}
+                        data-skin={skinOfRecord(record)}
+                        data-elite={eliteOf(record.event)}
                         style={{ position: "relative", padding: "12vh 6vw 32px" }}
                     >
                         <button
@@ -2712,6 +2717,8 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     {hallHeader}
                     <div
                         className={css.page_container}
+                        data-skin={skinOfRecord(record)}
+                        data-elite={eliteOf(record.event)}
                         style={{ position: "relative", padding: "12vh 6vw 32px" }}
                     >
                         <button
@@ -3065,6 +3072,8 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     {hallHeader}
                     <div
                         className={css.page_container}
+                        data-skin={skinOfRecord(record)}
+                        data-elite={eliteOf(record.event)}
                         style={{ position: "relative", padding: "12vh 6vw 32px" }}
                     >
                         <button
@@ -3207,6 +3216,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     {hallHeader}
                     <div
                         className={css.page_container}
+                        data-skin={skinOfRecord(record)}
                         style={{ position: "relative", padding: "12vh 6vw 32px" }}
                     >
                         <button
@@ -3361,6 +3371,8 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     {hallHeader}
                     <div
                         className={css.page_container}
+                        data-skin={skinOfRecord(record)}
+                        data-elite={eliteOf(record.event)}
                         style={{ position: "relative", padding: "12vh 6vw 32px" }}
                     >
                         <button
@@ -3549,6 +3561,8 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     {hallHeader}
                     <div
                         className={css.page_container}
+                        data-skin={skinOfRecord(record)}
+                        data-elite={eliteOf(record.event)}
                         style={{ position: "relative", padding: "12vh 6vw 32px" }}
                     >
                         <button
@@ -3687,6 +3701,8 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     {hallHeader}
                     <div
                         className={css.page_container}
+                        data-skin={skinOfRecord(record)}
+                        data-elite={eliteOf(record.event)}
                         style={{ position: "relative", padding: "12vh 6vw 32px" }}
                     >
                         <button
@@ -3749,7 +3765,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             return (
                 <>
                     {hallHeader}
-                    <div className={css.page_container} style={{ position: "relative", padding: "12vh 6vw 32px" }}>
+                    <div className={css.page_container} data-skin={skinOfRecord(record)} style={{ position: "relative", padding: "12vh 6vw 32px" }}>
                         <button type="button" className={css.gamble_button} onClick={leaveWithMorph} style={{ position: "fixed", top: "7%", left: "2%", zIndex: 21 }}>
                             Back to Hall of Fame
                         </button>
@@ -3867,6 +3883,8 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     {hallHeader}
                     <div
                         className={css.page_container}
+                        data-skin={skinOfRecord(record)}
+                        data-elite={eliteOf(record.event)}
                         style={{ position: "relative", padding: "12vh 6vw 32px" }}
                     >
                         <button
@@ -3978,6 +3996,8 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     {hallHeader}
                     <div
                         className={css.page_container}
+                        data-skin={skinOfRecord(record)}
+                        data-elite={eliteOf(record.event)}
                         style={{ position: "relative", padding: "12vh 6vw 32px" }}
                     >
                         <button
@@ -4071,6 +4091,8 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     {hallHeader}
                     <div
                         className={css.page_container}
+                        data-skin={skinOfRecord(record)}
+                        data-elite={eliteOf(record.event)}
                         style={{ position: "relative", padding: "12vh 6vw 32px" }}
                     >
                         <button
@@ -4236,6 +4258,8 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                 {hallHeader}
                 <div
                     className={css.page_container}
+                    data-skin={skinOfRecord(record)}
+                    data-elite={eliteOf(record.event)}
                     style={{ position: "relative", padding: "12vh 6vw 32px" }}
                 >
                     <button

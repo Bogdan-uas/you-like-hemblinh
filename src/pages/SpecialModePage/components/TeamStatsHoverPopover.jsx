@@ -8,13 +8,15 @@ import { STAT_TABS } from "../logic/teamStats.js";
 
 export const TeamStatsHoverPopover = ({ team, cursorRef, statsNow, tab = 0 }) => {
     const wrapperRef = useRef(null);
+    const sizeRef = useRef(null);
 
     const placeAtCursor = useCallback(() => {
         const node = wrapperRef.current;
         if (!node) return;
 
         const { x, y } = cursorRef?.current ?? { x: 0, y: 0 };
-        const { width, height } = node.getBoundingClientRect();
+        sizeRef.current ??= { width: node.offsetWidth, height: node.offsetHeight };
+        const { width, height } = sizeRef.current;
         const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
         const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
         const margin = POPOVER_VIEWPORT_MARGIN;
@@ -28,11 +30,11 @@ export const TeamStatsHoverPopover = ({ team, cursorRef, statsNow, tab = 0 }) =>
         left = Math.max(margin, Math.min(left, viewportWidth - margin - width));
         top = Math.max(margin, Math.min(top, viewportHeight - margin - height));
 
-        node.style.left = `${snapToDevicePixel(left)}px`;
-        node.style.top = `${snapToDevicePixel(top)}px`;
+        node.style.transform = `translate(${snapToDevicePixel(left)}px, ${snapToDevicePixel(top)}px)`;
     }, [cursorRef]);
 
     useLayoutEffect(() => {
+        sizeRef.current = null;
         if (team) placeAtCursor();
     }, [team, statsNow, tab, placeAtCursor]);
 
@@ -60,6 +62,7 @@ export const TeamStatsHoverPopover = ({ team, cursorRef, statsNow, tab = 0 }) =>
                 width: `${snapToDevicePixel(POPOVER_WIDTH_PX)}px`,
                 zIndex: 9999,
                 pointerEvents: "none",
+                willChange: "transform",
                 transition: "none",
             }}
         >

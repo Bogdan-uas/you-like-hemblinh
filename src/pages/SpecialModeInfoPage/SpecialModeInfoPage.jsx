@@ -1283,7 +1283,7 @@ const OfficialHostsExplained = ({ scrollToAnchor }) => (
         <p className={css.info_text}>
             The host of an Official is drawn from all the hosts, which aren&apos;t banned: a host, which has just hosted an Official, can&apos;t host one again for the next <b>4 Seasons</b>. Then the host picks one of its cities, but never the city of the Official before:
             <br />• <b>PEM</b>: any city of the PEM Small Tournament, the PEM Big Tournament or the Global Pro League (26 cities)
-            <br />• <b>PGX</b>: Antwerp, Bucharest, Kraków, Vienna or Singapore
+            <br />• <b>PGX</b>: Antwerp, Bucharest, Kraków, Copenhagen or Singapore
             <br />• <b>Premier</b>: Copenhagen, Paris, Lisbon, Austin or Abu Dhabi
             <br />• <b>Elite</b>: Budapest, Madrid, Kyiv, Warsaw or Prague
             <br />• <b>Stormdraft</b>: Malta, Athens, Istanbul, Dubai or Belgrade
@@ -1312,13 +1312,13 @@ const OfficialHostsExplained = ({ scrollToAnchor }) => (
         <p className={css.info_text}>
             • <b>PGX</b> turns its HUD into a slab of black glass with a chrome frame and a red glow, and puts a red crest with The Dominion between the host city and the stage on top:
         </p>
-        <HostShot n={3} alt="The HUD of PGX Official #3 with the crest, Vienna and the black glass scorebug" />
+        <HostShot n={3} alt="The HUD of PGX Official #3 with the crest, Copenhagen and the black glass scorebug" />
         <p className={css.info_text}>
             After every round, the whole bar flips over into cards, which tell who has won it, the number of the round and the new score, and then flips back. Two chess pieces pop up on them, and on the first card, the winner gets the king. Finished sets, Overtimes, the Tiebreaker and the end of the series have cards of their own. As soon as I gamble again, the bar flips back, and while I hold the gamble key or simulate, the cards after the rounds are skipped:
         </p>
         <HostShot n={11} alt="The card after Round 11 in the HUD of PGX Official #3: Wine wins, with a white king and a black queen" />
         <p className={css.info_text}>
-            • <b>Premier</b> and <b>Elite</b> play their Officials in their usual HUDs, only with the name and the trophy of the Official.
+            • <b>Premier</b> and <b>Elite</b> play their Officials in their usual HUDs, only with the name and the trophy of the Official. Everything around the series is made just for the Official here too: the Tournament Intro Screen, the background, the match cards and the match modal.
             <br />• <b>Stormdraft</b> keeps its layout, but the panels turn into a dark storm sky with golden edges, where the clouds move and lightning flashes now and then, the name plate turns golden and The Tempest gets a glow of its own:
         </p>
         <HostShot n={4} alt="The HUD of Stormdraft Official #3 with the storm sky and the golden name plate" />
@@ -1333,7 +1333,7 @@ const OfficialHostsExplained = ({ scrollToAnchor }) => (
         <p className={css.info_text}>
             When a series ends there, the petals get a golden edge, the center takes on the color of the winner and shows the &quot;GG&quot; with the score, a crown drops onto the circle of the winner, the wing of the loser goes dark, and the tag at the bottom tells who has won the series:
         </p>
-        <HostShot n={9} alt="The end of a series in the lotus HUD, Team Apricot wins the series" />
+        <HostShot n={9} alt="The end of a series in the lotus HUD, Team Amber wins the series" />
         <p className={css.info_text}>
             • <b>Faceoff</b> has a HUD of its own, the <b>Sovereign</b>: slanted carbon wings with a blade in the team color, the scores at the end of each wing, a big hexagon in the middle with the round and its progress, and diamonds for the mini-rounds, the sets and the penalties:
         </p>
@@ -1341,7 +1341,7 @@ const OfficialHostsExplained = ({ scrollToAnchor }) => (
         <p className={css.info_text}>
             When a series ends there, the hexagon fills with the color of the winner, a light runs over its wing, a flash and two shockwaves burst out of the hexagon together with glowing shards, and the tag below turns into the colors of the winner:
         </p>
-        <HostShot n={6} alt="The end of a series in the Sovereign HUD of Faceoff Official #3, Team Apricot wins the series" />
+        <HostShot n={6} alt="The end of a series in the Sovereign HUD of Faceoff Official #3, Team Wine wins the series" />
     </>
 );
 
@@ -1349,15 +1349,23 @@ const TrophyRoomExplained = ({ scrollToAnchor }) => (
     <>
         <p className={css.info_text}>
             Once a team has won at least <b>3 trophies or 5 medals</b>, its profile shows a "Trophy room" button in place of the list of its trophies and medals.
-            A click on a trophy or a medal of that team right in the Leaderboard opens the Trophy room as well, without the profile, and the clicked one glows there (a team without a Trophy room opens its profile instead). Every trophy and medal in the Leaderboard has a hint with the tournament, where it was won:
+            A click on a trophy or a medal of that team right in the Leaderboard opens the Trophy room as well, without the profile, its cabinet opens by itself and the clicked one glows there (a team without a Trophy room opens its profile instead). Every trophy and medal in the Leaderboard has a hint with the tournament, where it was won:
         </p>
         <RoomShot n={1} alt="The profile of Team Blue with the Trophy room button" />
         <p className={css.info_text}>
-            The most valuable trophy stands on a pedestal under a spotlight with its nameplate (The Original of Official #1 always takes it, if the team owns it), all the other trophies stand on the shelves, and the medals hang on the hooks of the medal wall:
+            It is a real hall in the color of the team, and you walk through it with the mouse wheel, by dragging, with the arrow keys or with the buttons at the bottom. The most valuable trophy stands on a pedestal under a spotlight with its nameplate (The Original of Official #1 always takes it, if the team owns it), all the other trophies stand in glass cabinets from the oldest to the newest, and the medals hang on velvet boards and swing, when the cursor passes them. The cabinets are closed: a click on the glass doors opens them, and only then the trophies can be taken out or dusted (another click on an open door closes the cabinet):
         </p>
         <RoomShot n={2} alt="The Trophy room of Team Blue with the Esports World Cup trophy on the pedestal" />
         <p className={css.info_text}>
-            A click on a trophy or a medal shows it big: it can be zoomed in and out with the mouse wheel or the buttons, dragged around and reset with a double click.
+            The light switch at the top turns the lights off, and only the cabinets, the pedestal and the picture lamps keep glowing:
+        </p>
+        <RoomShot n={8} alt="The Trophy room of Team Blue at night with only the lamps glowing" />
+        <p className={css.info_text}>
+            Trophies and medals need some care. If nobody touches one for days, it gets covered in dust, later a cobweb grows over it, and in the end a spider may move in. A click takes it out of the open cabinet and tears the cobweb, and the dust has to be rubbed off by hand (or with "Polish it for me"), until it shines again. The feather duster at the top cleans everything it sweeps over, as long as the cabinet is open. The room tells how many of them need some dusting:
+        </p>
+        <RoomShot n={7} alt="The Trophy room with cobwebs and spiders on the forgotten trophies and the feather duster in the hand" />
+        <p className={css.info_text}>
+            A click on a trophy or a medal shows it big, and it turns after the cursor: it can be zoomed in and out with the mouse wheel or the buttons, dragged around and reset with a double click.
             The panel tells the place, the tournament with its host city, the day, when it was won, and the team, which it beat or lost to in the final. The trophy of the Esports World Cup also lists the three Keys sealed into its base, and choosing one of them lights up its shard (more on the Keys in the Esports World Cup tab):
         </p>
         <RoomShot n={3} alt="The Esports World Cup trophy up close with the Key of Team Blush lit up in its base" />
@@ -1374,15 +1382,15 @@ const TrophyRoomExplained = ({ scrollToAnchor }) => (
             <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("leaderboard-explained")} href='#leaderboard-explained'>Leaderboard format and points system</a>.
         </p>
         <p className={css.info_text}>
-            Later, every tournament with a trophy of its own (every Official, every Tier 1 tournament and the Esports World Cup) got its own medals as well, just like the medals at real esports events: a cast medal in a shape taken from its trophy (a shield, a triangle, a diamond, a lotus petal, a compass star and so on), with an enamel band and a ribbon in the colors of that tournament and its trophy stamped right into the middle. The winner gets the gold one on the podium, 2nd and 3rd place get the silver and the bronze one. Here are the ones of Fivefold Masters, Compass Crown, the Esports World Cup and The Original:
+            Later, every tournament with a trophy of its own (every Official, every Tier 1 tournament and the Esports World Cup) got its own medals as well, just like the medals at real esports events: a cast metal emblem, which tells what the tournament is about, with real cut-outs, enamel and a ribbon in the colors of that tournament. Nightfall Masters has a crescent moon with a night star, Fortune Cup a horseshoe with a four-leaf clover, Clutch Island a big wave with a palm tree in front of the sun, Lotus Asia Championship two koi around a lotus, the Stormdraft World Championship a whirling storm, and every Official has the emblem of its host, like the storm cloud of Stormdraft or the two helmets of Faceoff, that face each other. The winner gets the gold one on the podium, 2nd and 3rd place get the silver and the bronze one. Here are some of them:
             <br />
-            {["fivefold", "compass", "ewc", "original"].map((variant) => (
+            {["nightfall", "fortune", "island", "lotusac", "swc", "compass", "ewc", "official-stormdraft", "official-faceoff", "original"].map((variant) => (
                 <span key={variant} style={{ display: "inline-block", margin: "6px 0.6em", whiteSpace: "nowrap" }}>
-                    <PlaceMedal place={1} variant={variant} size="2.6em" /> <PlaceMedal place={2} variant={variant} size="2.6em" /> <PlaceMedal place={3} variant={variant} size="2.6em" />
+                    <PlaceMedal place={1} variant={variant} size="3.6em" /> <PlaceMedal place={2} variant={variant} size="3.6em" /> <PlaceMedal place={3} variant={variant} size="3.6em" />
                 </span>
             ))}
             <br />
-            The silver and bronze ones hang on the podium, in the cards and summaries of the Hall of Fame, in the match modal and on the medal wall of the Trophy room. Tier 1.5 and Tier 2 tournaments keep the round medals, and the Leaderboard still counts all of them together under <PlaceMedal place={2} size="1.2em" /> and <PlaceMedal place={3} size="1.2em" />.
+            The silver and bronze ones hang on the podium, in the cards and summaries of the Hall of Fame, in the match modal and on the velvet boards of the Trophy room. Tier 1.5 and Tier 2 tournaments have the round medals with the place on them (a crown on the gold one, a laurel wreath around the silver and the bronze one), the winner of a Tier 1.5 tournament gets a golden one with a red star, and the Leaderboard still counts all of them together under <PlaceMedal place={2} size="1.2em" /> and <PlaceMedal place={3} size="1.2em" />.
         </p>
     </>
 );
@@ -1419,7 +1427,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 This addition is clickable separately from the "Start Game" button itself, but what does it open? I will tell you this in a minute as well.
             </p>
             <div className={css.image_container}>
-                <img src={introImg} alt="The start page of the Special Mode: the title with the question, all the team circles, the Start Game and Gambling Page buttons" className={css.image} style={{ width: '34vw', height: '35vh' }} />
+                <img src={introImg} alt="The start page of the Special Mode: the title with the question, all the team circles, the Start Game and Gambling Page buttons" className={css.image} style={{ width: '34vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>
                 The whole site also works on <b>phones, tablets and laptops</b>, held upright or sideways: every page, bracket and HUD adapts to the screen. My pictures in this guide are from a big screen, so on a smaller one, some things look different or sit in another place. <br />
@@ -1430,7 +1438,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 Now, we open <b>the Leaderboard</b> by clicking on the "Leaderboard" button:
             </p>
             <div className={css.image_container}>
-                <img src={scoreBoardImg} alt="The Leaderboard before the first tournament, Team Red, Team Lime and Team Yellow on the top with 1150 points each" className={css.image} style={{ width: '34vw', height: '35vh' }} />
+                <img src={scoreBoardImg} alt="The Leaderboard before the first tournament, Team Red, Team Lime and Team Yellow on the top with 1150 points each" className={css.image} style={{ width: '34vw', height: 'auto' }} />
                 <span className={css.info_text} style={{ fontStyle: 'italic', color: 'black' }}>
                     (Higher points = higher placement)
                 </span>
@@ -1439,16 +1447,16 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 You can scroll down and see other teams, with such kind of dividers, like here:
             </p>
             <div className={css.image_container}>
-                <img src={dashedDividerImg} alt="Divider, which shows the edge between qualifiers for Stage III and Stage II" className={css.image} style={{ width: '40vw', height: '73vh' }} />
+                <img src={dashedDividerImg} alt="Divider, which shows the edge between qualifiers for Stage III and Stage II" className={css.image} style={{ width: '40vw', height: 'auto' }} />
             </div>
             <div className={css.image_container}>
-                <img src={dashedDividerTwoImg} alt="Divider, which shows the edge between qualifiers for Stage II and Stage I" className={css.image} style={{ width: '40vw', height: '73vh' }} />
+                <img src={dashedDividerTwoImg} alt="Divider, which shows the edge between qualifiers for Stage II and Stage I" className={css.image} style={{ width: '40vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>
                 And even further below, after the 32nd place, there is one more divider, but this one is dark:
             </p>
             <div className={css.image_container}>
-                <img src={dashedDividerThreeImg} alt="Divider, which shows the edge between qualifiers for Stage I and the teams, which don't play" className={css.image} style={{ width: '40vw', height: '73vh' }} />
+                <img src={dashedDividerThreeImg} alt="Divider, which shows the edge between qualifiers for Stage I and the teams, which don't play" className={css.image} style={{ width: '40vw', height: 'auto' }} />
             </div>
             <p style={{ marginBottom: '24px' }} className={css.info_text}>
                 As you can read it, these should be dividers to show which Stages of Official, which teams autoqualify to, and the dark one shows the teams, which don&apos;t play in the Official itself, but in its side event, the Official Skylines.
@@ -1495,11 +1503,11 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 Points are seen inside of each team circle and stats are seen when hovering onto a team, but for now, every team has exact same default stats:
             </p>
             <div className={css.image_container}>
-                <img src={hoveredTeamRedsStatsTabOne} alt="Team Red's Stats, which are now default as all the other teams, tab 1" className={css.image} style={{ width: '35vw', height: '35vh' }} />
-                <img src={hoveredTeamRedsStatsTabTwo} alt="Team Red's Stats, which are now default as all the other teams, tab 2" className={css.image} style={{ width: '35vw', height: '35vh' }} />
+                <img src={hoveredTeamRedsStatsTabOne} alt="Team Red's Stats, which are now default as all the other teams, tab 1" className={css.image} style={{ width: '35vw', height: 'auto' }} />
+                <img src={hoveredTeamRedsStatsTabTwo} alt="Team Red's Stats, which are now default as all the other teams, tab 2" className={css.image} style={{ width: '35vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>
-                There are in total 21 stats, 7 stats for each of the three tabs (the pictures are from before the third tab came).
+                There are in total 21 stats, 7 stats for each of the three tabs (the pictures show the first two of them).
                 All 21 stats influence how a team performs in matches but they all do it differently.
                 We will see these more often later throughout this tab but if you are curious, then{" "}
                 <a
@@ -1515,7 +1523,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 Then, if we close the Leaderboard and go onto the "Hall of Fame", you'll see this:
             </p>
             <div className={css.image_container}>
-                <img src={emptyHallOfFame} alt="The Hall of Fame before the first tournament: the Season 1 pillar and the cards of its upcoming events" className={css.image} style={{ width: '35vw', height: '35vh' }} />
+                <img src={emptyHallOfFame} alt="The Hall of Fame before the first tournament: the Season 1 pillar and the cards of its upcoming events" className={css.image} style={{ width: '35vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>
                 Hall of Fame will store all the played tournaments and their results. Since we haven&apos;t played any tournament yet, there are no results in it, but it already shows the Season ahead: the dark pillar of Season 1 and, right after it, a card for every one of its events with the host city and the predicted top seeds (more on these cards in <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("seasons-hall", "seasons")} href='?page=seasons#seasons-hall'>Seasons in the Hall of Fame</a>).
@@ -1555,12 +1563,13 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 <br />• <b>All XP sources at once</b>: after a series, every XP source on the XP card flies into the level bar at the same time, instead of one after another (more on the XP card in{" "}
                 <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("levels-explained")} href='#levels-explained'>Levels, XP, Tasks and Achievements</a>)
                 <br />• <b>Daily streak badge</b>: where the daily streak badge of the level button sits: on the level ring, hanging below the button on a little string (so the ring and its progress stay fully visible), or hidden
-                <br />• <b>Seasonal and holiday look</b> and <b>Holiday events</b>: the colors and decorations of the current season or holiday, and the twists and quests of the holiday events (more on them in <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("holidays-explained")} href='#holidays-explained'>Holidays and seasons</a>)
+                <br />• <b>Seasonal and holiday look</b> and <b>Holiday events</b>: the colors and decorations of the current season or holiday, and the twists and quests of the holiday events. <b>Keep the piles</b> decides whether the piles at the bottom of the screen and everyone built from them are still there after a reload (more on them in <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("holidays-explained")} href='#holidays-explained'>Holidays and seasons</a>)
                 <br />• <b>Skip the podium reveal</b>: the Winners&apos; Screen shows the whole Top 4 at once instead of revealing them one by one
                 <br />• <b>Winners&apos; Screen effects</b>: the rays, sparkles and confetti around the podium
             </p>
+            <SettingsShot n={2} alt="The Broadcast HUD and World Map parts of the Settings" width="24vw" />
+            <SettingsShot n={3} alt="The Holidays & Seasons and Winners' Screen parts of the Settings with the reset buttons at the bottom" width="24vw" />
             <p className={css.info_text}>
-                <SettingsShot n={2} alt="The Broadcast HUD and World Map parts of the Settings" width="24vw" />
                 The greyed out options only become available once you choose a Gambling Key (or turn off "Skip the podium reveal" for the effects, or allow the playback of the simulated rounds for "What it simulates", "Speed" and "Slow down on important moments"). All the settings are saved, so they stay the same after reloading the page, and the "Reset settings" button brings them back to their defaults (with a chance to undo it, of course).
                 Gambling Key is "Off" by default, so nothing changes until you pick one. <br />
                 Once you have played something (or changed anything), a black <b>"Reset everything!"</b> button shows up below "Reset settings". It resets really everything: the settings, the Hall of Fame, the Leaderboard, your level, your achievements and every tournament, so the Special Mode is as new as on the very first visit.
@@ -1570,7 +1579,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 Now, let's go back to the Intro Page and click on that addition on the "Start Game" button with an arrow. It opens the <b>Tournaments and Seasons</b> modal:
             </p>
             <div className={css.image_container}>
-                <img src={openedTournamentSelectionModal} alt="The Tournaments and Seasons modal with the Seasons card and the Official hosts on top and the tournament chains below" className={css.image} style={{ width: '35vw', height: '35vh' }} />
+                <img src={openedTournamentSelectionModal} alt="The Tournaments and Seasons modal with the Seasons card and the Official hosts on top and the tournament chains below" className={css.image} style={{ width: '35vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>
                 On top, there is a row of chips, which jump right to each part of the modal. The Seasons card tells in short, how the Seasons work and in which order the events of a Season come, and its "Open the Season" button opens the Season screen. Right next to it, the <b>Official hosts</b> show who hosted Official #1 and which hosts can host the next Official (more on them in{" "}
@@ -1578,7 +1587,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 You can also see this icon in top-right corner, which can be hovered onto and it will show you the explanations for all the icons, which stand near the names of the tournaments in the modal:
             </p>
             <div className={css.image_container}>
-                <img src={openedTournamentSelectionModalHoveredOn} alt="The Tournaments and Seasons modal, hovered on the info icon with the explanation of every tournament icon" className={css.image} style={{ width: '35vw', height: '35vh' }} />
+                <img src={openedTournamentSelectionModalHoveredOn} alt="The Tournaments and Seasons modal, hovered on the info icon with the explanation of every tournament icon" className={css.image} style={{ width: '35vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>
                 "Start Game" itself always starts the event, which is next up in the Season. But as I said, my first tournaments were played before the Seasons existed, and the very first one of them was the <b>Official</b>, so this tab explains the Official with it.
@@ -1588,22 +1597,22 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("official-hosts")} href='#official-hosts'>Official hosts</a>; more on the map in <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("host-cities")} href='#host-cities'>Host cities</a>), and then I will be redirected to the "Tournament Intro Screen", where we can see the overview of the qualifiers with their points for each stage one more time, in case you haven't seen the Leaderboard:
             </p>
             <div className={css.image_container}>
-                <img src={tournamentIntroScreenImg} alt="Tournament Intro Screen of Official #1 with the teams of every Stage" className={css.image} style={{ width: '35vw', height: '35vh' }} />
+                <img src={tournamentIntroScreenImg} alt="Tournament Intro Screen of Official #1 with the teams of every Stage" className={css.image} style={{ width: '35vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>
                 By hovering onto a team circle, you will be able to see that team's name, in case you cannot decipher the team's color with your eyes.
             </p>
             <div className={css.image_container}>
-                <img src={tournamentIntroScreenHoverImg} alt="Hovering onto a team circle to see the team's name in Tournament Intro Screen" className={css.image} style={{ width: '35vw', height: '35vh' }} />
+                <img src={tournamentIntroScreenHoverImg} alt="Hovering onto a team circle to see the team's name in Tournament Intro Screen" className={css.image} style={{ width: '35vw', height: 'auto' }} />
             </div>
             <p className={css.info_text} style={{ marginBottom: '12px' }}>
-                Each new tournament has its order number and since I start the very first Official, I have "Official #1". Today, it is called <b>Fivefold Official #1</b> after its host, but I took many pictures of it before that, so some of them say "Official #1" and the newer ones say "Fivefold Official #1". It&apos;s the same tournament.
+                Each new tournament has its order number and since I start the very first Official, I have "Official #1". Its full name is <b>Fivefold Official #1</b> after its host, but in this guide, I mostly just call it "Official #1". And every tournament has its own scene behind its Tournament Intro Screen: here, it&apos;s Fivefold&apos;s folded paper star with paper cranes, somewhere else, it&apos;s a coral reef, an ice cave or a night in the desert.
             </p>
             <p className={css.info_text}>
                 When you click "Continue", the <b>Official #1</b> starts. You'll start from this: <br />
             </p>
             <div className={css.image_container}>
-                <img src={swissStageImg} alt="First look of Stage I of Official #1, the first match glowing yellow" className={css.image} style={{ width: '37vw', height: '38vh' }} />
+                <img src={swissStageImg} alt="First look of Stage I of Official #1, the first match glowing yellow" className={css.image} style={{ width: '37vw', height: 'auto' }} />
                 <span className={css.info_text} style={{ fontStyle: 'italic', color: 'black' }}>
                     (Teams' distribution in Officials depends on their placement in the top, but very first tournament has always the same qualifiers for every Stage, as well as Stage I. Exactly how the distribution system works, it all will be explained in the <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("distribution-explained")} href='#distribution-explained'>Distribution system in Swiss Stages</a> section)
                 </span>
@@ -1723,11 +1732,11 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             <span style={{ fontStyle: 'italic', color: 'black', marginBottom: '24px' }} className={css.info_text}>(Dashed border shows that it is the next match)</span>
             <p className={css.info_text}>In our case, we look at the 0:0 net and at the very first match in this net, where we also can see "#1" from the side of our needed match:</p>
             <div className={css.image_container}>
-                <img src={locatedMatchRect} alt="The current match #1, Team Lavender against Team Salmon, zoomed in with its yellow glow" className={css.image} style={{ width: '25vw', height: '32vh' }} />
+                <img src={locatedMatchRect} alt="The current match #1, Team Lavender against Team Salmon, zoomed in with its yellow glow" className={css.image} style={{ width: '25vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>We have to start it somehow and in order to do that, we should click on it first and it will open a match modal:</p>
             <div className={css.image_container}>
-                <img src={matchModal} alt="Match modal of Match of 0:0 net #1: Team Lavender against Team Salmon, a pure toss-up" className={css.image} style={{ width: '35vw', height: '27vh' }} />
+                <img src={matchModal} alt="Match modal of Match of 0:0 net #1: Team Lavender against Team Salmon, a pure toss-up" className={css.image} style={{ width: '35vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>
                 There is a lot of information on this modal, so let me explain it to you: <br />
@@ -1751,13 +1760,17 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 You will be able to click it, once you choose one of the teams. And right below the modal, there is a small "SIMULATE" tab, which I will explain in the next section: <br />
             </p>
             <div className={css.image_container}>
-                <img src={chosenLeftTeamModal} alt="Team Lavender chosen in the match modal: its circle gets the blue ring and stays on the left" className={css.image} style={{ width: '35vw', height: '27vh' }} />
+                <img src={chosenLeftTeamModal} alt="Team Lavender chosen in the match modal: its circle gets the blue ring and stays on the left" className={css.image} style={{ width: '35vw', height: 'auto' }} />
                 <span className={css.info_text} style={{ fontStyle: 'italic', color: 'black' }}>
                     (Your chosen team is being highlighted with blue glow. Both teams keep their sides: in this modal, during the series and in the bracket. A small purple badge marks your pick in the bracket, and during the series every HUD has its own version of it)
                 </span>
             </div>
+            <p className={css.info_text}>
+                You can also open every other match, as soon as both of its teams are known, to look at the prediction, the points and the stats of both teams in advance. You can only choose a team and start the series in the current match, though: in all the others, the button says "Play the current match first". <br />
+                The match modal always looks like its match in the bracket: the modal of the current match glows (in yellow, or in the colors of the tournament) and the modal of the next match has its dashed or colored border.
+            </p>
             <div className={css.image_container}>
-                <img src={chosenRightTeamModal} alt="Team Salmon chosen in the match modal: its circle gets the blue ring" className={css.image} style={{ width: '35vw', height: '27vh' }} />
+                <img src={chosenRightTeamModal} alt="Team Salmon chosen in the match modal: its circle gets the blue ring" className={css.image} style={{ width: '35vw', height: 'auto' }} />
             </div>
         </section>
         <section>
@@ -1767,7 +1780,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             </div>
             <p className={css.info_text}>After starting the match, you're being redirected to the "series screen":</p>
             <div className={css.image_container}>
-                <img src={seriesScreen} alt="Series screen of Match of 0:0 net #1 at 0:0: Team Salmon against Team Lavender with the Gamble button" className={css.image} style={{ width: '32vw', height: '38vh' }} />
+                <img src={seriesScreen} alt="Series screen of Match of 0:0 net #1 at 0:0: Team Lavender against Team Salmon with the Gamble button" className={css.image} style={{ width: '32vw', height: 'auto' }} />
                 <span className={css.info_text} style={{ fontStyle: 'italic', color: 'black' }}>
                     (Matches in Playoffs have a bit different scoreboard)
                 </span>
@@ -1775,10 +1788,10 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 At the very top, there is the upper label: on the left, the name of the tournament with its number and, below it in small grey letters, the stage (here it&apos;s "STAGE I"); in the middle, the trophy, which all teams are fighting for, in a round medallion (tournaments without a trophy of their own show "<PlaceMedal place={1} size="1.15em" />" there instead); and on the right, the match name with its order number. <br />
                 Lower from it, there is the same "BEST OF" badge of the match as in the match modal. In non-Bo1 matches, there is also a "SET" badge below it, which shows the set that is being played right now (the last possible set of a series is the "DECIDER" and it gets its own red badge), and below them, there is the set history. It shows every possible set of the series right from the start (S1, S2, ... and the orange "DEC" for the Decider). The set, which is being played right now, is dark with a pulsing red dot and a glowing ring. Once a set ends, its chip smoothly extends with the color of the set winner on its left edge and the set score, where the winner&apos;s rounds are green and the loser&apos;s are red ("ER" or "P" next to it show the result of Extended Rounds or Penalties). Sets, which are not 100% to happen yet, are faded. <br />
-                In the center, there is the scoreboard. In the middle, there is a leading indicator, which is a grey diamond while the score is tied. As soon as a team leads, it turns into chevrons in the color of that team, pointing at it: one chevron for a lead of 1-2 rounds, two for 3-5 and three pulsing ones for 6 rounds or more. Right under it, the "ROUND" badge counts the rounds of the set (it doesn&apos;t move on when a set has just ended or before the next Overtime has really started). On the left and on the right, there are these big numbers, which tell who how much rounds has a team already taken (every new round slides in from below), and below them, there are set lines, which stand for sets and they light themselves, when a set is taken. Near those big round counts, there are team names and squares standing for won and yet not won mini-rounds. On the left side, there's always your picked team. <br />
+                In the center, there is the scoreboard. In the middle, there is a leading indicator, which is a grey diamond while the score is tied. As soon as a team leads, it turns into chevrons in the color of that team, pointing at it: one chevron for a lead of 1-2 rounds, two for 3-5 and three pulsing ones for 6 rounds or more. Right under it, the "ROUND" badge counts the rounds of the set (it doesn&apos;t move on when a set has just ended or before the next Overtime has really started). On the left and on the right, there are these big numbers, which tell who how much rounds has a team already taken (every new round slides in from below), and below them, there are set lines, which stand for sets and they light themselves, when a set is taken. Near those big round counts, there are team names and squares standing for won and yet not won mini-rounds. Both teams stay on the sides, which they have in the bracket or in the Swiss Stage, and a small badge next to the circle marks the team you have picked. <br />
                 Below the scoreboard, there is the Overtime badge, like "OVERTIME | First to 16". It smoothly shows up, once it's Overtime: the left part tells which Overtime it is and the "Double" or "Triple" in it mean that Overtime was pushed to multiple ones, like "Triple Overtime" means word-to-word: "Third Overtime" (every Overtime has its own color: orange for the first one, then a darker orange, red and pink for the Quadruple Overtime), and the right part tells how many rounds a team needs to win the set. <br />
                 Below it, after every roll, both multipliers show up: the higher one is green, the lower one is red, and under each of them it says whether that team gets the mini-round or not (if both teams rolled the same, both are grey and no one gets it). The Official and the Official Skylines look like that, while every other tournament with a HUD of its own shows both multipliers and their message in the style of that HUD. <br />
-                At the bottom, there&apos;s gamble button and the "SIMULATE" tab below it. <br />
+                At the bottom, there&apos;s gamble button and the "SIMULATE" tab below it (in the other tournaments, both of them are in the style of the HUD). Until the very first mini-round is gambled, there is also a <b>Recall</b> button next to the gamble button: it takes the series back and opens the match modal again, so you can choose the other team or another match, and the insurance and the bonuses you have used on it come back too. <br />
                 In general, the rules are the same as in the series of the Extended mode on the Gambling Page. In order to win a set here, 13 rounds are required to be won. Maximum of a normal regulation is 24 rounds, so if it is a tie 12-12 after 24 rounds, it's Overtime, where 6 rounds are played and the one who takes 4 first, wins. Once again, if in Overtime, it's 15-15, so each team won 3 OT rounds, we go onto Double Overtime and it can go up to 4 Overtimes. If after 4 Overtimes, there's still a tie, then there will be taken another tiebreaker system. This "another" tiebreaker system is explained <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("tiebreaker-system")} href='#tiebreaker-system'>here</a>. 1 round is won when 5 mini-rounds are won. <i>But there are <b>exceptions</b>: 1st Round, 13th Round and each first round of every Overtime require 10 mini-wins to win a round, that's why, they are called <strong>Extended Rounds</strong> or <strong>Extended OT rounds</strong>.</i> <br /> In order for a team to win a mini-round, they need a specific number. Why do they specifically need this number, it is because: <br />
             </p>
             <p className={css.info_text}>
@@ -1796,16 +1809,16 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 </b>
             </p>
             <div className={css.image_container}>
-                <img src={miniRoundWonChocolate} alt="Won mini-round for Team Salmon" className={css.image} style={{ width: '32vw', height: '38vh' }} />
-                <img src={miniRoundWonIvory} alt="Won mini-round for Team Lavender" className={css.image} style={{ width: '32vw', height: '38vh' }} />
+                <img src={miniRoundWonChocolate} alt="Won mini-round for Team Salmon" className={css.image} style={{ width: '32vw', height: 'auto' }} />
+                <img src={miniRoundWonIvory} alt="Won mini-round for Team Lavender" className={css.image} style={{ width: '32vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>And by taking a round, a team gets a lead and leading indicator will show to the team, which has a lead:</p>
             <div className={css.image_container}>
-                <img src={wholeRoundWonChocolate} alt="Won round for Team Salmon" className={css.image} style={{ width: '32vw', height: '38vh' }} />
+                <img src={wholeRoundWonChocolate} alt="Won round for Team Salmon" className={css.image} style={{ width: '32vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>And as it is a Best of 1 in 0:0 net of Stage I, a team needs one set to win:</p>
             <div className={css.image_container}>
-                <img src={matchPointImg} alt="MATCH POINT!!! for Team Salmon at 15-14 in the Overtime (first to 16)" className={css.image} style={{ width: '32vw', height: '38vh' }} />
+                <img src={matchPointImg} alt="MATCH POINT!!! for Team Salmon at 15-14 in the Overtime (first to 16)" className={css.image} style={{ width: '32vw', height: 'auto' }} />
                 <span className={css.info_text} style={{ fontStyle: 'italic', color: 'black' }}>
                     (Once a team is one round away from taking a set, they have a "SET POINT!" pill in their color above their names. But if a team is one set away from winning and one round away from winning, then it says "MATCH POINT!!!". This label differs itself in some specific matches, but I'll leave it already to you to find "some other specific cases" out)
                 </span>
@@ -1821,7 +1834,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 The winner side is light-green and the loser side is light-red on the rectangle. Depending if your chosen team won, a green check icon appears and a red cross appears, if lost. The "VS" is replaced by the final score of the match: <br />
             </p>
             <div className={css.image_container}>
-                <img src={teamChocolateGoesTo10Net} alt="Team Salmon goes to 1:0 net and Team Lavender goes to 0:1 net" className={css.image} style={{ width: '30vw', height: '42vh' }} />
+                <img src={teamChocolateGoesTo10Net} alt="Team Salmon goes to 1:0 net and Team Lavender goes to 0:1 net" className={css.image} style={{ width: '30vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>
                 And what if you don&apos;t feel like pressing "Gamble" for every single mini-round of a long series? That&apos;s what the <b>Simulate</b> tab is for.
@@ -1856,6 +1869,11 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 And if the "Series opening" setting is on (see{" "}
                 <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("starting-off")} href='#starting-off'>Settings</a>
                 ), every series starts with a short intro, which shows the tournament, the match and both teams, before the series screen shows up.
+        </p>
+        <p className={css.info_text}>
+          And the look of a tournament doesn&apos;t end with its HUD. The background of the page, the match cards of its brackets and Swiss Stages, the Tournament Intro Screen, the match modal and the Detailed Match Results all follow the style of the same tournament: torn paper in the Global Pro League,
+          blocks of ice in the Northlight Masters, raffle tickets in the Fortune Cup or paper scrolls in the Lotus Asia Championship. Every Official has the look of its host as well. The layout is always the same, so you&apos;ll find everything at the same place, no matter which tournament you play. The Officials of Fivefold and the Fivefold Masters keep the original look, which you see in this tab.
+          In the Hall of Fame, the brackets and the match modals of a finished tournament keep its look too.
             </p>
         </section>
         <section>
@@ -1873,7 +1891,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 On the header of the modal, we can see it in light-green or light-red dependent on whether your chosen team won. Above we can see the check icon again (it can also be a cross icon but if the match would have lost). <br />
                 And there is also a pill on the right of the "BEST OF" badge, which tells how many <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("pickem-system")} href='#pickem-system'>Pick&apos;em points</a> you got: it&apos;s green with a ✓, if your team won the match, red with a ✗, if it got nothing, and orange with a half-filled circle, if your team lost the match, but still took some sets (and therefore some Pick&apos;em points). <br />
-                In the middle, there is final score of the match, where there are some changes from pre-match modal. The winner team gets 10 points from this win here and changes its placement from 26th place to 17th place. Loser team loses 5 points and moves from 23rd place to 32nd place.<br />
+                In the middle, there is final score of the match, where there are some changes from pre-match modal. The winner team gets 15 points from this win here and changes its placement from 26th place to 17th place. Loser team loses 15 points and moves from 23rd place to 32nd place.<br />
                 Also, the winner team got an <strong>Unbeaten Streak</strong>: consecutive wins without a loss in between will increment it. <br />
                 Right below the score, there is the <b>average multiplier</b> of both teams in this match (more about it in <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("match-history")} href='#match-history'>Match history and team form</a>). <br />
                 In the footer, there is a precise series summary. Here, you can see total played rounds, which is also a clickable button (we will come back to it soon in <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("breakdown-explained")} href='#breakdown-explained'>Detailed Match Results</a> section), the score after 1st Half, the score after 2nd Half and in some cases, like here as well, the score after all OTs (here, it was only 1x OT).
@@ -1950,8 +1968,8 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             </div>
             <p className={css.info_text}>As I have already spoiled it to you in the pre-previous section, there is even more detailed series summary. To open it, we should click onto that blue button with total rounds count:</p>
             <div className={css.image_container}>
-                <img src={hoveredTotalRoundsCountButton} alt="Finished match modal with the hovered blue &quot;30 Rounds&quot; button" className={css.image} style={{ width: '35vw', height: '27vh', margin: "0 auto" }} />
-                <img src={detailedMatchResults} alt="Detailed Match Results of Match of 0:0 net #1 (Team Salmon 16:14 Team Lavender): the start of the First Half" className={css.image} style={{ width: '34vw', height: '35vh', margin: "0 auto" }} />
+                <img src={hoveredTotalRoundsCountButton} alt="Finished match modal with the hovered blue &quot;30 Rounds&quot; button" className={css.image} style={{ width: '35vw', height: 'auto', margin: "0 auto" }} />
+                <img src={detailedMatchResults} alt="Detailed Match Results of Match of 0:0 net #1 (Team Salmon 16:14 Team Lavender): the start of the First Half" className={css.image} style={{ width: '34vw', height: 'auto', margin: "0 auto" }} />
             </div>
             <p className={css.info_text}>
                 At the top, there are a modal and the navigation. The modal looks like a small version of the series screen: it contains the match Stage, name and order number, "Best of" of this match, the gained Pick&apos;em points specifically in this set (this is a Bo1 here, so in this Bo1) as a pill on the right, the final set score with both team names above it and the "n | ROUNDS" badge, which tells how many rounds were played, the "Back?" button and the "Hide full modal" text. Clicking it shrinks the modal down to the team names, the score and the gained Pick&apos;em points for a better view of the breakdown, while the breakdown itself stays exactly where it is (and the modal remembers this choice for the next time). The modal also shows whether your pickem team won this specific set (again, it&apos;s a Bo1 here, so this Bo1) with its light-green or light-red top and the ✓ or ✗ in its top-left corner. <br />
@@ -1979,19 +1997,19 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 Each divider is a pill, where the grey part shows which part has just ended and the coloured part shows which one begins (Overtimes, Extended Rounds and Penalties get the same colours as on the series screen):
             </p>
             <div className={css.image_container}>
-                <img src={significantPartDivider} alt="Divider between First Half and Second Half" className={css.image} style={{ width: '34vw', height: '35vh', margin: "0 auto" }} />
+                <img src={significantPartDivider} alt="Divider between First Half and Second Half" className={css.image} style={{ width: '34vw', height: 'auto', margin: "0 auto" }} />
             </div>
             <p className={css.info_text}>
                 The ending of the set looks like this, for example (in this case, it has happened in first Overtime). Only the last round of a set shows the set lines below the scores, just like the series screen does right after the set:
             </p>
             <div className={css.image_container}>
-                <img src={setEnding} alt="The Overtime in the Detailed Match Results: MATCH POINT at 15-14 and then the GG at 16-14 for Team Salmon" className={css.image} style={{ width: '34vw', height: '35vh', margin: "0 auto" }} />
+                <img src={setEnding} alt="The Overtime in the Detailed Match Results: MATCH POINT at 15-14 and then the GG at 16-14 for Team Salmon" className={css.image} style={{ width: '34vw', height: 'auto', margin: "0 auto" }} />
             </div>
             <p className={css.info_text}>
                 For non-Bo1 matches, like e.g. Bo3s, there are different looks of match modals and detailed match results:
             </p>
             <div className={css.image_container}>
-                <img src={boThreeFinishedMatchModal} alt="Finished match modal of a Bo3: Team Gray beat Team Cyan 2:1 (11:13, 16:14, 13:11), +3 Pick'em points" className={css.image} style={{ width: '31vw', height: '36vh', margin: "0 auto" }} />
+                <img src={boThreeFinishedMatchModal} alt="Finished match modal of a Bo3: Team Gray beat Team Cyan 2:1 (11:13, 16:14, 13:11), +3 Pick'em points" className={css.image} style={{ width: '31vw', height: 'auto', margin: "0 auto" }} />
                 <span className={css.info_text} style={{ fontStyle: 'italic', color: 'black' }}>
                     (Decider is the last playable set of a series; In this case, it's meant a Set 3)
                 </span>
@@ -2003,14 +2021,14 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 And the UI for the Detailed Match Results modal for non-Bo1 matches is also different: below the "BEST OF" badge, there are the same set chips with the final scores as in the set history of the series screen (S1, S2, ... and the orange "DEC" for the Decider). The chip of the set, which you&apos;re looking at, is dark with a small eye icon and a blue ring around it. By clicking onto another chip, the ring glides over to it and the whole breakdown smoothly switches to that set, while the scores in the modal roll to the new ones. I open at first the "Set 1":
             </p>
             <div className={css.image_container}>
-                <img src={detailedMatchResultsBoThreeFirstSet} alt="Detailed Match Results of Set 1 of the Bo3: Team Gray 11:13 Team Cyan" className={css.image} style={{ width: '34vw', height: '35vh', margin: "0 auto" }} />
+                <img src={detailedMatchResultsBoThreeFirstSet} alt="Detailed Match Results of Set 1 of the Bo3: Team Gray 11:13 Team Cyan" className={css.image} style={{ width: '34vw', height: 'auto', margin: "0 auto" }} />
             </div>
             <p className={css.info_text}>
                 Here, it's visible that the modal indicates whether your picked team won the set you're currently reviewing. Gained Pick&apos;em points are here as well only for a set you've taken.
             </p>
             <div className={css.image_container}>
-                <img src={detailedMatchResultsBoThreeSecondSet} alt="Detailed Match Results of Set 2 of the Bo3: Team Gray 16:14 Team Cyan after the Overtime" className={css.image} style={{ width: '34vw', height: '35vh', margin: "0 auto" }} />
-                <img src={detailedMatchResultsBoThreeDecider} alt="Detailed Match Results of the Decider of the Bo3: Team Gray 13:11 Team Cyan, with the Total +3 pill" className={css.image} style={{ width: '34vw', height: '35vh', margin: "0 auto" }} />
+                <img src={detailedMatchResultsBoThreeSecondSet} alt="Detailed Match Results of Set 2 of the Bo3: Team Gray 16:14 Team Cyan after the Overtime" className={css.image} style={{ width: '34vw', height: 'auto', margin: "0 auto" }} />
+                <img src={detailedMatchResultsBoThreeDecider} alt="Detailed Match Results of the Decider of the Bo3: Team Gray 13:11 Team Cyan, with the Total +3 pill" className={css.image} style={{ width: '34vw', height: 'auto', margin: "0 auto" }} />
                 <span className={css.info_text} style={{ fontStyle: 'italic', color: 'black' }}>
                     (The golden "TOTAL" pill on the left is only shown at the last played set of a series and shows how much Pick&apos;em points you have gained from the whole series. If your picked team lost the series, but still took some sets, it&apos;s orange instead)
                 </span>
@@ -2031,42 +2049,42 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 Below that, there are the cards of all 6 possible Extended Rounds in a chronological order (1st Half, 2nd Half, OT, Double OT, Triple OT and Quadruple OT). One by one, the cards flip over and show the winner of that Extended Round with a small arrow pointing to the side of the winner, the mini-rounds score of that round and the total Extended Rounds score below the card. The card, which is about to flip, has a blue ring around it, and the pill at the bottom always tells what has just happened.
                 That team, which won more Extended Rounds throughout the whole set, that team also wins the set (4 Extended Rounds are already enough and the card, which decided it, gets a "CLINCHED!" pill):</p>
             <div className={css.image_container}>
-                <img src={extRoundsScreenOne} alt="Extended Rounds after 24:24: the First Half compared, Team Chartreuse leads 1:0" className={css.image} style={{ width: '30vw', height: '35vh' }} />
+                <img src={extRoundsScreenOne} alt="Extended Rounds after 24:24: the First Half compared, Team Chartreuse leads 1:0" className={css.image} style={{ width: '30vw', height: 'auto' }} />
             </div>
             <div className={css.image_container}>
-                <img src={extRoundsScreenTwo} alt="Extended Rounds: 4 of 6 compared, Team Silver leads 3:1 and takes the Double Overtime" className={css.image} style={{ width: '30vw', height: '35vh' }} />
+                <img src={extRoundsScreenTwo} alt="Extended Rounds: 4 of 6 compared, Team Silver leads 3:1 and takes the Double Overtime" className={css.image} style={{ width: '30vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>If the Extended Rounds score is tied 3-3, penalty series will start, which will decide everything:</p>
             <div className={css.image_container}>
-                <img src={extRoundsScreenThree} alt="Extended Rounds: all 6 compared and tied 3:3, so the penalties are coming" className={css.image} style={{ width: '30vw', height: '35vh' }} />
+                <img src={extRoundsScreenThree} alt="Extended Rounds: all 6 compared and tied 3:3, so the penalties are coming" className={css.image} style={{ width: '30vw', height: 'auto' }} />
             </div>
             <div className={css.image_container}>
-                <img src={pensScreen} alt="The penalty series of Team Silver against Team Chartreuse at 0:0" className={css.image} style={{ width: '32vw', height: '36vh' }} />
+                <img src={pensScreen} alt="The penalty series of Team Silver against Team Chartreuse at 0:0" className={css.image} style={{ width: '32vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>
                 It looks similar to what we've used to see normally in normal series screen. But here, instead of mini-wins indicators, there are penalties indicators: dashed and hollow circles mean that the attempt hasn&apos;t been taken yet, green circles mean successful attempt and red circles mean unsuccessful attempt. Instead of the "ROUND" badge, the "PENALTY SERIES | Attempt n" badge below the score tells which attempt it is, and if nobody is ahead after the 5th attempt, it turns into a pulsing "SUDDEN DEATH" badge. The rules are now different as from normal series.
                 The point and the idea here were taken from football analogue, explained <a style={{ color: 'Highlight', fontStyle: 'italic' }} target="_blank" href='https://en.wikipedia.org/wiki/Penalty_shoot-out_(association_football)'>here</a>. Unlike football, we utilize here some different rules from football. Teams take turns one by one. The team that will take the Pen first, is always random, and the pill in the color of the team above the scoreboard, like "TEAM CHARTREUSE&apos;S TURN", always tells whose turn it is. But, here are also simultaneous pair rolls of each team. During an attempt of e.g. left team, left team should roll a bigger number than their opponent to gain a successful attempt, like here:
             </p>
             <div className={css.image_container}>
-                <img src={successfulAttemptForLeft} alt="Team Silver on the left scores its penalty: 1:0" className={css.image} style={{ width: '32vw', height: '36vh' }} />
+                <img src={successfulAttemptForLeft} alt="Team Silver on the left scores its penalty: 1:0" className={css.image} style={{ width: '32vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>
                 If the rolled number of left team on left team's turn is smaller than right team's one, then it's unsuccessful attempt for the left team. For right team to get a successful attempt, they need also a higher number than their opponent's and for unsuccessful, a smaller one:
             </p>
             <div className={css.image_container}>
-                <img src={unSuccessfulAttemptForRight} alt="Team Chartreuse on the right misses its penalty" className={css.image} style={{ width: '32vw', height: '36vh' }} />
+                <img src={unSuccessfulAttemptForRight} alt="Team Chartreuse on the right misses its penalty" className={css.image} style={{ width: '32vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>
                 If both rolled numbers are the same, the same attempt should be retaken:
             </p>
             <div className={css.image_container}>
-                <img src={neutralAttemptForLeft} alt="Neutral attempt for the left team (must retake the attempt)" className={css.image} style={{ width: '32vw', height: '36vh' }} />
+                <img src={neutralAttemptForLeft} alt="Neutral attempt for the left team (must retake the attempt)" className={css.image} style={{ width: '32vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>
                 The rules on how many successful attempts are needed to win, are explained in that same Wikipedia page. But, whoever wins the penalty series, that one also wins the whole set:
             </p>
             <div className={css.image_container}>
-                <img src={rightWinsPens} alt="Team Chartreuse on the right wins the penalty series 3:1: GG!" className={css.image} style={{ width: '30vw', height: '34vh' }} />
+                <img src={rightWinsPens} alt="Team Chartreuse on the right wins the penalty series 3:1: GG!" className={css.image} style={{ width: '30vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>
                 And whenever a match is over, no matter how it ended, a big "GG!" in the colors of the winner shows up below the scoreboard with a small celebration, and the whole side of the loser fades out.
@@ -2076,7 +2094,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 Match rectangle of such a match looks like this then:
             </p>
             <div className={css.image_container}>
-                <img src={matchRectPens} alt="The match rectangle with the score 24:24 and the penalties 1:3" className={css.image} style={{ width: '30vw', height: '24vh' }} />
+                <img src={matchRectPens} alt="The match rectangle with the score 24:24 and the penalties 1:3" className={css.image} style={{ width: '30vw', height: 'auto' }} />
                 <span className={css.info_text} style={{ fontStyle: 'italic', color: 'black' }}>
                     (Instead of "Pens", it could be also "ERs", which stands for "Extended Rounds". "ERs" is there if this match was finished already by Extended Rounds score. Also, this label underneath is only in BO1s.)
                 </span>
@@ -2085,16 +2103,16 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 And the match modal looks like this:
             </p>
             <div className={css.image_container}>
-                <img src={matchModalExtRoundsAndPens} alt="Match modal with Extended Rounds score and penalty score" className={css.image} style={{ width: '35vw', height: '31vh' }} />
+                <img src={matchModalExtRoundsAndPens} alt="Match modal with Extended Rounds score and penalty score" className={css.image} style={{ width: '35vw', height: 'auto' }} />
             </div>
             <div className={css.image_container}>
-                <img src={matchModalExtRoundsAndPensHovered} alt="Hovered onto the info icon near 'Penalties' text, where we see a pop-up with full penalties breakdown" className={css.image} style={{ width: '35vw', height: '31vh' }} />
+                <img src={matchModalExtRoundsAndPensHovered} alt="Hovered onto the info icon near 'Penalties' text, where we see a pop-up with full penalties breakdown" className={css.image} style={{ width: '35vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>
                 And this is how it looks in Detailed Match Results:
             </p>
             <div className={css.image_container}>
-                <img src={extendedRoundsAndPensInDetailedMatchResults} alt="Look of 'Extended Rounds' and 'Penalties' parts in Detailed Match Results" className={css.image} style={{ width: '28vw', height: '31vh' }} />
+                <img src={extendedRoundsAndPensInDetailedMatchResults} alt="Look of 'Extended Rounds' and 'Penalties' parts in Detailed Match Results" className={css.image} style={{ width: '28vw', height: 'auto' }} />
             </div>
         </section>
         <section>
@@ -2175,7 +2193,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 When I can choose more than one, bonuses, which contradict each other, can&apos;t be chosen together: the Sweep is blocked next to the Decider or the Comeback bonus and the other way around (the Comeback and the Decider can still go together), and the Domination can&apos;t go together with the Decider, the Comeback, the Overtime or the Close set. A blocked bonus opens up again, as soon as the one it contradicts is unchosen. And when I have already chosen as many bonuses as I can, a click on another one replaces the one I chose last.
                 Only the bonuses, which can really happen in this match, are there: the Knockout bonus only in a match, whose loser is out, either the Upset bonus (when my chosen team has more than 15% and up to 35% predicted) or the Long shot bonus (15% or less), but never both, the Sweep, Comeback and Decider bonuses only from a Best of 3 on, and so on.
                 If my pick wins and the chosen bonus gets activated in the match (a comeback, for example, needs my team to be 2 sets behind, or 1 set behind in a Best of 3, and still win), it gives me its extra Pick&apos;em points. If it doesn&apos;t get activated, or my pick loses, the bonus gives no points this time, but it isn&apos;t used up, so I can choose it again in the next match. The Comeback bonus is the only one, whose points depend on the match itself: +1 for a comeback, +2 for a big one (3 sets behind, or 2 sets behind with the opponent one set away from the win) and +3 for a huge one (from 0-3 in a Best of 7 or from 0-4 in a Best of 9), as far as my Comeback Bonus skill allows it: up to +1 with its first rank (Level 12), up to +2 with the second (Level 55) and up to +3 with the third (Level 100). The bigger the comeback, the more XP it gives as well.
-                All the bonus points of a tournament together can&apos;t be more than a share of the needed Pick&apos;em points (the <b>Bonus Budget</b> skill: 5% with its first rank at Level 6, up to 35% with its last one at Level 10000), and the line above the toggles tells how many of them are still left. The Official and the Official Skylines count as two tournaments here: each of them has its own bonus points and its own Pick&apos;em Insurances. It doesn&apos;t matter which bonuses they come from, so I could even spend all of them on the same kind of bonus.
+                All the bonus points of a tournament together can&apos;t be more than a share of the needed Pick&apos;em points (the <b>Bonus Budget</b> skill: 3% with its first rank at Level 6, up to 20% with its last one at Level 10000), and the line above the toggles tells how many of them are still left. The Official and the Official Skylines count as two tournaments here: each of them has its own bonus points and its own Pick&apos;em Insurances. It doesn&apos;t matter which bonuses they come from, so I could even spend all of them on the same kind of bonus.
                 That way, the bonuses are a small choice of their own, but the Pick&apos;em challenge stays a challenge. Right below the "Start" button, the flame shows my <b>pick streak</b>, so how many of my picks in a row were correct (over all tournaments), and it tells, when the next correct pick would make it a 5th, 10th and so on. Here, in the Grand Final, I insured my pick on Team Indigo and chose the Comeback bonus:
             </p>
             <LevelShot n={1} alt="Match modal of the Grand Final with the Pick'em Insurance switched on and the Comeback bonus chosen" width="35vw" />
@@ -2238,7 +2256,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 All my skills are in the <b>skill tree</b>, right below the daily streak. Above it, a switcher shows either the Special Mode tree or the Gambling tree: every level up gives its skill points to both of them, so one never takes anything from the other. The Gambling tree has six branches of its own: Bankroll (more starting points, lower goals, bigger wins, refunds of lost bets), Fortune (more luck and longer win streaks), Daredevil (better Wild and Safe bets, big bets and all-ins), Showdown (better Extended series against the House), Tactician (stronger and cheaper boosters, more twists) and Bookkeeper (more Gambling XP and tasks). Like the Special Mode tree, it keeps growing all the way up to Level 10000. Its skills work in every run except the Daily Challenge, which stays the same for everybody, and harder difficulties weaken them, from 60% of their value on Easy to 15% on Eternal Madness (only the XP and twist skills and the number of refunds always work in full). That strength is also the chance that Lifeline saves me from a negative multiplier, since such a roll is meant to end the run, while a roll of 0x or more that would leave me with nothing is always saved. Unequipping them costs XP just like here. Everything below is about the Special Mode tree. Every level up gives me 1 <b>skill point</b>, and up to Level 200, every 2nd level up gives me 1 more (so at Level 20, I have 29 of them), and the dark box on the left tells how many of them are still free and how many I&apos;ve already spent.
                 The tree has four <b>branches</b>, each with a tab of its own: <br />
-                • <b>Strategist</b> (Pick&apos;em): the Pick&apos;em Insurance and Safety Margin, <b>Trimmed Target</b> (fewer needed Pick&apos;em points in every tournament, from Level 10), the Bonus Budget, the Bonus Slots and all thirteen bonus skills, from the Overtime bonus at Level 6 to the Upset bonus at Level 45. <br />
+                • <b>Strategist</b> (Pick&apos;em): the Pick&apos;em Insurance and Safety Margin, <b>Trimmed Target</b> (cuts a share of the needed Pick&apos;em points above the lowest target a tournament can have, so it helps the most with the hardest targets, from Level 10), the Bonus Budget, the Bonus Slots and all thirteen bonus skills, from the Overtime bonus at Level 6 to the Upset bonus at Level 45. <br />
                 • <b>Endurance</b> (streaks): the <b>Streak Shield</b> (a wrong pick, which doesn&apos;t break my pick streak), the Rest Days, <b>Momentum</b> (more XP from the Pick streak, Bounce back, Daily warm-up and Pick&apos;em win streak), <b>Warm Hands</b> (more XP from the Daily warm-up), <b>Fresh Legs</b> (more XP for the first series of every day) and <b>Long Morning</b> (Fresh Legs for more than one series), and the two XP sources Bounce back and Busy day, which only count once their skills are equipped. <br />
                 • <b>Scholar</b> (XP): <b>Experience</b> (more XP from every series and tournament), <b>Giant Slayer</b> (upset and long shot picks), <b>Marathon</b> (sweeps, deciders, Grand Finals, Overtimes, Extended Rounds and Penalties), <b>Collector&apos;s Eye</b> (achievements), <b>Podium</b> (the results of every tournament), the XP source Sharp eye and the task skills: <b>Diligence</b> (more XP from tasks), <b>Second Draw</b> (extra re-rolls) and <b>Extra Shift</b> (a 4th daily task every day). <br />
                 • <b>Engineer</b> (Stats&apos; Overload): Wider Overload, Deeper Overload and Higher Limit (more on them below). <br />
@@ -2313,7 +2331,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 When a task is done, it gets its own animation right after the XP chips of the series and before any new achievement: the task card slides in, its bar fills up, the check pops in and a seal stamps onto its corner with shockwaves and sparks. Then its XP flies into the level bar.
                 The bigger the kind and the harder the task, the more epic it gets: daily and weekly tasks show up at the side, and a monthly one in the middle of the screen, with light rays behind the seal and a stronger shake:
             </p>
-            <LevelShot n={14} alt="A weekly task completed at the side of the Stage II bracket" />
+            <LevelShot n={14} alt="A weekly task completed at the side of the Stage III bracket" />
             <p className={css.info_text}>
                 And a crazy task takes over the whole screen: everything goes dark, the screen flashes, rainbow sparks and confetti fly all around and "CRAZY TASK CRUSHED!" glitches in:
             </p>
@@ -2356,11 +2374,12 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             </div>
             <p className={css.info_text}>
                 The website follows the real calendar. Every season (winter, spring, summer and autumn) gives the whole website its own colors, a strip under the header, small decorations in the corners and something falling or floating over the page, like snow, petals, sun sparkles or leaves.
+                Everything that falls slowly piles up at the bottom of the screen, and you can play with it: drag through the snow to roll a snowball, stack three of them and you get a snowman. In autumn and during Halloween, the same works with the leaves, and any other pile can be brushed away. Hit something hard with a ball, and it falls apart into everything it was made of. Click a finished snowman and he waves, hops, dances or lifts his hat. To clean up, grab the shovel (or the rake, or the broom), which stands in the pile on the right, and push everything off the screen. Your pile and your snowman stay, even if you close the website, unless <b>Keep the piles</b> is turned off in the Settings. The button <b>Sweep it all away</b> right next to it clears everything at once. <br />
                 The Season screen gets a bigger scene of its own, with drifting colors, faint pictures of the season and hills at the bottom. <br />
                 During a <b>holiday</b>, its look takes over: Christmas, New Year, Valentine&apos;s Day, Lunar New Year, St. Patrick&apos;s Day, April Fools&apos; Day, Easter, the Sakura Festival, Midsummer and Halloween. Each one runs for a few days or weeks around its date, and Easter and Lunar New Year move with the calendar of the year.
             </p>
             <p className={css.info_text}>
-                Every holiday is also a small <b>event</b>. A chip with its name and the days left shows up next to the Season button, and a click on it opens the event: its twist, its quests and my Holiday album.
+                Every holiday is also a small <b>event</b>. A chip with its name and the days left shows up next to the Season button, and a click on it opens the event: its twist, its quests and my Holiday album. The chip is on the Gambling Page as well, where bets and Extended series have their own version of the twist. The quests for twists and for playing on different days count on both pages, the other ones need the series of the Special Mode.
                 The <b>twist</b> sometimes changes a roll during a series, like a gift for one team at Christmas, swapped numbers at New Year, a re-rolled egg at Easter or a breeze during the Sakura Festival, which carries a part of one roll over to the other team. A small tag tells, when it happened. The twists help both sides the same over time, and the results count as always.
                 Each event has 3 <b>quests</b> (like playing series, correct picks or upsets during the holiday), which give 350, 500 and 650 XP, and finishing all of them gives 1,200 XP more and the stamp of that holiday in the album. <br />
                 The <b>Sakura Festival</b> (April 29 to May 10) also gives me a <b>tree of my own</b>: it stands bare in the event at first and blooms more with every bit of quest progress, until all three quests bring it into full bloom. The one-day quest of the main day, the Full Bloom Day on May 4, hangs lanterns on it. Every year grows a different kind of sakura, and the album keeps each tree next to the stamp of its year, even an unfinished one. From 18:00 to 5:00, the lanterns of the festival light up. <br />
@@ -2369,7 +2388,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             </p>
             <p className={css.info_text}>
                 The <b>main day</b> of every holiday (like Christmas Day, New Year&apos;s Day or Halloween) is special: the decorations get much denser, and a greeting welcomes me the first time I open the game that day.
-                For the whole day, every XP I earn gets a bonus, whatever it comes from (from +14% on Valentine&apos;s Day up to +31% on Halloween), which the event chip and the calendar show.
+                For the whole day, every XP I earn gets a bonus, whatever it comes from, on the Gambling Page too (from +14% on Valentine&apos;s Day up to +31% on Halloween), which the event chip and the calendar show.
                 There is also a fourth, <b>one-day quest</b> (like 5 correct picks or 8 series on that day), which gives 900 XP and its own day stamp. It doesn&apos;t count for the holiday&apos;s own stamp. If I miss a main day, the game tells me the next time I come back. <br />
                 Every year&apos;s edition of a holiday can be earned again: the <b>Holiday album</b> keeps a row for every holiday with one stamp per year, each with its year on it and its own mix of pattern and frame (11 patterns and 3 frames, so the same look only comes back after 33 years), and the day stamp of that year sits on its corner like a postmark. The years I played in but didn&apos;t finish stay there too, with an empty, dashed stamp.
             </p>
@@ -2412,10 +2431,10 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 Since the Official Skylines is a part of the Official, its series screen is the one of the Official, with the same scoreboard, the same badges and the same "GG!". But it has a twist: the series is played <b>on its Floor</b>.
                 With the "Series opening" setting on, the series starts with an elevator ride: the floors of the building rush past, until the elevator stops on the Floor of the match, which lights up yellow, and the match and both teams show up on it.
-                In the middle, instead of the trophy, there is the plate of the Floor ("G" for the Ground Floor, the number of a Floor or the golden "PH" for the Penthouse). These are from Round 3, on the Ground Floor:
+                In the middle, instead of the trophy, there is the plate of the Floor ("G" for the Ground Floor, the number of a Floor or the golden "PH" for the Penthouse). These are from the very first match, on the Ground Floor:
             </p>
             <SkyShot n={17} alt="The elevator ride of the series opening, on the way to the Ground Floor" />
-            <SkyShot n={18} alt="The series opening has arrived on the Ground Floor: Team Raspberry against Team Jade" />
+            <SkyShot n={18} alt="The series opening has arrived on the Ground Floor: Team Azure against Team Royal" />
             <p className={css.info_text}>
                 On the series screen, the scoreboard stands inside a slice of the building: the Floor with its ledges above and below, the walls on both sides and the same yellow glow, which the current Floor has in the building.
                 In the Penthouse, the ledges are golden, and the plate in the middle tells the Floor all the time:
@@ -2427,15 +2446,15 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             </p>
             <p className={css.info_text}>
                 The Detailed Match Results of a Skylines match look the same way: the plate of the Floor stands next to the name of the match, the scoreboard of the set stands in its slice of the building, and every round below it is a Floor of its own, with the elevator display for the Momentum Streak.
-                Only the round, which decided the set, glows yellow, like the current Floor in the building. Here is the first set of the Opening Match #1 in the Penthouse in Round 4, which Team Seafoam won 13:3 against Team Sand:
+                Only the round, which decided the set, glows yellow, like the current Floor in the building. Here is the first set of the Opening Match #1 in the Penthouse in Round 1, which Team Amber won 13:10 against Team Emerald (Team Emerald then turned the match around and won it 2:1):
             </p>
             <SkyShot n={24} alt="Detailed Match Results of a Penthouse match of Official Skylines #1, with the plate of the Floor and every round as a Floor" />
             <p className={css.info_text}>
                 And when the match is over, both teams show right away where they go next, with a small elevator car next to it. After an Opening Match, it&apos;s the Winners&apos; Match and the Losers&apos; Match, after the Winners&apos; Match and the Losers&apos; Match, it&apos;s the elevator:
                 green arrows go up (two of them for two Floors), red ones go down, and after Round 4, the best teams of the Penthouse go "Up to the Rooftop":
             </p>
-            <SkyShot n={20} alt="After the Opening Match: Team Raspberry goes to the Winners' Match, Team Jade to the Losers' Match" />
-            <SkyShot n={21} alt="After the Winners' Match on the Ground Floor: Team Raspberry goes up to Floor 6, Team Moss up to Floor 7" />
+            <SkyShot n={20} alt="After the Opening Match: Team Royal goes to the Winners' Match, Team Azure to the Losers' Match" />
+            <SkyShot n={21} alt="After the Winners' Match on the Ground Floor: Team Royal goes up to Floor 7, Team Blush up to Floor 6" />
             <p className={css.info_text}>
                 Once the whole Round is played, every team shows its move next to its circle (one arrow for a Floor, two arrows for two Floors) and the elevator shaft on the right side of the building shows who leaves each Floor and where to.
                 Team Seafoam, which started on Floor 2 (the 40th place of the Leaderboard), won both of its matches 2:0 and went straight up into the Penthouse, while the Penthouse&apos;s Team Sapphire and Team Amber went down:
@@ -2488,27 +2507,27 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>After that, you can proceed with further matches. When all the match-ups in Stage I are finished, only 8 teams are left. After the first two Rounds of the{" "}
                 <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("official-skylines")} href='#official-skylines'>Official Skylines</a>, they qualify into Stage II and build with auto-qualifiers match-ups for 0:0 net but already in Stage II:</p>
             <div className={css.image_container}>
-                <img src={stageTwoQualifiersImg} alt="The green corner of Stage I zoomed in: the teams with 3:0, 3:1 and 3:2 qualify for Stage II" className={css.image} style={{ width: '30vw', height: '40vh' }} />
+                <img src={stageTwoQualifiersImg} alt="The green corner of Stage I zoomed in: the teams with 3:0, 3:1 and 3:2 qualify for Stage II" className={css.image} style={{ width: '30vw', height: 'auto' }} />
             </div>
             <div className={css.image_container}>
-                <img src={stageTwoImg} alt="First look of Stage II of Official #1, the first match glowing yellow" className={css.image} style={{ width: '33vw', height: '38vh' }} />
+                <img src={stageTwoImg} alt="First look of Stage II of Official #1, the first match glowing yellow" className={css.image} style={{ width: '33vw', height: 'auto' }} />
                 <span className={css.info_text} style={{ fontStyle: 'italic', color: 'black' }}>
                     (There is a navigation menu in top left corner, where you can also see Stage III and Playoffs, once you finish Stage II)
                 </span>
             </div>
             <p className={css.info_text}>And so you can proceed from Stage II to Stage III and from Stage III to Playoffs (with Rounds 3 and 4 and the Rooftop Final of the Official Skylines in between):</p>
             <div className={css.image_container}>
-                <img src={playoffsQualifiersImg} alt="The green corner of Stage III zoomed in: the teams with 3 wins qualify for the Playoffs" className={css.image} style={{ width: '30vw', height: '40vh' }} />
+                <img src={playoffsQualifiersImg} alt="The green corner of Stage III zoomed in: the teams with 3 wins qualify for the Playoffs" className={css.image} style={{ width: '30vw', height: 'auto' }} />
             </div>
             <div className={css.image_container}>
-                <img src={playoffsImg} alt="First look of the Playoffs of Official #1 before the Quarterfinals" className={css.image} style={{ width: '39vw', height: '40vh' }} />
+                <img src={playoffsImg} alt="First look of the Playoffs of Official #1 before the Quarterfinals" className={css.image} style={{ width: '39vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>As I mentioned above, the Quarterfinals are <b>BO5</b>, Semifinals and Third Place Decider are <b>BO7</b>, and the Grand Final is <b>BO9</b>.</p>
             <p className={css.info_text}>
                 Playoffs are single-elimination stage, which means that once a team loses a series, it flies out of the tournament directly. By the time we reach Grand Final, there should be only two teams left:
             </p>
             <div className={css.image_container}>
-                <img src={grandFinalistsImg} alt="The Playoffs before the Grand Final: Team Indigo against Team Blue, and Team Navy against Team Lime in the Third Place Decider" className={css.image} style={{ width: '39vw', height: '40vh' }} />
+                <img src={grandFinalistsImg} alt="The Playoffs before the Grand Final: Team Indigo against Team Blue, and Team Navy against Team Lime in the Third Place Decider" className={css.image} style={{ width: '39vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>
                 In a BO9 will be decided the winner of the tournament. And once the winner of the Grand Final is determined, we are directly redirected to winner&apos;s screen, where the first 4 places of the tournament show up one by one: at first the Fourth Place, then the Third Place, the Runner-Up and at the very end, the Winner. Every place rises with its own little celebration: blue embers for the Fourth Place, bronze sparkles for the Third Place, silver rays for the Runner-Up and golden rays, fireworks and confetti all over the screen for the Winner:
@@ -2537,13 +2556,13 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("levels-explained")} href='#levels-explained'>Levels, XP, Tasks and Achievements</a>
                 ):</p>
             <div className={css.image_container}>
-                <img src={playoffsResultsAndTournamentFinished} alt="Playoffs Results and Finished Tournament Results" className={css.image} style={{ width: '39vw', height: '40vh' }} />
+                <img src={playoffsResultsAndTournamentFinished} alt="Playoffs Results and Finished Tournament Results" className={css.image} style={{ width: '39vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>
                 The Needed Pick&apos;em points are gone now, and right below the title, there are five buttons instead, which explain by themselves, what they do. Also, in the Header, we can open the updated Leaderboard:
             </p>
             <div className={css.image_container}>
-                <img src={updatedLeaderboard} alt="Updated Leaderboard with the changes of Official #1" className={css.image} style={{ width: '34vw', height: '35vh' }} />
+                <img src={updatedLeaderboard} alt="Updated Leaderboard with the changes of Official #1" className={css.image} style={{ width: '34vw', height: 'auto' }} />
                 <span className={css.info_text} style={{ fontStyle: 'italic', color: 'black' }}>
                     (The trophy icon resembles each Official win for the teams, the medals are understandable, what they resemble)
                 </span>
@@ -2561,13 +2580,13 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 Then, I clicked "Back to the start of Special Mode" and got redirected to Intro Page again. Official #1 has closed my Season 1, so the "Next up" card already shows the first event of Season 2, the PEM Berlin Small #1:
             </p>
             <div className={css.image_container}>
-                <img src={introImgTwo} alt="The start page after Official #1 with the Next up card of Season 2" className={css.image} style={{ width: '34vw', height: '35vh' }} />
+                <img src={introImgTwo} alt="The start page after Official #1 with the Next up card of Season 2" className={css.image} style={{ width: '34vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>
                 Here, I can finally go to Hall of Fame and see something:
             </p>
             <div className={css.image_container}>
-                <img src={hallOfFameWithOfficialOne} alt="Hall of Fame after Official #1: the upcoming events of Season 2, the Season 1 pillar, Official #1 and Official Skylines #1" className={css.image} style={{ width: '34vw', height: '35vh' }} />
+                <img src={hallOfFameWithOfficialOne} alt="Hall of Fame after Official #1: the upcoming events of Season 2, the Season 1 pillar, Official #1 and Official Skylines #1" className={css.image} style={{ width: '34vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>
                 Hall of Fame has stored the very first played Tournaments: the Official #1 card and the Official Skylines #1 card right next to it (a newer card always stands further left, and the Official Skylines was finished before the Playoffs of the Official).
@@ -2600,14 +2619,14 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 Here is the full look of the Official #1 summary: first the teams of every Stage, then the whole Stage I, all teams to Stage II, the whole Stage II, all teams to Stage III, the whole Stage III, all teams to Playoffs and the Playoffs, and at the end the Podium, the 5th-8th places and a link to the summary of the Official Skylines (every match in there can be clicked and opened, just like during the tournament):
             </p>
             <div className={css.image_container} style={{ gap: 24 }}>
-                <img src={hallOfFameOfficialOnePartOne} alt="Hall of Fame, Official #1: the challenge result and the teams of every Stage" className={css.image} style={{ width: '34vw', height: '35vh' }} />
-                <img src={hallOfFameOfficialOnePartTwo} alt="Hall of Fame, Official #1: the whole Stage I" className={css.image} style={{ width: '34vw', height: '35vh' }} />
-                <img src={hallOfFameOfficialOnePartThree} alt="Hall of Fame, Official #1: all teams to Stage II and Stage II" className={css.image} style={{ width: '34vw', height: '35vh' }} />
-                <img src={hallOfFameOfficialOnePartFour} alt="Hall of Fame, Official #1: all teams to Stage III and Stage III" className={css.image} style={{ width: '34vw', height: '35vh' }} />
-                <img src={hallOfFameOfficialOnePartFive} alt="Hall of Fame, Official #1: all teams to Playoffs and the start of the Playoffs bracket" className={css.image} style={{ width: '34vw', height: '35vh' }} />
-                <img src={hallOfFameOfficialOnePartSix} alt="Hall of Fame, Official #1: the whole Playoffs bracket with the Third Place Decider" className={css.image} style={{ width: '34vw', height: '35vh' }} />
-                <img src={hallOfFameOfficialOnePartSeven} alt="Hall of Fame, Official #1: the podium" className={css.image} style={{ width: '34vw', height: '35vh' }} />
-                <img src={hallOfFameOfficialOnePartEight} alt="Hall of Fame, Official #1: the end of the podium, 5th-8th places and the link to the Official Skylines" className={css.image} style={{ width: '34vw', height: '35vh' }} />
+                <img src={hallOfFameOfficialOnePartOne} alt="Hall of Fame, Official #1: the challenge result and the teams of every Stage" className={css.image} style={{ width: '34vw', height: 'auto' }} />
+                <img src={hallOfFameOfficialOnePartTwo} alt="Hall of Fame, Official #1: the whole Stage I" className={css.image} style={{ width: '34vw', height: 'auto' }} />
+                <img src={hallOfFameOfficialOnePartThree} alt="Hall of Fame, Official #1: all teams to Stage II and Stage II" className={css.image} style={{ width: '34vw', height: 'auto' }} />
+                <img src={hallOfFameOfficialOnePartFour} alt="Hall of Fame, Official #1: all teams to Stage III and Stage III" className={css.image} style={{ width: '34vw', height: 'auto' }} />
+                <img src={hallOfFameOfficialOnePartFive} alt="Hall of Fame, Official #1: all teams to Playoffs and the start of the Playoffs bracket" className={css.image} style={{ width: '34vw', height: 'auto' }} />
+                <img src={hallOfFameOfficialOnePartSix} alt="Hall of Fame, Official #1: the whole Playoffs bracket with the Third Place Decider" className={css.image} style={{ width: '34vw', height: 'auto' }} />
+                <img src={hallOfFameOfficialOnePartSeven} alt="Hall of Fame, Official #1: the podium" className={css.image} style={{ width: '34vw', height: 'auto' }} />
+                <img src={hallOfFameOfficialOnePartEight} alt="Hall of Fame, Official #1: the end of the podium, 5th-8th places and the link to the Official Skylines" className={css.image} style={{ width: '34vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>
                 The Official Skylines has its own card as you have seen. Its summary starts with all 32 teams, then comes the whole building, where the navigation lets me look at every Round and the Rooftop Final (and it stays below the title, while scrolling down).
@@ -2620,7 +2639,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 Afterwards, I could go try out new tournaments, which I'm explaining in the further tabs. But here, I decided to go onto the second tournament:
             </p>
             <div className={css.image_container}>
-                <img src={tournamentIntroScreenImgTwo} alt="Tournament Intro Screen for Official #2" className={css.image} style={{ width: '35vw', height: '35vh' }} />
+                <img src={tournamentIntroScreenImgTwo} alt="Tournament Intro Screen of PEM Cologne Official #2" className={css.image} style={{ width: '35vw', height: 'auto' }} />
             </div>
         </section>
     </>
@@ -2724,7 +2743,7 @@ const PemSmallSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 Then the HUD slides in. At the top, there is the set history of the series (the current set has a pulsing red dot), and below it, a strip with the tournament and its number on the left, the trophy in the middle and the stage and the match on the right.
                 The bar itself has the team circles at both ends, a small grey square for every set a team needs (it lights up white, once that set is taken), the mini-round squares, the big round scores with a bar in the team&apos;s color below them and, in the middle, the current round and the half.
-                The team names are below the bar. And as soon as a team wins 5 rounds in a row, its Momentum Streak shows up: the bar under its score turns into a meter, which fills up in orange with a light running along it, and a small "5 IN A ROW" tab hangs below it. From 7 rounds in a row on, the tab starts to glow, and from 10 on, it takes the color of the team and the light runs faster. On the left side, there is always my picked team, so here, it&apos;s Team White:
+                The team names are below the bar. And as soon as a team wins 5 rounds in a row, its Momentum Streak shows up: the bar under its score turns into a meter, which fills up in orange with a light running along it, and a small "5 IN A ROW" tab hangs below it. From 7 rounds in a row on, the tab starts to glow, and from 10 on, it takes the color of the team and the light runs faster. A small badge marks my picked team, here, it&apos;s Team White:
             </p>
             <PemShot n={38} alt="The PEM HUD at 0-5: the strip, the set history, the bar and the Momentum Streak of Team Peach" />
             <p className={css.info_text}>
@@ -2736,7 +2755,7 @@ const PemSmallSubPage = ({ scrollToAnchor }) => (
             </p>
             <PemShot n={39} alt="SET POINT for Team Peach at 11-12" />
             <p className={css.info_text}>
-                At 12-12, a band wipes over the bar and announces the Overtime. Once the Overtime runs, the box below the middle tells, which Overtime it is and how many rounds a team needs. The same band comes back between the sets with the result of the set:
+                At 12-12, slanted blue blades slam over the bar from above and below, close into a band and announce the Overtime. Once the Overtime runs, the box below the middle tells, which Overtime it is and how many rounds a team needs. The same band comes back between the sets with the result of the set:
             </p>
             <PemShot n={40} alt="The Overtime band at 12-12" />
             <PemShot n={41} alt="The PEM HUD in the Overtime with the OVERTIME | First to 16 box" />
@@ -3380,7 +3399,7 @@ const GplSubPage = ({ scrollToAnchor }) => (
             <GplShot n={55} alt="The Global Pro League HUD at 5-0 with the Momentum Streak of Team Teal" />
             <GplShot n={56} alt="SET POINT for Team Olive at 11-12" />
             <p className={css.info_text}>
-                The Overtimes and the set ends are announced by a sheet of black paper with torn green ends, which is pulled across the bar, and at the end, the winner&apos;s half and the middle turn into the color of the winner, with the "GG", the crown and "WINS THE SERIES" below:
+                The Overtimes and the set ends are announced by a torn poster, which covers the bar from both sides and is then ripped in two: neon green with black and white cut-outs for an Overtime, and in the color of the winner after a set. And at the end, the winner&apos;s half and the middle turn into the color of the winner, with the "GG", the crown and "WINS THE SERIES" below:
             </p>
             <GplShot n={57} alt="The Overtime band at 12-12" />
             <GplShot n={58} alt="The band between the sets: Set 1 to Team Teal 16-13, Set 2 next" />
@@ -3515,7 +3534,7 @@ const PbsSubPage = ({ scrollToAnchor }) => (
             </p>
             <p style={{ marginTop: '12px' }} className={css.info_text}>
                 Every single match is a team of the High-Seed Pot against a team of the Low-Seed Pot, and it&apos;s all single elimination: a loss and a team flies out.
-                A High-Seed Pot team has a bounty on their heads: the higher the seed, the more is the bounty (up tp 60). The winner takes <b>half of the loser&apos;s bounty</b> (rounded), and the loser&apos;s bounty is gone, whatever is left of it.
+                A High-Seed Pot team has a bounty on their heads: the higher the seed, the more is the bounty (up to 60). The winner takes <b>half of the loser&apos;s bounty</b> (rounded), and the loser&apos;s bounty is gone, whatever is left of it.
                 If the team with the worse seed wins, it also <b>takes over the seed</b> of the beaten team. So the bounties don&apos;t stay where they started: they travel from team to team, round after round.
             </p>
             <p className={css.info_text}>
@@ -3609,18 +3628,18 @@ const PbsSubPage = ({ scrollToAnchor }) => (
                 Its series opening is a flowing liquid of navy and royal blue with cyan blocks and big floating Bounty coins, the name of the match in huge letters and both teams in big tiles next to the "VS".
                 When it is over, the screen splits into rows, which flash cyan and slide away:
             </p>
-            <PbsShot n={49} alt="Series opening of Round of 32 #1: Team Gray against Team Orange" />
+            <PbsShot n={49} alt="Series opening of Round of 32 #1: Team Orange against Team Gray" />
             <PbsShot n={12} alt="Series screen of a Round of 32 match with the Premier Bounty Series HUD" width="34vw" caption="(The name of the tournament and its trophy always stay in the right corner)" />
             <p className={css.info_text}>
                 In the bar, there are the circles of both teams, their round scores with small set squares above them and, in the middle, the round with the mini-round score of the current round below it. The mini-round segments are below the bar.
                 In the left corner, the strip of sets shows "BEST OF 3" and a tile for every set with "LIVE", the circle of its winner with its score or a dash, and every now and then, it rolls over to the name of the match.
                 The team names slide out from behind the bar only at the start of a set, of an Overtime and of the Penalties. After every round, "ROUND WIN" slides out on the side of its winner, and as soon as the next mini-round is played, it quickly slides back in:
             </p>
-            <PbsShot n={56} alt="ROUND WIN of Team Gray at 5-0 with its Momentum Streak below the score" width="46vw" />
+            <PbsShot n={56} alt="ROUND WIN of Team Gray at 0-5 with its Momentum Streak below the score" width="46vw" />
             <p className={css.info_text}>
                 The Momentum Streak is a small tile, which drops down below the score with "STREAK" and the count. Its top line tells how hot it is: teal from 5 rounds in a row on, orange from 7 on and red from 10 on:
             </p>
-            <PbsShot n={50} alt="The Premier Bounty Series HUD at 5-0 with the Momentum Streak of Team Gray" width="46vw" />
+            <PbsShot n={50} alt="The Premier Bounty Series HUD at 0-5 with the Momentum Streak of Team Gray" width="46vw" />
             <p className={css.info_text}>
                 When a set ends, "SET 1 WIN" slides out on the side of its winner, a block in its color sweeps over the tile of that set and leaves its circle and score there, and a "Next up" card with the score of the series and a countdown shows up in the right corner.
                 Below the bar, the winner panel slides in as three cyan rows, settles into the same liquid as the series opening and flips the circle of the winner like a coin. The Bounty coins are there only in the Premier Bounty Series and its Open Qualifier:
@@ -3629,14 +3648,14 @@ const PbsSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 One round before the end, "SET POINT" with a checkered flag or "MATCH POINT" with a trophy slides out on the side of that team (in the Penalties, the same panel says "SHOOTS" with a crosshair). Before an Overtime, the "Next up" card shows the tied score, and during it, a small tab below the bar tells which Overtime it is and how many rounds are needed:
             </p>
-            <PbsShot n={52} alt="MATCH POINT for Team Gray at 12-11 in the Decider" width="46vw" />
+            <PbsShot n={52} alt="STAGE II POINT for Team Gray at 11-12 in the Decider" width="46vw" />
             <PbsShot n={53} alt="Next up Overtime at 12-12, after the ROUND WIN of Team Orange" width="46vw" />
             <PbsShot n={54} alt="The Premier Bounty Series HUD at the start of the Overtime of the Decider, with the team names rolled out" width="46vw" />
             <p className={css.info_text}>
                 If a set goes all the way to the Extended Rounds, their comparison screen has the same liquid background too.
                 And at the end, the middle turns into the "GG" in the color of the winner with the series score above it, the winner&apos;s side fills up with its color, the loser&apos;s side goes dark and the bigger "Series winner" panel slides in below the bar:
             </p>
-            <PbsShot n={55} alt="GG: Team Gray wins the Decider 16-14 and the series 2-1" width="46vw" />
+            <PbsShot n={55} alt="GG: Team Gray wins the Decider 14-16 and the series 1-2" width="46vw" />
             <p className={css.info_text}>
                 The stakes in the match modal have a second line now. The winner "qualifies to Round of 16" and, if it was the High-Seed Pot team, "keeps its bounty". If it was the Low-Seed Pot team, it "takes the bounty away".
                 The loser "flies out of the tournament". Once the match is finished, the modal shows what changed: Team Gray won the Decider 16-14 in Overtime, so it kept its Seed #8 and all of its 39 Bounty Gems,
@@ -3782,7 +3801,7 @@ const PgxSubPage = ({ scrollToAnchor }) => (
                 The city of the PGX tournaments shows up as a host city pill as well, and the PGX International Masters is played in the city of its Grandmasters.
             </p>
             <p className={css.info_text}>
-                And every edition is played in its own <b>host city</b>. When a Season is drawn, a city is drawn for its PGX Grandmasters from the cities, which have already hosted big tournaments in North America, Europe, Asia and Australia
+                And every edition is played in its own <b>host city</b>. When a Season is drawn, one of 12 cities is drawn for its PGX Grandmasters: Bucharest, Cluj-Napoca, Antwerp, Kraków, Belgrade, Vienna, Singapore, Kuala Lumpur, Copenhagen, Fort Worth, Vancouver or Astana
                 (never the same city twice in a row), and all three tournaments carry its name. My very first one took place in <b>Jönköping</b>, so it was the <b>PGX Grandmasters Jönköping #1</b>.
                 The city stays with the tournament everywhere: in the titles, in the series screen, in the Hall of Fame and even in the title of the Leaderboard after it.
             </p>
@@ -3847,7 +3866,7 @@ const PgxSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 Then the bar comes back with the "GG" and the series score in the middle. The half of the winner keeps its color and its name gets a crown, while the half of the loser turns gray:
             </p>
-            <PgxShot n={43} alt="GG: Team Copper wins the series 2-0" />
+            <PgxShot n={43} alt="GG: Team Copper wins the series 2-1" />
             <p className={css.info_text}>
                 The trophy in the tab above the bar tells which step of the ladder it is: the Candidate Masters, a Qualifier, has none at all, the International Masters has a medal and only the Grandmasters has the PGX trophy.
             </p>
@@ -3950,7 +3969,7 @@ const PgxSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 And the last Pick&apos;em challenge of Jönköping was won as well: 130 out of 109 needed Pick&apos;em points.
             </p>
-            <PgxShot n={28} alt="Pick'em summary of PGX Grandmasters Jönköping #1 while its cards are still appearing: 23/33 Swiss Stage matches, 3/4 Quarterfinals and 2/2 Semifinals" width="30vw" />
+            <PgxShot n={28} alt="Pick'em summary of PGX Grandmasters Jönköping #1 while its cards are still appearing: 16/33 Swiss Stage matches, 2/4 Quarterfinals and 2/2 Semifinals" width="30vw" />
         </section>
         <section>
             <div id="pgx-rewards" style={{ marginTop: '24px' }} className={css.divider_container}>
@@ -3971,7 +3990,7 @@ const PgxSubPage = ({ scrollToAnchor }) => (
                 all teams to the Deciders, the Deciders and the qualified teams with a link to the International Masters:
             </p>
             <PgxShot n={31} alt="Hall of Fame, PGX Candidate Masters Jönköping #1: all teams and the Play-ins" />
-            <PgxShot n={32} alt="Hall of Fame, PGX Candidate Masters Jönköping #1: the Group Stage with its navigation and the Deciders" />
+            <PgxShot n={32} alt="Hall of Fame, PGX Candidate Masters Jönköping #1: the Group Stage with its navigation" />
             <PgxShot n={33} alt="Hall of Fame, PGX Candidate Masters Jönköping #1: the qualified teams and the link to the International Masters" />
             <p className={css.info_text}>
                 The International Masters&apos; summary has all teams, split into the Main Bracket and the Entry Round, where the 4 qualifiers glow golden (hovering onto them says "via the Candidate Masters") and a link leads back to the Candidate Masters.
@@ -4107,7 +4126,7 @@ const EssSubPage = ({ scrollToAnchor }) => (
                 The very first match of the Challenger had it all. Team Red won Set 1 13-8, and Set 2 went into the Double Overtime, where the round banners came one after another, with the red frame of the MATCH POINT around the bar and the orange tag below it.
                 Team Red won it 19-17, and the "MATCH ● WINNER" banner ended the series:
             </p>
-            <EssShot n={20} alt="A round of Team Plum in the Double Overtime, with the MATCH POINT frame and the DOUBLE OVERTIME tag" />
+            <EssShot n={20} alt="A round of Team Plum in the Double Overtime, with the orange FIRST TO 19 tag" />
             <EssShot n={21} alt="MATCH WINNER: Team Red wins 2-0" />
             <p className={css.info_text}>
                 Team Red then beat Team Chartreuse 2:0 in the Winners&apos; Match. Team Crimson lost its Opening Round 0:2 against that same Team Chartreuse, but beat Team Plum in the Elimination Match and took its revenge 2:1 in the Decider Match.
@@ -4190,7 +4209,7 @@ const EssSubPage = ({ scrollToAnchor }) => (
                 Then come the Group Stage (one Group at a time, with the Group navigation), all teams to the Playoffs, the Playoffs, the qualified teams with their medals and a link to the main event, and the bronze medalists:
             </p>
             <EssShot n={38} alt="Hall of Fame, Elite Star Series Challenger #1: all teams with the glowing Ladder winners" />
-            <EssShot n={39} alt="Hall of Fame, Elite Star Series Challenger #1: the Group Stage and all teams to the Playoffs" />
+            <EssShot n={39} alt="Hall of Fame, Elite Star Series Challenger #1: the Group Stage" />
             <EssShot n={40} alt="Hall of Fame, Elite Star Series Challenger #1: the Playoffs" />
             <EssShot n={41} alt="Hall of Fame, Elite Star Series Challenger #1: the qualified teams, the link to the main event and the bronze medalists" />
             <p className={css.info_text}>
@@ -4304,7 +4323,7 @@ const SwcSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 Below the box is the <b>Round prediction</b> bar. It shows, how likely each team is to win the current round, and it updates after every mini-round. Next to it, the <b>mini-round indicators</b> of both teams fill up towards the middle, so I can see at once, who leads the round:
             </p>
-            <SwcShot n={9} alt="The Stormdraft HUD during Round 1 with the Round prediction bar and the mini-round indicators" />
+            <SwcShot n={9} alt="The Stormdraft HUD during Round 3 with the Round prediction bar and the mini-round indicators" />
             <p className={css.info_text}>
                 Every won round has its own little show: lightning crackles out from the side of the winner, the scorebug fades away, the logo of the winner flashes in, a bright glass panel sweeps over it and turns into the dark "WINS THE ROUND" banner, which stays for a moment, until the scorebug comes back:
             </p>
@@ -4322,10 +4341,10 @@ const SwcSubPage = ({ scrollToAnchor }) => (
             <SwcShot n={13} alt="SET POINT for Team Lime at 12-3 with the lightning outline" />
             <p className={css.info_text}>
                 The end of a set gets the same banner, but it says "WINS SET 1" (or "WINS THE DECIDER"). Then, until the next set starts, the <b>Live odds</b> show up: the decimal odds of both teams to win the whole series from that point on, the lower, the more likely.
-                After Set 1, Team Lime had 1.10 and Team Rose 6.59. Overtimes and Extended Rounds get their own announcement in the same panel:
+                After Set 1, Team Lime had 1.13 and Team Rose 5.65. Overtimes and Extended Rounds get their own announcement in the same panel:
             </p>
             <SwcShot n={14} alt="WINS SET 1 banner of Team Lime" />
-            <SwcShot n={15} alt="Live odds between the sets: Team Lime 1.10, Team Rose 6.59" />
+            <SwcShot n={15} alt="Live odds between the sets: Team Lime 1.13, Team Rose 5.65" />
             <p className={css.info_text}>
                 And when the series is over, lightning strikes across the whole scorebug, the panel of the winner fills up with its color, the outline crackles around it and bolts fly out of its logo, while the panel of the loser shakes and goes dark.
                 The middle of the box says "GG" in the color of the winner and the bar says, who wins the series:
@@ -4398,7 +4417,7 @@ const SwcSubPage = ({ scrollToAnchor }) => (
                 the Playoffs, the podium with the trophy and the 5th-8th places:
             </p>
             <SwcShot n={39} alt="Hall of Fame, Stormdraft World Championship #1: all teams, the link to the Storm Chase and the teams taking a break" />
-            <SwcShot n={40} alt="Hall of Fame, Stormdraft World Championship #1: the Group Stage and all teams to the Playoffs" />
+            <SwcShot n={40} alt="Hall of Fame, Stormdraft World Championship #1: the Group Stage" />
             <SwcShot n={41} alt="Hall of Fame, Stormdraft World Championship #1: the Playoffs" />
             <SwcShot n={42} alt="Hall of Fame, Stormdraft World Championship #1: the podium with the Stormdraft trophy" />
             <SwcShot n={43} alt="Hall of Fame, Stormdraft World Championship #1: the places 5-8" />
@@ -5411,7 +5430,7 @@ const PremierSubPage = ({ scrollToAnchor }) => (
             </p>
             <PremierShot n={32} alt="Leaderboard after the Premier World Final #1 with both Premier trophies of Team Blue" />
             <p className={css.info_text}>
-                In the Trophy room, they stand on the shelves together with the Premier Bounty Series trophy (see "The Trophy room" in the Official tab):
+                In the Trophy room, they stand in the cabinets together with the Premier Bounty Series trophy (see "The Trophy room" in the Official tab):
             </p>
             <PremierShot n={33} alt="The Trophy room of Team Blue with the Premier Bounty Series, the Premier Season and the Premier World trophies" />
             <p className={css.info_text}>
@@ -5432,11 +5451,11 @@ const PremierSubPage = ({ scrollToAnchor }) => (
                 The summaries of the Season Final and the World Final have all teams with where they came from (with links to the Groups and the Showdown), the Group Stage, all teams to the Playoffs, the Playoffs, the podium with the trophy and the 5th-8th places:
             </p>
             <PremierShot n={39} alt="Hall of Fame, Premier Season Final #1: all teams and the links to the Groups and the Showdown" />
-            <PremierShot n={40} alt="Hall of Fame, Premier Season Final #1: the Group Stage and all teams to the Playoffs" />
-            <PremierShot n={41} alt="Hall of Fame, Premier Season Final #1: the Playoffs and the podium" />
+            <PremierShot n={40} alt="Hall of Fame, Premier Season Final #1: the Group Stage" />
+            <PremierShot n={41} alt="Hall of Fame, Premier Season Final #1: the Playoffs" />
             <PremierShot n={42} alt="Hall of Fame, Premier World Final #1: all teams and the Season winners" />
             <PremierShot n={43} alt="Hall of Fame, Premier World Final #1: the Group Stage" />
-            <PremierShot n={44} alt="Hall of Fame, Premier World Final #1: the Playoffs and the podium" />
+            <PremierShot n={44} alt="Hall of Fame, Premier World Final #1: the Playoffs" />
             <p className={css.info_text}>
                 The circuit brings 8 achievements of its own (see{" "}
                 <InfoLink onClick={scrollToAnchor("levels-explained", "official")} href="?page=official#levels-explained">Levels, XP, Tasks and Achievements</InfoLink>):

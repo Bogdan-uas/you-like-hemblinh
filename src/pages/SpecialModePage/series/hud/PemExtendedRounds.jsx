@@ -63,6 +63,7 @@ export const PemErTrack = ({
                         <AnimatePresence mode="wait" initial={false}>
                             {revealed ? (
                                 <motion.button
+                                    data-own-motion=""
                                     type="button"
                                     key="face"
                                     disabled={!clickable}

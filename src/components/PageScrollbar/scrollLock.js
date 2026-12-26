@@ -16,7 +16,7 @@ export const lockPageScroll = () => {
         root.dataset.scrollLocked = "";
     }
     count += 1;
-    announce();
+    if (count === 1) announce();
     let released = false;
     return () => {
         if (released) return;
@@ -27,8 +27,8 @@ export const lockPageScroll = () => {
             document.body.style.overflow = saved?.[1] ?? "";
             delete root.dataset.scrollLocked;
             saved = null;
+            announce();
         }
-        announce();
     };
 };
 

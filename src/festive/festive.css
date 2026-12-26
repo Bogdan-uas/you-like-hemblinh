@@ -1,8 +1,7 @@
 html[data-festive] {
-  --festive-bg:
-    radial-gradient(60vw 55vh at 0% 100%, var(--festive-glow-a), transparent 70%),
-    radial-gradient(70vw 55vh at 100% 100%, var(--festive-glow-b), transparent 70%),
-    var(--page-paper);
+  --festive-glow-left: radial-gradient(60vw 55vh at 0% 100%, var(--festive-glow-a), transparent 70%);
+  --festive-glow-right: radial-gradient(70vw 55vh at 100% 100%, var(--festive-glow-b), transparent 70%);
+  --festive-bg: var(--festive-glow-left), var(--festive-glow-right), var(--page-paper);
 }
 
 html[data-festive] body {
@@ -173,6 +172,38 @@ html[data-festive] header::after {
   overflow: hidden;
   pointer-events: none;
   transition: none;
+}
+
+.festive_ground {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  pointer-events: none;
+  transition: none;
+}
+
+.festive_ground canvas {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: block;
+  transition: none;
+}
+
+.festive_shelf canvas {
+  animation: festive-shelf 420ms ease-out both;
+}
+
+@keyframes festive-shelf {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 .festive_canvas {
@@ -349,7 +380,8 @@ html[data-festive] header::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .festive_particle {
+  .festive_particle,
+  .festive_ground {
     display: none;
   }
 }

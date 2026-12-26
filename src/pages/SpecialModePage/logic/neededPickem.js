@@ -4,5 +4,5 @@ export const neededPickemRange = (best) => [Math.round((best * OFFICIAL_MIN_NEED
 
 export const rollNeededPickemPoints = (best) => {
     const [min, max] = neededPickemRange(best);
-    return Math.floor(Math.random() * (max - min + 1)) + min;
+    return { points: Math.floor(Math.random() * (max - min + 1)) + min, min };
 };

@@ -463,7 +463,7 @@ const MatchStatsSidePanel = ({ side, outset, team, opponent = null, open, statsN
     return (
         <motion.div
             initial={false}
-            className={stacked ? css.stats_stacked : undefined}
+            className={`${css.stats_panel} ${stacked ? css.stats_stacked : ""}`}
             animate={stacked ? { x: 0, opacity: 1 } : {
                 x: open ? (side === "left" ? -262 : 262) : 0,
                 opacity: open ? 1 : 0,
@@ -755,6 +755,7 @@ export const ManageStatRow = ({
                         />
                     ) : (
                         <motion.button
+                            data-own-motion=""
                             key="text"
                             type="button"
                             onClick={() => onStartEdit(def.key)}

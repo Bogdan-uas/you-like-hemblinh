@@ -35,6 +35,7 @@ import { hasGSkillToBuy } from "./gamblingTree.js";
 import { GamblingStatsTab } from "./GamblingStatsTab.jsx";
 import { FlameLook, TitleRibbon } from "./Cosmetics.jsx";
 import { SceneDecor } from "./Showcase.jsx";
+import { FestiveShelf } from "../../../festive/FestiveShelf.jsx";
 import { backdropClassOf, badgeClassOf, streakClassOf, tabsClassOf } from "./cosmeticLooks.js";
 import sk from "./SkillTree.module.css";
 import { QualifierGroupNav } from "../components/QualifierGroupNav.jsx";
@@ -657,8 +658,9 @@ export function ProgressScreen({ tab }) {
     }, [tab, lenisRef]);
 
     return (
-        <motion.div ref={wrapperRef} className={`${css.screen} ${backdropClassOf(worn.backdrop)}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
+        <motion.div ref={wrapperRef} className={`${css.screen} ${backdropClassOf(worn.backdrop)}`} data-festive-clear="" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
             <SceneDecor category="backdrop" kind={worn.backdrop} fixed />
+            <FestiveShelf />
             <div ref={contentRef} className={css.screen_inner}>
                 <div className={css.screen_sticky}>
                 <div className={`${css.screen_sticky_nav} ${tabsClassOf(worn.tabs)}`}>

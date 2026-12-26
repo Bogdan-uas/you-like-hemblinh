@@ -10,45 +10,45 @@ const seeded = (index, salt) => {
     return x - Math.floor(x);
 };
 
-const particlesOf = (theme, dense) =>
-    Array.from({ length: dense ? theme.count * 2 : theme.count }, (_, i) => {
+const particlesOf = (theme, dense) => {
+    const twice = dense ? 2 : 1;
+    const list = [];
+    const add = (extra) => {
+        const i = list.length;
         const r = (salt) => seeded(i, salt);
-        const Icon = theme.particles[i % theme.particles.length];
-        const confetti = theme.confetti && i % 2 === 0;
+        const paper = extra.kind === "confetti";
         const duration = theme.drift === "fly" ? 18 + r(2) * 14 : 14 + r(2) * 16;
-        const motion = {
-            x: r(1) * (theme.drift === "breeze" ? 128 : 100),
-            y: 8 + r(7) * 70,
-            size: Math.round(((confetti ? 8 : 16) + r(3) * (confetti ? 6 : 16)) * (confetti ? 1 : theme.scale ?? 1)),
-            dur: duration,
-            lead: r(4) * duration,
-            sway: Math.round(24 + r(5) * 48),
-            swayDur: 3.2 + r(6) * 3,
-            spin: (r(8) - 0.5) * 4 * Math.PI,
-            flip: 4 + r(10) * 5,
-            tone: theme.colors[i % theme.colors.length],
-            alpha: 0.45 + r(9) * 0.35,
-        };
-        return {
+        const size = Math.round(((paper ? 8 : 16) + r(3) * (paper ? 6 : 16)) * (paper ? 1 : theme.scale ?? 1));
+        list.push({
             key: i,
-            Icon: confetti ? null : Icon,
-            confetti,
-            motion,
+            Icon: null,
+            depth: r(3),
+            ...extra,
             style: {
-                "--x": `${motion.x.toFixed(2)}vw`,
-                "--y": `${motion.y.toFixed(2)}vh`,
-                "--size": `${motion.size}px`,
-                "--dur": `${motion.dur.toFixed(2)}s`,
-                "--delay": `${(-motion.lead).toFixed(2)}s`,
-                "--sway": `${motion.sway}px`,
-                "--sway-dur": `${motion.swayDur.toFixed(2)}s`,
-                "--spin": `${Math.round((motion.spin * 180) / Math.PI)}deg`,
-                "--flip": `${motion.flip.toFixed(2)}s`,
-                "--tone": motion.tone,
-                "--alpha": motion.alpha.toFixed(2),
+                "--x": `${(r(1) * (theme.drift === "breeze" ? 128 : 100)).toFixed(2)}vw`,
+                "--y": `${(8 + r(7) * 70).toFixed(2)}vh`,
+                "--size": `${size}px`,
+                "--dur": `${duration.toFixed(2)}s`,
+                "--delay": `${(-r(4) * duration).toFixed(2)}s`,
+                "--sway": `${Math.round(24 + r(5) * 48)}px`,
+                "--sway-dur": `${(3.2 + r(6) * 3).toFixed(2)}s`,
+                "--spin": `${Math.round((r(8) - 0.5) * 720)}deg`,
+                "--flip": `${(4 + r(10) * 5).toFixed(2)}s`,
+                "--tone": extra.tone,
+                "--alpha": (0.45 + r(9) * 0.35).toFixed(2),
             },
-        };
-    });
+        });
+    };
+    for (let i = 0; i < theme.count * twice; i += 1) {
+        const which = i % theme.particles.length;
+        const colors = theme.colorOf?.[which] ?? theme.colors;
+        if (theme.confetti && i % 2 === 0) add({ kind: "confetti", tone: theme.colors[Math.floor(i / 2) % theme.colors.length] });
+        else add({ kind: theme.kinds[which], Icon: theme.particles[which], tone: colors[Math.floor(i / Math.max(theme.confetti ? 2 : 1, theme.particles.length)) % colors.length] });
+    }
+    if (theme.paper) for (let i = 0; i < 16 * twice; i += 1) add({ kind: "confetti", tone: theme.paper[i % theme.paper.length] });
+    if (theme.dust) for (let i = 0; i < theme.dust * twice; i += 1) add({ kind: "dust", tone: theme.colors[i % theme.colors.length] });
+    return list;
+};
 
 export default function FestiveLayer() {
     const festive = useFestive();
@@ -76,7 +76,6 @@ export default function FestiveLayer() {
 
     return (
         <>
-            <FestiveSky key={`${themeId}-${dense}`} particles={particles} drift={theme.drift} />
             <div className="festive_layer" aria-hidden="true">
                 {theme.scenery === "sakura" ? (
                     <SakuraGrove evening={festive.evening} />
@@ -95,6 +94,7 @@ export default function FestiveLayer() {
                     </>
                 ) : null}
             </div>
+            <FestiveSky key={`${themeId}-${dense}`} particles={particles} theme={theme} />
         </>
     );
 }

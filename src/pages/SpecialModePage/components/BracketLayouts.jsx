@@ -4,7 +4,7 @@ import { PMS_GROUP_CONNECTOR_LINKS, PMS_GROUPS_STAGE_LABELS, PMS_SHOWDOWN_CONNEC
 import { useLayoutEffect, useRef, useState } from "react";
 import css from "../SpecialModePage.module.css";
 import { BracketConnectors } from "./BracketConnectors.jsx";
-import { QUALIFIER_CONNECTOR_LINKS, PEM_GROUP_CONNECTOR_LINKS, PEM_PLAYOFFS_CONNECTOR_LINKS, GCC_KNOCKOUT_CONNECTOR_LINKS, PBS_FINALS_CONNECTOR_LINKS } from "../logic/bracketConnectors.js";
+import { QUALIFIER_CONNECTOR_LINKS, PEM_GROUP_CONNECTOR_LINKS, PEM_PLAYOFFS_CONNECTOR_LINKS, GCC_KNOCKOUT_CONNECTOR_LINKS, PBS_FINALS_CONNECTOR_LINKS, winnerDataOf } from "../logic/bracketConnectors.js";
 import { ECL_CONNECTOR_LINKS, ECL_COLUMN_TITLES } from "../logic/ecl.jsx";
 import { CLASH_COLUMN_TITLES } from "../logic/clash.jsx";
 import { LOTUS_COLUMN_TITLES, LOTUS_PLAYOFF_CONNECTOR_LINKS } from "../logic/lotus.jsx";
@@ -46,7 +46,7 @@ const isByeOpeningLink = (bracket, link) => {
 };
 
 const BracketPartLabel = ({ text, span = "1 / -1", row = undefined, first = false, indent = 0 }) => (
-    <h4 className={css.column_title} style={{ gridColumn: span, gridRow: row, justifySelf: "start", margin: first ? 0 : "28px 0 0", marginLeft: indent, fontSize: 16, opacity: 0.55, transition: "none" }}>
+    <h4 className={`${css.column_title} ${css.bracket_part_label}`} style={{ gridColumn: span, gridRow: row, justifySelf: "start", margin: first ? 0 : "28px 0 0", marginLeft: indent, fontSize: 16, opacity: 0.55, transition: "none" }}>
         {text}
     </h4>
 );
@@ -180,7 +180,7 @@ export const PremierGroupBracketLayout = ({ bracket, renderMatch }) => {
 const PMS_SHOWDOWN_QUALIFIED_LINKS = [0, 1].map((idx) => ({ from: `sf-${idx}`, to: `q-${idx}` }));
 
 export const PremierShowdownLayout = ({ bracket, renderMatch, renderQualified }) => (
-    <FitBox>
+    <FitBox tall>
         <div className={css.pms_showdown_bracket}>
             <BracketConnectors links={[...PMS_SHOWDOWN_CONNECTOR_LINKS, ...PMS_SHOWDOWN_QUALIFIED_LINKS]} />
             <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>{PMS_SHOWDOWN_COLUMN_TITLES.r16}</h4>
@@ -245,7 +245,7 @@ export const PremierFinalsPlayoffsLayout = ({ bracket, renderMatch }) => {
     );
 
     return (
-        <FitBox>
+        <FitBox tall>
             <div className={css.bracket_container} style={{ height: 700, transition: "none" }}>
                 <div className={css.bracket_inner} style={{ position: "relative", transition: "none" }}>
                     <BracketConnectors links={PMS_FINALS_PLAYOFF_CONNECTOR_LINKS} />
@@ -368,7 +368,7 @@ export const NorthlightLivesLayout = ({ rounds, renderMatch, renderResting }) =>
                             if (!items.length) return null;
                             return (
                                 <div key={stage} className={css.ess_ladder_rung} style={{ gap: 10 }}>
-                                    <span className={css.ess_ladder_rung_label}>{NORTHLIGHT_POOL_LABELS[stage]}</span>
+                                    <span className={css.ess_ladder_rung_label} data-lives={stage.slice(1)}>{NORTHLIGHT_POOL_LABELS[stage]}</span>
                                     {items.map((match) => renderMatch(round, match))}
                                 </div>
                             );
@@ -381,7 +381,7 @@ export const NorthlightLivesLayout = ({ rounds, renderMatch, renderResting }) =>
 );
 
 export const NorthlightPlayoffsLayout = ({ bracket, renderMatch }) => (
-    <FitBox>
+    <FitBox tall>
         <div className={css.bracket_container} style={{ height: 560, transition: "none" }}>
             <div className={css.bracket_inner} style={{ position: "relative", transition: "none" }}>
                 <BracketConnectors links={NORTHLIGHT_PLAYOFF_CONNECTOR_LINKS} />
@@ -409,7 +409,7 @@ export const NorthlightPlayoffsLayout = ({ bracket, renderMatch }) => (
 );
 
 export const LotusPlayoffsLayout = ({ bracket, renderMatch }) => (
-    <FitBox>
+    <FitBox tall>
         <div className={css.bracket_container} style={{ height: 660, marginTop: -30, transition: "none" }}>
             <div className={css.bracket_inner} style={{ position: "relative", transition: "none" }}>
                 <BracketConnectors links={LOTUS_PLAYOFF_CONNECTOR_LINKS} />
@@ -449,7 +449,7 @@ export const GccKnockoutLayout = ({ bracket, renderMatch }) => {
     );
 
     return (
-        <FitBox>
+        <FitBox tall>
             <div className={css.bracket_container} style={{ transition: "none", height: "max-content" }}>
                 <div className={css.bracket_inner} style={{ position: "relative", transition: "none" }}>
                     <BracketConnectors links={GCC_KNOCKOUT_CONNECTOR_LINKS} />
@@ -482,7 +482,7 @@ export const GccKnockoutLayout = ({ bracket, renderMatch }) => {
 };
 
 export const PemPlayoffsLayout = ({ bracket, renderMatch }) => (
-    <FitBox>
+    <FitBox tall>
         <div className={css.bracket_container} style={{ transition: "none", height: "max-content" }}>
             <div className={css.bracket_inner} style={{ position: "relative", transition: "none" }}>
                 <BracketConnectors links={PEM_PLAYOFFS_CONNECTOR_LINKS} />
@@ -547,7 +547,7 @@ export const PbsStageLayout = ({ bracket, view, renderMatch }) => {
     }
 
     return (
-        <FitBox>
+        <FitBox tall>
             <div className={css.bracket_container} style={{ transition: "none", height: "max-content" }}>
                 <div className={css.bracket_inner} style={{ position: "relative", transition: "none" }}>
                     <BracketConnectors links={PBS_FINALS_CONNECTOR_LINKS} />
@@ -650,7 +650,7 @@ export const EssLaddersLayout = ({ lq, renderMatch, renderQualified }) => (
 const ESS_CH_QUALIFIED_LINKS = [0, 1].map((idx) => ({ from: `sf-${idx}`, to: `q-${idx}` }));
 
 export const EssChallengerPlayoffsLayout = ({ bracket, renderMatch, renderQualified }) => (
-    <FitBox>
+    <FitBox tall>
         <div className={css.ess_ch_playoffs}>
             <BracketConnectors links={[...ESS_CH_PLAYOFFS_CONNECTOR_LINKS, ...ESS_CH_QUALIFIED_LINKS]} />
             <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>Quarterfinals</h4>
@@ -708,6 +708,11 @@ export const EssFinalsBracketLayout = ({ bracket, renderMatch }) => {
 };
 
 const SWC_SC_RIGHT = { r16: 4, qf: 2, sf: 1 };
+const litLineOf = (match) => {
+    const color = winnerDataOf(match)?.["data-winner-color"];
+    return color ? { "data-lit": "", style: { "--line": color } } : null;
+};
+
 const SWC_SC_LINKS = SWC_SC_CONNECTOR_LINKS.map((link) => {
     const [stage, idx] = link.from.split("-");
     return { ...link, reverse: Number(idx) >= (SWC_SC_RIGHT[stage] ?? Infinity) };
@@ -725,7 +730,7 @@ export const SwcStormChaseLayout = ({ bracket, renderMatch, renderQualified }) =
     const final = bracket?.f?.[0];
 
     return (
-        <FitBox>
+        <FitBox tall>
             <div className={css.swc_sc_bracket}>
                 <BracketConnectors links={SWC_SC_LINKS} />
                 {column("r16", [0, 1, 2, 3], css.columnRo16)}
@@ -735,7 +740,7 @@ export const SwcStormChaseLayout = ({ bracket, renderMatch, renderQualified }) =
                     <h4 className={`${css.column_title} ${css.qualifier_column_title}`}>{SWC_SC_COLUMN_TITLES.f}</h4>
                     <div className={css.columnGrandFinal} style={{ width: "100%", position: "relative", transition: "none" }}>
                         {final ? renderMatch(final, "f", 0) : null}
-                        <div className={css.swc_sc_qualified}>{renderQualified(final)}</div>
+                        <div className={css.swc_sc_qualified} {...litLineOf(final)}>{renderQualified(final)}</div>
                     </div>
                 </div>
                 {column("sf", [1], css.columnGrandFinal)}
@@ -747,7 +752,7 @@ export const SwcStormChaseLayout = ({ bracket, renderMatch, renderQualified }) =
 };
 
 export const SwcPlayoffsLayout = ({ bracket, renderMatch }) => (
-    <FitBox>
+    <FitBox tall>
         <div className={css.bracket_container} style={{ height: 700, transition: "none" }}>
             <div className={css.bracket_inner} style={{ position: "relative", transition: "none" }}>
                 <BracketConnectors links={SWC_PLAYOFFS_CONNECTOR_LINKS} />
@@ -775,7 +780,7 @@ export const SwcPlayoffsLayout = ({ bracket, renderMatch }) => (
 );
 
 export const EwcOqKnockoutLayout = ({ bracket, renderMatch, renderQualified }) => (
-    <FitBox>
+    <FitBox tall>
         <div className={css.swc_sc_bracket}>
             <BracketConnectors links={EWC_OQ_KO_CONNECTOR_LINKS} />
             <div className={css.column_container} style={{ width: 170, transition: "none" }}>
@@ -790,7 +795,7 @@ export const EwcOqKnockoutLayout = ({ bracket, renderMatch, renderQualified }) =
                     {(bracket?.qf || []).map((match, idx) => (
                         <div key={match.id} style={{ position: "relative", width: "100%", transition: "none" }}>
                             {renderMatch(match, "qf", idx)}
-                            <div className={css.ewc_oq_qualified}>{renderQualified(match)}</div>
+                            <div className={css.ewc_oq_qualified} {...litLineOf(match)}>{renderQualified(match)}</div>
                         </div>
                     ))}
                 </div>
@@ -866,7 +871,7 @@ export const EwcPlayoffsLayout = ({ bracket, renderMatch }) => {
     });
 
     return (
-        <FitBox>
+        <FitBox tall>
             <div ref={bracketRef} className={css.swc_sc_bracket} style={{ gap: 72 }}>
                 <BracketConnectors links={EWC_PLAYOFFS_CONNECTOR_LINKS} />
                 {column("r16", css.columnRo16)}

@@ -55,7 +55,7 @@ const sparkItems = (points, center, seed) =>
                 { transform: `translate(${Math.cos(a) * dist * 0.35}px, ${Math.sin(a) * dist * 0.35}px) scale(1.25)`, opacity: 1, offset: 0.22 },
                 { transform: `translate(${Math.cos(a) * dist}px, ${Math.sin(a) * dist}px) scale(0.2)`, opacity: 0 },
             ],
-            timing: { duration: 760 + (i % 4) * 110, delay: (i % 7) * 30, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" },
+            timing: { fill: "backwards", duration: 760 + (i % 4) * 110, delay: (i % 7) * 30, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" },
         };
     });
 
@@ -72,7 +72,7 @@ const nameSparkItems = (seed) =>
                 { transform: `translate(${Math.cos(a) * dist * 0.4}px, ${Math.sin(a) * dist * 0.4}px) scale(1.2)`, opacity: 1, offset: 0.25 },
                 { transform: `translate(${Math.cos(a) * dist}px, ${Math.sin(a) * dist}px) scale(0.2)`, opacity: 0 },
             ],
-            timing: { duration: 820, delay: (i % 5) * 30, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" },
+            timing: { fill: "backwards", duration: 820, delay: (i % 5) * 30, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" },
         };
     });
 

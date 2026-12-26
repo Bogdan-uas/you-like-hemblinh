@@ -30,6 +30,7 @@ const DragCard = ({ bkey, held, onHover, onDrop, onPick, children, className, di
     const dragged = useRef(false);
     return (
         <motion.button
+            data-own-motion=""
             type="button"
             className={className}
             data-held={held || undefined}

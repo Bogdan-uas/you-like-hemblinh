@@ -16,11 +16,26 @@
     cursor: pointer;
     content-visibility: auto;
     contain-intrinsic-size: 320px 624px;
+    will-change: transform;
     transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease, opacity 280ms ease;
 }
 
 .card * {
     transition: none;
+}
+
+.shell {
+    flex: 0 0 auto;
+    width: 320px;
+    height: 624px;
+    border: 1px solid #e3e5ee;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #ffffff 0%, #f4f5fa 100%);
+    transition: none;
+}
+
+.shell[data-dimmed] {
+    opacity: 0;
 }
 
 .card:hover {
@@ -666,7 +681,6 @@
 
 .card[data-dimmed] {
     opacity: 0;
-    pointer-events: none;
 }
 
 .card[data-chosen],
@@ -683,7 +697,7 @@
     box-shadow: none;
     outline-color: transparent;
     transform: none;
-    transition: none;
+    transition: none !important;
 }
 
 .card[data-returning]::after,

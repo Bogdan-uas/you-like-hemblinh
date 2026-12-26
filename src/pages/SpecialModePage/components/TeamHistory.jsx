@@ -1,5 +1,5 @@
 import { useHeaderBottom } from "../../../components/FitBox/compact.js";
-import { useLayoutEffect, useMemo, useRef, useState, useEffect } from "react";
+import { startTransition, useLayoutEffect, useMemo, useRef, useState, useEffect } from "react";
 // eslint-disable-next-line no-unused-vars
 import { motion } from "framer-motion";
 import { FaArrowLeft, FaArrowRight, FaCrown, FaLock } from "react-icons/fa6";
@@ -35,8 +35,9 @@ import { ewcHomeOf } from "../logic/ewcHomes.js";
 import CountryStage from "../worldMap/CountryStage.jsx";
 import CountryFlag from "../worldMap/CountryFlag.jsx";
 import { EwcTrophy, OfficialTrophy } from "./Trophies.jsx";
+import { useHiddenBehind } from "../logic/coveredPage.js";
 import { hasTrophyRoom, trophyRoomCounts } from "../logic/trophyCase.js";
-import rcss from "./TrophyRoom.module.css";
+import rcss from "../trophyRoom/TrophyRoom.module.css";
 import { capFromInfo, overloadInfoOf, useOverload } from "../progress/overload.js";
 
 const RESULT_WORD = { W: "Win", L: "Loss", T: "Tie" };
@@ -71,14 +72,17 @@ const eventLabelOf = (entry) => entry.eventName ?? "Current tournament";
 
 const stageLabelOf = (entry) => [entry.stageCaption, entry.stageTitle].filter(Boolean).join(" | ");
 
+const DATE_FORMAT = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const TIME_FORMAT = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
+
 const dateOf = (time) => {
     const d = new Date(time);
-    return Number.isFinite(d.getTime()) ? d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+    return Number.isFinite(d.getTime()) ? DATE_FORMAT.format(d) : "";
 };
 
 const timeOf = (time) => {
     const d = new Date(time);
-    return Number.isFinite(d.getTime()) ? d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
+    return Number.isFinite(d.getTime()) ? TIME_FORMAT.format(d) : "";
 };
 
 const setTag = (set) => (set.pens ? "P" : set.er ? "ER" : set.ot ? (set.ot > 1 ? `${set.ot}OT` : "OT") : null);
@@ -651,7 +655,7 @@ export function ProfileFloodOverlay({ team, origin, onDone }) {
     );
 }
 
-export function TeamProfile({ team, history, origin, restored, rating, rank, rankColor, placings, stats: factorStats, streak, onOpenEntry, onOpenEvent, onClose, savedView, fromMatch = false, flooded = false, ewcTrophies = [], onOpenTrophyRoom = null, roomOpen = false }) {
+export function TeamProfile({ team, history, origin, restored, rating, rank, rankColor, placings, stats: factorStats, streak, onOpenEntry, onOpenEvent, onClose, savedView, fromMatch = false, flooded = false, ewcTrophies = [], onOpenTrophyRoom = null, roomOpen = false, resting = false, onCovered = null }) {
     const { smoothScroll } = useSpecialModeSettings();
     const profileOverload = overloadInfoOf(useOverload(), team?.id);
     const { wrapperRef, contentRef, lenisRef } = useScreenLenis(smoothScroll);
@@ -660,6 +664,7 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
     const flyRef = useRef(null);
     const top = useHeaderBottom();
     const [phase, setPhase] = useState(restored || !origin ? "shown" : flooded ? "fly" : "flood");
+    const [settled, setSettled] = useState(phase === "shown");
     const [geo, setGeo] = useState(null);
     const [shown, setShown] = useState(savedView?.shown ?? PROFILE_PAGE);
     const views = history.views;
@@ -683,6 +688,10 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
     useEffect(() => {
         if (phase === "shown" && home) setHomePlay((n) => n || 1);
     }, [phase, home]);
+
+    useEffect(() => {
+        if (phase === "shown") startTransition(() => setSettled(true));
+    }, [phase]);
 
     useLayoutEffect(() => {
         if (phase === "shown" || geo || !origin) return;
@@ -732,6 +741,17 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
     }, [phase, geo, heroShadow, heroRing]);
 
     useEffect(() => {
+        if (phase !== "shown") return undefined;
+        const timer = setTimeout(() => onCovered?.(true), 260);
+        return () => {
+            clearTimeout(timer);
+            onCovered?.(false);
+        };
+    }, [phase, onCovered]);
+
+    useHiddenBehind(wrapperRef, resting);
+
+    useEffect(() => {
         if (!savedView?.scrollTop) return;
         lenisRef.current?.scrollTo(savedView.scrollTop, { immediate: true });
         if (wrapperRef.current) wrapperRef.current.scrollTop = savedView.scrollTop;
@@ -739,7 +759,7 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
 
     useEffect(() => {
         lenisRef.current?.resize();
-    }, [shown, lenisRef]);
+    }, [shown, settled, lenisRef]);
 
     useEffect(() => {
         const onKey = (e) => {
@@ -981,6 +1001,8 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
                         <div className={css.empty}>Team {team.name} hasn't played a match yet</div>
                     )}
 
+                    {settled ? (
+                    <>
                     {views.some((v) => v.pointsAfter != null) ? (
                         <>
                             <h3 className={css.section_title}>Points after each match</h3>
@@ -1020,6 +1042,10 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
                             </button>
                         </div>
                     ) : null}
+                    </>
+                    ) : (
+                        <div className={css.unsettled} />
+                    )}
                 </motion.div>
             </div>
         </motion.div>

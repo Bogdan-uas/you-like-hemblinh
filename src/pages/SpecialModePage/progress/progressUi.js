@@ -177,6 +177,7 @@ import { perksOf } from "./skillTree.js";
 import { dailyStreakStatus } from "./progressEngine.js";
 import { useProgress } from "./progressStore.js";
 import { getAnniversaryTheme } from "../logic/winnersAndPickem.js";
+import { runLenisLoop } from "../logic/lenisLoop.js";
 
 export const ACHIEVEMENT_ICONS = {
     beyondTheVeil: FaGhost,
@@ -467,14 +468,9 @@ export const useScreenLenis = (smooth) => {
         if (!wrapperRef.current || !contentRef.current) return undefined;
         const lenis = new Lenis({ wrapper: wrapperRef.current, content: contentRef.current, duration: 1.8, smoothWheel: smoothRef.current });
         lenisRef.current = lenis;
-        let rafId;
-        const raf = (time) => {
-            lenis.raf(time);
-            rafId = requestAnimationFrame(raf);
-        };
-        rafId = requestAnimationFrame(raf);
+        const endLoop = runLenisLoop(lenis);
         return () => {
-            cancelAnimationFrame(rafId);
+            endLoop();
             lenis.destroy();
             lenisRef.current = null;
         };

@@ -5,6 +5,7 @@ import { FaClover, FaSackDollar, FaSkull, FaSkullCrossbones, FaTrophy } from "re
 import { KitBar, TwistOffer } from "../components/RunKit.jsx";
 import { RefundKit } from "../components/RefundKit.jsx";
 import { SeriesDock, SeriesLive, SeriesResult } from "../components/SeriesHud.jsx";
+import { GamblingTwistTag } from "../../../festive/GamblingTwistTag.jsx";
 import css from "../GamblingPage.module.css";
 import ui from "../GamblingUi.module.css";
 import PointsGraph from "../components/PointsGraph.jsx";
@@ -274,6 +275,7 @@ const ResultPanel = ({ g }) => {
                     </div>
                 ) : null}
             </div>
+            {shown && g.betTwist ? <GamblingTwistTag twist={g.betTwist} /> : null}
             <RefundKit g={g} />
             {fresh ? <JackpotFx key={`front-${fresh}`} kind={fxKind} id={fresh} panelRef={panelRef} front /> : null}
         </div>

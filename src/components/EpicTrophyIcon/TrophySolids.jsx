@@ -4,24 +4,27 @@ export const Mirror = ({ children }) => <g transform="translate(240 0) scale(-1 
 
 export const Plate = ({ shape, fill, face, line = "#3d2a08", width = 1.2 }) => (
     <>
-        <path d={shape.d} fill={fill} stroke={line} strokeOpacity="0.85" strokeWidth={width} strokeLinejoin="round" />
+        <path d={shape.d} fill={fill} />
         <Facets facets={shape.faces} />
+        <path d={shape.d} fill="none" stroke={line} strokeOpacity="0.8" strokeWidth={width * 0.9} strokeLinejoin="round" />
         {face ? <path d={shape.inner} fill={face} stroke={line} strokeOpacity="0.6" strokeWidth="0.8" strokeLinejoin="round" /> : null}
     </>
 );
 
 export const Gem = ({ shape, fill, line = "#111827", width = 1, table = 0.22 }) => (
     <>
-        <path d={shape.d} fill={fill} stroke={line} strokeWidth={width} strokeLinejoin="round" />
+        <path d={shape.d} fill={fill} />
         <Facets facets={shape.faces} />
+        <path d={shape.d} fill="none" stroke={line} strokeOpacity="0.9" strokeWidth={width * 0.9} strokeLinejoin="round" />
         <path d={shape.table} fill="#fff" fillOpacity={table} stroke="#fff" strokeOpacity="0.45" strokeWidth="0.6" strokeLinejoin="round" />
     </>
 );
 
 export const Blade = ({ shape, fill, line = "#1d2432", width = 1.2, ridge = "#fff", ridgeWidth = 1.2, ridgeOpacity = 0.7 }) => (
     <>
-        <path d={shape.d} fill={fill} stroke={line} strokeOpacity="0.9" strokeWidth={width} strokeLinejoin="round" />
+        <path d={shape.d} fill={fill} />
         <Facets facets={shape.faces} />
+        <path d={shape.d} fill="none" stroke={line} strokeOpacity="0.8" strokeWidth={width * 0.9} strokeLinejoin="round" />
         {ridgeWidth ? <path d={shape.ridge} fill="none" stroke={ridge} strokeOpacity={ridgeOpacity} strokeWidth={ridgeWidth} strokeLinecap="round" strokeLinejoin="round" /> : null}
     </>
 );

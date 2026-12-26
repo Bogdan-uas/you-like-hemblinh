@@ -8,6 +8,7 @@ import { FaCircle, FaCheck, FaXmark, FaCircleInfo, FaCircleCheck, FaCircleHalfSt
 import { ReactFitty } from "react-fitty";
 import { PenaltyCircles } from "../components/PenaltyCircles.jsx";
 import { SetBreakdownOverlay } from "../components/SetBreakdownOverlay.jsx";
+import { setBreakdownSet, useBreakdownSet, useIsBreakdownOpen } from "../logic/breakdownSet.js";
 import { MatchStatsOverlay } from "../components/StatsPanels.jsx";
 import { fatigueOf } from "../logic/fatigue.js";
 import { MatchMultiplierStrip } from "../components/TeamHistory.jsx";
@@ -17,6 +18,7 @@ import { useCompact, usePhone, useSceneRoom } from "../../../components/FitBox/c
 import { UnbeatenStreakFire, LostStreakFire } from "../components/StreakBadges.jsx";
 import { TeamCircle } from "../components/SwissMatch.jsx";
 import { MatchSurface, MatchTitle } from "../components/MatchHead.jsx";
+import { cardVarsOf } from "../logic/tournamentSkins.js";
 import { setLivePick } from "../logic/livePick.js";
 import { matchDomKey } from "../logic/matchDomKey.js";
 import { useCardFlight } from "./useCardFlight.js";
@@ -127,6 +129,20 @@ const circleStyle = (ring) => ({
     transition: "box-shadow 180ms ease",
 });
 
+const closeBreakdown = () => setBreakdownSet(null);
+
+const OpenBreakdown = ({ children }) => {
+    const index = useBreakdownSet();
+    return <AnimatePresence>{index !== null ? children(index) : null}</AnimatePresence>;
+};
+
+const CloseMatchButton = ({ onClose }) =>
+    useIsBreakdownOpen() ? null : (
+        <button type="button" className={css.match_modal_close} aria-label="Close the match" onClick={onClose}>
+            <FaXmark size={20} />
+        </button>
+    );
+
 export function MatchModal({ modal, teams, actions, labels }) {
     const compact = useCompact();
     const phone = usePhone();
@@ -150,7 +166,6 @@ export function MatchModal({ modal, teams, actions, labels }) {
         pickemPointsWon,
         pickemBonuses = [],
         pickemStreak = null,
-        breakdownSetIndex,
         isEliminationModal,
         isPemBigModal,
         modalPotById,
@@ -160,10 +175,10 @@ export function MatchModal({ modal, teams, actions, labels }) {
         getModalSidesView,
         currentModalMatch,
         getMatchStakeText,
-        setBreakdownSetIndex,
         modalStatsPanels,
         toggleModalStatsPanel,
         breakdownPointLabel,
+        matchSkin,
         breakdownHud,
         statsPanelTabs,
         setStatsPanelTab,
@@ -267,6 +282,8 @@ export function MatchModal({ modal, teams, actions, labels }) {
         );
     };
 
+    const isLocked = !isPlayedModal && !!modalContext?.locked;
+    const matchLook = isPlayedModal || modalContext?.readOnly ? undefined : modalContext?.look ?? undefined;
     const isLeftChosen = hasChosen && !isPickOnRight;
     const isRightChosen = hasChosen && isPickOnRight;
     const shownTeams = isPlayedModal ? getModalSidesView(currentModalMatch, isBo1Modal) : { leftTeam: modalLeftTeam, rightTeam: modalRightTeam };
@@ -280,7 +297,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
     const compactSide = Math.min(placingsLayout.extra, phone ? 44 : 70);
     const modalSide = compact ? `${compactSide / 16}rem` : `min(${placingsLayout.extra / 16}rem, max(0px, (95vw - 30rem) / 2))`;
     const compactZoom = compact ? Math.min(1, room.width / ((phone ? 496 : 1008) + 2 * compactSide)) : 1;
-    const modalWidth = { width: `calc(480px + 2 * ${modalSide})`, paddingLeft: modalSide, paddingRight: modalSide };
+    const modalWidth = { "--side": modalSide, width: `calc(480px + 2 * ${modalSide})`, paddingLeft: modalSide, paddingRight: modalSide };
 
     const result = isPlayedModal ? (didUserWin ? "win" : "loss") : null;
     const winSide = !isPlayedModal ? null : currentModalMatch?.isTie ? "tie" : shownTeams.winnerIsLeft ? "left" : "right";
@@ -293,6 +310,8 @@ export function MatchModal({ modal, teams, actions, labels }) {
             transition={{ duration: 0.15 }}
             ref={centerOverflowX}
             className={css.match_modal_overlay}
+            data-match-skin={matchSkin}
+            style={cardVarsOf(shownTeams.leftTeam, shownTeams.rightTeam)}
             data-match-modal-open
             data-key-blocker
             onMouseDown={(e) => {
@@ -301,11 +320,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                 }
             }}
         >
-            {compact && breakdownSetIndex === null ? (
-                <button type="button" className={css.match_modal_close} aria-label="Close the match" onClick={() => closeMatchModal()}>
-                    <FaXmark size={20} />
-                </button>
-            ) : null}
+            {compact ? <CloseMatchButton onClose={() => closeMatchModal()} /> : null}
             <div
                 ref={modalRef}
                 style={{
@@ -324,6 +339,8 @@ export function MatchModal({ modal, teams, actions, labels }) {
                 ) : null}
                 <div
                     className={css.match_modal}
+                    data-result={result ?? undefined}
+                    data-look={matchLook}
                     onClick={(e) => e.stopPropagation()}
                     style={{
                         ...modalWidth,
@@ -331,8 +348,9 @@ export function MatchModal({ modal, teams, actions, labels }) {
                         overflow: isPlayedModal ? "hidden" : undefined,
                     }}
                 >
-                    <MatchSurface win={winSide} />
+                    <MatchSurface win={winSide} staged />
                     <div
+                        className={css.match_modal_top}
                         style={{ paddingTop: '12px', paddingLeft: '20px', paddingRight: '20px', borderTopRightRadius: '12px', borderTopLeftRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                     >
                         <div className={css.match_modal_header}>
@@ -695,12 +713,13 @@ export function MatchModal({ modal, teams, actions, labels }) {
                         return (
                             <>
                                 <div ref={rowRef} className={css.match_modal_row}>
+                                    <span className={css.match_stage} aria-hidden="true" />
                                     <PlacingsColumns items={placingItems.left} side="left" layout={placingsLayout} />
                                     {renderStreakFire("left")}
                                     <div
-                                        onMouseEnter={() => setHoveredTeamId(modalLeftTeam?.id)}
+                                        onMouseEnter={isLocked ? undefined : () => setHoveredTeamId(modalLeftTeam?.id)}
                                         onMouseLeave={() => setHoveredTeamId(null)}
-                                        style={{ cursor: isLeftChosen ? "default" : "pointer", marginLeft: '12px' }}
+                                        style={{ cursor: isLocked || isLeftChosen ? "default" : "pointer", marginLeft: '12px' }}
                                         onClick={handleChooseLeft}
                                         className={css.modal_team_btn}
                                     >
@@ -715,6 +734,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                 all: "unset",
                                                 borderRadius: "50%"
                                             }}
+                                            disabled={isLocked}
                                         >
                                             <LivePick match={currentModalMatch} team={modalLeftTeam} className={css.modal_pick} />
                                             {withPbsTags(modalLeftTeam, withPotBadge(modalLeftTeam, (
@@ -769,11 +789,11 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                     </span>
 
                                     <div
-                                        onMouseEnter={() => setHoveredTeamId(modalRightTeam?.id)}
+                                        onMouseEnter={isLocked ? undefined : () => setHoveredTeamId(modalRightTeam?.id)}
                                         onMouseLeave={() => setHoveredTeamId(null)}
                                         onClick={handleChooseRight}
                                         className={css.modal_team_btn}
-                                        style={{ cursor: isRightChosen ? "default" : "pointer", marginRight: '12px' }}
+                                        style={{ cursor: isLocked || isRightChosen ? "default" : "pointer", marginRight: '12px' }}
                                     >
                                         {rsPrediction && (
                                             <>
@@ -786,6 +806,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                 all: "unset",
                                                 borderRadius: "50%"
                                             }}
+                                            disabled={isLocked}
                                         >
                                             <LivePick match={currentModalMatch} team={modalRightTeam} className={css.modal_pick} />
                                             {withPbsTags(modalRightTeam, withPotBadge(modalRightTeam, (
@@ -884,14 +905,16 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                         disabled={!hasChosen}
                                         onClick={handleStartMatch}
                                     >
-                                        {stageLabel}
+                                        {isLocked ? "Play the current match first" : stageLabel}
                                     </button>
-                                    <PickPerksStrip
-                                        stage={progressStageOf(modalContext)}
-                                        bestOf={modalBestOf}
-                                        knockout={isKnockoutContext(modalContext)}
-                                        pickChance={hasChosen ? (isPickOnRight ? 1 - prediction.leftWinProbability : prediction.leftWinProbability) : null}
-                                    />
+                                    {isLocked ? null : (
+                                        <PickPerksStrip
+                                            stage={progressStageOf(modalContext)}
+                                            bestOf={modalBestOf}
+                                            knockout={isKnockoutContext(modalContext)}
+                                            pickChance={hasChosen ? (isPickOnRight ? 1 - prediction.leftWinProbability : prediction.leftWinProbability) : null}
+                                        />
+                                    )}
                                 </div>
                             </>
                         );
@@ -1215,14 +1238,11 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                         fontStyle: "italic",
                                                         position: "absolute",
                                                         display: "inline-block",
-                                                        paddingRight: "8px",
+                                                        padding: "0 8px 0 10px",
                                                         right: "25px",
                                                         top: "-18px",
                                                         zIndex: 1,
                                                         fontSize: 36,
-
-                                                        WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 65%, black 100%)",
-                                                        maskImage: "linear-gradient(to right, transparent 0%, black 65%, black 100%)",
                                                     }}
                                                     className={
                                                         isTieResult || modalDisplayScoreLeft === modalDisplayScoreRight
@@ -1259,14 +1279,11 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                         fontStyle: "italic",
                                                         position: "absolute",
                                                         display: "inline-block",
-                                                        paddingLeft: "4px",
-                                                        left: "28px",
+                                                        padding: "0 10px",
+                                                        left: "22px",
                                                         top: "-18px",
                                                         zIndex: 1,
                                                         fontSize: 36,
-
-                                                        WebkitMaskImage: "linear-gradient(to left, transparent 0%, black 65%, black 100%)",
-                                                        maskImage: "linear-gradient(to left, transparent 0%, black 65%, black 100%)",
                                                     }}
                                                     className={
                                                         isTieResult || modalDisplayScoreLeft === modalDisplayScoreRight
@@ -1420,6 +1437,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                 {rightStakeText}
                                             </div>
                                         )}
+                                        <span className={css.match_stage} data-win={winSide} aria-hidden="true" />
                                         <MatchMultiplierStrip match={currentModalMatch} leftTeam={modalPlayedLeft} rightTeam={modalPlayedRight} />
                                     </div>
 
@@ -1557,7 +1575,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                                                     className={`${css.gamble_button} ${css.set_pill}`}
                                                                                     onClick={(e) => {
                                                                                         e.stopPropagation();
-                                                                                        setBreakdownSetIndex(set - 1);
+                                                                                        setBreakdownSet(set - 1);
                                                                                     }}
                                                                                 >
                                                                                     <span className={css.info_text} style={{ fontWeight: 600, color: "#ffffff" }}>
@@ -1918,7 +1936,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                                                     className={`${css.gamble_button} ${css.set_pill}`}
                                                                                     onClick={(e) => {
                                                                                         e.stopPropagation();
-                                                                                        setBreakdownSetIndex(set - 1);
+                                                                                        setBreakdownSet(set - 1);
                                                                                     }}
                                                                                 >
                                                                                     <span className={css.info_text} style={{ fontWeight: 600, color: "#ffffff" }}>
@@ -1934,7 +1952,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                                                     style={{ fontSize: "inherit", lineHeight: 1.1, padding: "6px 16px 4.2px", marginTop: "-4px", borderRadius: "999px" }}
                                                                                     onClick={(e) => {
                                                                                         e.stopPropagation();
-                                                                                        setBreakdownSetIndex(set - 1);
+                                                                                        setBreakdownSet(set - 1);
                                                                                     }}
                                                                                 >
                                                                                     <span style={{ fontSize: "18px", textAlign: "center", color: "#ffffff" }} className={css.vs}>
@@ -2442,7 +2460,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                         })()}
                 </div>
 
-                {!isPlayedModal && !modalContext.readOnly && simulateEnabled ? (
+                {!isPlayedModal && !modalContext.readOnly && !isLocked && simulateEnabled ? (
                     <SimulateAttachment canSimulate={hasChosen} lockedHint="Choose a team first" onSimulate={handleSimulateMatch} />
                 ) : null}
 
@@ -2527,9 +2545,8 @@ export function MatchModal({ modal, teams, actions, labels }) {
                 })()}
             </div>
 
-            <AnimatePresence>
-                {breakdownSetIndex !== null &&
-                    (() => {
+            <OpenBreakdown>
+                {(breakdownSetIndex) => {
                         const {
                             leftTeam: modalPlayedLeft,
                             rightTeam: modalPlayedRight,
@@ -2545,8 +2562,8 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                 sets={modalPlayedSets}
                                 pickIsRight={pickIsRight}
                                 index={breakdownSetIndex}
-                                onIndexChange={setBreakdownSetIndex}
-                                onClose={() => setBreakdownSetIndex(null)}
+                                onIndexChange={setBreakdownSet}
+                                onClose={closeBreakdown}
                                 leftTeam={modalPlayedLeft}
                                 rightTeam={modalPlayedRight}
                                 bestOf={modalBestOf}
@@ -2566,8 +2583,8 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                 pickemStreak={pickemStreak}
                             />
                         );
-                    })()}
-            </AnimatePresence>
+                    }}
+            </OpenBreakdown>
         </motion.div>
     );
 }

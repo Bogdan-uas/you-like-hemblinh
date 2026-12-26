@@ -357,32 +357,19 @@
 .heat {
     position: absolute;
     inset: 0;
-    display: flex;
-    align-items: flex-end;
-    -webkit-mask-image: radial-gradient(circle at center, #000 1.5px, transparent 2px);
-    mask-image: radial-gradient(circle at center, #000 1.5px, transparent 2px);
-    -webkit-mask-size: 5px 5px;
-    mask-size: 5px 5px;
-    -webkit-mask-position: 0 100%;
-    mask-position: 0 100%;
 }
 
 .half_right .heat {
     transform: scaleX(-1);
 }
 
-.heat_col {
-    flex: 0 0 10px;
-    height: calc(var(--h) * var(--heat) * 100%);
-    background-image: var(--heat-tile);
-    background-size: 60px 60px;
-    background-position-x: calc(var(--bx) * -1);
-    background-position-y: 100%;
-    -webkit-mask-image: linear-gradient(to top, #000 45%, transparent 100%);
-    mask-image: linear-gradient(to top, #000 45%, transparent 100%);
-    animation:
-        pgx-heat calc(var(--dur) * var(--spd)) ease-in-out var(--delay) infinite alternate,
-        pgx-rise calc(2600ms * var(--spd)) linear infinite;
+.heat_fire {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 320px;
+    height: 100%;
+    transition: none;
 }
 
 .streak {
@@ -506,6 +493,7 @@
 }
 
 .centre_alert .centre_small {
+    width: calc(100% + 10px);
     font-size: 14px;
     font-weight: 700;
     color: var(--g-red);
@@ -1442,26 +1430,6 @@ button.set:disabled:focus {
 @keyframes pgx-vivid {
     from {
         filter: saturate(1) brightness(1);
-    }
-}
-
-@keyframes pgx-heat {
-    from {
-        height: calc(var(--h) * var(--heat) * 100%);
-    }
-
-    to {
-        height: calc(var(--h) * var(--heat) * 64%);
-    }
-}
-
-@keyframes pgx-rise {
-    from {
-        background-position-y: 100%;
-    }
-
-    to {
-        background-position-y: calc(100% - 60px);
     }
 }
 

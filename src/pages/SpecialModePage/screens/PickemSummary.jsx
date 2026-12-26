@@ -80,7 +80,7 @@ export function PickemSummary({ pickem, phase, actions }) {
         { key: "allIn", value: allInWon + allInLost, text: "All-in", bonus: true },
     ].filter((entry) => entry.key === "correct" || entry.value !== 0);
     const perkChips = [
-        neededCut ? { key: "needed", icon: FaStar, label: `${neededCut.pct}% fewer needed`, value: `${neededCut.before} → ${neededCut.after}` } : null,
+        neededCut ? { key: "needed", icon: FaStar, label: neededCut.min == null ? `${neededCut.pct}% fewer needed` : "Trimmed Target", value: `${neededCut.before} → ${neededCut.after}` } : null,
         ...BONUS_ORDER.filter((type) => perks.bonusByType?.[type] > 0).map((type) => ({ key: type, icon: FaStar, label: BONUS_LABELS[type] ?? type, value: `+${perks.bonusByType[type]}` })),
         perks.insuranceReturned ? { key: "returned", icon: FaShieldHalved, label: "Insurance returned", value: `×${perks.insuranceReturned}` } : null,
         perks.shields ? { key: "shields", icon: FaHeart, label: "Streak Shield", value: `×${perks.shields}` } : null,

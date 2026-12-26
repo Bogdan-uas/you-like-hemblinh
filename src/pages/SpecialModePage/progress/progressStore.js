@@ -21,7 +21,7 @@ import {
     gameOfAchievement,
 } from "./progressConfig.js";
 import { eggOf, rainbowStep } from "../phantom/phantomQuest.js";
-import { applyFestiveSeries, applyMainDayBonus, festiveFactsOf } from "./festiveProgress.js";
+import { applyFestiveGambling, applyFestiveSeries, applyMainDayBonus, festiveFactsOf } from "./festiveProgress.js";
 import { getFestive } from "../../../festive/festiveState.js";
 import { missedMainDays } from "../../../festive/calendar.js";
 import { eventOf as festiveEventOf } from "../../../festive/quests.js";
@@ -34,7 +34,7 @@ import { chooseLine, recordVisit, shopContextOf } from "./shopkeeper.js";
 import { eggById } from "./shopTalk.js";
 import { ensureTasks, markTasksSeen, mergeTasksOnRestore, rerollTask, unseenTaskIds as unseenTaskIdsOf } from "./tasks.js";
 import { applyGamblingEvent, seedGamblingStats } from "./gamblingEngine.js";
-import { applyEventFinish, applySeries, computeBackfill, computeCatchUp, emptyProgress, lowerAchievementTier, makeGain, normalizeProgress, recheckAchievements, resetAchievements } from "./progressEngine.js";
+import { applyEventFinish, applySeries, computeBackfill, computeCatchUp, dayKey, emptyProgress, lowerAchievementTier, makeGain, normalizeProgress, recheckAchievements, resetAchievements } from "./progressEngine.js";
 
 const read = (key) => {
     try {
@@ -215,7 +215,19 @@ let runLedger = read(RUN_LEDGER_KEY);
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const keysOf = (...objects) => [...new Set(objects.flatMap((o) => (o && typeof o === "object" ? Object.keys(o) : [])))];
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
-const LEDGER_SKIP = new Set(["xp", "achievements", "tasks", "taskHistory", "stats", "event", "eventStash"]);
+const LEDGER_SKIP = new Set(["xp", "achievements", "tasks", "taskHistory", "stats", "event", "eventStash", "festive"]);
+
+const bonusOf = (state, key) => state.festive?.runs?.[key]?.main?.bonusXp ?? 0;
+
+const withoutFestiveBonus = (festive, bonus) => {
+    const runs = { ...(festive?.runs || {}) };
+    Object.entries(bonus || {}).forEach(([key, xp]) => {
+        const run = runs[key];
+        if (!run?.main) return;
+        runs[key] = { ...run, main: { ...run.main, bonusXp: Math.max(0, (run.main.bonusXp ?? 0) - xp) } };
+    });
+    return { ...festive, runs };
+};
 
 const noteChanges = (bucket, a, b, keys) =>
     keys.forEach((k) => {
@@ -261,6 +273,10 @@ const noteRun = (before, after) => {
             ledger.tasks[key] = { prev: key in ledger.tasks ? ledger.tasks[key].prev : old, after: task };
         });
     });
+    keysOf(after.festive?.runs).forEach((key) => {
+        const d = bonusOf(after, key) - bonusOf(before, key);
+        if (d) ledger.festive = { ...ledger.festive, [key]: (ledger.festive?.[key] ?? 0) + d };
+    });
     const oldLog = new Set(before.taskHistory?.log || []);
     ledger.history.push(...(after.taskHistory?.log || []).filter((entry) => !oldLog.has(entry)));
     if (before.event && after.event && isNum(before.event.startXp) && isNum(after.event.startXp) && after.event.startXp !== before.event.startXp) {
@@ -271,7 +287,7 @@ const noteRun = (before, after) => {
 };
 
 export const progressStartGamblingRun = (runId) => {
-    runLedger = { runId, xp: 0, keys: {}, ach: {}, stats: {}, days: {}, tasks: {}, history: [], eventShift: 0, eventAfter: null };
+    runLedger = { runId, xp: 0, keys: {}, ach: {}, stats: {}, days: {}, tasks: {}, history: [], festive: {}, eventShift: 0, eventAfter: null };
     write(RUN_LEDGER_KEY, runLedger);
 };
 
@@ -288,6 +304,7 @@ export const progressRollbackGamblingRun = () => {
     if (!touched) return null;
     const next = undoChanges(ledger.keys, progress);
     next.xp = Math.max(0, progress.xp - ledger.xp);
+    if (keysOf(ledger.festive).length) next.festive = withoutFestiveBonus(progress.festive, ledger.festive);
     next.achievements = undoChanges(ledger.ach, progress.achievements);
     const stats = undoChanges(ledger.stats, progress.stats);
     const dayLog = { ...(progress.stats?.dayLog || {}) };
@@ -347,15 +364,33 @@ export const progressRollbackGamblingRun = () => {
     return { xp: ledger.xp };
 };
 
+const festiveFromGambling = (ev) => {
+    const { event: holiday, dayKey: festiveDay } = getFestive();
+    if (!holiday) return [];
+    const startBefore = progress.event?.startXp;
+    const quests = applyFestiveGambling(progress, { ...holiday, dayKey: festiveDay }, { twists: ev.festiveTwists ?? 0, day: !!progress.stats.dayLog?.[dayKey(Date.now())]?.gd });
+    if (quests.state === progress) return [];
+    const mainBonus = applyMainDayBonus(quests.state, holiday, quests.gains, "quest");
+    setProgress(mainBonus.state);
+    if (runLedger?.eventAfter != null && runLedger.eventAfter === startBefore) {
+        runLedger.eventAfter = progress.event.startXp;
+        write(RUN_LEDGER_KEY, runLedger);
+    }
+    return [...quests.gains, ...mainBonus.gains];
+};
+
 export const progressGamblingEvent = (ev) => {
     const before = progress.xp;
     const streakBefore = progress.stats.dailyStreak ?? 0;
     const stateBefore = progress;
     const result = applyGamblingEvent(progress, ev);
-    setProgress(result.state);
+    const mainBonus = applyMainDayBonus(result.state, getFestive().event, result.gains, "gambling");
+    const gains = [...result.gains, ...mainBonus.gains];
+    setProgress(mainBonus.state);
     if (ev.kind === "run") progressEndGamblingRun();
     else noteRun(stateBefore, progress);
-    if (result.gains.length) enqueue(before, result.gains);
+    gains.push(...festiveFromGambling(ev));
+    if (gains.length) enqueue(before, gains);
     if (ev.kind === "run" && ev.won && isHardOrHarder(ev.difficulty)) giveChestPart("gambling");
     publish();
     if (streakBefore !== SIX_SEVEN_MARK && progress.stats.dailyStreak === SIX_SEVEN_MARK) sixSevenLater("streak");
@@ -548,19 +583,30 @@ export const progressBuildPickPerks = ({ chance, stage, label = "", bestOf = 1, 
     return Object.fromEntries(PICK_PERK_KEYS.filter((key) => pick[key]).map((key) => [key, pick[key]]));
 };
 
-export const progressMarkSimulated = () => {
-    const next = ensureEvent(progress);
-    if (next.event.simulated) return;
-    setProgress({ ...next, event: { ...next.event, simulated: true } });
+export const progressRecallPick = () => {
+    const pick = progress.activePick;
+    if (!pick) return;
+    const event = progress.event ? { ...progress.event } : null;
+    if (event && pick.insured) event.insuranceUsed = Math.max(0, (event.insuranceUsed ?? 0) - 1);
+    if (event && pick.allIn) event.allInUsed = Math.max(0, (event.allInUsed ?? 0) - 1);
+    if (event && pick.simulatedFirst) event.simulated = false;
+    setProgress({ ...progress, event, activePick: null });
     publish();
 };
 
-export const progressNeededPreview = (points) => applyNeededPerk(points, currentPerks());
+export const progressMarkSimulated = () => {
+    const next = ensureEvent(progress);
+    if (next.event.simulated) return;
+    setProgress({ ...next, event: { ...next.event, simulated: true }, activePick: next.activePick ? { ...next.activePick, simulatedFirst: true } : next.activePick });
+    publish();
+};
 
-export const progressApplyNeededPerk = (points, slot = null) => {
-    const reduced = applyNeededPerk(points, currentPerks());
-    if (reduced !== points && Number.isFinite(points)) {
-        const cut = { before: points, after: reduced, pct: currentPerks().needed };
+export const progressNeededPreview = (roll) => applyNeededPerk(roll, currentPerks());
+
+export const progressApplyNeededPerk = (roll, slot = null) => {
+    const reduced = applyNeededPerk(roll, currentPerks());
+    if (reduced !== roll.points) {
+        const cut = { before: roll.points, after: reduced, pct: currentPerks().needed, min: roll.min };
         if (slot && slot !== (progress.eventSlot ?? "main")) {
             const stash = { ...(progress.eventStash || {}) };
             const target = stash[slot] ?? ensureEvent({ ...progress, event: null }).event;

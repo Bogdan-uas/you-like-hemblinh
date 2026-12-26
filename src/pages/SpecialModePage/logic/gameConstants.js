@@ -40,6 +40,7 @@ export const OFFICIAL_SWISS_MATCH_COUNT = 33;
 export const OFFICIAL_MIN_NEEDED_PICKEM = 179;
 export const OFFICIAL_MAX_NEEDED_PICKEM = 293;
 
-export const getRandomNeededPickemPoints = () =>
-    Math.floor(Math.random() * (OFFICIAL_MAX_NEEDED_PICKEM - OFFICIAL_MIN_NEEDED_PICKEM + 1)) +
-    OFFICIAL_MIN_NEEDED_PICKEM;
+export const getRandomNeededPickemPoints = () => ({
+    points: Math.floor(Math.random() * (OFFICIAL_MAX_NEEDED_PICKEM - OFFICIAL_MIN_NEEDED_PICKEM + 1)) + OFFICIAL_MIN_NEEDED_PICKEM,
+    min: OFFICIAL_MIN_NEEDED_PICKEM,
+});

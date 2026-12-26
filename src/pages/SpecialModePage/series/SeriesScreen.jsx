@@ -7,6 +7,7 @@ import Header from "../../../components/Header/Header.jsx";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
 import { FaCaretLeft, FaCaretRight } from "react-icons/fa";
+import { FaRotateLeft } from "react-icons/fa6";
 import { PenaltyCircles } from "../components/PenaltyCircles.jsx";
 import { ExtendedRoundsOverlay } from "../components/ExtendedRounds.jsx";
 import { QualifierBadge } from "../components/QualifierBadge.jsx";
@@ -149,6 +150,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
         getOvertimeLabel,
         getPenaltyMessage,
         seriesHud = "official",
+        seriesSkin,
         officialHost = null,
         hudEventName,
         hudEventNumber,
@@ -156,8 +158,23 @@ export function SeriesScreen({ header, series, labels, actions }) {
         hostTitle = null,
         tensionTier = "official",
     } = labels;
-    const engineState = seriesState.engineState ?? seriesState;
     const shownCheat = seriesState.pickIsRight ? mirrorDeep(secret?.activeCheat) : secret?.activeCheat;
+    const panelSecret = seriesState.pickIsRight && secret
+        ? {
+            ...secret,
+            activeCheat: shownCheat,
+            toggleTeamCheat: (side) => secret.toggleTeamCheat(mirrorDeep(side)),
+            toggleScript: (script, side) => secret.toggleScript(script, mirrorDeep(side)),
+            info: secret.info
+                ? {
+                    ...mirrorDeep(secret.info),
+                    round: 1 - secret.info.round,
+                    mini: { ...mirrorDeep(secret.info.mini), edgeLeft: secret.info.mini.edgeRight, edgeRight: secret.info.mini.edgeLeft },
+                }
+                : null,
+            peekedRoll: mirrorDeep(secret.peekedRoll),
+        }
+        : secret;
     const isBroadcastHud = seriesHud === "pem" || seriesHud === "gpl" || seriesHud === "pbs" || seriesHud === "pgx" || seriesHud === "cst" || seriesHud === "ess" || seriesHud === "gcc" || seriesHud === "swc" || seriesHud === "ewc" || seriesHud === "faceoff" || seriesHud === "lotus" || seriesHud === "nightfall" || seriesHud === "northlight" || !!kitHudOf(seriesHud);
     const kitHud = kitHudOf(seriesHud, officialHost?.id);
     const toastHud = seriesHud === "lotus" && officialHost?.id === "lotus" ? "bloom" : seriesHud;
@@ -180,7 +197,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
         trophy: officialHost ? <HudTrophy type={hudTrophyType} size={16} /> : seriesState.phase === "essFin" ? <HudTrophy type="ess" size={16} /> : seriesState.phase === "essCh" ? <HudTrophy type="essCh" size={16} /> : null,
         lite: seriesState.phase === "essLq",
     };
-    const { handlePenaltyShot, handleSeriesGamble, setIntroPlaying, simulation, quick = false } = actions;
+    const { handlePenaltyShot, handleSeriesGamble, setIntroPlaying, simulation, recall = null, quick = false } = actions;
     const phantom = seriesState.phase === "phantom" ? seriesState.phantom ?? {} : null;
 
     const labelParts = useMemo(() => {
@@ -694,7 +711,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
             {host ? <HostBadge host={host} title={hostTitle} className={css.host_corner} /> : null}
             <AnimatePresence>
                 {secret?.unlocked && secret.panelOpen ? (
-                    <SecretPanel key="secret-panel" secret={secret} teams={{ left: engineState.leftTeam, right: engineState.rightTeam }} />
+                    <SecretPanel key="secret-panel" secret={panelSecret} teams={{ left: seriesState.leftTeam, right: seriesState.rightTeam }} />
                 ) : null}
             </AnimatePresence>
             <FitScene width={INTRO_ROOM[seriesHud] ?? 960}>
@@ -2255,7 +2272,8 @@ export function SeriesScreen({ header, series, labels, actions }) {
                 </div>
 
                 {!banner && (
-                    <div className={css.series_gamble_wrapper}>
+                    <div className={css.series_gamble_wrapper} data-match-skin={seriesSkin}>
+                        <div className={css.series_gamble_row}>
                         <button
                             className={`${css.gamble_button} ${isGambleLocked || banner ? css.locked : ""}`}
                             disabled={isGambleLocked || !!banner}
@@ -2271,6 +2289,32 @@ export function SeriesScreen({ header, series, labels, actions }) {
                                 <kbd className={css.gamble_key_hint}>{shortKeyCode(gambleKey)}</kbd>
                             ) : null}
                         </button>
+                        <AnimatePresence initial={false}>
+                            {recall ? (
+                                <motion.span
+                                    key="recall"
+                                    className={css.series_recall_spot}
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    exit={{ opacity: 0 }}
+                                    transition={{ duration: 0.2, ease: "easeOut" }}
+                                    style={{ transition: "none" }}
+                                >
+                                    <button
+                                        type="button"
+                                        className={css.series_recall}
+                                        disabled={isButtonLocked}
+                                        aria-label="Recall the series and choose again"
+                                        data-no-press
+                                        onClick={recall}
+                                    >
+                                        <FaRotateLeft aria-hidden="true" />
+                                        Recall
+                                    </button>
+                                </motion.span>
+                            ) : null}
+                        </AnimatePresence>
+                        </div>
                         {simulation?.enabled && (simulation.running || (simulation.inSeries && seriesState.tiebreakerPhase === "idle")) ? (
                             <SimulateAttachment
                                 variant="series"

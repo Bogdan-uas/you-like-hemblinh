@@ -174,7 +174,7 @@ const Header = ({
     const order = items.filter((item) => item.rank).sort((a, b) => a.rank - b.rank).map((item) => item.key);
 
     return (
-        <header ref={headerRef} className={css.header}>
+        <header ref={headerRef} className={css.header} data-festive-ceiling="">
             <div ref={rowRef} className={css.bottom_buttons} data-order={order.join(",")} data-collapsed={collapsed || undefined}>
                 {collapsed && menuItems.length ? (
                     <button

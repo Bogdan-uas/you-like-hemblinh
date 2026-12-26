@@ -54,7 +54,7 @@ export function useLeaderboard({
     const leaderboardDividerAnimationsRef = useRef([]);
     const leaderboardReshuffleFromRef = useRef(null);
 
-    const getLeaderboardRowRef = (id) => {
+    const getLeaderboardRowRef = useCallback((id) => {
         const callbacks = leaderboardRowRefCallbacksRef.current;
         if (!callbacks.has(id)) {
             callbacks.set(id, (node) => {
@@ -63,7 +63,7 @@ export function useLeaderboard({
             });
         }
         return callbacks.get(id);
-    };
+    }, []);
 
     const handleLeaderboardSortChange = (mode) => {
         if (mode === leaderboardSortMode) return;

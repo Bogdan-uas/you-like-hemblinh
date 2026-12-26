@@ -3,6 +3,7 @@ import { useFestive } from "./festiveState.js";
 import { themeOf } from "./themes.js";
 import { eventOf } from "./quests.js";
 import { progressFestiveVisit } from "../pages/SpecialModePage/progress/progressStore.js";
+import { useActiveGame } from "../components/GameShell/activeGame.js";
 import toast from "../pages/SpecialModePage/logic/renderSafeToast.js";
 import fx from "./Festive.module.css";
 
@@ -13,6 +14,7 @@ const ToastIcon = ({ id, sad }) => {
 
 export function FestiveGreeter() {
     const festive = useFestive();
+    const gambling = useActiveGame() === "gambling";
 
     useEffect(() => {
         const visit = progressFestiveVisit(festive);
@@ -31,12 +33,12 @@ export function FestiveGreeter() {
             const theme = themeOf(visit.greet.id);
             toast.always(
                 <span>
-                    <b>{event.greeting}</b> It&apos;s {event.mainDay}: every XP you earn today gets +{event.mainBonus}%, and a one-day quest for the {event.mainDay} stamp is open.
+                    <b>{event.greeting}</b> It&apos;s {event.mainDay}: every XP you earn today gets +{event.mainBonus}%, and a one-day quest for the {event.mainDay} stamp is open{gambling ? " in the Special Mode" : ""}.
                 </span>,
                 { icon: <ToastIcon id={visit.greet.id} />, accent: theme.accent, duration: 10000 },
             );
         }
-    }, [festive]);
+    }, [festive, gambling]);
 
     return null;
 }

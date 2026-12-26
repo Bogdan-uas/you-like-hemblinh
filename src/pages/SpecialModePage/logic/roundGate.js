@@ -23,6 +23,7 @@ export const createRoundGate = (first, id) => {
 
     return {
         id,
+        isLate: (order) => order >= first,
         isReady: (order) => order < limit,
         subscribe: (listener) => {
             listeners.add(listener);

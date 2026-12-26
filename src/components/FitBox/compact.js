@@ -47,6 +47,8 @@ const plainScene = { vw: (part) => `${part}vw`, vh: (part) => `${part}vh` };
 
 export const SceneContext = createContext(plainScene);
 
+export const ScreenFitContext = createContext(true);
+
 export const useScene = () => useContext(SceneContext);
 
 const headerBottom = () => {

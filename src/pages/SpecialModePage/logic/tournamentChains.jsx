@@ -328,7 +328,8 @@ export const TOURNAMENT_CHAINS = [
         name: "PGX",
         startType: PGX_GM_TYPE_ID,
         trophyType: PGX_GM_TYPE_ID,
-        intro: <>Three tournaments in one host city, picked from more than 80 cities all over the world for every edition. Only one team climbs from the International Masters to the Grandmasters.</>,
+        hostsType: PGX_GM_TYPE_ID,
+        intro: <>Three tournaments in one host city, picked from 12 cities for every edition. Only one team climbs from the International Masters to the Grandmasters.</>,
         steps: [
             {
                 id: "cm",

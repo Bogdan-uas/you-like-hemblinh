@@ -1,3 +1,4 @@
+import { pressMotion, releaseMotion } from "../../../pressMotion.js";
 import { createContext, useContext, useEffect } from "react";
 import { SETTINGS_LS_KEY, SECRET_KEY_CODE_HASH } from "./storageKeys.js";
 import { isSecretCodeConfigured } from "./codeHash.js";
@@ -36,6 +37,7 @@ export const DEFAULT_SETTINGS = {
     quickSimEnabled: true,
     festiveLook: true,
     festiveEvents: true,
+    festiveKeepPiles: true,
     mapUpKey: "KeyW",
     mapLeftKey: "KeyA",
     mapDownKey: "KeyS",
@@ -144,7 +146,7 @@ export const saveSettings = (settings) => {
 
 const SECRET_SETTING_KEYS = ["secretPanelKey", "secretLeftKey", "secretRightKey", "secretUnlock"];
 
-export const GAMBLING_SETTING_KEYS = ["gpGambleKey", "gpHoldToGamble", "gpShowGambleKey", "gpGambleKeyProceeds", "closeWithEscape", "smoothScroll", "xpAllAtOnce", "dailyBadgePlace", "festiveLook"];
+export const GAMBLING_SETTING_KEYS = ["gpGambleKey", "gpHoldToGamble", "gpShowGambleKey", "gpGambleKeyProceeds", "closeWithEscape", "smoothScroll", "xpAllAtOnce", "dailyBadgePlace", "festiveLook", "festiveEvents", "festiveKeepPiles"];
 
 const resettableKeys = (game) => (game === "gambling" ? GAMBLING_SETTING_KEYS : Object.keys(DEFAULT_SETTINGS).filter((key) => !SECRET_SETTING_KEYS.includes(key)));
 
@@ -182,8 +184,7 @@ export const useGambleKey = ({ code, hold, proceeds, enabled }) => {
 
         const press = (button) => {
             if (pressed === button) return;
-            delete button.dataset.uiReleased;
-            button.dataset.uiPressed = "";
+            pressMotion(button);
             pressed = button;
         };
 
@@ -192,9 +193,7 @@ export const useGambleKey = ({ code, hold, proceeds, enabled }) => {
             const button = pressed;
             if (!button) return;
             pressed = null;
-            delete button.dataset.uiPressed;
-            button.dataset.uiReleased = "";
-            setTimeout(() => delete button.dataset.uiReleased, 320);
+            releaseMotion(button);
         };
 
         const typingBlocks = (target) => isTypingTarget(target) && !(target.hasAttribute("data-gamble-key-pass") && !INPUT_KEY_CODES.test(code));

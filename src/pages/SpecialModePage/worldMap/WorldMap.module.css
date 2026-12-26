@@ -116,7 +116,6 @@
     background: #fff6c8;
     box-shadow: 0 0 8px 3px rgba(255, 196, 46, 0.9), 0 0 3px 1px #ffffff;
     opacity: 0;
-    will-change: transform, opacity;
 }
 
 .overlay {

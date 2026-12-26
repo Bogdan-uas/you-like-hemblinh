@@ -1,7 +1,7 @@
 import css from "./MatchHead.module.css";
 
-export const MatchSurface = ({ win = null }) => (
-    <span className={css.surface} aria-hidden="true">
+export const MatchSurface = ({ win = null, staged = false }) => (
+    <span className={css.surface} data-staged={staged || undefined} aria-hidden="true">
         <span className={css.wash} data-side="left" data-on={win === "left" || undefined} />
         <span className={css.wash} data-side="right" data-on={win === "right" || undefined} />
         <span className={css.wash} data-side="tie" data-on={win === "tie" || undefined} />

@@ -1,4 +1,6 @@
-import { useId } from "react";
+import { useContext, useId } from "react";
+import IconImage from "../EpicTrophyIcon/IconImage.jsx";
+import { IconInk, isSmallIcon } from "../EpicTrophyIcon/trophyImages.js";
 import { PEM_MONOGRAM } from "../EpicTrophyIcon/pemMonogram.js";
 import { EPIC_HOSTS } from "../EpicTrophyIcon/hostLooks.js";
 import { Paints } from "../EpicTrophyIcon/TrophySolids.jsx";
@@ -240,12 +242,11 @@ const ParagonTop = ({ p }) => (
     </>
 );
 
-const OfficialHostTrophyIcon = ({ host = "pem", size = "1em", title, style, ...props }) => {
+const OfficialHostTrophySvg = ({ uid, host = "pem", size = "1em", title, style, ...props }) => {
     const look = HOST_LOOKS[host] ?? HOST_LOOKS.pem;
     const epic = EPIC_HOSTS[host];
     const Top = epic?.Top ?? ParagonTop;
     const bounds = epic?.bounds ?? BOUNDS;
-    const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
     const id = (name) => `of-host-${name}-${uid}`;
     const epicId = (name) => `of-epic-${name}-${uid}`;
     const url = (name) => `url(#${id(name)})`;
@@ -329,6 +330,14 @@ const OfficialHostTrophyIcon = ({ host = "pem", size = "1em", title, style, ...p
             </text>
         </svg>
     );
+};
+
+const OfficialHostTrophyIcon = ({ host = "pem", ...props }) => {
+    const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+    const ink = useContext(IconInk);
+    if (!ink && !isSmallIcon(props.size)) return <OfficialHostTrophySvg uid={uid} host={host} {...props} />;
+    const bounds = EPIC_HOSTS[host]?.bounds ?? BOUNDS;
+    return <IconImage icon={[`host|${host}`, () => OfficialHostTrophySvg({ uid: "i", host })]} ratio={bounds.w / bounds.h} {...props} />;
 };
 
 export default OfficialHostTrophyIcon;

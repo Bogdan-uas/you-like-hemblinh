@@ -2,10 +2,13 @@ import { PEM_BIG_TYPE_ID } from "../logic/tournamentTypes.jsx";
 
 export const teamFill = (team) => team?.gradient || team?.color || "#8a8d99";
 
+const dateFormats = {};
+
 export const formatHallDate = (iso, month = "short") => {
     const time = Date.parse(iso ?? "");
     if (!Number.isFinite(time)) return null;
-    return new Date(time).toLocaleDateString("en-GB", { day: "numeric", month, year: "numeric" });
+    dateFormats[month] ??= new Intl.DateTimeFormat("en-GB", { day: "numeric", month, year: "numeric" });
+    return dateFormats[month].format(time);
 };
 
 export const glowOf = (color) => `0 0 2px rgba(0, 0, 0, 0.7), 0 0 6px ${color ?? "#2e2f42"}, 0 0 14px ${color ?? "#2e2f42"}66, 0 1px 3px rgba(0, 0, 0, 0.4)`;
@@ -168,6 +171,8 @@ export const setHallReturnSource = (root, recordId) => {
         at: performance.now(),
     };
 };
+
+export const peekHallReturnId = () => (returnSource && performance.now() - returnSource.at < 1500 ? returnSource.recordId : null);
 
 export const takeHallReturnSource = () => {
     const source = returnSource;

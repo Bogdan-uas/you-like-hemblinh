@@ -4,7 +4,7 @@ import { ActiveGameContext, SettingsOpenContext, gameOfPath } from "./activeGame
 import { SettingsContext, loadSettings, saveSettings } from "../../pages/SpecialModePage/logic/settings.js";
 import { SettingsPanel } from "../../pages/SpecialModePage/components/SettingsPanel.jsx";
 import { ProgressLayer } from "../../pages/SpecialModePage/progress/ProgressLayer.jsx";
-import { SeasonLayer } from "../../pages/SpecialModePage/seasons/SeasonLayer.jsx";
+import { FestiveDock, SeasonLayer } from "../../pages/SpecialModePage/seasons/SeasonLayer.jsx";
 
 export default function GameShell() {
     const { pathname } = useLocation();
@@ -37,7 +37,7 @@ export default function GameShell() {
                     <Outlet />
                     <SettingsPanel game={game} settings={settings} onChange={updateSettings} open={open} setOpen={openValue.setOpen} />
                     <ProgressLayer />
-                    {game === "special" ? <SeasonLayer /> : null}
+                    {game === "special" ? <SeasonLayer /> : <FestiveDock />}
                 </SettingsOpenContext.Provider>
             </SettingsContext.Provider>
         </ActiveGameContext.Provider>

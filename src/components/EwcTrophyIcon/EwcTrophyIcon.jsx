@@ -1,4 +1,6 @@
-import { useId } from "react";
+import { useContext, useId } from "react";
+import IconImage from "../EpicTrophyIcon/IconImage.jsx";
+import { IconInk, IconStage, isSmallIcon } from "../EpicTrophyIcon/trophyImages.js";
 import { pathOf, ringPath, trianglePoints, EWC_GOLD, EWC_SILVER, EWC_STEEL, EWC_KEY_GOLD } from "./ewcKeyGeometry.js";
 import { Stops, KeyFaceArt, ShardArt } from "./EwcParts.jsx";
 
@@ -89,8 +91,7 @@ const MottoEngraving = ({ id, text }) => {
     );
 };
 
-const EwcTrophyIcon = ({ size = "1em", keyColor, shardColors, highlightShard = null, caption = "ESPORTS WORLD CUP", motto, title, style, ...props }) => {
-    const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+const EwcTrophySvg = ({ uid, size = "1em", keyColor, shardColors, highlightShard = null, caption = "ESPORTS WORLD CUP", motto, title, style, ...props }) => {
     const id = (n) => `ewc-${n}-${uid}`;
     const enamel = keyColor ?? "#7a5410";
     const shards = [0, 1, 2].map((i) => shardColors?.[i] ?? null);
@@ -222,6 +223,21 @@ const EwcTrophyIcon = ({ size = "1em", keyColor, shardColors, highlightShard = n
             )}
         </svg>
     );
+};
+
+const EwcTrophyIcon = (props) => {
+    const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+    const ink = useContext(IconInk);
+    const stage = useContext(IconStage);
+    if (stage) {
+        const { keyColor, shardColors, highlightShard = null, motto, ...rest } = props;
+        const key = ["ewc", keyColor, ...[0, 1, 2].map((i) => shardColors?.[i]), motto, highlightShard].join("|");
+        return <IconImage icon={[key, () => EwcTrophySvg({ uid: "i", keyColor, shardColors, motto, highlightShard })]} ratio={ASPECT} {...rest} />;
+    }
+    if ((!ink && !isSmallIcon(props.size)) || props.motto || props.caption || props.highlightShard != null) return <EwcTrophySvg uid={uid} {...props} />;
+    const { keyColor, shardColors, highlightShard: _, ...rest } = props;
+    const key = ["ewc", keyColor, ...[0, 1, 2].map((i) => shardColors?.[i])].join("|");
+    return <IconImage icon={[key, () => EwcTrophySvg({ uid: "i", keyColor, shardColors })]} ratio={ASPECT} {...rest} />;
 };
 
 export default EwcTrophyIcon;

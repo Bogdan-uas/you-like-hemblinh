@@ -482,7 +482,9 @@
 }
 
 .pane[data-kind="point"] .pane_text {
+    padding: 0 9px;
     font-size: 22px;
+    line-height: 1.05;
 }
 
 .wing[data-side="right"] .pane[data-kind="point"] {
@@ -2533,6 +2535,23 @@ button.set:disabled:focus {
     [data-live-hud] .hud {
         --b-wing: 140px;
     }
+
+    [data-live-hud] .wing {
+        --b-block: 34px;
+        --b-roll-shift: 34px;
+    }
+
+    [data-live-hud] .wing[data-side="right"] {
+        --b-roll-shift: -34px;
+    }
+
+    [data-live-hud] .wing .point_block {
+        font-size: 20px;
+    }
+
+    [data-live-hud] .wing .pane[data-kind="point"] .pane_text {
+        padding: 0 4px;
+    }
 }
 
 @media (max-width: 599.98px) {
@@ -2545,5 +2564,10 @@ button.set:disabled:focus {
     [data-live-hud] .corner_right {
         zoom: 1.3;
         top: calc(100% / 1.3 + 36px);
+    }
+
+    [data-live-hud] .corner_left[data-long] {
+        zoom: 0.96;
+        top: calc(100% / 0.96 + 49px);
     }
 }

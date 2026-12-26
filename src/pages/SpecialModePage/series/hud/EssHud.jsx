@@ -6,7 +6,7 @@ import { motion, AnimatePresence, useInView } from "framer-motion";
 import { FaCaretLeft, FaCaretRight, FaClock, FaCrown, FaFire, FaStar } from "react-icons/fa";
 import { FaCheck, FaXmark } from "react-icons/fa6";
 import css from "./Ess.module.css";
-import { FitText } from "./FitText.jsx";
+import { FitText, PointLabel } from "./FitText.jsx";
 import pcss from "../../progress/Progress.module.css";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
 import { LiveCondition } from "../../components/ConditionBadges.jsx";
@@ -186,7 +186,7 @@ const Mid = ({ tone, big, bigKey = null, small, onSmallClick = null }) => (
                     {small}
                 </button>
             ) : (
-                <span className={css.mid_small}>{small}</span>
+                <span className={css.mid_small}>{tone === "alert" ? <PointLabel>{small}</PointLabel> : small}</span>
             )
         ) : null}
     </span>

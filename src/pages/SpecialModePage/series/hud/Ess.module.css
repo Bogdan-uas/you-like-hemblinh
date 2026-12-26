@@ -343,6 +343,9 @@
 }
 
 .mid_alert .mid_small {
+    width: 100%;
+    padding: 0 6px;
+    line-height: 1.05;
     font-weight: 600;
     color: var(--e-red);
     text-transform: uppercase;

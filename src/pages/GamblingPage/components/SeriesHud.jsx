@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { GamblingTwistTag } from "../../../festive/GamblingTwistTag.jsx";
 import css from "../GamblingPage.module.css";
 import hud from "./SeriesHud.module.css";
 import { seriesPercentOf } from "../logic/series.js";
@@ -228,6 +229,7 @@ export const SeriesLive = ({ g }) => {
             <span className={hud.ot} data-on={isOvertime || undefined}>
                 Overtime{overtimeBlock > 1 ? ` #${overtimeBlock}` : ""}
             </span>
+            {isSeriesActive && g.seriesTwist ? <GamblingTwistTag twist={g.seriesTwist} low /> : null}
             <Side side="you" g={g} target={target} />
             <div className={hud.center}>
                 <div className={hud.center_layer} data-on={!seriesBanner || undefined}>

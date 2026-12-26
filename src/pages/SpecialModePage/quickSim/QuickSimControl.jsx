@@ -58,13 +58,13 @@ export function QuickSimControl({ running, runningLabel, canStart, onStart, onSt
                 ) : null}
             </AnimatePresence>
             {running ? (
-                <button type="button" className={`${css.pill} ${css.pill_running}`} onClick={onStop} title="Stop the quick simulation">
+                <button data-festive-ledge="" type="button" className={`${css.pill} ${css.pill_running}`} onClick={onStop} title="Stop the quick simulation">
                     <span className={css.spinner} aria-hidden="true" />
                     <span className={css.pill_text}>Simulating · {runningLabel}</span>
                     <FaStop className={css.pill_icon} aria-hidden="true" />
                 </button>
             ) : (
-                <button type="button" className={`${css.pill} ${open ? css.pill_open : ""}`} onClick={() => setOpen((value) => !value)} aria-expanded={open}>
+                <button data-festive-ledge="" type="button" className={`${css.pill} ${open ? css.pill_open : ""}`} onClick={() => setOpen((value) => !value)} aria-expanded={open}>
                     <FaForwardFast className={css.pill_icon} aria-hidden="true" />
                     <span className={css.pill_text}>Quick simulate</span>
                 </button>

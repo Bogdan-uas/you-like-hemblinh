@@ -621,7 +621,14 @@ button.chip:disabled {
 }
 
 .centre_reel {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
     overflow: hidden;
+}
+
+.centre_reel .roll_word {
+    width: 100%;
+    text-align: center;
 }
 
 .centre_top {
@@ -629,6 +636,10 @@ button.chip:disabled {
     font-weight: 600;
     letter-spacing: 0.03em;
     white-space: nowrap;
+}
+
+.centre_fit {
+    width: 100%;
 }
 
 .centre_bottom {

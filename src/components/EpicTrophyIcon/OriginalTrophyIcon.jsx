@@ -1,4 +1,6 @@
-import { useId } from "react";
+import { useContext, useId } from "react";
+import IconImage from "./IconImage.jsx";
+import { IconInk, isSmallIcon } from "./trophyImages.js";
 import { ROUND_GOLD } from "./epicPaints.js";
 import { band, facetsOf, lathe, poly, polar, r1, starPoints } from "./trophyShapes.js";
 import { blade, both, cutGem, diamond, step } from "./trophySolids.js";
@@ -29,6 +31,8 @@ const RAYS = Array.from({ length: 20 }, (_, i) => {
 const RIVETS = Array.from({ length: 5 }, (_, i) => polar(MEDAL.x, MEDAL.y, 32.6, i * 72 - 90));
 const BLOCK = "M58 232H182Q186 232 186 236V270Q186 276 180 276H60Q54 276 54 270V236Q54 232 58 232Z";
 
+const GLOW = "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))";
+
 const PAINTS = {
     trim: { dir: [0, 0, 1, 0], stops: ROUND_GOLD },
     gold: { dir: [0, 0, 1, 1], stops: [["0", "#fff8d2"], ["0.35", "#f7cf57"], ["0.72", "#cc9120"], ["1", "#7f500a"]] },
@@ -40,8 +44,7 @@ const PAINTS = {
     satin: { dir: [0, 0, 0.6, 1], stops: [["0", "#ffd95e"], ["0.5", "#e0a313"], ["1", "#a36a04"]] },
 };
 
-const OriginalTrophyIcon = ({ size = "1em", color = "currentColor", gold = false, title, style, ...props }) => {
-    const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+const OriginalTrophySvg = ({ uid, size = "1em", color = "currentColor", gold = false, title, style, ...props }) => {
     const id = (name) => `of-${name}-${uid}`;
     const p = Object.fromEntries(Object.keys(PAINTS).map((name) => [name, `url(#${id(name)})`]));
     const body = gold ? p.satin : color;
@@ -74,7 +77,7 @@ const OriginalTrophyIcon = ({ size = "1em", color = "currentColor", gold = false
             viewBox={`${BOUNDS.x} ${BOUNDS.y} ${BOUNDS.w} ${BOUNDS.h}`}
             role={title ? "img" : undefined}
             aria-hidden={title ? undefined : true}
-            style={{ display: "inline-block", verticalAlign: "middle", height: size, width: typeof size === "number" ? size * ratio : `calc(${size} * ${ratio.toFixed(4)})`, flexShrink: 0, overflow: "visible", filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))", ...style }}
+            style={{ display: "inline-block", verticalAlign: "middle", height: size, width: typeof size === "number" ? size * ratio : `calc(${size} * ${ratio.toFixed(4)})`, flexShrink: 0, overflow: "visible", filter: GLOW, ...style }}
             {...props}
         >
             {title && <title>{title}</title>}
@@ -113,8 +116,9 @@ const OriginalTrophyIcon = ({ size = "1em", color = "currentColor", gold = false
                 <Stud key={`${x}`} x={x} y={y} r={2.5} fill={p.sapphire} line="#4a3208" />
             ))}
             <path d={poly(STAR)} fill="#000" fillOpacity="0.35" transform="translate(1.4 2)" />
-            <path d={poly(STAR)} fill={p.gold} stroke="#3d2503" strokeWidth="1.3" strokeLinejoin="round" />
+            <path d={poly(STAR)} fill={p.gold} />
             <Facets facets={facetsOf(STAR, [MEDAL.x, MEDAL.y + 1])} />
+            <path d={poly(STAR)} fill="none" stroke="#3d2503" strokeWidth="1.2" strokeLinejoin="round" />
 
             {part(lathe([11, 180], [[8, 188], [8, 196], [10, 204]]))}
             <Metal d={band(171, 22, 10, 5)} fill={p.trim} />
@@ -138,12 +142,21 @@ const OriginalTrophyIcon = ({ size = "1em", color = "currentColor", gold = false
             </text>
             {[67, 173].map((x) => (
                 <g key={x}>
-                    <path d={poly(starPoints(x, 256, 8, 3.3, 5))} fill={p.gold} stroke="#3d2503" strokeWidth="0.9" strokeLinejoin="round" />
+                    <path d={poly(starPoints(x, 256, 8, 3.3, 5))} fill={p.gold} />
                     <Facets facets={facetsOf(starPoints(x, 256, 8, 3.3, 5), [x, 256])} />
+                    <path d={poly(starPoints(x, 256, 8, 3.3, 5))} fill="none" stroke="#3d2503" strokeWidth="0.8" strokeLinejoin="round" />
                 </g>
             ))}
         </svg>
     );
+};
+
+const OriginalTrophyIcon = (props) => {
+    const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+    const ink = useContext(IconInk);
+    if (!ink && !(isSmallIcon(props.size) && (props.gold || props.color))) return <OriginalTrophySvg uid={uid} {...props} />;
+    const { color = ink, gold = false, style, ...rest } = props;
+    return <IconImage icon={[`original|${color}|${gold}`, () => OriginalTrophySvg({ uid: "i", color, gold })]} ratio={BOUNDS.w / BOUNDS.h} style={{ filter: GLOW, ...style }} {...rest} />;
 };
 
 export default OriginalTrophyIcon;
