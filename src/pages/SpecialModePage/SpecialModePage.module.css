@@ -7051,19 +7051,24 @@ button.breakdown_er_tag:not(:disabled):hover {
     background-color: #0d6aff;
 }
 
+.settings_gear_icon,
+.settings_initial {
+    transition: transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
 .settings_gear_icon {
-    width: 18px;
-    height: 18px;
-    transition: transform 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    width: 16px;
+    height: 16px;
 }
 
-.settings_gear:hover .settings_gear_icon {
-    transform: rotate(90deg);
+.settings_initial {
+    font-size: 17px;
+    line-height: 1;
 }
 
-.settings_gear_open .settings_gear_icon,
-.settings_gear_open:hover .settings_gear_icon {
-    transform: rotate(180deg);
+.settings_gear:hover .settings_gear_icon,
+.settings_gear:hover .settings_initial {
+    transform: scale(1.15);
 }
 
 .settings_overlay {
@@ -7083,7 +7088,8 @@ button.breakdown_er_tag:not(:disabled):hover {
     flex-direction: column;
     width: 864px;
     max-width: 100%;
-    max-height: 88vh;
+    height: 88vh;
+    height: 88dvh;
     overflow: hidden;
     background: #ffffff;
     color: var(--ui-text);
@@ -7092,15 +7098,32 @@ button.breakdown_er_tag:not(:disabled):hover {
     text-align: left;
 }
 
-.settings_content {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 48px;
+.settings_head {
+    flex: 0 0 auto;
+    padding: 36px 48px 20px;
+    border-bottom: 1px solid #dadde1;
 }
 
-.settings_content > * {
-    flex-shrink: 0;
+.settings_tabs {
+    max-width: 100%;
+}
+
+.settings_scroll {
+    flex: 1 1 0;
+}
+
+.settings_content {
+    padding: 28px 48px 48px;
+}
+
+.settings_panel {
+    animation: settingsPanelIn 200ms ease-out;
+}
+
+@keyframes settingsPanelIn {
+    from {
+        opacity: 0;
+    }
 }
 
 .settings_container {
@@ -7110,14 +7133,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     flex-wrap: wrap;
     gap: 16px;
     width: 100%;
-    margin-bottom: 48px;
-}
-
-.settings_main_content {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
+    margin-bottom: 20px;
 }
 
 .settings_title {
@@ -7141,6 +7157,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 }
 
 .settings_description {
+    margin-bottom: 28px;
     color: var(--ui-text-muted);
 }
 
@@ -7568,8 +7585,31 @@ button.breakdown_er_tag:not(:disabled):hover {
 }
 
 @media (max-width: 699.98px) {
+    .settings_head {
+        padding: 20px 20px 14px;
+    }
+
+    .settings_container {
+        flex-wrap: nowrap;
+        margin-bottom: 14px;
+    }
+
+    .settings_title {
+        font-size: 22px;
+    }
+
+    .settings_tabs {
+        display: flex;
+    }
+
+    .settings_tabs .settings_choice_option {
+        flex: 1 1 auto;
+        padding: 8px 6px;
+        font-size: 13px;
+    }
+
     .settings_content {
-        padding: 32px 20px;
+        padding: 20px 20px 32px;
     }
 
     .settings_row {

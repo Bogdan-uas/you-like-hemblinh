@@ -1,17 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-// eslint-disable-next-line no-unused-vars
-import { animate, motion, useMotionValue } from "framer-motion";
+import { useEffect, useMemo, useState } from "react";
 import { FaTriangleExclamation } from "react-icons/fa6";
 import css from "./Progress.module.css";
 import page from "../SpecialModePage.module.css";
 import { FadeOut } from "../components/FadeOut.jsx";
+import { HoldButton } from "./HoldButton.jsx";
+import { HOLD_MS } from "./holdTime.js";
 import { clearHallOfFameStore, clearSeasonHistoryStore, readHallOfFame } from "../logic/hallOfFameDb.js";
 import { clearPageStateStore } from "../logic/pageStateStore.js";
 import { hasStorageChanges, removeEverythingFromStorage } from "./resetStorage.js";
 import { progressIsPristine, progressResetAll } from "./progressStore.js";
 
 const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-const HOLD_MS = 3000;
 
 const makePassword = () => {
     const pick = () => ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
@@ -23,52 +22,6 @@ const makeSum = () => {
     const b = 12 + Math.floor(Math.random() * 70);
     return { a, b, answer: a + b };
 };
-
-function HoldButton({ onDone }) {
-    const fill = useMotionValue(0);
-    const controlsRef = useRef(null);
-    const [label, setLabel] = useState("Hold to reset everything");
-
-    const start = () => {
-        controlsRef.current?.stop();
-        setLabel("Keep holding...");
-        controlsRef.current = animate(fill, 1, {
-            duration: ((1 - fill.get()) * HOLD_MS) / 1000,
-            ease: "linear",
-            onComplete: () => {
-                setLabel("Resetting...");
-                onDone();
-            },
-        });
-    };
-
-    const cancel = () => {
-        if (fill.get() >= 1) return;
-        controlsRef.current?.stop();
-        setLabel("Hold to reset everything");
-        controlsRef.current = animate(fill, 0, { duration: 0.25 });
-    };
-
-    return (
-        <button
-            type="button"
-            className={css.hold}
-            onPointerDown={start}
-            onPointerUp={cancel}
-            onPointerLeave={cancel}
-            onPointerCancel={cancel}
-            onKeyDown={(e) => {
-                if ((e.key === " " || e.key === "Enter") && !e.repeat) start();
-            }}
-            onKeyUp={(e) => {
-                if (e.key === " " || e.key === "Enter") cancel();
-            }}
-        >
-            <motion.span className={css.hold_fill} style={{ scaleX: fill }} />
-            <span className={css.hold_label}>{label}</span>
-        </button>
-    );
-}
 
 export function ResetEverything() {
     const [available, setAvailable] = useState(false);
@@ -192,7 +145,7 @@ export function ResetEverything() {
                         </form>
                     ) : (
                         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
-                            <HoldButton onDone={resetNow} />
+                            <HoldButton text="Hold to reset everything" doneText="Resetting..." onDone={resetNow} />
                             <button type="button" className={page.cancel_button} onClick={close}>
                                 Cancel
                             </button>

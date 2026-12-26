@@ -1,8 +1,8 @@
+import { OVERFLOW_DB, upgradeDatabase } from "../../../cloud/databases.js";
 import { STORAGE_KEY } from "./storageKeys.js";
 
 export const PAGE_STATE_OVERFLOW_LS_KEY = "specialMode_pageStateOverflow_v1";
 
-const DB_NAME = "specialModeOverflow";
 const STORE = "saves";
 const MOVE_BACK_CHARS = 1500000;
 
@@ -41,10 +41,8 @@ const openDb = () =>
             reject(new Error("IndexedDB is not available in this browser."));
             return;
         }
-        const request = indexedDB.open(DB_NAME, 1);
-        request.onupgradeneeded = () => {
-            if (!request.result.objectStoreNames.contains(STORE)) request.result.createObjectStore(STORE);
-        };
+        const request = indexedDB.open(OVERFLOW_DB.name, OVERFLOW_DB.version);
+        request.onupgradeneeded = () => upgradeDatabase(request.result, OVERFLOW_DB);
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
     });

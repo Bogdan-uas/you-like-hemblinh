@@ -1417,7 +1417,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 Above, you see already a familiar <b>header</b> with two buttons: "Restart the game?" and "Terminate the game?".
                 First restarts the tournament and redirects you to this page again & second redirects you to Home Page but doesn't restart the tournament.
                 Near those two, you will see an orange button, named as "Leaderboard" and right next to it, the button, called as "Hall of Fame". We will come to those in a minute, ok? <br />
-                And in the top-right corner of the header, there is a small round button with a gear on it, which opens the <b>Settings</b>, and right before it, a round button with "LVL 1" in it, which is my <b>level</b>. Even further left, there is the <b>Season</b> pill with the number of the current Season and the event of it, which is next ("1/10" here, since Season 1 has 10 events). All three of them stay there on every screen of the Special Mode, but more on them a little bit later too (the level has its own section,{" "}
+                And in the top-right corner of the header, there is a small round button with a person on it (or with the first letter of your name, once you are logged in), which opens the <b>Account & Settings</b>, and right before it, a round button with "LVL 1" in it, which is my <b>level</b>. Even further left, there is the <b>Season</b> pill with the number of the current Season and the event of it, which is next ("1/10" here, since Season 1 has 10 events). All three of them stay there on every screen of the Special Mode, but more on them a little bit later too (the level has its own section,{" "}
                 <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("levels-explained")} href='#levels-explained'>Levels, XP, Tasks and Achievements</a>
                 ). <br />
                 Below the header, there is the title "Special Mode" with the question "Are you intuitive enough to guess which team could win?" right under it, and the button leading to this Info Page nearby. <br />
@@ -1531,13 +1531,21 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 They are gathered from all of the registered and played tournaments. "Pick'em points" will meet us again soon...
             </p>
             <p className={css.info_text}>
-                Before we start anything, let&apos;s also click on that gear in the top-right corner. It smoothly opens the <b>Settings</b> on top of the screen you are on, so you can change them at any moment, even in the middle of a series:
+                Before we start anything, let&apos;s also click on that round button with a person in the top-right corner. It smoothly opens the <b>Account & Settings</b> on top of the screen you are on, so you can use them at any moment, even in the middle of a series. There are four tabs: <b>Account</b> (more on it below), <b>General</b> for the whole website, <b>Special Mode</b> and <b>Gambling</b> for each of the two games:
             </p>
             <div className={css.image_container}>
                 <img src={settingsPanelImg} alt="The top of the Settings: the Gambling and Simulate sections" className={css.image} style={{ width: '24vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>
-                These are the options, which make playing the Special Mode more comfortable:
+                These are the options, which make playing the Special Mode more comfortable: <br />
+                <br /><b>General</b>:
+                <br />• <b>Close windows with Esc</b>: Esc closes the match window, the Detailed Match Breakdown and the "Restart" / "Terminate" pop-ups
+                <br />• <b>Smooth scrolling</b>: turn it off, if you prefer the instant, normal mouse wheel scrolling
+                <br />• <b>All XP sources at once</b>: after a series, every XP source on the XP card flies into the level bar at the same time, instead of one after another (more on the XP card in{" "}
+                <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("levels-explained")} href='#levels-explained'>Levels, XP, Tasks and Achievements</a>)
+                <br />• <b>Daily streak badge</b>: where the daily streak badge of the level button sits: on the level ring, hanging below the button on a little string (so the ring and its progress stay fully visible), or hidden
+                <br />• <b>Seasonal and holiday look</b> and <b>Holiday events</b>: the colors and decorations of the current season or holiday, and the twists and quests of the holiday events. <b>Keep the piles</b> decides whether the piles at the bottom of the screen and everyone built from them are still there after a reload (more on them in <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("holidays-explained")} href='#holidays-explained'>Holidays and seasons</a>)
+                <br /><br /><b>Special Mode</b>:
                 <br />• <b>Gambling Key</b>: choose a key (Space, Enter, G, F, J, an arrow or any other key with "Custom key...") and pressing it will click the "Gamble" button during a series for you, with the same press effect as the mouse click
                 <br />• <b>The key also presses Proceed and Continue</b>: the same key will also move you through the Tournament Intro Screens, the results and the Winners&apos; Screens
                 <br />• <b>Hold to keep gambling</b>: while you hold the key, it keeps gambling every time the "Gamble" button is ready again
@@ -1552,28 +1560,31 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 <br />• <b>Simulate Key</b>: a key, which presses "Simulate" (or "Stop"), while the Simulate tab is shown and opened
                 <br />• <b>Slow down on important moments</b>: plays the rounds slower, when a team is one round away from taking the set
                 <br />• <b>Faster Extended Rounds</b>: halves the pauses between the comparisons in the Extended Rounds
-                <br />• <b>Close windows with Esc</b>: Esc closes the match window, the Detailed Match Breakdown and the "Restart" / "Terminate" pop-ups
                 <br />• <b>Commentary notifications</b>: turn them off to hide the play-by-play notifications, like "Second Half begins" (the warnings will still be shown)
-                <br />• <b>Smooth scrolling</b>: turn it off, if you prefer the instant, normal mouse wheel scrolling
                 <br />• <b>Series opening</b>: plays a short intro with both teams, every time a series starts. When it&apos;s off, the scoreboard just makes a quick entrance instead
                 <br />• <b>Key press ceremony</b>: whether you crush the Key of a team knocked out of the Esports World Cup yourself in the hydraulic press (the Key is crushed either way)
                 <br />• <b>Skip the series end</b>: once a series is over, you are back in the tournament view almost right away, instead of watching the end of the series for about 3.5 seconds
                 <br />• <b>Classic Hall of Fame cards</b> and <b>Classic Hall of Fame summaries</b>: show the Hall of Fame with its old look (more on the new one in <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("finale")} href='#finale'>Finale? Or not?</a>)
                 <br />• <b>World Map</b>: the keys, which move and zoom the World Map (more on it in <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("world-map")} href='#world-map'>Team countries and the World Map</a>)
-                <br />• <b>All XP sources at once</b>: after a series, every XP source on the XP card flies into the level bar at the same time, instead of one after another (more on the XP card in{" "}
-                <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("levels-explained")} href='#levels-explained'>Levels, XP, Tasks and Achievements</a>)
-                <br />• <b>Daily streak badge</b>: where the daily streak badge of the level button sits: on the level ring, hanging below the button on a little string (so the ring and its progress stay fully visible), or hidden
-                <br />• <b>Seasonal and holiday look</b> and <b>Holiday events</b>: the colors and decorations of the current season or holiday, and the twists and quests of the holiday events. <b>Keep the piles</b> decides whether the piles at the bottom of the screen and everyone built from them are still there after a reload (more on them in <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("holidays-explained")} href='#holidays-explained'>Holidays and seasons</a>)
                 <br />• <b>Skip the podium reveal</b>: the Winners&apos; Screen shows the whole Top 4 at once instead of revealing them one by one
                 <br />• <b>Winners&apos; Screen effects</b>: the rays, sparkles and confetti around the podium
             </p>
             <SettingsShot n={2} alt="The Broadcast HUD and World Map parts of the Settings" width="24vw" />
             <SettingsShot n={3} alt="The Holidays & Seasons and Winners' Screen parts of the Settings with the reset buttons at the bottom" width="24vw" />
             <p className={css.info_text}>
-                The greyed out options only become available once you choose a Gambling Key (or turn off "Skip the podium reveal" for the effects, or allow the playback of the simulated rounds for "What it simulates", "Speed" and "Slow down on important moments"). All the settings are saved, so they stay the same after reloading the page, and the "Reset settings" button brings them back to their defaults (with a chance to undo it, of course).
+                The greyed out options only become available once you choose a Gambling Key (or turn off "Skip the podium reveal" for the effects, or allow the playback of the simulated rounds for "What it simulates", "Speed" and "Slow down on important moments"). All the settings are saved, so they stay the same after reloading the page, and the button at the bottom of each tab ("Reset the General settings", for example) brings only that tab back to its defaults (with a chance to undo it, of course).
                 Gambling Key is "Off" by default, so nothing changes until you pick one. <br />
-                Once you have played something (or changed anything), a black <b>"Reset everything!"</b> button shows up below "Reset settings". It resets really everything: the settings, the Hall of Fame, the Leaderboard, your level, your achievements and every tournament, so the Special Mode is as new as on the very first visit.
+                Once you have played something (or changed anything), a black <b>"Reset everything!"</b> button shows up at the bottom of the Special Mode tab. It resets really everything: the settings, the Hall of Fame, the Leaderboard, your level, your achievements and every tournament, so the Special Mode is as new as on the very first visit.
                 That&apos;s why it can&apos;t be clicked by accident: first you have to type a random password, then solve a small sum and at the end hold a button for 3 seconds. And it can&apos;t be undone!
+            </p>
+            <p className={css.info_text}>
+                And the <b>Account</b> tab keeps your progress safe: <br />
+                <br />• <b>Continue with Google</b>: logs you in, so your progress can be kept in the cloud. The website works without it too
+                <br />• <b>Save to cloud</b>: puts everything (both games, both Halls of Fame, your level and your settings) into the cloud. If the save in the cloud comes from another device or is further than this one, you see both next to each other first and decide, which one stays
+                <br />• <b>Load from cloud</b>: brings that save to the device you are on. The last three saves before it stay there too, as <b>Older saves in the cloud</b>
+                <br />• <b>Download my save</b> and <b>Load a save file</b>: the same, but with a file on your device and without any account
+                <br />• <b>Bring it back</b>: every time you load a save, the one you had before is kept as a backup, so you can always change your mind
+                <br />• <b>Delete my account</b>: deletes your account and all your saves in the cloud for good, while the progress in your browser stays
             </p>
             <p className={css.info_text}>
                 Now, let's go back to the Intro Page and click on that addition on the "Start Game" button with an arrow. It opens the <b>Tournaments and Seasons</b> modal:
@@ -2181,7 +2192,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             </div>
             <p className={css.info_text}>
                 The Pick&apos;em points and the Leaderboard are about one tournament and about the teams. But there is also something, which is only about me, the player, and which stays with me through every tournament: my <b>level</b>.
-                Remember the small round button with "LVL 1" right next to the gear in the top-right corner? That&apos;s it. Everything I do in the Special Mode gives me <b>XP</b> (experience points), and with enough XP, my level goes up, all the way up to Level 10000. The level is the same on the Gambling Page: the level button sits in its top-right corner as well, and the XP from both games goes into this one level. On the Gambling Page, the level also unlocks the harder difficulties, from Tricky at Level 3 up to Eternal Madness at Level 60. A difficulty opens earlier if I win a run on the one right below it. There, the XP comes from my bets, win streaks, Jackpots, won series, finished runs (every further win on the same difficulty on the same day gives less) and the Daily Challenge, and the Gambling Page has achievements, tasks and a skill tree of its own. If I restart a run before it ends, everything that run earned (its XP, achievements, task progress and stats) is taken back, but anything else I did in the meantime stays.
+                Remember the small round button with "LVL 1" right next to the account button in the top-right corner? That&apos;s it. Everything I do in the Special Mode gives me <b>XP</b> (experience points), and with enough XP, my level goes up, all the way up to Level 10000. The level is the same on the Gambling Page: the level button sits in its top-right corner as well, and the XP from both games goes into this one level. On the Gambling Page, the level also unlocks the harder difficulties, from Tricky at Level 3 up to Eternal Madness at Level 60. A difficulty opens earlier if I win a run on the one right below it. There, the XP comes from my bets, win streaks, Jackpots, won series, finished runs (every further win on the same difficulty on the same day gives less) and the Daily Challenge, and the Gambling Page has achievements, tasks and a skill tree of its own. If I restart a run before it ends, everything that run earned (its XP, achievements, task progress and stats) is taken back, but anything else I did in the meantime stays.
                 Up to Level 20, every level needs more XP than the one before: Level 1 → 2 needs 520 XP and Level 10 → 11 already 7,350 XP. From Level 20 on, every level needs the same 16,300 XP, all the way up. That still makes Level 10000 more than 160 million XP away: with the XP sources of the series and the tournaments alone (and the Experience skill), Level 100 takes about 4 Seasons and Level 10000 about 200 Seasons. <br />
                 <i>(The pictures of this section are from a later save, where I had already played a lot more, so don&apos;t be surprised to see Level 19 during the Official #1. And if you already had tournaments in your Hall of Fame before the levels came, the Special Mode counts all of them once and gives you their XP and achievements right away.)</i>
             </p>

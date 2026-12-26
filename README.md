@@ -82,10 +82,12 @@ Tournaments are grouped into **Seasons**: a row of events in which no tournament
 - **Trophy room**: a hall for every team to walk through, with its best trophy on a pedestal, glass cabinets and medal boards. Forgotten trophies collect dust and cobwebs, until you clean them.
 - **World map**: every team's country and headquarters, and the host city of every tournament.
 - **Levels, XP, Tasks and Achievements**: your own progress as a player, with a skill tree that unlocks along the way. The level and the daily streak are shared with the Gambling Page, while achievements, tasks, stats, settings and the skill tree are kept apart for each game (see [Shared progress](#shared-progress)).
-- **Settings**: smooth scrolling, Escape to close windows, simulation speed and modes, faster Extended Rounds, commentary toasts and more.
+- **Account and settings**: one window on every page, with tabs for your account and cloud saves, the general settings and the settings of each game: smooth scrolling, Escape to close windows, simulation speed and modes, faster Extended Rounds, commentary toasts and more.
 - **Phones, tablets and laptops**: every page, bracket and HUD adapts to the screen, in portrait and landscape. When the header runs out of space, its buttons move into a burger menu. On a touch screen, tap or hold something to see its tooltip.
 
 Everything is stored in the browser: the running tournament in `localStorage`, the Hall of Fame in IndexedDB. If `localStorage` ever gets full, the running tournament moves to IndexedDB by itself, so no save is lost.
+
+If you want, you can also log in with Google and keep your progress in the cloud, or download it as a file (see [Accounts and saves](#accounts-and-saves)).
 
 ### The Info Page
 
@@ -136,7 +138,7 @@ During a run, the page stays in one fixed two-column layout that fits on the scr
 - **On the left**: your points, the goal with a progress bar and a marker for the most points you've had, and a live points graph of the whole run, with the goal as a dashed line. The graph switches to a log scale when the goal is far beyond your points.
 - **On the right**: the result panel, where every roll shows your bet and, in big, the final multiplier that pays out. When skills, twists, the risk or a streak bonus changed it, the raw multiplier you rolled shows up small right next to it, with every bonus listed below. When a skill rescues a bet (Lifeline keeps you alive, Streak Shield keeps your streak, or your skill bonuses turn a losing roll into a win or stop a wipe-out), a **Skill save** card in the colour of its branch pops up in the corner of the panel. Below it sit the bet bar (type a bet, or use Clear, Half and Max) and the risk, boosters and twists.
 
-The Gambling Page Settings have a **Gambling Key** of their own, apart from the Special Mode one. Its press clicks the Gamble button, also while the bet box is focused, unless the box needs that key (a digit or Enter). Holding it keeps rolling only during an Extended series, while every normal bet takes its own press. The key can also press Start Game and close the result of a series, and it can show up as a small badge on the Gamble button.
+The Gambling tab of the settings has a **Gambling Key** of their own, apart from the Special Mode one. Its press clicks the Gamble button, also while the bet box is focused, unless the box needs that key (a digit or Enter). Holding it keeps rolling only during an Extended series, while every normal bet takes its own press. The key can also press Start Game and close the result of a series, and it can show up as a small badge on the Gamble button.
 
 ### Risk, boosters and twists
 
@@ -176,10 +178,10 @@ Your game, statistics, series and Hall of Fame are saved in the browser, so a re
 
 ## Shared progress
 
-Both games share one **level**, one pool of **XP**, the **daily streak**, the Showman cosmetics and The Pantheon. The level button and the Settings gear sit in the top-right corner of both pages.
+Both games share one **level**, one pool of **XP**, the **daily streak**, the Showman cosmetics and The Pantheon. The level button and the account button sit in the top-right corner of both pages.
 
 - **Daily streak**: a day counts after the first Special Mode series or, on the Gambling Page, after a finished game, a finished Extended series or 10 bets. Whichever comes first gives the Daily warm-up XP.
-- **Split per game**: the Achievements, Tasks and Stats tabs and the Settings only show what belongs to the page you are on.
+- **Split per game**: the Achievements, Tasks and Stats tabs only show what belongs to the page you are on, and each game has its own tab in the settings.
 - **Two skill trees**: a switcher in the Level tab picks the Special Mode tree or the Gambling tree, and every level up gives its skill points to both. Gambling skills cost 44% fewer points than Special Mode ones, since the same points also buy the boosters on the Booster shelf, so the whole Gambling tree and every booster fit into the points of Level 10000.
 - **Showman tab and Wendel's Wonders**: the 203 cosmetics live in their own Showman tab, shared by both pages, and cost Showman points instead of skill points. Showman points only come from Wendel's Wonders, a medieval shop with an animated shopkeeper, Old Wendel, who sells them for Special Mode or Gambling Page skill points and buys them back for either, always one for one. His Booster shelf sells the new Gambling Page boosters for Gambling Page skill points. He says a new line on every visit: a greeting on the first visit of the day, small talk, comments on your level and points, and lines for visiting too often or having no points at all. Almost everything in the shop can be clicked, and Old Wendel has lines about each thing, speaks up when you linger (and dozes off if you stay long enough), and the shop hides 12 little secrets with small prizes of XP or Showman points. The valley outside the shop window changes with the season, and with the seasonal and holiday look turned on, Old Wendel decorates the shop for the current holiday or season (garlands, a counter piece, and extras like stockings at Christmas, lanterns at Lunar New Year or a sakura bonsai during the Sakura Festival). There's also an old locked chest in the corner, and Old Wendel might tell you about it if you keep asking.
 - **Gambling XP**: every 10 bets worth at least 10% of your points, every 5 bets or series won in a row, Jackpots and Super Jackpots, all-in wins (once per run, not on Safe), won Extended series, every finished run (a won one gives 120 XP on Easy up to 3,500 XP on Eternal Madness, a lost one a small share that shrinks for runs shorter than 20 bets, and every further win on the same difficulty on the same day gives less: 60%, then 40%, 25% and 15%), the first win on a difficulty (150 XP on Easy up to 3,000 XP on Eternal Madness), comeback runs (half the run XP) and the Daily Challenge with its daily wins in a row.
@@ -191,19 +193,35 @@ Both games share one **level**, one pool of **XP**, the **daily streak**, the Sh
 
 ---
 
+## Accounts and saves
+
+The website works without an account: everything stays in the browser. The Account tab, behind the round button in the top-right corner, adds two ways to keep it safe or to take it to another device.
+
+- **Cloud save**: log in with Google, then use **Save to cloud** and **Load from cloud**. The cloud keeps the current save and the three before it. Only the parts that changed are uploaded. If the save in the cloud comes from another device or is further than yours, both are shown next to each other before anything is replaced.
+- **Save file**: **Download my save** puts everything into one compressed file, and **Load a save file** opens it again. No account needed.
+- **Undo**: every load first backs up the save you have. If something goes wrong on the way (a full disk, a closed tab), the old save comes back or the loading continues on the next visit, so a save is never left half replaced.
+
+A save holds both games, both Halls of Fame, the Seasons, your level and your settings. **Delete my account** removes the account, its logins and all its cloud saves at once, while the progress in the browser stays. The `/privacy` page explains what is stored for an account.
+
+---
+
 ## Tech stack
 
 - **React 19** with **React Router 7**, built with **Vite 7** (SWC plugin).
 - **CSS Modules** for styling, plus a small custom Vite plugin (`vite.rubber.js`). It turns pixel sizes in CSS and JSX into scalable units, so the whole interface scales with the screen.
 - **framer-motion** for animations, **Lenis** for smooth scrolling, **react-hot-toast** for notifications, **react-countup** and **react-odometerjs** for rolling numbers, **react-fitty** for fitting text, **react-icons** for icons.
 - **d3-random** for the normal and uniform distributions behind the multipliers.
-- Deployed on **Vercel**; `vercel.json` sends every route to the single-page app.
+- **Better Auth** for the Google login and **MongoDB** for the accounts and cloud saves, behind one Vercel function in `api/`.
+- Deployed on **Vercel**; `vercel.json` sends `/api/…` to that function and every other route to the single-page app.
 
 ## Project structure
 
 ```
+api/                   the entry point of the back-end on Vercel
+server/                the back-end: login, cloud saves, limits
 src/
-  components/          shared UI: App shell, the game shell (Settings and Level for both games), Header, Layout, Loader, page scrollbar, trophy icons
+  cloud/               the Account tab, cloud saves, save files, backups and loading
+  components/          shared UI: App shell, the game shell (Level and Season for the games), Header, Layout, Loader, page scrollbar, trophy icons
   festive/             seasons and holidays: calendar, themes, twists, quests, the Sakura Festival
   pages/
     HomePage/          the landing question
@@ -224,6 +242,7 @@ src/
     SpecialModeInfoPage/   the illustrated guide
     GamblingPage/      the classic game: logic (game hook, config, Hall of Fame), screens and components
     GetOutPage/        the exit
+    PrivacyPage/       what is stored for an account
 assets/images/         screenshots used by the Info Page
 extension/             the Door Closer browser extension (closes the tab after the Get Out slam)
 ```
@@ -237,6 +256,15 @@ npm run build     # production build into dist/
 npm run preview   # serve the production build locally
 npm run lint      # run ESLint
 ```
+
+The dev server also runs the back-end under `/api`. Without the keys below the website works as usual, only the cloud saves are off. To turn them on, put these into `.env.local` (and into the environment variables of the Vercel project):
+
+| Variable | What it is |
+| --- | --- |
+| `MONGODB_URI` | the connection string of the MongoDB database |
+| `BETTER_AUTH_SECRET` | a long random text that signs the logins |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | the Google login, with `<address>/api/auth/callback/google` as its redirect address |
+| `SAVE_LIMIT_MB` | optional: the space of one account, 200 by default |
 
 ### Door Closer extension
 

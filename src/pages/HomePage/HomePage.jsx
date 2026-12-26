@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { SettingsContext, loadSettings } from "../SpecialModePage/logic/settings.js";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ProgressLayer } from "../SpecialModePage/progress/ProgressLayer.jsx";
 import { progressUnlockSecret } from "../SpecialModePage/progress/progressStore.js";
 import { DOOR_SLAMMER_ID } from "../SpecialModePage/progress/progressConfig.js";
@@ -24,7 +23,6 @@ const greetingOf = (back) => (back && WENDEL_BACK[back] ? pickLine(WENDEL_BACK[b
 const HomePage = () => {
     const [isShrinking, setIsShrinking] = useState(false);
     const [puff, setPuff] = useState(false);
-    const [settings] = useState(loadSettings);
     const [greeting, setGreeting] = useState(null);
     const navigate = useNavigate();
     const location = useLocation();
@@ -54,6 +52,7 @@ const HomePage = () => {
     return (
         <div className={css.home_page} data-home-page>
             <HomeBackdrop />
+            <Link to="/privacy" className={css.privacy_link}>Privacy</Link>
             <div className={`${css.home_container} ${isShrinking ? css.shrink : ""}`}>
                 <SlotTitle />
                 <DoorCards records={records} puff={puff} onLeave={leaveTo} />
@@ -62,9 +61,7 @@ const HomePage = () => {
             </div>
             <WendelPeek greeting={greeting} />
             <HighlightsTicker records={records} />
-            <SettingsContext.Provider value={settings}>
-                <ProgressLayer autoHide />
-            </SettingsContext.Provider>
+            <ProgressLayer autoHide />
         </div>
     );
 };

@@ -1,6 +1,7 @@
+import { RUNS_DB, upgradeDatabase } from "../../../cloud/databases.js";
+
 export const HALL_KEY = "gamblingHallOfFame";
 
-const DB_NAME = "gamblingHallOfFame";
 const RUN_STORE = "runs";
 const EMPTY = [];
 
@@ -32,10 +33,8 @@ const openDb = () => {
                 reject(new Error("IndexedDB is not available in this browser."));
                 return;
             }
-            const request = indexedDB.open(DB_NAME, 1);
-            request.onupgradeneeded = () => {
-                if (!request.result.objectStoreNames.contains(RUN_STORE)) request.result.createObjectStore(RUN_STORE, { keyPath: "id" });
-            };
+            const request = indexedDB.open(RUNS_DB.name, RUNS_DB.version);
+            request.onupgradeneeded = () => upgradeDatabase(request.result, RUNS_DB);
             request.onsuccess = () => {
                 const db = request.result;
                 db.onversionchange = () => {

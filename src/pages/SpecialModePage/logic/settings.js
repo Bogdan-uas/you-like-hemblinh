@@ -146,15 +146,21 @@ export const saveSettings = (settings) => {
 
 const SECRET_SETTING_KEYS = ["secretPanelKey", "secretLeftKey", "secretRightKey", "secretUnlock"];
 
-export const GAMBLING_SETTING_KEYS = ["gpGambleKey", "gpHoldToGamble", "gpShowGambleKey", "gpGambleKeyProceeds", "closeWithEscape", "smoothScroll", "xpAllAtOnce", "dailyBadgePlace", "festiveLook", "festiveEvents", "festiveKeepPiles"];
+const GAMBLING_SETTING_KEYS = ["gpGambleKey", "gpHoldToGamble", "gpShowGambleKey", "gpGambleKeyProceeds"];
 
-const resettableKeys = (game) => (game === "gambling" ? GAMBLING_SETTING_KEYS : Object.keys(DEFAULT_SETTINGS).filter((key) => !SECRET_SETTING_KEYS.includes(key)));
+const GENERAL_SETTING_KEYS = ["closeWithEscape", "smoothScroll", "xpAllAtOnce", "dailyBadgePlace", "festiveLook", "festiveEvents", "festiveKeepPiles"];
 
-export const isDefaultSettings = (settings, game = "special") => resettableKeys(game).every((key) => settings[key] === DEFAULT_SETTINGS[key]);
+const RESETTABLE_KEYS = {
+    general: GENERAL_SETTING_KEYS,
+    gambling: GAMBLING_SETTING_KEYS,
+    special: Object.keys(DEFAULT_SETTINGS).filter((key) => ![...SECRET_SETTING_KEYS, ...GAMBLING_SETTING_KEYS, ...GENERAL_SETTING_KEYS].includes(key)),
+};
 
-export const resetSettingsKeepingSecret = (settings, game = "special") => ({
+export const isDefaultSettings = (settings, tab) => RESETTABLE_KEYS[tab].every((key) => settings[key] === DEFAULT_SETTINGS[key]);
+
+export const resetSettingsKeepingSecret = (settings, tab) => ({
     ...settings,
-    ...Object.fromEntries(resettableKeys(game).map((key) => [key, DEFAULT_SETTINGS[key]])),
+    ...Object.fromEntries(RESETTABLE_KEYS[tab].map((key) => [key, DEFAULT_SETTINGS[key]])),
 });
 
 export const SettingsContext = createContext(DEFAULT_SETTINGS);

@@ -4,9 +4,13 @@ import { BrowserRouter } from "react-router-dom";
 import './index.css'
 import App from './components/App/App'
 import { pressMotion, releaseMotion } from './pressMotion.js'
+import { holdTabLock, keepSaveInBrowser } from './cloud/account.js'
+import { hasPendingRestore, runPendingRestore } from './cloud/restore.js'
+import RestoreScreen from './cloud/RestoreScreen.jsx'
 import { installStorageGuard, preloadPageState } from './pages/SpecialModePage/logic/pageStateStore.js'
 
 installStorageGuard();
+holdTabLock();
 
 const pressTarget = (event) => {
   const element = event.target.closest?.("button:not(:disabled), [role=button], a[class*=button]");
@@ -44,12 +48,29 @@ window.addEventListener("resize", () => {
   rubberResizeTimer = setTimeout(() => document.documentElement.classList.remove("rubber-resizing"), 200);
 });
 
-preloadPageState().finally(() => {
-  createRoot(document.getElementById('root')).render(
-    <BrowserRouter>
-      <Suspense fallback={null}>
-        <App />
-      </Suspense>
-    </BrowserRouter>
-  );
-});
+const startApp = (root) =>
+  preloadPageState().finally(() => {
+    root.render(
+      <BrowserRouter>
+        <Suspense fallback={null}>
+          <App />
+        </Suspense>
+      </BrowserRouter>
+    );
+    keepSaveInBrowser();
+  });
+
+const loadPendingSave = async (root) => {
+  root.render(<RestoreScreen />);
+  try {
+    await runPendingRestore((step) => root.render(<RestoreScreen {...step} />));
+    window.location.reload();
+  } catch (error) {
+    console.error("The save couldn't be loaded:", error);
+    root.render(<RestoreScreen failed />);
+  }
+};
+
+const root = createRoot(document.getElementById('root'));
+if (hasPendingRestore()) loadPendingSave(root);
+else startApp(root);

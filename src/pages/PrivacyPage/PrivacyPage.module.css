@@ -1,0 +1,67 @@
+.privacy {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 720px;
+    max-width: 100%;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 72px 20px 120px;
+    color: var(--ui-text);
+    font-size: 16px;
+    line-height: 1.6;
+    text-align: left;
+}
+
+.head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.title {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.back {
+    text-decoration: none;
+}
+
+.date {
+    font-size: 14px;
+    color: var(--ui-text-muted);
+}
+
+.lead {
+    font-size: 18px;
+}
+
+.heading {
+    margin-top: 22px;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding-left: 22px;
+    list-style: disc;
+}
+
+.link {
+    color: #0d6aff;
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+}
+
+.link:hover {
+    color: #747bff;
+}

@@ -767,9 +767,13 @@ section {
         height: auto !important;
     }
 
+    .second_header {
+        padding-right: 60px;
+    }
+
     .sub_page_window {
         width: auto !important;
-        max-width: calc(100vw - 32px);
+        max-width: calc(100vw - 68px);
         overflow-x: auto;
         scrollbar-width: none;
     }

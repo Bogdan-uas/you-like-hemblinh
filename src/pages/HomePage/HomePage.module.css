@@ -23,6 +23,27 @@
     transition: transform 1000ms ease-in-out;
 }
 
+.privacy_link {
+    position: absolute;
+    top: 14px;
+    left: 20px;
+    z-index: 2;
+    font-size: 14px;
+    color: var(--ui-text-muted);
+    text-decoration: none;
+}
+
+.privacy_link:hover {
+    color: #747bff;
+    text-decoration: underline;
+}
+
+@media (min-width: 1024px) {
+    .privacy_link {
+        position: fixed;
+    }
+}
+
 .shrink {
     transform: scale(0);
 }

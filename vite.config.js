@@ -1,10 +1,11 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
+import { apiServer } from "./vite.api.js";
 import { rubberJsx, rubberPostcss } from "./vite.rubber.js";
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), rubberJsx()],
+  plugins: [react(), rubberJsx(), apiServer()],
   css: {
     postcss: {
       plugins: [rubberPostcss()],

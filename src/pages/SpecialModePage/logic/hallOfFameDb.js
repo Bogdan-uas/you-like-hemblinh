@@ -1,6 +1,6 @@
+import { HALL_DB, upgradeDatabase } from "../../../cloud/databases.js";
 import { syncOfficialHosts } from "./officialHosts.js";
 
-const HALL_OF_FAME_DB_NAME = "specialModeHallOfFame";
 const HALL_OF_FAME_STORE = "tournaments";
 const SEASON_STORE = "seasons";
 
@@ -10,15 +10,8 @@ const openHallOfFameDb = () =>
             reject(new Error("IndexedDB is not available in this browser."));
             return;
         }
-        const request = indexedDB.open(HALL_OF_FAME_DB_NAME, 2);
-        request.onupgradeneeded = () => {
-            if (!request.result.objectStoreNames.contains(HALL_OF_FAME_STORE)) {
-                request.result.createObjectStore(HALL_OF_FAME_STORE, { keyPath: "id" });
-            }
-            if (!request.result.objectStoreNames.contains(SEASON_STORE)) {
-                request.result.createObjectStore(SEASON_STORE, { keyPath: "number" });
-            }
-        };
+        const request = indexedDB.open(HALL_DB.name, HALL_DB.version);
+        request.onupgradeneeded = () => upgradeDatabase(request.result, HALL_DB);
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
     });

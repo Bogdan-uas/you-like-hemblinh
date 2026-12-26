@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
-import { FaGear, FaCheck, FaXmark, FaKeyboard, FaBroom, FaLock, FaLockOpen } from "react-icons/fa6";
+import { FaCheck, FaXmark, FaKeyboard, FaBroom, FaLock, FaLockOpen, FaUser } from "react-icons/fa6";
 import css from "../SpecialModePage.module.css";
 import toast from "../logic/renderSafeToast.js";
 import { SECRET_KEY_CODE_HASH } from "../logic/storageKeys.js";
@@ -24,10 +24,28 @@ import { checkResetCode, checkSecretCode, isResetCodeConfigured, isSecretCodeCon
 import { ResetEverything } from "../progress/ResetEverything.jsx";
 import { ScrollBox } from "./ScrollBox.jsx";
 import { clearPile } from "../../../festive/pileTouch.js";
+import { AccountTab } from "../../../cloud/AccountTab.jsx";
+import { useAccount } from "../../../cloud/account.js";
 
 const CUSTOM_KEY = "custom";
 const SECRET_REVEAL_CLICKS = 5;
 const SECRET_REVEAL_WINDOW_MS = 2000;
+
+const SETTINGS_TABS = [
+    { id: "account", label: "Account" },
+    { id: "general", label: "General" },
+    { id: "special", label: "Special Mode" },
+    { id: "gambling", label: "Gambling" },
+];
+
+const TAB_NAMES = { general: "General", special: "Special Mode", gambling: "Gambling Page" };
+
+const TAB_HINTS = {
+    account: "Keep your progress safe and take it to another device.",
+    general: "These count for the whole website.",
+    special: "Make the Special Mode play the way you like it.",
+    gambling: "Make the Gambling Page play the way you like it.",
+};
 
 function SettingsSwitch({ id, label, hint, checked, disabled = false, onChange }) {
     return (
@@ -321,8 +339,9 @@ function SecretUnlock({ onUnlock }) {
     );
 }
 
-export function SettingsPanel({ game = "special", settings, onChange, open, setOpen }) {
-    const special = game === "special";
+export function SettingsPanel({ tab, setTab, settings, onChange, open, setOpen }) {
+    const special = tab === "special";
+    const { name } = useAccount();
     const [capturing, setCapturing] = useState(null);
     const [secretRevealed, setSecretRevealed] = useState(false);
     const [secretVerified, setSecretVerified] = useState(false);
@@ -340,7 +359,7 @@ export function SettingsPanel({ game = "special", settings, onChange, open, setO
     useEffect(() => {
         if (!open || capturing) return undefined;
         const onKeyDown = (e) => {
-            if (e.key !== "Escape") return;
+            if (e.key !== "Escape" || document.querySelector("[data-settings-dialog]")) return;
             e.preventDefault();
             setSecretRevealed(false);
             setSecretVerified(false);
@@ -355,6 +374,12 @@ export function SettingsPanel({ game = "special", settings, onChange, open, setO
         setCapturing(null);
         hideSecret();
         setOpen(false);
+    };
+
+    const changeTab = (next) => {
+        setCapturing(null);
+        hideSecret();
+        setTab(next);
     };
 
     const handleTitleClick = () => {
@@ -388,15 +413,15 @@ export function SettingsPanel({ game = "special", settings, onChange, open, setO
     const hasPageKey = !!settings.gpGambleKey;
 
     const resetSettings = () => {
-        if (isDefaultSettings(settings, game)) {
-            toast.error("Your settings are already at their defaults!");
+        if (isDefaultSettings(settings, tab)) {
+            toast.error("These settings are already at their defaults!");
             return;
         }
         const previous = settings;
-        onChange(resetSettingsKeepingSecret(settings, game));
+        onChange(resetSettingsKeepingSecret(settings, tab));
         toast.always((t) => (
             <span className={css.settings_undo_toast}>
-                Settings have been reset.
+                The {TAB_NAMES[tab]} settings have been reset.
                 <button
                     type="button"
                     className={css.settings_undo_button}
@@ -429,7 +454,7 @@ export function SettingsPanel({ game = "special", settings, onChange, open, setO
                             className={css.settings_modal}
                             role="dialog"
                             aria-modal="true"
-                            aria-label="Settings"
+                            aria-label="Account and settings"
                             data-lenis-prevent
                             initial={{ opacity: 0, y: 40, scale: 0.96 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -438,18 +463,121 @@ export function SettingsPanel({ game = "special", settings, onChange, open, setO
                             style={{ transition: "none" }}
                             onClick={(e) => e.stopPropagation()}
                         >
-                            <ScrollBox smooth={settings.smoothScroll} contentClassName={css.settings_content}>
-                            <div className={css.settings_container}>
-                                <div className={css.settings_main_content}>
-                                    <h2 className={css.settings_title} onClick={handleTitleClick}>Settings</h2>
-                                    <p className={css.settings_description}>{special ? "Make the Special Mode play the way you like it." : "Make the Gambling Page play the way you like it."}</p>
+                            <div className={css.settings_head}>
+                                <div className={css.settings_container}>
+                                    <h2 className={css.settings_title} onClick={handleTitleClick}>Account & Settings</h2>
+                                    <button type="button" className={css.gamble_button} onClick={close}>
+                                        Go back
+                                    </button>
                                 </div>
-                                <button type="button" className={css.gamble_button} onClick={close}>
-                                    Go back
-                                </button>
+                                <div className={`${css.settings_choice} ${css.settings_tabs}`} role="tablist" aria-label="Account and settings">
+                                    {SETTINGS_TABS.map(({ id, label }) => (
+                                        <button
+                                            key={id}
+                                            type="button"
+                                            role="tab"
+                                            id={`settings-tab-${id}`}
+                                            aria-selected={tab === id}
+                                            aria-controls="settings-tab-panel"
+                                            className={`${css.settings_choice_option} ${tab === id ? css.settings_choice_option_active : ""}`}
+                                            data-no-press
+                                            onClick={() => changeTab(id)}
+                                        >
+                                            {label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                            <ScrollBox key={tab} smooth={settings.smoothScroll} className={css.settings_scroll} contentClassName={css.settings_content}>
+                            <div id="settings-tab-panel" className={css.settings_panel} role="tabpanel" aria-labelledby={`settings-tab-${tab}`}>
+                            <p className={css.settings_description}>{TAB_HINTS[tab]}</p>
+
+                            {tab === "account" ? <AccountTab /> : null}
+
+                            {tab === "general" ? (
+                            <>
+                            <h3 className={css.settings_section_title}>Windows</h3>
+                            <div className={css.settings_row}>
+                                <SettingsSwitch
+                                    id="settings-close-with-escape"
+                                    label="Close windows with Esc"
+                                    hint="Closes the match window, the Detailed Match Breakdown, the Level window and the Restart / Terminate pop-ups."
+                                    checked={settings.closeWithEscape}
+                                    onChange={update("closeWithEscape")}
+                                />
+                                <SettingsSwitch
+                                    id="settings-smooth-scroll"
+                                    label="Smooth scrolling"
+                                    hint="Turn it off for instant, native mouse wheel scrolling."
+                                    checked={settings.smoothScroll}
+                                    onChange={update("smoothScroll")}
+                                />
                             </div>
 
-                            {special ? (
+                            <div className={css.settings_divider} />
+                            <h3 className={css.settings_section_title}>Level & XP</h3>
+                            <div className={css.settings_row}>
+                                <SettingsSwitch
+                                    id="settings-xp-all-at-once"
+                                    label="All XP sources at once"
+                                    hint="Whenever you earn XP, every XP source flies into the bar at the same time instead of one after another."
+                                    checked={settings.xpAllAtOnce}
+                                    onChange={update("xpAllAtOnce")}
+                                />
+                                <SettingsChoice
+                                    label="Daily streak badge"
+                                    hint="Where the daily streak badge of the Level button sits. Below hangs it under the button, so the Level ring and its progress stay fully visible."
+                                    value={settings.dailyBadgePlace}
+                                    options={DAILY_BADGE_PLACES}
+                                    onChange={update("dailyBadgePlace")}
+                                />
+                            </div>
+
+                            <div className={css.settings_divider} />
+                            <h3 className={css.settings_section_title}>Holidays & Seasons</h3>
+                            <div className={css.settings_row}>
+                                <SettingsSwitch
+                                    id="settings-festive-look"
+                                    label="Seasonal and holiday look"
+                                    hint="Styles the whole website for the current season, or for a holiday while it runs: colors, decorations and falling snow, leaves or confetti."
+                                    checked={settings.festiveLook}
+                                    onChange={update("festiveLook")}
+                                />
+                                <SettingsSwitch
+                                    id="settings-festive-events"
+                                    label="Holiday events"
+                                    hint="During a holiday, series and bets get a themed twist now and then, and its event has its own quests, XP and album stamp. Turned off, everything plays as usual on both pages."
+                                    checked={settings.festiveEvents}
+                                    onChange={update("festiveEvents")}
+                                />
+                            </div>
+                            <div className={css.settings_row}>
+                                <SettingsSwitch
+                                    id="settings-festive-keep-piles"
+                                    label="Keep the piles"
+                                    hint="The piles at the bottom of the screen and everyone you built from them are still there after a reload or a new visit. Turned off, every visit starts clean."
+                                    checked={settings.festiveKeepPiles}
+                                    disabled={!settings.festiveLook}
+                                    onChange={update("festiveKeepPiles")}
+                                />
+                                <div className={css.settings_option}>
+                                    <p className={css.settings_info_text}>Clean up the piles</p>
+                                    <p className={css.settings_hint}>Sweeps the whole pile off the screen, together with everyone you built. New ones pile up over time.</p>
+                                    <button type="button" className={`${css.cancel_button} ${css.settings_lock_button}`} onClick={clearPile}>
+                                        <FaBroom aria-hidden="true" />
+                                        Sweep it all away
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className={css.settings_divider} />
+                            <button type="button" className={css.confirm_button} onClick={resetSettings}>
+                                Reset the {TAB_NAMES[tab]} settings
+                            </button>
+                            </>
+                            ) : null}
+
+                            {tab === "special" ? (
                             <>
                             <h3 className={css.settings_section_title}>Gambling</h3>
                             <div className={css.settings_row}>
@@ -575,52 +703,8 @@ export function SettingsPanel({ game = "special", settings, onChange, open, setO
                                 />
                             </div>
 
-                            </>
-                            ) : (
-                            <>
-                            <h3 className={css.settings_section_title}>Gambling</h3>
-                            <div className={css.settings_row}>
-                                <KeySelect
-                                    label="Gambling Key"
-                                    hint="Press this key to click the Gamble button. It also works while the bet box is focused, unless it's a key the box needs, like a digit or Enter."
-                                    value={settings.gpGambleKey}
-                                    onChange={update("gpGambleKey")}
-                                    capturing={capturing === "gpGamble"}
-                                    setCapturing={(on) => setCapturing(on ? "gpGamble" : null)}
-                                />
-                                <SettingsSwitch
-                                    id="settings-gp-gamble-key-proceeds"
-                                    label="The key also presses Start Game and Continue"
-                                    hint="Starts the run from its briefing and closes the result of an Extended series with the same key."
-                                    checked={settings.gpGambleKeyProceeds}
-                                    disabled={!hasPageKey}
-                                    onChange={update("gpGambleKeyProceeds")}
-                                />
-                            </div>
-                            <div className={css.settings_row}>
-                                <SettingsSwitch
-                                    id="settings-gp-hold-to-gamble"
-                                    label="Hold to keep gambling in a series"
-                                    hint="Holding the Gambling Key keeps rolling during an Extended series whenever the button is ready. Normal bets always take one press each."
-                                    checked={settings.gpHoldToGamble}
-                                    disabled={!hasPageKey}
-                                    onChange={update("gpHoldToGamble")}
-                                />
-                                <SettingsSwitch
-                                    id="settings-gp-show-gamble-key"
-                                    label="Show the key on the Gamble button"
-                                    hint="Adds a small key badge next to the Gamble text."
-                                    checked={settings.gpShowGambleKey}
-                                    disabled={!hasPageKey}
-                                    onChange={update("gpShowGambleKey")}
-                                />
-                            </div>
-                            </>
-                            )}
                             <div className={css.settings_divider} />
-                            <h3 className={css.settings_section_title}>{special ? "Pace & Windows" : "Windows"}</h3>
-                            {special ? (
-                            <>
+                            <h3 className={css.settings_section_title}>Pace</h3>
                             <div className={css.settings_row}>
                                 <SettingsSwitch
                                     id="settings-fast-extended-rounds"
@@ -630,51 +714,14 @@ export function SettingsPanel({ game = "special", settings, onChange, open, setO
                                     onChange={update("fastExtendedRounds")}
                                 />
                                 <SettingsSwitch
-                                    id="settings-close-with-escape"
-                                    label="Close windows with Esc"
-                                    hint="Closes the match window, the Detailed Match Breakdown and the Restart / Terminate pop-ups."
-                                    checked={settings.closeWithEscape}
-                                    onChange={update("closeWithEscape")}
-                                />
-                            </div>
-                            <div className={css.settings_row}>
-                                <SettingsSwitch
                                     id="settings-commentary-toasts"
                                     label="Commentary notifications"
                                     hint="The play-by-play toasts, like &quot;Second Half begins&quot;. Warnings always show."
                                     checked={settings.commentaryToasts}
                                     onChange={update("commentaryToasts")}
                                 />
-                                <SettingsSwitch
-                                    id="settings-smooth-scroll"
-                                    label="Smooth scrolling"
-                                    hint="Turn it off for instant, native mouse wheel scrolling."
-                                    checked={settings.smoothScroll}
-                                    onChange={update("smoothScroll")}
-                                />
                             </div>
-                            </>
-                            ) : (
-                            <div className={css.settings_row}>
-                                <SettingsSwitch
-                                    id="settings-close-with-escape"
-                                    label="Close windows with Esc"
-                                    hint="Closes the Level window (Level, Achievements, Tasks and Stats) with the Escape key."
-                                    checked={settings.closeWithEscape}
-                                    onChange={update("closeWithEscape")}
-                                />
-                                <SettingsSwitch
-                                    id="settings-smooth-scroll"
-                                    label="Smooth scrolling"
-                                    hint="Smooth mouse wheel scrolling inside the Level window and the Settings. Turn it off for instant, native scrolling."
-                                    checked={settings.smoothScroll}
-                                    onChange={update("smoothScroll")}
-                                />
-                            </div>
-                            )}
 
-                            {special ? (
-                            <>
                             <div className={css.settings_divider} />
                             <h3 className={css.settings_section_title}>Broadcast HUD</h3>
                             <div className={css.settings_row}>
@@ -738,68 +785,6 @@ export function SettingsPanel({ game = "special", settings, onChange, open, setO
                                 </div>
                             ))}
 
-                            </>
-                            ) : null}
-                            <div className={css.settings_divider} />
-                            <h3 className={css.settings_section_title}>Level & XP</h3>
-                            <div className={css.settings_row}>
-                                <SettingsSwitch
-                                    id="settings-xp-all-at-once"
-                                    label="All XP sources at once"
-                                    hint={special ? "After a series, every XP source flies into the bar at the same time instead of one after another." : "Whenever you earn XP, every XP source flies into the bar at the same time instead of one after another."}
-                                    checked={settings.xpAllAtOnce}
-                                    onChange={update("xpAllAtOnce")}
-                                />
-                                <SettingsChoice
-                                    label="Daily streak badge"
-                                    hint="Where the daily streak badge of the Level button sits. Below hangs it under the button, so the Level ring and its progress stay fully visible."
-                                    value={settings.dailyBadgePlace}
-                                    options={DAILY_BADGE_PLACES}
-                                    onChange={update("dailyBadgePlace")}
-                                />
-                            </div>
-
-                            <div className={css.settings_divider} />
-                            <h3 className={css.settings_section_title}>{special ? "Holidays & Seasons" : "Holidays"}</h3>
-                            <div className={css.settings_row}>
-                                <SettingsSwitch
-                                    id="settings-festive-look"
-                                    label="Seasonal and holiday look"
-                                    hint="Styles the whole website for the current season, or for a holiday while it runs: colors, decorations and falling snow, leaves or confetti."
-                                    checked={settings.festiveLook}
-                                    onChange={update("festiveLook")}
-                                />
-                                <SettingsSwitch
-                                    id="settings-festive-events"
-                                    label="Holiday events"
-                                    hint={special
-                                        ? "During a holiday, series get a themed twist and the event has its own quests, XP and album stamp. Turned off, series play as usual."
-                                        : "During a holiday, bets and series rolls get a themed twist now and then, and its main day gives bonus XP. The twists and the days you play here count for its quests too. Turned off, there are no events on either page."}
-                                    checked={settings.festiveEvents}
-                                    onChange={update("festiveEvents")}
-                                />
-                            </div>
-                            <div className={css.settings_row}>
-                                <SettingsSwitch
-                                    id="settings-festive-keep-piles"
-                                    label="Keep the piles"
-                                    hint="The piles at the bottom of the screen and everyone you built from them are still there after a reload or a new visit. Turned off, every visit starts clean."
-                                    checked={settings.festiveKeepPiles}
-                                    disabled={!settings.festiveLook}
-                                    onChange={update("festiveKeepPiles")}
-                                />
-                                <div className={css.settings_option}>
-                                    <p className={css.settings_info_text}>Clean up the piles</p>
-                                    <p className={css.settings_hint}>Sweeps the whole pile off the screen, together with everyone you built. New ones pile up over time.</p>
-                                    <button type="button" className={`${css.cancel_button} ${css.settings_lock_button}`} onClick={clearPile}>
-                                        <FaBroom aria-hidden="true" />
-                                        Sweep it all away
-                                    </button>
-                                </div>
-                            </div>
-
-                            {special ? (
-                            <>
                             <div className={css.settings_divider} />
                             <h3 className={css.settings_section_title}>Winners&apos; Screen</h3>
                             <div className={css.settings_row}>
@@ -913,13 +898,61 @@ export function SettingsPanel({ game = "special", settings, onChange, open, setO
                                 )}
                             </AnimatePresence>
 
-                            </>
-                            ) : null}
                             <div className={css.settings_divider} />
                             <button type="button" className={css.confirm_button} onClick={resetSettings}>
-                                Reset settings
+                                Reset the {TAB_NAMES[tab]} settings
                             </button>
-                            {special ? <ResetEverything /> : null}
+                            <ResetEverything />
+                            </>
+                            ) : null}
+
+                            {tab === "gambling" ? (
+                            <>
+                            <h3 className={css.settings_section_title}>Gambling</h3>
+                            <div className={css.settings_row}>
+                                <KeySelect
+                                    label="Gambling Key"
+                                    hint="Press this key to click the Gamble button. It also works while the bet box is focused, unless it's a key the box needs, like a digit or Enter."
+                                    value={settings.gpGambleKey}
+                                    onChange={update("gpGambleKey")}
+                                    capturing={capturing === "gpGamble"}
+                                    setCapturing={(on) => setCapturing(on ? "gpGamble" : null)}
+                                />
+                                <SettingsSwitch
+                                    id="settings-gp-gamble-key-proceeds"
+                                    label="The key also presses Start Game and Continue"
+                                    hint="Starts the run from its briefing and closes the result of an Extended series with the same key."
+                                    checked={settings.gpGambleKeyProceeds}
+                                    disabled={!hasPageKey}
+                                    onChange={update("gpGambleKeyProceeds")}
+                                />
+                            </div>
+                            <div className={css.settings_row}>
+                                <SettingsSwitch
+                                    id="settings-gp-hold-to-gamble"
+                                    label="Hold to keep gambling in a series"
+                                    hint="Holding the Gambling Key keeps rolling during an Extended series whenever the button is ready. Normal bets always take one press each."
+                                    checked={settings.gpHoldToGamble}
+                                    disabled={!hasPageKey}
+                                    onChange={update("gpHoldToGamble")}
+                                />
+                                <SettingsSwitch
+                                    id="settings-gp-show-gamble-key"
+                                    label="Show the key on the Gamble button"
+                                    hint="Adds a small key badge next to the Gamble text."
+                                    checked={settings.gpShowGambleKey}
+                                    disabled={!hasPageKey}
+                                    onChange={update("gpShowGambleKey")}
+                                />
+                            </div>
+
+                            <div className={css.settings_divider} />
+                            <button type="button" className={css.confirm_button} onClick={resetSettings}>
+                                Reset the {TAB_NAMES[tab]} settings
+                            </button>
+                            </>
+                            ) : null}
+                            </div>
                             </ScrollBox>
                         </motion.div>
                     </motion.div>
@@ -930,12 +963,13 @@ export function SettingsPanel({ game = "special", settings, onChange, open, setO
                 type="button"
                 className={`${css.info_button} ${css.settings_gear} ${open ? css.settings_gear_open : ""}`}
                 data-header-dock
-                aria-label={open ? "Close settings" : "Settings"}
+                aria-label={open ? "Close the account and settings" : name ? `Account of ${name} and settings` : "Account and settings"}
+                title={open ? undefined : "Account & Settings"}
                 aria-haspopup="dialog"
                 aria-expanded={open}
                 onClick={() => (open ? close() : setOpen(true))}
             >
-                <FaGear className={css.settings_gear_icon} aria-hidden="true" />
+                {name ? <span className={css.settings_initial} aria-hidden="true">{[...name][0].toUpperCase()}</span> : <FaUser className={css.settings_gear_icon} aria-hidden="true" />}
             </button>
         </>
     );
