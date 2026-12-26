@@ -257,7 +257,7 @@ npm run preview   # serve the production build locally
 npm run lint      # run ESLint
 ```
 
-The dev server also runs the back-end under `/api`. Without the keys below the website works as usual, only the cloud saves are off. To turn them on, put these into `.env.local` (and into the environment variables of the Vercel project):
+The dev server also runs the back-end under `/api`, with a database of its own (`you_like_gambling_dev`), so accounts and saves from `localhost` never mix with the ones of the live website. Without the keys below the website works as usual, only the cloud saves are off. To turn them on, put these into `.env.local` (and into the environment variables of the Vercel project):
 
 | Variable | What it is |
 | --- | --- |

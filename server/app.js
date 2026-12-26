@@ -40,14 +40,14 @@ const readJson = async (request) => {
     }
 };
 
-export const createApi = ({ env = process.env, baseURL, authOptions } = {}) => {
+export const createApi = ({ env = process.env, baseURL, authOptions, dbName = DB_NAME } = {}) => {
     let connecting = null;
 
     const connect = async () => {
         const client = new MongoClient(env.MONGODB_URI, { maxPoolSize: 5, maxIdleTimeMS: 60000, serverSelectionTimeoutMS: 8000 });
         try {
             await client.connect();
-            const db = client.db(DB_NAME);
+            const db = client.db(dbName);
             await ensureIndexes(db);
             const auth = createAuth({ client, db, env, baseURL: siteUrl(env, baseURL), options: authOptions });
             const saves = createSaves({ db, limit: saveLimitBytes(env) });

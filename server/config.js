@@ -1,6 +1,7 @@
 const REQUIRED = ["MONGODB_URI", "BETTER_AUTH_SECRET", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"];
 
 export const DB_NAME = "you_like_gambling";
+export const DEV_DB_NAME = "you_like_gambling_dev";
 export const MAX_PIECE_BYTES = 4 * 1024 * 1024;
 export const MAX_UPLOAD_BYTES = MAX_PIECE_BYTES + 16 * 1024;
 export const MAX_ITEMS = 20000;

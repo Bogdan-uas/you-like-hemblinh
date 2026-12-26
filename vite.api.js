@@ -29,8 +29,9 @@ export const apiServer = (options = {}) => ({
         let api = null;
         const start = async () => {
             const { createApi } = await import("./server/app.js");
+            const { DEV_DB_NAME } = await import("./server/config.js");
             const env = loadEnv(server.config.mode, server.config.root, ENV_PREFIXES);
-            return createApi({ env, baseURL: `http://localhost:${server.config.server.port ?? 5173}`, ...options });
+            return createApi({ env, dbName: DEV_DB_NAME, baseURL: `http://localhost:${server.config.server.port ?? 5173}`, ...options });
         };
         server.middlewares.use("/api", async (req, res) => {
             try {
