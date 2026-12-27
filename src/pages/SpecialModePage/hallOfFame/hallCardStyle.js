@@ -180,6 +180,8 @@ export const takeHallReturnSource = () => {
     return source && performance.now() - source.at < 1500 ? source : null;
 };
 
+const REVEAL_MS = 300;
+
 export const playHallReturn = (source, card, faders = [], duration = 820) => {
     const head = card?.querySelector("[data-morph=\"head\"]");
     const bar = card?.querySelector("[data-morph=\"bar\"]");
@@ -233,7 +235,7 @@ export const playHallReturn = (source, card, faders = [], duration = 820) => {
     }
 
     const timing = { duration, easing: MORPH_EASE, fill: "forwards" };
-    headShell.animate([box(source.bannerRect, "22px 22px 0 0"), box(headRect, "18px 18px 0 0")], timing);
+    const flight = headShell.animate([box(source.bannerRect, "22px 22px 0 0"), box(headRect, "18px 18px 0 0")], timing);
     headTint.animate([{ opacity: 0 }, { opacity: 1 }], timing);
     barShell.animate([box(source.pickemRect, "0 0 22px 22px"), box(barRect, "12px")], timing);
     barTint.animate([{ opacity: 0 }, { opacity: 1 }], timing);
@@ -287,9 +289,18 @@ export const playHallReturn = (source, card, faders = [], duration = 820) => {
         );
     });
     card.querySelectorAll("[data-morph-fade]").forEach((el) => el.animate([{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }], { duration: duration + 120 }));
-    faders.forEach((el) => el.animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], { duration: duration + 320, easing: "ease-out" }));
+    const row = card.parentElement;
+    row?.setAttribute("data-landing", "");
+    const held = faders.map((el) => el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1000, fill: "both" }));
 
-    window.setTimeout(() => {
+    let landed = false;
+    const land = () => {
+        if (landed) return;
+        landed = true;
+        const shown = [...new Set([...(row?.children ?? []), ...faders])].filter((el) => el !== card && el.isConnected);
+        shown.forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: REVEAL_MS, easing: "ease-out" }));
+        held.forEach((animation) => animation.cancel());
+        row?.removeAttribute("data-landing");
         card.dataset.settling = "";
         delete card.dataset.returning;
         card.style.contentVisibility = "";
@@ -299,7 +310,9 @@ export const playHallReturn = (source, card, faders = [], duration = 820) => {
         });
         under.remove();
         over.remove();
-    }, duration);
+    };
+    flight.finished.then(land, land);
+    window.setTimeout(land, duration + 1500);
 };
 
 export const hallAccentOf = (item) => {

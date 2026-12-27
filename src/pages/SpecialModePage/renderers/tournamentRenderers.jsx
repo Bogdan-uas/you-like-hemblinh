@@ -5,8 +5,7 @@ import { NeededSpot } from "../components/NeededSpot.jsx";
 import { NeededPerkTag } from "../progress/HudPerks.jsx";
 import CountUp from "react-countup";
 import css from "../SpecialModePage.module.css";
-// eslint-disable-next-line no-unused-vars
-import { motion } from "framer-motion";
+import { NavMarker } from "../components/NavMarker.jsx";
 import { FaCircle, FaCheck, FaXmark } from "react-icons/fa6";
 import { LotusPlayoffsLayout, NorthlightLivesLayout, NorthlightPlayoffsLayout, ClashBracketLayout, PremierGroupBracketLayout, PremierShowdownLayout, PremierFinalsPlayoffsLayout, PremierFinalsGroupLayout, PemPlayoffsLayout, QualifierBracketLayout, PlayInBracketLayout, PemGroupBracketLayout, PemStage1BracketLayout, EclBracketLayout, GccKnockoutLayout, PbsStageLayout, PgxPlayInLayout, PgxMatchesLayout, EssLaddersLayout, EssChallengerPlayoffsLayout, EssFinalsBracketLayout, SwcStormChaseLayout, EwcOqKnockoutLayout, EwcGroupLayout, EwcPlayoffsLayout, SwcPlayoffsLayout } from "../components/BracketLayouts.jsx";
 import {
@@ -386,19 +385,7 @@ export function createTournamentRenderers({
                         </button>
                     );
                 })}
-                <motion.div
-                    className={css.resultsNavigationIndicator}
-                    initial={false}
-                    animate={{
-                        top: indicator.top,
-                        height: indicator.height,
-                    }}
-                    transition={{
-                        type: "tween",
-                        stiffness: 300,
-                        damping: 60,
-                    }}
-                />
+                <NavMarker top={indicator.top} height={indicator.height} />
             </div>
         );
     };
@@ -3883,19 +3870,7 @@ export function createTournamentRenderers({
                         </button>
                     );
                 })}
-                <motion.div
-                    className={css.resultsNavigationIndicator}
-                    initial={false}
-                    animate={{
-                        top: indicator.top,
-                        height: indicator.height,
-                    }}
-                    transition={{
-                        type: "tween",
-                        stiffness: 300,
-                        damping: 60,
-                    }}
-                />
+                <NavMarker top={indicator.top} height={indicator.height} />
             </div>
         );
         return nav;

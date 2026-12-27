@@ -1,3 +1,5 @@
+import { onScrollFrame } from "./scrollFrame.js";
+
 export const trackStuck = (element) => {
     if (!element) return undefined;
 
@@ -10,11 +12,5 @@ export const trackStuck = (element) => {
     };
 
     measure();
-    window.addEventListener("resize", measure);
-    window.addEventListener("scroll", measure, { passive: true });
-
-    return () => {
-        window.removeEventListener("resize", measure);
-        window.removeEventListener("scroll", measure);
-    };
+    return onScrollFrame(measure);
 };

@@ -2085,10 +2085,6 @@ button.chip:disabled {
     filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.32));
 }
 
-.hud.theme_gpl > .scorebug {
-    zoom: 0.88;
-}
-
 .theme_gpl .strip {
     position: relative;
     padding: 0 46px;

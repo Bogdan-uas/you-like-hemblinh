@@ -13,6 +13,7 @@ import AccountShell from "../../cloud/AccountShell.jsx";
 
 import AppToaster from "./AppToaster.jsx";
 import SmoothPage from "../PageScrollbar/SmoothPage.jsx";
+import { TabTitle } from "../TabTitle/tabTitle.js";
 import PageScrollbar from "../PageScrollbar/PageScrollbar.jsx";
 import FestiveLayer from "../../festive/FestiveLayer.jsx";
 
@@ -22,6 +23,7 @@ const AdminPage = lazy(() => import("../../pages/AdminPage/AdminPage.jsx"));
 function App() {
   return (
     <>
+      <TabTitle />
       <AppToaster />
       <PageScrollbar />
       <FestiveLayer />

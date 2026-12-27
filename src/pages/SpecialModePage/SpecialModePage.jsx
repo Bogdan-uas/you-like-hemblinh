@@ -568,6 +568,8 @@ import {
 } from "./logic/teamStats.js";
 import { loadCurrentTournamentType, PEM_SMALL_TYPE_ID, PEM_BIG_TYPE_ID, CST_TYPE_ID, ECL_TYPE_ID, GPL_TYPE_ID, GCC_TYPE_ID, PBS_TYPE_ID, loadTournamentNumbers, saveTournamentNumbers, getTournamentTypeConfig, pickTournamentType, saveCurrentTournamentType, loadTournamentBans, saveTournamentBans, applyTournamentBan, DEFAULT_TOURNAMENT_BANS, PREMIER_GROUPS_TYPE_ID, PREMIER_SHOWDOWN_TYPE_ID, PREMIER_FINAL_TYPE_ID, PREMIER_WORLD_TYPE_ID, STORMDRAFT_CLASH_TYPE_ID } from "./logic/tournamentTypes.jsx";
 import { formatTournamentNumber, isCityNamedType, tournamentLabelOf } from "./logic/tournamentNames.js";
+import { usePageTitle } from "./logic/pageTitle.js";
+import { useSkinMarks } from "./logic/skinMarks.js";
 import { getAnniversaryTheme as getTournamentTheme, PICKEM_STEP_MS, PICKEM_PLAYOFF_KEYS, WINNERS_TIMELINE, PODIUM_QUOTES } from "./logic/winnersAndPickem.js";
 import { useHallOfFame } from "./hallOfFame/useHallOfFame.js";
 import { useLeaderboard } from "./leaderboard/useLeaderboard.js";
@@ -12386,6 +12388,45 @@ function SpecialModeContent() {
     const isSeriesMirrored = !!seriesState.pickIsRight;
     const shownSeriesState = isSeriesMirrored ? mirrorSeriesState(seriesState) : seriesState;
     const shownRoundLog = isSeriesMirrored ? mirrorRoundLog(roundLogRef.current) : roundLogRef.current;
+    const isTwinShown = isParallelOps && opsTwinView != null;
+    const titleEvent = isCstPhase
+        ? [CST_TYPE_ID, cstNumber]
+        : isEclPhase
+            ? [ECL_TYPE_ID, eclNumber]
+            : isGccPhase || (isQualifierPhase && qualifierOwner === "gpl")
+                ? [GCC_TYPE_ID, gccNumber]
+                : isTwinShown
+                    ? [parallelTypeOf(opsTwin.series.type), opsTwin.series.edition]
+                    : isPremierPhase
+                        ? [premierEventType, premierEdition]
+                        : isPgxCmPhase || isPgxImPhase
+                            ? [isPgxCmPhase ? PGX_CM_TYPE_ID : PGX_IM_TYPE_ID, pgxEdition]
+                            : isEssLqPhase || isEssChPhase
+                                ? [isEssLqPhase ? ESS_LQ_TYPE_ID : ESS_CH_TYPE_ID, essEdition]
+                                : isSwcScPhase
+                                    ? [SWC_SC_TYPE_ID, swcEdition]
+                                    : isEwcOqPhase
+                                        ? [EWC_OQ_TYPE_ID, ewcEdition]
+                                        : isSkylinesView
+                                            ? [SKYLINES_TYPE_ID, skylinesNumber]
+                                            : hostedEvent
+                                                ? [hostedEvent.typeId, hostedEvent.number]
+                                                : ["Official", tournamentNumber];
+    useSkinMarks();
+    usePageTitle({
+        series: seriesState.active ? shownSeriesState : null,
+        modal: isMatchModalOpen && modalLeftTeam && modalRightTeam ? [modalLeftTeam, modalRightTeam] : null,
+        trophies: !!trophyRoom,
+        map: isWorldMapOpen && (isWorldMapOnTop || !teamProfile),
+        profile: teamProfile ? allTeams.find((team) => String(team.id) === String(teamProfile.teamId)) : null,
+        leaderboard: isLeaderboardOpen,
+        hall: isHallOfFameOpen ? { record: selectedHallTournament } : null,
+        intro: showIntro,
+        winners: showWinnersScreen,
+        summary: showPickemSummary,
+        event: titleEvent,
+        qualifier: isQualifierPhase,
+    });
     const isPemHudSeries = !!pemSeries && (
         (seriesState.phase === "qualifier" && !qualifierOwner) ||
         (isPemMainPhase && ["pemGroup", "pemStage1", "playoffs"].includes(seriesState.phase))

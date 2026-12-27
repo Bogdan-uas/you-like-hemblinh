@@ -17,6 +17,8 @@ const HARD_FALL = 1150;
 const HARD_SIDE = 760;
 const HARD_HELD = 1700;
 const DENSE = 0.9;
+const CALM_RATE = 76;
+const SOFT_WAIT = 0.12;
 
 const nextFrame = self.requestAnimationFrame ? (run) => self.requestAnimationFrame(run) : (run) => setTimeout(() => run(performance.now()), 16);
 
@@ -55,6 +57,11 @@ let floorY = 0;
 let strip = 0;
 let resized = false;
 let dirty = true;
+let stale = false;
+let soft = 0;
+let beat = 16;
+let ticked = 0;
+let turn = 0;
 let clock = 0;
 let before = 0;
 
@@ -97,6 +104,12 @@ const maxBall = () => clamp(view.width * 0.034, 25, 44);
 const touch = () => {
     dirty = true;
     changed = true;
+    if (!saveAt) saveAt = clock + 8;
+};
+
+const touchSoft = () => {
+    changed = true;
+    if (!soft) soft = clock;
     if (!saveAt) saveAt = clock + 8;
 };
 
@@ -192,11 +205,11 @@ const trimEdges = (ledge) => {
     }
 };
 
-const addSnow = (x, half, area, base = null, steep = 0.3) => {
+const addSnow = (x, half, area, base = null, steep = 0.3, mark = touch) => {
     addBump(fieldOf(base), x - startOf(base), half, area);
     relax(fieldOf(base), x - startOf(base), half * 2 + 40, steep, 4);
     if (base) trimEdges(base);
-    touch();
+    mark();
 };
 
 const areaOf = (size, kind) => size * size * KINDS[kind].pack;
@@ -431,7 +444,7 @@ const stepFlake = (flake, dt, list, index) => {
         flake.land = { t: 0, long: 0.3, melt: true, o0: flake.shown };
         const area = areaOf(flake.size, flake.kind) * uneven;
         spareSnow(area, base);
-        addSnow(flake.x, flake.size + 22, area, base);
+        addSnow(flake.x, flake.size + 22, area, base, 0.3, touchSoft);
         return;
     }
     if (k.bounce && flake.vy > 34) {
@@ -1275,7 +1288,7 @@ const stepBalls = (dt) => {
             const gap = floorFor(root) - root.y;
             const step = gap < 0 ? -Math.min(-gap, 18 * dt) : gap * (1 - Math.exp(-dt * 14));
             root.y += step;
-            if (Math.abs(step) > 0.01) dirty = true;
+            if (Math.abs(step) > 0.01) stale = true;
         }
         const stack = stackFrom(root);
         const full = stack.length === FULL;
@@ -1291,7 +1304,7 @@ const stepBalls = (dt) => {
                 if (Math.abs(ball.r - fit) < 0.05) ball.r = fit;
                 touch();
             }
-            if (off > 0.1) dirty = true;
+            if (off > 0.1) stale = true;
         });
         if (!full) root.mind = null;
         else if (!root.mind) {
@@ -1403,8 +1416,9 @@ const paintTool = (to) => {
 const paintStage = () => {
     const resting = balls.filter((ball) => !ball.on && ball.still && ball !== held);
     const alive = resting.some((ball) => ball.mind) || tool.moving;
-    if (!alive && !dirty && !staged) return;
+    if (!alive && !dirty && !stale && !staged) return;
     staged = alive;
+    stale = false;
     const { dpr } = view;
     stx.setTransform(1, 0, 0, 1, 0, 0);
     stx.clearRect(0, 0, stage.width, stage.height);
@@ -1849,7 +1863,22 @@ const makeLumps = () => {
     });
 };
 
+const isBusy = () => !!(held || brush || wipe || tool.held || tool.moving || bits.length || pours.length || balls.some((ball) => !ball.on && !ball.still));
+
+const isSpare = (now) => {
+    const gap = now - ticked;
+    ticked = now;
+    if (gap > 3) beat = Math.min(gap, beat * 1.002);
+    const every = Math.min(3, Math.floor(1000 / beat / CALM_RATE));
+    turn = every > 1 ? (turn + 1) % every : 0;
+    return turn > 0 && !resized && !isBusy();
+};
+
 const frame = (now) => {
+    if (isSpare(now)) {
+        nextFrame(frame);
+        return;
+    }
     const dt = clamp((now - before) / 1000, 0.001, 0.034);
     before = now;
     clock += dt;
@@ -1879,10 +1908,12 @@ const frame = (now) => {
         if (slumps.length) stepSlumps(dt);
         if (wipe) stepWipe(dt);
     }
+    if (soft && clock - soft > SOFT_WAIT) dirty = true;
     paintStage();
     if (dirty) {
         paintGround();
         dirty = false;
+        soft = 0;
     }
     paintSky();
     if (piles()) {

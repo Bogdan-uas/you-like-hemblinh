@@ -1274,6 +1274,14 @@
     pointer-events: none;
 }
 
+.preview_static [data-fit-box] {
+    pointer-events: auto;
+}
+
+.preview_static [data-fit-box] > * {
+    pointer-events: none;
+}
+
 .preview_row {
     width: min(980px, 100%);
     margin: 0 auto;

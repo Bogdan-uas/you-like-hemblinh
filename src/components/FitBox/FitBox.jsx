@@ -65,7 +65,7 @@ const FittedBox = ({ children, min, focus }) => {
     });
 
     return (
-        <div ref={boxRef} className={css.box}>
+        <div ref={boxRef} className={css.box} data-fit-box="">
             <div ref={contentRef} className={css.content} style={{ zoom }}>
                 {children}
             </div>

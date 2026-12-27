@@ -13,6 +13,7 @@ import { ProfileBody } from "./ProfileBody.jsx";
 import { ProfileHeader } from "./ProfileHeader.jsx";
 import { dayText } from "./format.js";
 import { useScrollRest } from "./useScrollRest.js";
+import { useTabTitle } from "../../components/TabTitle/tabTitle.js";
 
 export default function PlayerPage() {
     const pageRef = useRef(null);
@@ -34,6 +35,7 @@ export default function PlayerPage() {
     }, [slug, tries]);
 
     const { profile, error } = result.slug === slug ? result : {};
+    useTabTitle(profile?.name);
 
     return (
         <article ref={pageRef} className={css.page}>

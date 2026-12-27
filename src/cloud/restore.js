@@ -6,7 +6,7 @@ import { PAGE_STATE_OVERFLOW_LS_KEY, clearPageStateStore, preloadPageState, read
 import { preloadHallOfFame } from "../pages/GamblingPage/logic/hallOfFame.js";
 import { STORAGE_KEY, SETTINGS_LS_KEY } from "../pages/SpecialModePage/logic/storageKeys.js";
 import { summaryOfEntries } from "./summary.js";
-import { SYNC_KEY } from "./sync.js";
+import { writeSync } from "./sync.js";
 
 export const RESTORE_KEY = "saveRestore_v1";
 export const RESTORE_DONE_KEY = "saveRestore_done";
@@ -195,8 +195,7 @@ const run = async (onStep) => {
     }
 
     await markBackup(backup);
-    if (plan.sync) localStorage.setItem(SYNC_KEY, JSON.stringify(plan.sync));
-    else localStorage.removeItem(SYNC_KEY);
+    writeSync(plan.sync);
     finish({ ok: true, kind: plan.kind });
     await emptySlot(plan.target).catch(() => null);
 };

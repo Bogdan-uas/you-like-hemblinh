@@ -6,6 +6,7 @@ export const PAGE_STATE_OVERFLOW_LS_KEY = "specialMode_pageStateOverflow_v1";
 const STORE = "saves";
 const MOVE_BACK_CHARS = 1500000;
 
+let frozen = false;
 let cached = null;
 let overflowed = false;
 let entering = false;
@@ -155,7 +156,12 @@ export const readPageState = () => {
 
 export const hasPageState = () => readPageState() != null;
 
+export const freezePageState = () => {
+    frozen = true;
+};
+
 export const savePageState = (text) => {
+    if (frozen) return Promise.resolve(true);
     if (!overflowed && !entering) {
         try {
             localStorage.setItem(STORAGE_KEY, text);
@@ -177,6 +183,7 @@ export const savePageState = (text) => {
 };
 
 export const clearPageState = () => {
+    if (frozen) return;
     lsRemove(STORAGE_KEY);
     if (overflowed || entering || lsGet(PAGE_STATE_OVERFLOW_LS_KEY)) leaveOverflow();
 };

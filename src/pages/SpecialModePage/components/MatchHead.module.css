@@ -39,6 +39,17 @@
     background: linear-gradient(180deg, #e3e5ee 0%, #cdd1de 100%) top / 100% var(--fade, 260px) no-repeat #ffffff;
 }
 
+.caption,
+.title {
+    flex: 0 0 auto;
+    width: max-content;
+    white-space: nowrap;
+}
+
+.title > * {
+    transition: none;
+}
+
 .caption {
     color: #5d6180;
     font-size: 12px;
@@ -53,7 +64,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: calc(1em / 3);
+    min-height: 29px;
     margin: 0;
     color: #2e2f42;
     font-size: 24px;
@@ -64,11 +76,11 @@
 }
 
 .number {
-    padding: 1px 9px;
+    padding: 1px calc(9em / 17);
     border-radius: 8px;
     background: #7a7f9c;
     color: #ffffff;
-    font-size: 17px;
+    font-size: calc(17em / 24);
     font-weight: 700;
     line-height: 1.45;
     transition: background-color 400ms ease;

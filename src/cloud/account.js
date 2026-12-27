@@ -4,13 +4,13 @@ import { readRecordKeys } from "./collect.js";
 import { readLocalEntries } from "./saveKeys.js";
 import { isBehind, summaryOfEntries } from "./summary.js";
 import { sendFacts } from "./profile.js";
-import { readAccountName, readAutoSave, readIsAdmin, readSync, writeAccountName, writeAutoSave, writeIsAdmin, writeSync } from "./sync.js";
+import { noteSent, readAccountName, readAutoSave, readIsAdmin, readSync, takeOwnSave, writeAccountName, writeAutoSave, writeIsAdmin, writeSync } from "./sync.js";
+import { isOnlyTab } from "./openTab.js";
 import { backupInfo, emptySlot, freeSlot } from "./vault.js";
 import { planRestore } from "./restore.js";
 import { readPageState } from "../pages/SpecialModePage/logic/pageStateStore.js";
 
 const FLUSH_EVENT = "special-mode-save-flush";
-const TAB_LOCK = "site-open";
 const MOVED_TRIES = 4;
 
 let state = { phase: "idle", user: null, name: readAccountName(), current: null, history: [], usage: null, ban: null, admin: null, backup: null, job: null, ask: null, auto: { on: readAutoSave(), trouble: null } };
@@ -37,16 +37,6 @@ export const askFirst = (ask) => setState({ ask });
 
 export const problem = (code, extra = null) => Object.assign(new Error(code), { code, extra });
 
-export const holdTabLock = () => {
-    navigator.locks?.request(TAB_LOCK, { mode: "shared" }, () => new Promise(() => {}))?.catch(() => null);
-};
-
-const isOnlyTab = async () => {
-    if (!navigator.locks?.query) return true;
-    const { held } = await navigator.locks.query();
-    return held.filter((lock) => lock.name === TAB_LOCK).length <= 1;
-};
-
 export const keepSaveInBrowser = async ({ mayAsk = false } = {}) => {
     try {
         if (!navigator.storage?.persist || (!mayAsk && navigator.userAgent.includes("Firefox/"))) return;
@@ -71,6 +61,7 @@ export const askServer = async (path, options = {}) => {
 
 const takeOverview = ({ user, current, history, usage, ban = null, admin = null }) => {
     writeAccountName(user.name || user.email);
+    takeOwnSave(user.id, current);
     if (readIsAdmin() !== !!admin) writeIsAdmin(!!admin);
     setState({ phase: "signed-in", user, name: user.name || user.email, current, history, usage, ban, admin });
 };
@@ -214,9 +205,11 @@ export const saveToCloud = ({ over = null, auto = false } = {}) =>
         if (!known && over !== current.revision) return { ask: { mine, cloud: current } };
         try {
             let sent = null;
+            const mark = crypto.randomUUID();
+            noteSent(user.id, mark);
             const saved = await whileStill((save) => {
                 sent = save;
-                return runWorker({ type: "upload", ...save, auto, base: current?.revision ?? 0 });
+                return runWorker({ type: "upload", ...save, auto, mark, base: current?.revision ?? 0 });
             });
             writeSync({ user: user.id, revision: saved.current.revision, at: Date.now() });
             noteAuto(null);

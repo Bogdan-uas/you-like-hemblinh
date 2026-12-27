@@ -1,12 +1,15 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 // eslint-disable-next-line no-unused-vars
 import { motion, LayoutGroup } from "framer-motion";
+import { NavMarker } from "./NavMarker.jsx";
 import { FaArrowUp, FaArrowDown, FaAnglesUp, FaAnglesDown, FaBuilding, FaCircle } from "react-icons/fa6";
 import css from "../SpecialModePage.module.css";
 import { BracketConnectors } from "./BracketConnectors.jsx";
 import { QualifierGroupNav } from "./QualifierGroupNav.jsx";
 import { FitBox } from "../../../components/FitBox/FitBox.jsx";
 import { StickyBelow } from "./StickyBelow.jsx";
+import { restAway } from "../logic/restAway.js";
+import { onScrollFrame } from "../logic/scrollFrame.js";
 import {
     SKYLINES_FLOOR_COUNT,
     SKYLINES_ROOF,
@@ -65,12 +68,7 @@ export const SkylinesFloorNav = ({ onJump }) => {
         };
 
         update();
-        window.addEventListener("scroll", update, { passive: true });
-        window.addEventListener("resize", update);
-        return () => {
-            window.removeEventListener("scroll", update);
-            window.removeEventListener("resize", update);
-        };
+        return onScrollFrame(update);
     }, []);
 
     useLayoutEffect(() => {
@@ -92,11 +90,10 @@ export const SkylinesFloorNav = ({ onJump }) => {
                     {getSkylinesFloorName(floor)}
                 </button>
             ))}
-            <motion.div
-                className={`${css.resultsNavigationIndicator} ${css.skyline_floor_nav_indicator} ${active === 1 ? css.skyline_floor_nav_indicator_gold : ""}`}
-                initial={false}
-                animate={{ top: indicator.top, height: indicator.height }}
-                transition={{ type: "tween", duration: 0.25, ease: "easeInOut" }}
+            <NavMarker
+                top={indicator.top}
+                height={indicator.height}
+                className={`${css.skyline_floor_nav_indicator} ${active === 1 ? css.skyline_floor_nav_indicator_gold : ""}`}
             />
         </nav>
     );
@@ -197,7 +194,7 @@ const ShaftCar = ({ team, delta }) => (
 );
 
 const Shaft = ({ cars }) => (
-    <div className={css.skyline_shaft}>
+    <div ref={cars.length ? restAway : null} className={css.skyline_shaft}>
         <span className={css.skyline_shaft_rail} aria-hidden="true" />
         <div className={css.skyline_shaft_group}>
             {cars.filter((car) => car.delta > 0).sort((a, b) => b.delta - a.delta).map((car) => <ShaftCar key={car.team.id} {...car} />)}
@@ -227,7 +224,7 @@ export const SkylinesBuilding = ({ skylines, roundView, currentMatchId, renderMa
         <FitBox min={0.62}>
         <div className={css.skyline_scene}>
             <div className={css.skyline_crown}>
-                <div className={css.skyline_antenna} aria-hidden="true"><span /></div>
+                <div ref={restAway} className={css.skyline_antenna} aria-hidden="true"><span /></div>
                 <div className={css.skyline_railing} aria-hidden="true" />
                 <div className={`${css.skyline_roof} ${isRoof && rooftop ? css.skyline_roof_open : ""} ${roofLit ? css.skyline_roof_lit : ""}`}>
                     <span className={css.skyline_roof_sign}>Rooftop Final</span>

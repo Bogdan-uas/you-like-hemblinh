@@ -1048,3 +1048,5 @@ export const progressResetTree = () => {
 export { cosmeticRefundStatus, refundStatus, skillStatus };
 
 export const progressIsPristine = () => progress.xp === 0 && !Object.keys(progress.achievements).length;
+
+if (import.meta.hot) import.meta.hot.accept(() => window.location.reload());

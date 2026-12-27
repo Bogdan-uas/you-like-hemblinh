@@ -523,7 +523,7 @@ ${dailyTitle}` : ""}`}
             <AnimatePresence>{taskPop ? <TaskPop key={taskPop.id} gain={taskPop} /> : null}</AnimatePresence>
             <AnimatePresence>{achievement ? <AchievementPop key={achievement.id} gain={achievement} /> : null}</AnimatePresence>
 
-            {ui.screen ? <ProgressScreen tab={ui.screen} /> : null}
+            {ui.screen ? <ProgressScreen tab={ui.screen} onTab={openProgressScreen} /> : null}
             {ui.summary ? <XpSummaryScreen key={ui.summary.data.id} mode="event" data={ui.summary.data} replay={!!ui.summary.replay} /> : null}
             {ui.catchUp ? <XpSummaryScreen key="catch-up" mode="catchUp" data={ui.catchUp} /> : null}
             {overload.ui.open ? <OverloadScreen key={`overload-${overload.level}`} /> : null}

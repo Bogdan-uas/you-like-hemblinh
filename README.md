@@ -84,6 +84,7 @@ Tournaments are grouped into **Seasons**: a row of events in which no tournament
 - **Levels, XP, Tasks and Achievements**: your own progress as a player, with a skill tree that unlocks along the way. The level and the daily streak are shared with the Gambling Page, while achievements, tasks, stats, settings and the skill tree are kept apart for each game (see [Shared progress](#shared-progress)).
 - **Account and settings**: one window on every page, with tabs for your account and cloud saves, the general settings and the settings of each game: smooth scrolling, Escape to close windows, simulation speed and modes, faster Extended Rounds, commentary toasts and more.
 - **Phones, tablets and laptops**: every page, bracket and HUD adapts to the screen, in portrait and landscape. When the header runs out of space, its buttons move into a burger menu. On a touch screen, tap or hold something to see its tooltip.
+- **Tab titles**: the browser tab tells you where you are and what is going on: the page, the tournament and its phase, the match you opened, the score of a series or the points of your Gambling Page run.
 
 Everything is stored in the browser: the running tournament in `localStorage`, the Hall of Fame in IndexedDB. If `localStorage` ever gets full, the running tournament moves to IndexedDB by itself, so no save is lost.
 

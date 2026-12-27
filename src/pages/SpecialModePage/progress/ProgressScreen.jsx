@@ -640,7 +640,7 @@ function ShowmanTab({ progress }) {
     );
 }
 
-export function ProgressScreen({ tab }) {
+export function ProgressScreen({ tab, onTab }) {
     const { progress, ui } = useProgress();
     const { smoothScroll } = useSpecialModeSettings();
     const { wrapperRef, contentRef, lenisRef } = useScreenLenis(smoothScroll);
@@ -667,7 +667,7 @@ export function ProgressScreen({ tab }) {
                 <span className={`${page.second_header} ${css.screen_sticky_nav_bg}`} aria-hidden="true" />
                 <QualifierGroupNav
                     value={tab}
-                    onChange={openProgressScreen}
+                    onChange={onTab}
                     groups={["level", "showman", "achievements", "tasks", "stats"]}
                     anchorId="progress-tabs"
                     labelOf={(key) => {

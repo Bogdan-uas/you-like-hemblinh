@@ -3,10 +3,12 @@ import { releaseFits } from "../series/hud/fitQueue.js";
 const MARGIN = "700px 0px";
 const WAKES_PER_FRAME = 2;
 
-const contentSizeOf = (node) => {
+export const contentSizeOf = (node) => {
     const style = getComputedStyle(node);
-    const width = node.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-    const height = node.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    const px = (...names) => names.reduce((sum, name) => sum + (parseFloat(style[name]) || 0), 0);
+    const bordered = style.boxSizing === "border-box";
+    const width = px("width") - (bordered ? px("paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth") : 0);
+    const height = px("height") - (bordered ? px("paddingTop", "paddingBottom", "borderTopWidth", "borderBottomWidth") : 0);
     return `${width}px ${height}px`;
 };
 

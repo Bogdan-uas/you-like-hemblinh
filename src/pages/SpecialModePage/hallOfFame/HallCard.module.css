@@ -38,6 +38,11 @@
     opacity: 0;
 }
 
+[data-landing] > *:not([data-returning]) {
+    opacity: 0;
+    transition: none;
+}
+
 .card:hover {
     transform: translateY(-6px);
 }

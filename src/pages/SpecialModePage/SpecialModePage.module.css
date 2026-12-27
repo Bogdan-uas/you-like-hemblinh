@@ -2994,7 +2994,8 @@
     transition: left 0.25s ease;
 }
 
-:has(> .prediction_label) {
+.prediction_slot {
+    display: contents;
     text-align: start;
 }
 
@@ -3077,12 +3078,15 @@
 
 .resultsNavigationIndicator {
     position: absolute;
+    top: 0;
     right: -12px;
 
     width: 3px;
     border-radius: 999px;
 
     background: #000;
+
+    transition: transform 420ms ease-in-out, background-color 420ms ease-in-out, box-shadow 420ms ease-in-out;
 }
 
 @keyframes gradientShift {
@@ -8033,9 +8037,25 @@ button.breakdown_er_tag:not(:disabled):hover {
     border: 2px solid #9a9a9a;
     transform: translateX(-50%);
     background: #e53935;
-    box-shadow: 0 0 0 0 rgba(229, 57, 53, 0.6);
+    transition: none;
+}
+
+.skyline_antenna::before {
+    content: "";
+    position: absolute;
+    top: -9px;
+    left: calc(50% - 7px);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #e53935;
     animation: skylineBeacon 1.4s ease-out infinite;
     transition: none;
+}
+
+.skyline_antenna[data-away]::before,
+.skyline_shaft[data-away] .skyline_shaft_car {
+    animation: none;
 }
 
 .skyline_railing {
@@ -8306,6 +8326,8 @@ button.breakdown_er_tag:not(:disabled):hover {
     flex-direction: column;
     align-items: center;
     padding: 24px 0;
+    overflow: clip;
+    overflow-clip-margin: 16px;
     border-left: 2px solid #9a9a9a;
     border-right: 2px solid #9a9a9a;
     background: repeating-linear-gradient(180deg, #e2e2e2 0 22px, #d9d9d9 22px 24px);
@@ -8497,8 +8519,8 @@ button.breakdown_er_tag:not(:disabled):hover {
 }
 
 @keyframes skylineBeacon {
-    0% { box-shadow: 0 0 0 0 rgba(229, 57, 53, 0.65); }
-    100% { box-shadow: 0 0 0 14px rgba(229, 57, 53, 0); }
+    0% { transform: scale(1); opacity: 0.65; }
+    100% { transform: scale(3); opacity: 0; }
 }
 
 @keyframes skylineCarUp {
@@ -11144,7 +11166,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     margin-bottom: 10px;
 }
 
-:root:has([data-skin]) .points {
+:root[data-page-skin] .points {
     background: var(--sk-chip);
     color: #ffffff;
     font-family: var(--sk-font);
@@ -11154,7 +11176,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="pem"],
 [data-match-skin="pem"],
-:root:has([data-skin="pem"]) .points {
+:root[data-page-skin~="pem"] .points {
     --sk-font: "Oswald", "Bahnschrift SemiBold Condensed", "Bahnschrift", "Arial Narrow", sans-serif;
     --sk-ink: #0d1a5e;
     --sk-main: #2645cc;
@@ -11292,7 +11314,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="gpl"],
 [data-match-skin="gpl"],
-:root:has([data-skin="gpl"]) .points {
+:root[data-page-skin~="gpl"] .points {
     --sk-font: "Oswald", "Bahnschrift SemiBold Condensed", "Bahnschrift", "Arial Narrow", sans-serif;
     --sk-ink: #141416;
     --sk-main: #1c1c1e;
@@ -11719,7 +11741,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="gcc"],
 [data-match-skin="gcc"],
-:root:has([data-skin="gcc"]) .points {
+:root[data-page-skin~="gcc"] .points {
     --gcc-green: #43f04a;
     --gcc-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 60'%3E%3Cpath d='M6 6 H34 L60 32 L86 6 H114 L60 58 Z' fill='%23fff' fill-opacity='.075'/%3E%3Cpath d='M34 6 H48 L60 18 L72 6 H86 L60 32 Z' fill='%23fff' fill-opacity='.04'/%3E%3C/svg%3E");
     --sk-font: "Barlow Condensed", "Oswald", "Bahnschrift SemiBold Condensed", "Arial Narrow", sans-serif;
@@ -11927,7 +11949,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     line-height: 1.2;
 }
 
-:root:has([data-skin="gcc"]) .points {
+:root[data-page-skin~="gcc"] .points {
     color: #43f04a;
 }
 
@@ -12053,7 +12075,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="pbs"],
 [data-match-skin="pbs"],
-:root:has([data-skin="pbs"]) .points {
+:root[data-page-skin~="pbs"] .points {
     --pbs-edge: linear-gradient(180deg, #00fff1 0%, #1391f2 100%);
     --pbs-line: linear-gradient(90deg, #1391f2 0%, #00fff1 100%);
     --pbs-fluid: radial-gradient(46% 130% at 16% 0%, #0f3bf0 0%, rgba(15, 59, 240, 0) 72%), radial-gradient(44% 120% at 88% 100%, #0b34d8 0%, rgba(11, 52, 216, 0) 74%), radial-gradient(30% 90% at 62% 10%, #0726ad 0%, rgba(7, 38, 173, 0) 72%), #050d30;
@@ -12310,7 +12332,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     filter: brightness(1.1);
 }
 
-:root:has([data-skin="pbs"]) .points {
+:root[data-page-skin~="pbs"] .points {
     background: var(--pbs-fluid);
     box-shadow: inset 0 0 0 2px rgba(0, 255, 241, 0.75), 0 3px 10px rgba(10, 47, 208, 0.35);
 }
@@ -12359,7 +12381,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="pgx"],
 [data-match-skin="pgx"],
-:root:has([data-skin="pgx"]) .points {
+:root[data-page-skin~="pgx"] .points {
     --sk-font: "Montserrat", "Segoe UI", "Arial", sans-serif;
     --sk-ink: #141d28;
     --sk-main: #141d28;
@@ -12650,7 +12672,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 800;
 }
 
-:root:has([data-skin="pgx"]) .points {
+:root[data-page-skin~="pgx"] .points {
     background: radial-gradient(46px 26px at 0 100%, rgba(30, 155, 255, 0.85) 0%, rgba(30, 155, 255, 0.3) 50%, transparent 100%), radial-gradient(46px 26px at 100% 100%, rgba(243, 154, 30, 0.8) 0%, rgba(243, 154, 30, 0.28) 50%, transparent 100%), var(--sk-chip);
     font-weight: 700;
 }
@@ -12698,7 +12720,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="ess"],
 [data-match-skin="ess"],
-:root:has([data-skin="ess"]) .points {
+:root[data-page-skin~="ess"] .points {
     --sk-font: "Oswald", "Bahnschrift SemiBold Condensed", "Arial Narrow", sans-serif;
     --sk-ink: #1b1d22;
     --sk-main: #17181c;
@@ -13114,7 +13136,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 600;
 }
 
-:root:has([data-skin="ess"]) .points {
+:root[data-page-skin~="ess"] .points {
     border-radius: 5px;
     background: var(--sk-edge) center bottom / 100% 3px no-repeat, var(--sk-chip);
 }
@@ -13244,7 +13266,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="swc"],
 [data-match-skin="swc"],
-:root:has([data-skin="swc"]) .points {
+:root[data-page-skin~="swc"] .points {
     --sk-font: "Saira Semi Condensed", "Saira Condensed", "Oswald", "Bahnschrift SemiBold", "Arial Narrow", sans-serif;
     --sk-ink: #1d263b;
     --sk-main: #141920;
@@ -13550,7 +13572,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 800;
 }
 
-:root:has([data-skin="swc"]) .points {
+:root[data-page-skin~="swc"] .points {
     border-radius: 7px;
     background: linear-gradient(#2fb4ff, #2fb4ff) center bottom / 100% 3px no-repeat, var(--sk-chip);
     font-weight: 700;
@@ -13615,7 +13637,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="ewc"],
 [data-match-skin="ewc"],
-:root:has([data-skin="ewc"]) .points {
+:root[data-page-skin~="ewc"] .points {
     --sk-font: "Tomorrow", "Saira Semi Condensed", "Bahnschrift SemiBold Condensed", "Arial Narrow", sans-serif;
     --sk-ink: #ffffff;
     --sk-main: #141416;
@@ -13688,7 +13710,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 }
 
 [data-skin="ewc"] :is(.resultsNavigationButton, .play_in_destination, .play_in_destination b),
-:root:has([data-skin="ewc"]) :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
+:root[data-page-skin~="ewc"] :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
     color: #18181b;
 }
 
@@ -14120,7 +14142,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 700;
 }
 
-:root:has([data-skin="ewc"]) .points {
+:root[data-page-skin~="ewc"] .points {
     border-radius: 5px;
     background: linear-gradient(90deg, #ff2208 0%, #f4602a 48%, #dcb964 100%) 0 100% / 100% 3px no-repeat, var(--sk-chip);
     font-weight: 700;
@@ -14238,7 +14260,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="cst"],
 [data-match-skin="cst"],
-:root:has([data-skin="cst"]) .points {
+:root[data-page-skin~="cst"] .points {
     --cst-tall: "League Gothic", "Bebas Neue", "Oswald", "Arial Narrow", sans-serif;
     --sk-font: "Barlow Condensed", "Oswald", "Bahnschrift SemiBold Condensed", "Arial Narrow", sans-serif;
     --sk-ink: #ffffff;
@@ -14299,7 +14321,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 }
 
 [data-skin="cst"] :is(.resultsNavigationButton, .play_in_destination, .play_in_destination b),
-:root:has([data-skin="cst"]) :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
+:root[data-page-skin~="cst"] :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
     color: #1b1a1f;
 }
 
@@ -14888,7 +14910,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 400;
 }
 
-:root:has([data-skin="cst"]) .points {
+:root[data-page-skin~="cst"] .points {
     border-radius: 4px;
     background: linear-gradient(90deg, #8a2be2 0%, #a94cff 50%, #8a2be2 100%);
     font-weight: 700;
@@ -14965,7 +14987,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="lotus"],
 [data-match-skin="lotus"],
-:root:has([data-skin="lotus"]) .points {
+:root[data-page-skin~="lotus"] .points {
     --sk-font: "Shippori Mincho B1", "Noto Serif", Georgia, serif;
     --sk-ink: #2a1d14;
     --sk-main: #1c1418;
@@ -15705,7 +15727,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     color: #857358 !important;
 }
 
-:root:has([data-skin="lotus"]) .points {
+:root[data-page-skin~="lotus"] .points {
     border: 1px solid #e8c97a;
     border-radius: 6px;
     background: linear-gradient(180deg, #34242b 0%, #160f12 100%);
@@ -15762,7 +15784,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="northlight"],
 [data-match-skin="northlight"],
-:root:has([data-skin="northlight"]) .points {
+:root[data-page-skin~="northlight"] .points {
     --sk-font: "Saira Condensed", "Barlow Condensed", "Oswald", "Arial Narrow", sans-serif;
     --sk-ink: #f6fcff;
     --sk-main: #0b2a3a;
@@ -15826,7 +15848,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 }
 
 [data-skin="northlight"] :is(.resultsNavigationButton, .play_in_destination, .play_in_destination b),
-:root:has([data-skin="northlight"]) :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
+:root[data-page-skin~="northlight"] :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
     color: #0a2636;
 }
 
@@ -16302,7 +16324,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     border-color: #21c7b5 !important;
 }
 
-:root:has([data-skin="northlight"]) .points {
+:root[data-page-skin~="northlight"] .points {
     border: 1.500px solid #7dffcf;
     border-radius: 9px;
     background: linear-gradient(180deg, #1a4b5f 0%, #0b2a3a 100%);
@@ -16364,7 +16386,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="faceoff"],
 [data-match-skin="faceoff"],
-:root:has([data-skin="faceoff"]) .points {
+:root[data-page-skin~="faceoff"] .points {
     --sk-font: "Saira Semi Condensed", "Barlow Condensed", "Oswald", "Arial Narrow", sans-serif;
     --sk-ink: #ffffff;
     --sk-main: #18181b;
@@ -16427,7 +16449,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 }
 
 [data-skin="faceoff"] :is(.resultsNavigationButton, .play_in_destination, .play_in_destination b),
-:root:has([data-skin="faceoff"]) :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
+:root[data-page-skin~="faceoff"] :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
     color: #18181b;
 }
 
@@ -16860,7 +16882,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     border-color: #ff5500 !important;
 }
 
-:root:has([data-skin="faceoff"]) .points {
+:root[data-page-skin~="faceoff"] .points {
     border: 1.500px solid #ff5500;
     border-radius: 12px;
     background: linear-gradient(180deg, #2c2c32 0%, #18181b 100%);
@@ -17013,7 +17035,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="bounty"],
 [data-match-skin="bounty"],
-:root:has([data-skin="bounty"]) .points {
+:root[data-page-skin~="bounty"] .points {
     --sk-font: "Oswald", "Bahnschrift SemiBold Condensed", "Arial Narrow", sans-serif;
     --sk-ink: #ffffff;
     --sk-main: #060b2e;
@@ -17096,7 +17118,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 }
 
 [data-skin="bounty"] :is(.resultsNavigationButton, .play_in_destination, .play_in_destination b),
-:root:has([data-skin="bounty"]) :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
+:root[data-page-skin~="bounty"] :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
     color: #060b2e;
 }
 
@@ -17541,7 +17563,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     border-color: #00d2c8 !important;
 }
 
-:root:has([data-skin="bounty"]) .points {
+:root[data-page-skin~="bounty"] .points {
     border: 1.500px solid #2ff5ea;
     border-radius: 999px;
     background: linear-gradient(180deg, #16258a 0%, #060b2e 100%);
@@ -17725,7 +17747,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="fortune"],
 [data-match-skin="fortune"],
-:root:has([data-skin="fortune"]) .points {
+:root[data-page-skin~="fortune"] .points {
     --sk-font: "Barlow Condensed", "Oswald", "Arial Narrow", sans-serif;
     --sk-display: "Abril Fatface", Georgia, serif;
     --sk-ink: #ffffff;
@@ -17811,7 +17833,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 }
 
 [data-skin="fortune"] :is(.resultsNavigationButton, .play_in_destination, .play_in_destination b),
-:root:has([data-skin="fortune"]) :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
+:root[data-page-skin~="fortune"] :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
     color: #2b2110;
 }
 
@@ -18359,7 +18381,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     border-color: #1e9a5b !important;
 }
 
-:root:has([data-skin="fortune"]) .points {
+:root[data-page-skin~="fortune"] .points {
     border: 1.500px solid #f2c75a;
     border-radius: 999px;
     background: linear-gradient(180deg, #17794c 0%, #07301f 100%);
@@ -18368,7 +18390,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 400;
 }
 
-:root:has([data-skin="fortune"]) :is(.pickem_buttons, .needed_inline) .points {
+:root[data-page-skin~="fortune"] :is(.pickem_buttons, .needed_inline) .points {
     position: relative;
     box-sizing: border-box;
     width: 50px;
@@ -18384,7 +18406,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 400;
 }
 
-:root:has([data-skin="fortune"]) :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
+:root[data-page-skin~="fortune"] :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
     position: absolute;
     top: 50%;
     left: calc(100% + 6px);
@@ -18464,7 +18486,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="compass"],
 [data-match-skin="compass"],
-:root:has([data-skin="compass"]) .points {
+:root[data-page-skin~="compass"] .points {
     --sk-font: "Barlow Condensed", "Oswald", "Arial Narrow", sans-serif;
     --sk-display: "Cinzel", Georgia, serif;
     --sk-ink: #ffffff;
@@ -18550,7 +18572,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 }
 
 [data-skin="compass"] :is(.resultsNavigationButton, .play_in_destination, .play_in_destination b),
-:root:has([data-skin="compass"]) :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
+:root[data-page-skin~="compass"] :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
     color: #0b2c3c;
 }
 
@@ -19059,7 +19081,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     border-color: #3da66b !important;
 }
 
-:root:has([data-skin="compass"]) .points {
+:root[data-page-skin~="compass"] .points {
     border: 1.500px solid #e9bd72;
     border-radius: 999px;
     background: linear-gradient(180deg, #17566f 0%, #071f2c 100%);
@@ -19068,7 +19090,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 400;
 }
 
-:root:has([data-skin="compass"]) :is(.pickem_buttons, .needed_inline) .points {
+:root[data-page-skin~="compass"] :is(.pickem_buttons, .needed_inline) .points {
     position: relative;
     box-sizing: border-box;
     width: 56px;
@@ -19085,7 +19107,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 800;
 }
 
-:root:has([data-skin="compass"]) :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
+:root[data-page-skin~="compass"] :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
     position: absolute;
     top: 50%;
     left: calc(100% + 6px);
@@ -19180,7 +19202,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="island"],
 [data-match-skin="island"],
-:root:has([data-skin="island"]) .points {
+:root[data-page-skin~="island"] .points {
     --sk-font: "Barlow Condensed", "Oswald", "Arial Narrow", sans-serif;
     --sk-display: "Lilita One", "Trebuchet MS", sans-serif;
     --sk-ink: #ffffff;
@@ -19266,7 +19288,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 }
 
 [data-skin="island"] :is(.resultsNavigationButton, .play_in_destination, .play_in_destination b),
-:root:has([data-skin="island"]) :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
+:root[data-page-skin~="island"] :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
     color: #0b3446;
 }
 
@@ -19789,7 +19811,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     border-color: #1fa06a !important;
 }
 
-:root:has([data-skin="island"]) .points {
+:root[data-page-skin~="island"] .points {
     border: 1.500px solid #ffc94a;
     border-radius: 999px;
     background: linear-gradient(180deg, #12889f 0%, #0a4a63 100%);
@@ -19798,7 +19820,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 400;
 }
 
-:root:has([data-skin="island"]) :is(.pickem_buttons, .needed_inline) .points {
+:root[data-page-skin~="island"] :is(.pickem_buttons, .needed_inline) .points {
     position: relative;
     box-sizing: border-box;
     width: 62px;
@@ -19815,7 +19837,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 400;
 }
 
-:root:has([data-skin="island"]) :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
+:root[data-page-skin~="island"] :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
     position: absolute;
     top: 50%;
     left: calc(100% + 6px);
@@ -19909,7 +19931,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="bloom"],
 [data-match-skin="bloom"],
-:root:has([data-skin="bloom"]) .points {
+:root[data-page-skin~="bloom"] .points {
     --sk-font: "Barlow Condensed", "Oswald", "Arial Narrow", sans-serif;
     --sk-display: "Shippori Mincho B1", "Noto Serif", Georgia, serif;
     --sk-ink: #ffffff;
@@ -19995,7 +20017,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 }
 
 [data-skin="bloom"] :is(.resultsNavigationButton, .play_in_destination, .play_in_destination b),
-:root:has([data-skin="bloom"]) :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
+:root[data-page-skin~="bloom"] :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
     color: #2b2350;
 }
 
@@ -20534,7 +20556,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     border-color: #2f9d78 !important;
 }
 
-:root:has([data-skin="bloom"]) .points {
+:root[data-page-skin~="bloom"] .points {
     border: 1.500px solid #e6c27a;
     border-radius: 999px;
     background: linear-gradient(180deg, #3a2f73 0%, #171433 100%);
@@ -20543,7 +20565,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 800;
 }
 
-:root:has([data-skin="bloom"]) :is(.pickem_buttons, .needed_inline) .points {
+:root[data-page-skin~="bloom"] :is(.pickem_buttons, .needed_inline) .points {
     position: relative;
     box-sizing: border-box;
     width: 72px;
@@ -20560,7 +20582,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 800;
 }
 
-:root:has([data-skin="bloom"]) :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
+:root[data-page-skin~="bloom"] :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
     position: absolute;
     top: 50%;
     left: calc(100% + 6px);
@@ -20826,7 +20848,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="sovereign"],
 [data-match-skin="sovereign"],
-:root:has([data-skin="sovereign"]) .points {
+:root[data-page-skin~="sovereign"] .points {
     --sk-font: "Barlow Condensed", "Oswald", "Arial Narrow", sans-serif;
     --sk-display: "Saira Semi Condensed", "Barlow Condensed", "Oswald", sans-serif;
     --sk-ink: #ffffff;
@@ -20913,7 +20935,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 }
 
 [data-skin="sovereign"] :is(.resultsNavigationButton, .play_in_destination, .play_in_destination b),
-:root:has([data-skin="sovereign"]) :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
+:root[data-page-skin~="sovereign"] :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
     color: #1b1b1f;
 }
 
@@ -21459,7 +21481,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     border-color: #1fa866 !important;
 }
 
-:root:has([data-skin="sovereign"]) .points {
+:root[data-page-skin~="sovereign"] .points {
     border: 1.500px solid #ff8a2a;
     border-radius: 999px;
     background: linear-gradient(180deg, #3a3a42 0%, #141417 100%);
@@ -21468,7 +21490,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 800;
 }
 
-:root:has([data-skin="sovereign"]) :is(.pickem_buttons, .needed_inline) .points {
+:root[data-page-skin~="sovereign"] :is(.pickem_buttons, .needed_inline) .points {
     position: relative;
     box-sizing: border-box;
     width: 116px;
@@ -21487,7 +21509,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 800;
 }
 
-:root:has([data-skin="sovereign"]) :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
+:root[data-page-skin~="sovereign"] :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
     position: static;
     margin: 0 0 0 7px;
     font-family: var(--sk-font);
@@ -21497,7 +21519,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     white-space: nowrap;
 }
 
-:root:has([data-skin="sovereign"]) :is(.pickem_buttons, .needed_inline) .points:has(> :last-child:not(:first-child)) {
+:root[data-page-skin~="sovereign"] :is(.pickem_buttons, .needed_inline) .points:has(> :last-child:not(:first-child)) {
     width: 150px;
     padding-left: 11px;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 48' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='em' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffb066' stop-opacity='1'/%3E%3Cstop offset='0.45' stop-color='%23ff5500' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23a83600' stop-opacity='1'/%3E%3C/linearGradient%3E%3ClinearGradient id='cb' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%233a3a42' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23141417' stop-opacity='1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M21 3H31L17 45H7Z' fill='url(%23em)'/%3E%3Cpath d='M37 3H136L122 45H23Z' fill='url(%23cb)'/%3E%3Cpath d='M37 3H136L130.5 19.500H31.500Z' fill='%23ffffff' fill-opacity='.08'/%3E%3Cpath d='M23 45H122L123.1 41.600H24.100Z' fill='url(%23em)'/%3E%3Cpath d='M142 3H147L133 45H128Z' fill='%238a8b96'/%3E%3C/svg%3E");
@@ -21759,7 +21781,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="paragon"],
 [data-match-skin="paragon"],
-:root:has([data-skin="paragon"]) .points {
+:root[data-page-skin~="paragon"] .points {
     --sk-font: "Barlow Condensed", "Oswald", "Arial Narrow", sans-serif;
     --sk-display: "Oswald", "Bahnschrift SemiBold Condensed", "Arial Narrow", sans-serif;
     --sk-ink: #ffffff;
@@ -21846,7 +21868,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 }
 
 [data-skin="paragon"] :is(.resultsNavigationButton, .play_in_destination, .play_in_destination b),
-:root:has([data-skin="paragon"]) :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
+:root[data-page-skin~="paragon"] :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
     color: #101a5c;
 }
 
@@ -22453,7 +22475,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     border-color: #1fa866 !important;
 }
 
-:root:has([data-skin="paragon"]) .points {
+:root[data-page-skin~="paragon"] .points {
     border: 1.500px solid #c4d3ff;
     border-radius: 999px;
     background: linear-gradient(180deg, #2638c8 0%, #111a74 100%);
@@ -22462,7 +22484,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 800;
 }
 
-:root:has([data-skin="paragon"]) :is(.pickem_buttons, .needed_inline) .points {
+:root[data-page-skin~="paragon"] :is(.pickem_buttons, .needed_inline) .points {
     position: relative;
     box-sizing: border-box;
     width: 96px;
@@ -22480,7 +22502,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 700;
 }
 
-:root:has([data-skin="paragon"]) :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
+:root[data-page-skin~="paragon"] :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
     position: static;
     margin: 0 0 0 7px;
     font-family: var(--sk-font);
@@ -22490,7 +22512,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     white-space: nowrap;
 }
 
-:root:has([data-skin="paragon"]) :is(.pickem_buttons, .needed_inline) .points:has(> :last-child:not(:first-child)) {
+:root[data-page-skin~="paragon"] :is(.pickem_buttons, .needed_inline) .points:has(> :last-child:not(:first-child)) {
     width: 130px;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 54' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%238ea8ff' stop-opacity='1'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%233654ea' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%2314208c' stop-opacity='1'/%3E%3C/linearGradient%3E%3CclipPath id='k'%3E%3Cpath d='M13 5H117Q124 5 124 12V32Q124 37.8 116 39.2L73 47.5Q65 50 57 47.5L14 39.2Q6 37.8 6 32V12Q6 5 13 5Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath d='M10 2H120Q127 2 127 9V32Q127 39 119 41L73 50.5Q65 53 57 50.5L11 41Q3 39 3 32V9Q3 2 10 2Z' fill='url(%23s)'/%3E%3Cg clip-path='url(%23k)'%3E%3Crect width='130' height='54' fill='url(%23p)'/%3E%3Cpath d='M-2.6 1L27.3 1L-2.6 24Z' fill='%23ffffff' fill-opacity='0.24'/%3E%3Cpath d='M27.3 1L20.8 32L-2.6 24Z' fill='%23ffffff' fill-opacity='0.07'/%3E%3Cpath d='M27.3 1L49.4 23L20.8 32Z' fill='%23050b46' fill-opacity='0.1'/%3E%3Cpath d='M27.3 1L61.1 1L49.4 23Z' fill='%23ffffff' fill-opacity='0.17'/%3E%3Cpath d='M61.1 1L80.6 35L49.4 23Z' fill='%23050b46' fill-opacity='0.06'/%3E%3Cpath d='M61.1 1L91 1L80.6 35Z' fill='%23ffffff' fill-opacity='0.12'/%3E%3Cpath d='M91 1L109.2 22L80.6 35Z' fill='%23050b46' fill-opacity='0.12'/%3E%3Cpath d='M91 1L132.6 1L109.2 22Z' fill='%23ffffff' fill-opacity='0.22'/%3E%3Cpath d='M132.6 1L132.6 33L109.2 22Z' fill='%23ffffff' fill-opacity='0.06'/%3E%3Cpath d='M-2.6 24L20.8 32L-2.6 53Z' fill='%23050b46' fill-opacity='0.14'/%3E%3Cpath d='M20.8 32L35.1 53L-2.6 53Z' fill='%23ffffff' fill-opacity='0.1'/%3E%3Cpath d='M20.8 32L49.4 23L35.1 53Z' fill='%23050b46' fill-opacity='0.22'/%3E%3Cpath d='M49.4 23L65 53L35.1 53Z' fill='%23ffffff' fill-opacity='0.06'/%3E%3Cpath d='M49.4 23L80.6 35L65 53Z' fill='%23050b46' fill-opacity='0.12'/%3E%3Cpath d='M80.6 35L101.4 53L65 53Z' fill='%23050b46' fill-opacity='0.24'/%3E%3Cpath d='M80.6 35L109.2 22L101.4 53Z' fill='%23ffffff' fill-opacity='0.08'/%3E%3Cpath d='M109.2 22L132.6 53L101.4 53Z' fill='%23050b46' fill-opacity='0.17'/%3E%3Cpath d='M109.2 22L132.6 33L132.6 53Z' fill='%23050b46' fill-opacity='0.06'/%3E%3C/g%3E%3Cpath d='M13 5H117Q124 5 124 12V32Q124 37.8 116 39.2L73 47.5Q65 50 57 47.5L14 39.2Q6 37.8 6 32V12Q6 5 13 5Z' fill='none' stroke='%230a1148' stroke-width='1'/%3E%3C/svg%3E");
 }
@@ -22769,7 +22791,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="dominion"],
 [data-match-skin="dominion"],
-:root:has([data-skin="dominion"]) .points {
+:root[data-page-skin~="dominion"] .points {
     --sk-font: "Barlow Condensed", "Oswald", "Arial Narrow", sans-serif;
     --sk-display: "Barlow Condensed", "Oswald", "Bahnschrift SemiBold Condensed", "Arial Narrow", sans-serif;
     --sk-ink: #ffffff;
@@ -22856,7 +22878,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 }
 
 [data-skin="dominion"] :is(.resultsNavigationButton, .play_in_destination, .play_in_destination b),
-:root:has([data-skin="dominion"]) :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
+:root[data-page-skin~="dominion"] :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
     color: #16171c;
 }
 
@@ -23459,7 +23481,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     border-color: #1aa862 !important;
 }
 
-:root:has([data-skin="dominion"]) .points {
+:root[data-page-skin~="dominion"] .points {
     border: 1.500px solid #d5d8de;
     border-radius: 999px;
     background: linear-gradient(180deg, #363842 0%, #0d0e12 100%);
@@ -23468,7 +23490,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 800;
 }
 
-:root:has([data-skin="dominion"]) :is(.pickem_buttons, .needed_inline) .points {
+:root[data-page-skin~="dominion"] :is(.pickem_buttons, .needed_inline) .points {
     position: relative;
     box-sizing: border-box;
     width: 96px;
@@ -23486,7 +23508,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 800;
 }
 
-:root:has([data-skin="dominion"]) :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
+:root[data-page-skin~="dominion"] :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
     position: static;
     padding: 0 0 0 2px;
     background: transparent;
@@ -23499,7 +23521,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     white-space: nowrap;
 }
 
-:root:has([data-skin="dominion"]) :is(.pickem_buttons, .needed_inline) .points:has(> :last-child:not(:first-child)) {
+:root[data-page-skin~="dominion"] :is(.pickem_buttons, .needed_inline) .points:has(> :last-child:not(:first-child)) {
     display: grid;
     grid-template-columns: 78px 46px;
     place-content: center;
@@ -23778,7 +23800,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="tempest"],
 [data-match-skin="tempest"],
-:root:has([data-skin="tempest"]) .points {
+:root[data-page-skin~="tempest"] .points {
     --sk-font: "Saira Semi Condensed", "Saira Condensed", "Oswald", "Bahnschrift SemiBold", "Arial Narrow", sans-serif;
     --sk-display: "Saira Semi Condensed", "Saira Condensed", "Oswald", "Bahnschrift SemiBold", "Arial Narrow", sans-serif;
     --sk-ink: #ffffff;
@@ -23865,7 +23887,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 }
 
 [data-skin="tempest"] :is(.resultsNavigationButton, .play_in_destination, .play_in_destination b),
-:root:has([data-skin="tempest"]) :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
+:root[data-page-skin~="tempest"] :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
     color: #141c29;
 }
 
@@ -24460,7 +24482,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     border-color: #1fa866 !important;
 }
 
-:root:has([data-skin="tempest"]) .points {
+:root[data-page-skin~="tempest"] .points {
     border: 1.500px solid #e9b93f;
     border-radius: 999px;
     background: linear-gradient(180deg, #364050 0%, #151b25 100%);
@@ -24469,7 +24491,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 800;
 }
 
-:root:has([data-skin="tempest"]) :is(.pickem_buttons, .needed_inline) .points {
+:root[data-page-skin~="tempest"] :is(.pickem_buttons, .needed_inline) .points {
     position: relative;
     box-sizing: border-box;
     width: 96px;
@@ -24487,7 +24509,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 800;
 }
 
-:root:has([data-skin="tempest"]) :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
+:root[data-page-skin~="tempest"] :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
     position: static;
     padding: 0;
     background: transparent;
@@ -24502,7 +24524,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     white-space: nowrap;
 }
 
-:root:has([data-skin="tempest"]) :is(.pickem_buttons, .needed_inline) .points:has(> :last-child:not(:first-child)) {
+:root[data-page-skin~="tempest"] :is(.pickem_buttons, .needed_inline) .points:has(> :last-child:not(:first-child)) {
     display: grid;
     grid-template-columns: 96px 40px;
     place-content: center;
@@ -24781,7 +24803,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="apex"],
 [data-match-skin="apex"],
-:root:has([data-skin="apex"]) .points {
+:root[data-page-skin~="apex"] .points {
     --sk-font: "Oswald", "Bahnschrift SemiBold Condensed", "Arial Narrow", sans-serif;
     --sk-display: "Oswald", "Bahnschrift SemiBold Condensed", "Arial Narrow", sans-serif;
     --sk-ink: #ffffff;
@@ -24868,7 +24890,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 }
 
 [data-skin="apex"] :is(.resultsNavigationButton, .play_in_destination, .play_in_destination b),
-:root:has([data-skin="apex"]) :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
+:root[data-page-skin~="apex"] :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
     color: #17153a;
 }
 
@@ -25462,7 +25484,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     border-color: #17a673 !important;
 }
 
-:root:has([data-skin="apex"]) .points {
+:root[data-page-skin~="apex"] .points {
     border: 1.500px solid #8fe9f7;
     border-radius: 999px;
     background: linear-gradient(180deg, #3a3680 0%, #15123a 100%);
@@ -25471,7 +25493,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 700;
 }
 
-:root:has([data-skin="apex"]) :is(.pickem_buttons, .needed_inline) .points {
+:root[data-page-skin~="apex"] :is(.pickem_buttons, .needed_inline) .points {
     position: relative;
     box-sizing: border-box;
     width: 96px;
@@ -25489,7 +25511,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 700;
 }
 
-:root:has([data-skin="apex"]) :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
+:root[data-page-skin~="apex"] :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
     position: static;
     padding: 0;
     background: transparent;
@@ -25504,7 +25526,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     white-space: nowrap;
 }
 
-:root:has([data-skin="apex"]) :is(.pickem_buttons, .needed_inline) .points:has(> :last-child:not(:first-child)) {
+:root[data-page-skin~="apex"] :is(.pickem_buttons, .needed_inline) .points:has(> :last-child:not(:first-child)) {
     display: grid;
     grid-template-columns: 96px 40px;
     place-content: center;
@@ -25820,7 +25842,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="bastion"],
 [data-match-skin="bastion"],
-:root:has([data-skin="bastion"]) .points {
+:root[data-page-skin~="bastion"] .points {
     --sk-font: "Oswald", "Bahnschrift SemiBold Condensed", "Arial Narrow", sans-serif;
     --sk-display: "Oswald", "Bahnschrift SemiBold Condensed", "Arial Narrow", sans-serif;
     --sk-ink: #ffffff;
@@ -25907,7 +25929,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 }
 
 [data-skin="bastion"] :is(.resultsNavigationButton, .play_in_destination, .play_in_destination b),
-:root:has([data-skin="bastion"]) :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
+:root[data-page-skin~="bastion"] :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
     color: #1b1d22;
 }
 
@@ -26501,7 +26523,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     border-color: #1f9d56 !important;
 }
 
-:root:has([data-skin="bastion"]) .points {
+:root[data-page-skin~="bastion"] .points {
     border: 1.500px solid #f3c95a;
     border-radius: 999px;
     background: linear-gradient(180deg, #3b3f49 0%, #191a1e 100%);
@@ -26510,7 +26532,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 600;
 }
 
-:root:has([data-skin="bastion"]) :is(.pickem_buttons, .needed_inline) .points {
+:root[data-page-skin~="bastion"] :is(.pickem_buttons, .needed_inline) .points {
     position: relative;
     box-sizing: border-box;
     width: 96px;
@@ -26528,7 +26550,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 600;
 }
 
-:root:has([data-skin="bastion"]) :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
+:root[data-page-skin~="bastion"] :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
     position: static;
     padding: 0;
     background: transparent;
@@ -26543,7 +26565,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     white-space: nowrap;
 }
 
-:root:has([data-skin="bastion"]) :is(.pickem_buttons, .needed_inline) .points:has(> :last-child:not(:first-child)) {
+:root[data-page-skin~="bastion"] :is(.pickem_buttons, .needed_inline) .points:has(> :last-child:not(:first-child)) {
     display: grid;
     grid-template-columns: 96px 40px;
     place-content: center;
@@ -27117,7 +27139,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="nightfall"],
 [data-match-skin="nightfall"],
-:root:has([data-skin="nightfall"]) .points {
+:root[data-page-skin~="nightfall"] .points {
     --sk-font: "Saira Condensed", "Barlow Condensed", "Oswald", "Arial Narrow", sans-serif;
     --sk-display: "Saira Condensed", "Barlow Condensed", "Oswald", "Arial Narrow", sans-serif;
     --sk-ink: #ffffff;
@@ -27203,7 +27225,7 @@ button.breakdown_er_tag:not(:disabled):hover {
 }
 
 [data-skin="nightfall"] :is(.resultsNavigationButton, .play_in_destination, .play_in_destination b),
-:root:has([data-skin="nightfall"]) :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
+:root[data-page-skin~="nightfall"] :is(.pickem_buttons, .needed_inline) .match_modal_prompt {
     color: #171a45;
 }
 
@@ -27726,7 +27748,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     border-color: #1f9f68 !important;
 }
 
-:root:has([data-skin="nightfall"]) .points {
+:root[data-page-skin~="nightfall"] .points {
     border: 1.500px solid #c9d4ff;
     border-radius: 999px;
     background: linear-gradient(180deg, #3a37a0 0%, #1a1d58 100%);
@@ -27735,7 +27757,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 400;
 }
 
-:root:has([data-skin="nightfall"]) :is(.pickem_buttons, .needed_inline) .points {
+:root[data-page-skin~="nightfall"] :is(.pickem_buttons, .needed_inline) .points {
     position: relative;
     box-sizing: border-box;
     width: 62px;
@@ -27752,7 +27774,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     font-weight: 400;
 }
 
-:root:has([data-skin="nightfall"]) :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
+:root[data-page-skin~="nightfall"] :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
     position: absolute;
     top: 50%;
     left: calc(100% + 6px);
@@ -27995,7 +28017,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     letter-spacing: 0.03em;
 }
 
-:root:has([data-skin="nightfall"]) :is(.pickem_buttons, .needed_inline) .points {
+:root[data-page-skin~="nightfall"] :is(.pickem_buttons, .needed_inline) .points {
     width: 96px;
     height: 62px;
     padding: 0 0 9px;
@@ -28008,7 +28030,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     transition: none;
 }
 
-:root:has([data-skin="nightfall"]) :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
+:root[data-page-skin~="nightfall"] :is(.pickem_buttons, .needed_inline) .points > :last-child:not(:first-child) {
     position: static;
     margin: 9px 3.200px 0 0;
     padding: 0;
@@ -28022,7 +28044,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     text-shadow: none;
 }
 
-:root:has([data-skin="nightfall"]) :is(.pickem_buttons, .needed_inline) .points:has(> :last-child:not(:first-child)) {
+:root[data-page-skin~="nightfall"] :is(.pickem_buttons, .needed_inline) .points:has(> :last-child:not(:first-child)) {
     display: grid;
     grid-template-columns: 88px 50px;
     place-content: center;
@@ -28093,7 +28115,7 @@ button.breakdown_er_tag:not(:disabled):hover {
     bottom: -8px;
 }
 
-[data-match-skin] .match_modal_row:has(> .match_stage) {
+[data-match-skin] .match_modal_row[data-staged] {
     margin-bottom: 14px;
 }
 
@@ -29464,12 +29486,12 @@ button.breakdown_er_tag:not(:disabled):hover {
     filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
 }
 
-[data-match-skin="gpl"] .match_modal_row:has(> .match_stage) [style*="color: rgb(46, 125, 50)"]:not([data-score]) {
+[data-match-skin="gpl"] .match_modal_row[data-staged] [style*="color: rgb(46, 125, 50)"]:not([data-score]) {
     color: #8dfa4f !important;
 }
 
-[data-match-skin="gpl"] .match_modal_row:has(> .match_stage) [style*="color: red"]:not([data-score]),
-[data-match-skin="gpl"] .match_modal_row:has(> .match_stage) [style*="color: rgb(190, 57, 57)"]:not([data-score]) {
+[data-match-skin="gpl"] .match_modal_row[data-staged] [style*="color: red"]:not([data-score]),
+[data-match-skin="gpl"] .match_modal_row[data-staged] [style*="color: rgb(190, 57, 57)"]:not([data-score]) {
     color: #ffa9ae !important;
 }
 

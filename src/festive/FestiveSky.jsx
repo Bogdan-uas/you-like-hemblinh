@@ -8,6 +8,8 @@ const SPRITE_PX = 88;
 
 const canUseWorker = () => typeof Worker === "function" && typeof OffscreenCanvas === "function" && typeof createImageBitmap === "function" && "transferControlToOffscreen" in HTMLCanvasElement.prototype && "roundRect" in CanvasRenderingContext2D.prototype;
 const wantsStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const whenIdle = (run) => (window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 250 }) : setTimeout(run, 0));
+const dropIdle = (id) => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : clearTimeout(id));
 const unitOf = () => (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
 const viewOf = (lift) => ({ width: document.documentElement.clientWidth, height: window.innerHeight, dpr: Math.min(MAX_DPR, window.devicePixelRatio || 1), unit: unitOf(), lift });
 
@@ -118,6 +120,7 @@ const WorkerSky = ({ particles, theme, onFail }) => {
         let ceiling = 0;
         let ledges = [];
         let timer = null;
+        let idle = 0;
         let shelf = null;
         let hidden = false;
         let forget = null;
@@ -228,7 +231,13 @@ const WorkerSky = ({ particles, theme, onFail }) => {
             checkFloor();
             moveIn();
             forget = onShelfChange(moveIn);
-            timer = setInterval(checkFloor, 300);
+            timer = setInterval(() => {
+                if (idle || document.hidden) return;
+                idle = whenIdle(() => {
+                    idle = 0;
+                    if (live) checkFloor();
+                });
+            }, 300);
         };
 
         start().catch(() => live && onFail());
@@ -236,6 +245,7 @@ const WorkerSky = ({ particles, theme, onFail }) => {
         return () => {
             live = false;
             clearInterval(timer);
+            if (idle) dropIdle(idle);
             forget?.();
             window.removeEventListener("resize", place);
             window.removeEventListener(CLEAR_EVENT, onClear);

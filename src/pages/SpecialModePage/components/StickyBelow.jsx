@@ -1,5 +1,6 @@
 import { useState, useLayoutEffect, useRef } from "react";
 import css from "../SpecialModePage.module.css";
+import { onScrollFrame } from "../logic/scrollFrame.js";
 
 export const StickyBelow = ({ anchor, style, children }) => {
     const ref = useRef(null);
@@ -26,13 +27,11 @@ export const StickyBelow = ({ anchor, style, children }) => {
 
         const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
         observer?.observe(element);
-        window.addEventListener("resize", measure);
-        window.addEventListener("scroll", measure, { passive: true });
+        const stop = onScrollFrame(measure);
 
         return () => {
             observer?.disconnect();
-            window.removeEventListener("resize", measure);
-            window.removeEventListener("scroll", measure);
+            stop();
         };
     }, [anchor]);
 

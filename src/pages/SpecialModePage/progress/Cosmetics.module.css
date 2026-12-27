@@ -1388,6 +1388,7 @@
 .still *::after {
     animation: none !important;
     will-change: auto !important;
+    backdrop-filter: none !important;
 }
 
 .still .num_glitch::before {

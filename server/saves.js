@@ -16,7 +16,7 @@ const refsOf = (save) => save.items.flatMap((item) => item.pieces);
 
 const allSaves = (doc) => (doc ? [doc.current, ...(doc.history ?? [])].filter(Boolean) : []);
 
-const cardOf = (save) => ({ revision: save.revision, at: save.at, summary: save.summary, auto: save.auto === true });
+const cardOf = (save) => ({ revision: save.revision, at: save.at, summary: save.summary, auto: save.auto === true, ...(save.mark ? { mark: save.mark } : {}) });
 
 const historyAfter = (doc, { auto, same }) => {
     const history = doc.history ?? [];
@@ -155,7 +155,7 @@ export const createSaves = ({ db, limit, now = () => Date.now() }) => {
 
         const same = doc?.current?.fingerprint === fingerprint;
         const auto = body.auto === true;
-        const next = { revision: revision + 1, at: new Date(now()), format: SAVE_FORMAT, auto: same ? auto && doc.current.auto === true : auto, summary: cleanSummary(body.summary), fingerprint, items };
+        const next = { revision: revision + 1, at: new Date(now()), format: SAVE_FORMAT, auto: same ? auto && doc.current.auto === true : auto, summary: cleanSummary(body.summary), mark: text(body.mark, 40), fingerprint, items };
         if (!doc) {
             await saves.insertOne({ _id: userId, current: next, history: [] }).catch((error) => {
                 throw error.code === DUPLICATE ? new ApiError(409, "conflict") : error;

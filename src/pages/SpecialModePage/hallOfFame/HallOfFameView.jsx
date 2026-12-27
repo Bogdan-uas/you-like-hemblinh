@@ -2,6 +2,7 @@ import { TournamentNumber } from "../components/TournamentNumber.jsx";
 import { FitBox } from "../../../components/FitBox/FitBox.jsx";
 import { NeededPerkTag } from "../progress/HudPerks.jsx";
 import React from "react";
+import { useSkinMarks } from "../logic/skinMarks.js";
 import css from "../SpecialModePage.module.css";
 import { ChampionCrown, NameCrown } from "../components/ChampionCrown.jsx";
 import { PickBadge } from "../components/PickBadge.jsx";
@@ -88,10 +89,26 @@ const SEASON_PREVIEW_EVENT = {
     "Clutch Island": "islandMain",
 };
 
+const PREVIEW_OPENING_EVENT = {
+    [PEM_SMALL_TYPE_ID]: "qualifier",
+    [PEM_BIG_TYPE_ID]: "qualifier",
+    [FIVEFOLD_MASTERS_TYPE_ID]: "qualifier",
+    [NIGHTFALL_MASTERS_TYPE_ID]: "qualifier",
+    [GPL_TYPE_ID]: "qualifier",
+    [PBS_TYPE_ID]: "qualifier",
+    [PGX_GM_TYPE_ID]: "pgxCm",
+    [ESS_TYPE_ID]: "essLq",
+    [SWC_TYPE_ID]: "swcSc",
+    [EWC_TYPE_ID]: "ewcOq",
+};
+
+const previewSkinRecord = (record) => ({ ...record, event: PREVIEW_OPENING_EVENT[record.type] ?? record.event });
+
 const EAGER_CARDS = 8;
 const EAGER_AROUND = 3;
 
 export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, page }) {
+    useSkinMarks();
     const hallSettings = useSpecialModeSettings();
     const { classicHallCards, classicHallSummary } = hallSettings;
     const secretUnlocked = isSecretUnlocked(hallSettings);
@@ -2101,15 +2118,16 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
         const tier = finale ? "official" : getTournamentTypeConfig(slot.typeId).tier;
         const { title, numberText } = hallCardTitle(record);
         const opening = built.opening;
-        const staticBlock = (node, skin) => <div className={scss.preview_static} data-skin={skin}>{node}</div>;
-        const navBlock = (groups, render, labelOf = undefined, skin = undefined) => {
+        const opened = previewSkinRecord(record);
+        const staticBlock = (node) => <div className={scss.preview_static}>{node}</div>;
+        const navBlock = (groups, render, labelOf = undefined) => {
             const value = groups.includes(hallStage1Group) ? hallStage1Group : groups[0];
             return (
                 <div style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center" }}>
                     <StickyBelow anchor='[data-sticky-anchor="hall-preview"]' style={{ width: "calc(100% + 12vw)", margin: "0 -6vw", paddingTop: 6 }}>
                         <QualifierGroupNav value={value} onChange={setHallStage1Group} groups={groups} labelOf={labelOf} anchorId="hall-preview-groups" />
                     </StickyBelow>
-                    {staticBlock(render(value), skin)}
+                    {staticBlock(render(value))}
                 </div>
             );
         };
@@ -2123,7 +2141,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     <HallOfFameSectionTitle text="Joining in Stage II" marginTop="64px" />
                     {teamRow(get("stage2")?.teams)}
                     <HallOfFameSectionTitle text="Stage I" marginTop="64px" />
-                    {staticBlock(renderSwissBracket(opening.stage1, { archived: true, record }), skinOfRecord(record))}
+                    {staticBlock(renderSwissBracket(opening.stage1, { archived: true, record }))}
                     <HallOfFameSectionTitle text="Official Skylines · Round 1" marginTop="64px" />
                     {staticBlock(renderSkylinesBuilding(opening.skylines, { archived: true, record, roundView: 0 }))}
                 </>
@@ -2135,7 +2153,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     <HallOfFameSectionTitle text="Invited to the main event" marginTop="64px" />
                     {teamRow(get("main")?.teams)}
                     <HallOfFameSectionTitle text="Qualifier" marginTop="64px" />
-                    {navBlock(QUALIFIER_GROUPS, (group) => renderQualifierBracket(opening.qualifier?.[group], { archived: true, record }), undefined, skinOfRecord({ ...record, event: "qualifier", owner: null }))}
+                    {navBlock(QUALIFIER_GROUPS, (group) => renderQualifierBracket(opening.qualifier?.[group], { archived: true, record }))}
                     {second ? (
                         <>
                             <HallOfFameSectionTitle text={second.label} marginTop="64px" />
@@ -2165,7 +2183,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                         </>
                     )}
                     <HallOfFameSectionTitle text="Open Qualifier" marginTop="64px" />
-                    {navBlock([PLAY_IN_GROUP, ...QUALIFIER_GROUPS], (group) => renderQualifierBracket(oq?.[group], { archived: true, record }), undefined, skinOfRecord({ ...record, event: "qualifier", owner: isGpl ? "gpl" : "pbs" }))}
+                    {navBlock([PLAY_IN_GROUP, ...QUALIFIER_GROUPS], (group) => renderQualifierBracket(oq?.[group], { archived: true, record }))}
                 </>
             );
         } else if (slot.typeId === PGX_GM_TYPE_ID) {
@@ -2178,7 +2196,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     <HallOfFameSectionTitle text="Candidate Masters · Group Stage" marginTop="64px" />
                     {teamRow(get("cmGroups")?.teams)}
                     <HallOfFameSectionTitle text="Candidate Masters · Play-ins" marginTop="64px" />
-                    {staticBlock(renderPgxCandidateSection(opening.candidate, "P", { archived: true, record }), skinOfRecord({ ...record, event: "pgxCm" }))}
+                    {staticBlock(renderPgxCandidateSection(opening.candidate, "P", { archived: true, record }))}
                 </>
             );
         } else if (slot.typeId === ESS_TYPE_ID) {
@@ -2238,7 +2256,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
         return (
             <>
                 {hallHeader}
-                <div className={css.page_container} style={{ position: "relative", padding: "12vh 6vw 32px" }}>
+                <div className={css.page_container} data-skin={skinOfRecord(opened)} data-elite={eliteOf(opened.event)} style={{ position: "relative", padding: "12vh 6vw 32px" }}>
                     <button type="button" className={css.gamble_button} onClick={leaveWithMorph} style={{ position: "fixed", top: "7%", left: "2%", zIndex: 21 }}>
                         Back to Hall of Fame
                     </button>

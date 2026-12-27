@@ -163,6 +163,7 @@ import { barTargetOf, bridge, centerOf, playXpDrain } from "./progressMotion.js"
 import { formatXp } from "./progressUi.js";
 import { edgeChance } from "../../GamblingPage/logic/series.js";
 import { CosmeticPreview } from "./Cosmetics.jsx";
+import { contentSizeOf } from "../logic/rowWatch.js";
 
 const SKILL_ICONS = {
     insurance: FaShieldHalved,
@@ -968,6 +969,7 @@ const titleKey = (skill) => `${skill.game === "gambling" ? "gks" : "ks"}:${skill
 
 const ROWS_FIRST = 4;
 const ROWS_PER_FRAME = 3;
+const WAKE_PARTS = 3;
 
 const CosmeticRow = memo(function CosmeticRow({ category, level, progress, wornKey, chosenKey, nodeRefs, onSelect, onEquip, onUnequip, ready }) {
     const items = COSMETICS.filter((item) => item.category === category.key);
@@ -1112,12 +1114,47 @@ function ShowmanTree({ branch, progress, layerRef }) {
     useEffect(() => {
         const rows = treeRef.current?.querySelectorAll(`.${sk.cos_row}`);
         if (!rows?.length) return undefined;
+        let root = treeRef.current.parentElement;
+        while (root && !/auto|scroll/.test(getComputedStyle(root).overflowY)) root = root.parentElement;
+        const waking = [];
+        let frame = null;
+        const wakePart = () => {
+            const row = waking[0];
+            const part = Number(row?.dataset.part) || 0;
+            if (part > 1) row.dataset.part = part - 1;
+            else if (row) {
+                delete row.dataset.part;
+                waking.shift();
+            }
+            frame = waking.length ? requestAnimationFrame(wakePart) : null;
+        };
         const observer = new IntersectionObserver(
-            (entries) => entries.forEach((entry) => entry.target.toggleAttribute("data-off", !entry.isIntersecting)),
-            { rootMargin: "200px 0px" }
+            (entries) => {
+                const leaving = entries.filter((entry) => !entry.isIntersecting && !entry.target.hasAttribute("data-off"));
+                const sizes = leaving.map((entry) => contentSizeOf(entry.target));
+                leaving.forEach((entry, i) => {
+                    entry.target.style.containIntrinsicSize = sizes[i];
+                });
+                entries.forEach(({ target, isIntersecting }) => {
+                    const at = waking.indexOf(target);
+                    if (!isIntersecting) {
+                        if (at >= 0) waking.splice(at, 1);
+                        delete target.dataset.part;
+                    } else if (target.hasAttribute("data-off") && at < 0) {
+                        target.dataset.part = WAKE_PARTS;
+                        waking.push(target);
+                    }
+                    target.toggleAttribute("data-off", !isIntersecting);
+                });
+                if (waking.length && frame === null) frame = requestAnimationFrame(wakePart);
+            },
+            { root: root === document.documentElement ? null : root, rootMargin: "400px 0px" }
         );
         rows.forEach((row) => observer.observe(row));
-        return () => observer.disconnect();
+        return () => {
+            observer.disconnect();
+            cancelAnimationFrame(frame);
+        };
     }, []);
 
     const select = useCallback((category, key) => setSelected((cur) => (cur?.category === category && cur.key === key ? null : { category, key })), []);

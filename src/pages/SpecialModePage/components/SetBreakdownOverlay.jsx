@@ -12,6 +12,7 @@ import Lenis from "lenis";
 import { useCoveredPageRest } from "../logic/coveredPage.js";
 import { createRowWatch } from "../logic/rowWatch.js";
 import { DeferredRound } from "./DeferredRound.jsx";
+import { NavMarker } from "./NavMarker.jsx";
 import { createRoundGate, firstRoundsFor } from "../logic/roundGate.js";
 import { RoundCondition } from "./ConditionBadges.jsx";
 import { PickSideContext, pickLookOf } from "../logic/pickSide.js";
@@ -144,18 +145,7 @@ const BreakdownNav = ({ sections, store, onSelect }) => {
                     {section.label}
                 </button>
             ))}
-            <motion.div
-                className={css.resultsNavigationIndicator}
-                initial={false}
-                animate={{
-                    top: indicator.top,
-                    height: indicator.height,
-                }}
-                transition={{
-                    duration: 0.22,
-                    ease: "easeInOut",
-                }}
-            />
+            <NavMarker top={indicator.top} height={indicator.height} />
         </div>
     );
 };
@@ -218,6 +208,16 @@ export const SetBreakdownOverlay = ({
 
     useEffect(() => {
         return lockPageScroll();
+    }, []);
+
+    useLayoutEffect(() => {
+        const content = contentRef.current;
+        if (!content) return undefined;
+        content.style.transition = "none";
+        const id = setTimeout(() => {
+            content.style.transition = "";
+        }, 700);
+        return () => clearTimeout(id);
     }, []);
 
     useLayoutEffect(() => {

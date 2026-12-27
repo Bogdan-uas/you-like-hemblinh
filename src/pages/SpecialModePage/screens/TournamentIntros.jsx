@@ -51,6 +51,7 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                         key={section.title}
                         className={[css.fade_in, css.fade_in_delay, css.fade_in_delay_more][Math.min(i, 2)]}
                         style={{ marginTop: i ? 22 : 0, width: "100%" }}
+                        data-intro-part
                     >
                         <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                             {section.title}
@@ -121,6 +122,7 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                                         key={group}
                                         className={groupIndex === 0 ? undefined : css.fade_in_delay}
                                         style={{ marginTop: groupIndex === 0 ? 0 : 22 }}
+                                        data-intro-part
                                     >
                                         <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                             {group === PLAY_IN_GROUP ? "Play-in" : `Group ${group}`}
@@ -171,7 +173,7 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
 
                             <div className={css.fade_in_delay} style={{ flexDirection: "row", alignItems: "flex-start", gap: 56, justifyContent: "center" }}>
                                 {CST_GROUPS.map((group) => (
-                                    <div key={group} data-intro-group style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                                    <div data-intro-part key={group} data-intro-group style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
                                         <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                             Group {group}
                                         </div>
@@ -217,7 +219,7 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                                 </div>
                             </div>
 
-                            <div className={css.fade_in_delay}>
+                            <div data-intro-part className={css.fade_in_delay}>
                                 <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                     All teams
                                 </div>
@@ -277,7 +279,7 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                                 </div>
                             </div>
 
-                            <div className={css.fade_in_delay} style={{ marginTop: 22 }}>
+                            <div data-intro-part className={css.fade_in_delay} style={{ marginTop: 22 }}>
                                 <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                     Qualifiers to Stage I
                                 </div>
@@ -301,7 +303,7 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
 
                             <div className={css.fade_in_delay_more} style={{ display: "flex", flexDirection: "row", alignItems: "flex-start", gap: 72, justifyContent: "center", marginTop: 22 }}>
                                 {PEM_MAIN_GROUPS.map((group) => (
-                                    <div key={group} data-intro-group style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                                    <div data-intro-part key={group} data-intro-group style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
                                         <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                             Group {group}
                                         </div>
@@ -373,7 +375,7 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
 
                             <div className={css.fade_in_delay} style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: pemSeries?.type === NIGHTFALL_MASTERS_TYPE_ID ? 48 : 72, justifyContent: "center", marginTop: 22 }}>
                                 {(pemSeries?.type === NIGHTFALL_MASTERS_TYPE_ID ? pemStage1GroupsOf(pemStage1) : PEM_MAIN_GROUPS).map((group) => (
-                                    <div key={group} data-intro-group style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                                    <div data-intro-part key={group} data-intro-group style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
                                         <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                             Group {group}
                                         </div>
@@ -437,7 +439,7 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
 
                             <div className={css.fade_in_delay} style={{ flexDirection: "row", alignItems: "flex-start", gap: 56, justifyContent: "center", marginTop: 22 }}>
                                 {(gcc?.pots || []).map((pot, potIndex) => (
-                                    <div key={potIndex} data-intro-group style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                                    <div data-intro-part key={potIndex} data-intro-group style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
                                         <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                             Pot {potIndex + 1}
                                         </div>
@@ -499,7 +501,7 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                                 </div>
                             </div>
 
-                            <div className={css.fade_in_delay} style={{ marginTop: 22 }}>
+                            <div data-intro-part className={css.fade_in_delay} style={{ marginTop: 22 }}>
                                 <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                     Qualifiers to Stage I
                                 </div>
@@ -554,7 +556,7 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
 
                             <div className={`${css.fade_in_delay} ${css.pbs_intro_pots}`}>
                                 {[["High-Seed Pot", pbsHigh], ["Low-Seed Pot", pbsLow]].map(([title, ids]) => (
-                                    <div key={title} className={css.pbs_intro_pot}>
+                                    <div data-intro-part key={title} className={css.pbs_intro_pot}>
                                         <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                             {title}
                                         </div>
@@ -790,7 +792,7 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                                 </div>
                             </div>
 
-                            <div className={css.fade_in_delay} style={{ marginTop: 22, width: "100%" }}>
+                            <div data-intro-part className={css.fade_in_delay} style={{ marginTop: 22, width: "100%" }}>
                                 <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                     Auto-qualifiers for Stage II
                                 </div>
@@ -808,7 +810,7 @@ export function TournamentIntros({ intro, phase, labels, tournament }) {
                                 </div>
                             </div>
 
-                            <div className={css.fade_in_delay_more} style={{ marginTop: 22, width: "100%" }}>
+                            <div data-intro-part className={css.fade_in_delay_more} style={{ marginTop: 22, width: "100%" }}>
                                 <div data-intro-head className={css.game_title} style={{ fontSize: "32px", marginBottom: 12 }}>
                                     Qualifiers for Stage I
                                 </div>

@@ -61,7 +61,7 @@ const inParallel = async (list, action) => {
     );
 };
 
-const upload = async ({ local, page, keys, base, summary, auto }) => {
+const upload = async ({ local, page, keys, base, summary, auto, mark }) => {
     const items = [];
     let batch = new Map();
     let batchItems = 0;
@@ -92,7 +92,7 @@ const upload = async ({ local, page, keys, base, summary, auto }) => {
     });
     await send();
     report("commit", 0.97);
-    const saved = await request("POST", "commit", { format: SAVE_FORMAT, base, summary, auto, items });
+    const saved = await request("POST", "commit", { format: SAVE_FORMAT, base, summary, auto, mark, items });
     report("commit", 1);
     return { ...saved, recent };
 };

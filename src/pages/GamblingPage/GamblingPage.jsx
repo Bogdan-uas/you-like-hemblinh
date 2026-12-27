@@ -9,6 +9,8 @@ import GameOverScreen from "./screens/GameOverScreen.jsx";
 import HallOfFame from "./screens/HallOfFame.jsx";
 import { useGambleKey, useSpecialModeSettings } from "../SpecialModePage/logic/settings.js";
 import { useSettingsOpen } from "../../components/GameShell/activeGame.js";
+import { useTabTitle } from "../../components/TabTitle/tabTitle.js";
+import { runTitle } from "./logic/runTitle.js";
 import { useGlobalTips } from "../SpecialModePage/logic/useGlobalTips.js";
 
 const GamblingPage = () => {
@@ -16,6 +18,7 @@ const GamblingPage = () => {
     const settings = useSpecialModeSettings();
     const { open: isSettingsOpen } = useSettingsOpen();
     useGlobalTips();
+    useTabTitle(runTitle(g));
 
     useGambleKey({
         code: settings.gpGambleKey,

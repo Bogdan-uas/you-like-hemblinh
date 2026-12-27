@@ -12,6 +12,7 @@ import { setBreakdownSet, useBreakdownSet, useIsBreakdownOpen } from "../logic/b
 import { MatchStatsOverlay } from "../components/StatsPanels.jsx";
 import { fatigueOf } from "../logic/fatigue.js";
 import { MatchMultiplierStrip } from "../components/TeamHistory.jsx";
+import { FitText } from "../series/hud/FitText.jsx";
 import { BestOfBadge } from "../components/BestOfBadge.jsx";
 import { centerOverflowX, rubberUnit } from "../../../rubber.js";
 import { useCompact, usePhone, useSceneRoom } from "../../../components/FitBox/compact.js";
@@ -712,7 +713,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
 
                         return (
                             <>
-                                <div ref={rowRef} className={css.match_modal_row}>
+                                <div ref={rowRef} data-staged="" className={css.match_modal_row}>
                                     <span className={css.match_stage} aria-hidden="true" />
                                     <PlacingsColumns items={placingItems.left} side="left" layout={placingsLayout} />
                                     {renderStreakFire("left")}
@@ -888,24 +889,27 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                         %
                                     </span>
                                 </div>
-                                <ReactFitty
-                                    maxSize={16}
-                                    minSize={12}
-                                    className={css.prediction_label}
-                                    style={{
-                                        left: predictionPosition,
-                                        transform: "translateX(-50%)",
-                                    }}
-                                >
-                                    {predictionLabel}
-                                </ReactFitty>
+                                <div className={css.prediction_slot}>
+                                    <ReactFitty
+                                        maxSize={16}
+                                        minSize={12}
+                                        className={css.prediction_label}
+                                        style={{
+                                            left: predictionPosition,
+                                            transform: "translateX(-50%)",
+                                        }}
+                                    >
+                                        {predictionLabel}
+                                    </ReactFitty>
+                                </div>
                                 <div style={{ textAlign: "center" }}>
                                     <button
                                         className={`${css.gamble_button} ${!hasChosen ? css.locked : ""}`}
+                                        style={{ maxWidth: "100%" }}
                                         disabled={!hasChosen}
                                         onClick={handleStartMatch}
                                     >
-                                        {isLocked ? "Play the current match first" : stageLabel}
+                                        <FitText>{isLocked ? "Play the current match first" : stageLabel}</FitText>
                                     </button>
                                     {isLocked ? null : (
                                         <PickPerksStrip

@@ -8,7 +8,6 @@ import {
     GiDragonHead,
     GiEasterEgg,
     GiFallingLeaf,
-    GiFireworkRocket,
     GiFlowers,
     GiGhost,
     GiHearts,
@@ -29,6 +28,7 @@ import {
     GiSun,
     GiSunflower,
 } from "react-icons/gi";
+import { FireworkIcon } from "./FireworkIcon.jsx";
 import { SNOW_CRYSTALS } from "./SnowIcons.jsx";
 import { PaperLantern, SakuraBloom, SakuraPetal } from "./SakuraIcons.jsx";
 
@@ -104,7 +104,7 @@ export const THEMES = {
     },
     newYear: {
         name: "New Year",
-        icon: GiFireworkRocket,
+        icon: FireworkIcon,
         accent: "#7a55d0",
         colors: ["#e2b13c", "#7a55d0", "#e3527a", "#3fa7d6"],
         particles: [GiSparkles],
@@ -113,7 +113,7 @@ export const THEMES = {
         drift: "fall",
         pile: "newYear",
         count: 18,
-        corners: [GiPartyPopper, GiFireworkRocket, GiBalloons],
+        corners: [GiPartyPopper, FireworkIcon, GiBalloons],
         cornerColors: ["#e2b13c", "#7a55d0", "#e3527a"],
     },
     valentine: {

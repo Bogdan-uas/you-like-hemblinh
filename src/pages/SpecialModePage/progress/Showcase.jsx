@@ -257,12 +257,11 @@ export function EmblemDecor({ kind, tint }) {
         <span className={`${sc.emblem} ${sc[`em_${kind}`] ?? ""}`} style={tint} aria-hidden="true">
             <svg viewBox="-80 -80 160 160" className={sc.emblem_svg}>
                 <defs>
-                    <mask id={`m${id}`} maskUnits="userSpaceOnUse" x="-80" y="-80" width="160" height="160">
-                        <rect x="-80" y="-80" width="160" height="160" fill="#ffffff" />
-                        <circle r="51.5" fill="#000000" />
-                    </mask>
+                    <clipPath id={`m${id}`}>
+                        <path d="M-80 -80H80V80H-80Z M51.5 0A51.5 51.5 0 1 0 -51.5 0A51.5 51.5 0 1 0 51.5 0Z" clipRule="evenodd" />
+                    </clipPath>
                 </defs>
-                <g mask={`url(#m${id})`}>
+                <g clipPath={`url(#m${id})`}>
                     <Emblem gid={`g${id}`} />
                 </g>
             </svg>

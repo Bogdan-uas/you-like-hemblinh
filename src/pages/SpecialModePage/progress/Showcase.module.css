@@ -586,6 +586,10 @@
     transform-origin: 50% 100%;
 }
 
+.pv_scaled .arcade_floor {
+    transform: scaleY(0.36);
+}
+
 .gold_shine {
     position: absolute;
     top: -20%;
