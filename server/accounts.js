@@ -1,7 +1,11 @@
 import { ObjectId } from "mongodb";
 
-export const createAccounts = ({ client, db, saves }) => {
+export const createAccounts = ({ client, db, stores }) => {
     const users = db.collection("user");
+
+    const clearData = async (userId) => {
+        for (const store of stores) await store.removeAll(userId);
+    };
 
     const exists = async (userId) => !!(await users.findOne({ _id: new ObjectId(userId) }, { projection: { _id: 1 } }));
 
@@ -9,7 +13,7 @@ export const createAccounts = ({ client, db, saves }) => {
 
     const remove = async (userId) => {
         const id = new ObjectId(userId);
-        await saves.removeAll(userId);
+        await clearData(userId);
         await client.withSession((session) =>
             session.withTransaction(async () => {
                 await db.collection("account").deleteMany({ userId: id }, { session });
@@ -17,12 +21,12 @@ export const createAccounts = ({ client, db, saves }) => {
                 await users.deleteOne({ _id: id }, { session });
             }),
         );
-        await saves.removeAll(userId).catch((error) => console.error("Couldn't clear the last pieces of a deleted account:", error));
+        await clearData(userId).catch((error) => console.error("Couldn't clear the last pieces of a deleted account:", error));
     };
 
     const keepOnlyIfAlive = async (userId, result) => {
         if (await exists(userId)) return result;
-        await saves.removeAll(userId);
+        await clearData(userId);
         return null;
     };
 

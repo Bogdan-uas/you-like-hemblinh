@@ -20,10 +20,47 @@ const TEXTS = {
     "other-account": "You're logged in with another account now, so nothing was deleted. Please check it and try again.",
     "delete-failed": "Not everything could be deleted. Please try again.",
     "delete-unknown": "The connection was lost, so it's not clear if your account was deleted. Please check it here in a moment.",
+    "bad-name": "This name doesn't work. Use 3 to 20 letters and numbers. Spaces, dots, dashes and underscores are fine in between.",
+    "name-taken": "This name is already taken. Please choose another one.",
+    "bad-profile": "This couldn't be saved. Reload the page and try again.",
+    "needs-name": "Choose a name first.",
+    "needs-save": "Save to the cloud once first, so your profile has something to show.",
+    "no-player": "There's no public profile with this name.",
+    banned: "Your account is banned. You can see why in the Account tab.",
+    "network-banned": "Logging in from your network is blocked right now. You can still play everything without an account.",
+    "no-uploads": "You can't upload anything right now. You can still choose one of the drawn pictures and banners.",
+    "bad-photo": "This picture doesn't work. Use a JPG, PNG, WebP or GIF picture.",
+    "small-photo": "This picture is too small. It needs at least 48 pixels on each side.",
+    "small-banner": "This picture is too small for a banner. It needs at least 400 x 100 pixels.",
+    "big-photo": "This file is too big. It can have 8 MB at most.",
+    "big-animation": "This animation is too big. Animated pictures can have 4 MB at most.",
+    "long-animation": "This animation is too long. It can have 15 seconds and 300 frames at most.",
+    "heavy-animation": "This animation is too much for the website. Please try a shorter or smaller one.",
+    "other-animation": "This kind of animation doesn't work here. Use a GIF or an animated WebP.",
+    "photo-blocked": "This picture was removed from the website before, so it can't be used. Please choose another one.",
+    "photo-waiting": "This picture is being checked right now. Please choose another one.",
+    "too-many-photos": "That's enough new pictures for one day. Please try again tomorrow.",
+    "no-photo": "This picture isn't there anymore. Reload the page and try again.",
+    "name-locked": "Your name can't be changed right now.",
+    "bad-report": "This report couldn't be sent. Reload the page and try again.",
+    "drawn-picture": "This picture is one of the website's own, so it can't be reported.",
+    "drawn-banner": "This banner is one of the website's own, so it can't be reported.",
+    "already-reported": "You already reported this player. It will be checked.",
+    "too-many-reports": "That's enough reports for one day. Please try again tomorrow.",
+    "no-reports": "You can't report players right now.",
     busy: "Something is still running. Please wait a moment.",
 };
 
 export const errorText = (error) => TEXTS[error?.code] ?? "Something went wrong. Nothing was changed.";
+
+export const AUTO_TROUBLE = {
+    conflict: "Paused: this device and the cloud have different saves. Use Save to cloud or Load from cloud to decide which one stays.",
+    full: "Paused: your space in the cloud is full.",
+    "database-full": "Paused: the cloud is full right now. It's tried again by itself.",
+    "too-big": "Paused: a part of your save is too big for the cloud.",
+    banned: "Your account is banned. You can see why in the Account tab.",
+    offline: "The cloud couldn't be reached. It's tried again by itself.",
+};
 
 export const RESTORED = {
     cloud: "Your save from the cloud is loaded!",

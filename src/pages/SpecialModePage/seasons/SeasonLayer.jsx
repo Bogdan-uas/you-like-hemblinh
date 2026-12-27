@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion } from "framer-motion";
 import css from "./Season.module.css";
+import tiles from "../../../components/StatTile/StatTile.module.css";
+import { lookOf } from "../../../components/StatTile/statLooks.jsx";
 import prog from "../progress/Progress.module.css";
 import page from "../SpecialModePage.module.css";
 import {
@@ -666,13 +668,18 @@ const RaceChipIcon = ({ award, record, team }) => {
     return <SlotTrophy typeId={familyOfRecord(record) ?? record?.type} number={record?.number ?? null} size={16} winner={team} />;
 };
 
-const SummaryStat = ({ label, value, sub = null, tone = null }) => (
-    <span className={`${css.stat} ${tone ? css[`stat_${tone}`] : ""}`}>
-        <span className={css.stat_label}>{label}</span>
-        <span className={css.stat_value}>{value}</span>
-        {sub ? <span className={css.stat_sub}>{sub}</span> : null}
-    </span>
-);
+const SummaryStat = ({ label, value, sub = null, tone = null, look = null }) => {
+    const { className, icon, ...looks } = lookOf(look, value);
+    return (
+        <span className={`${css.stat} ${tone && !icon ? css[`stat_${tone}`] : ""} ${className}`} {...looks}>
+            <span className={css.stat_label}>{label}</span>
+            <span className={css.stat_value}>
+                {icon} <span className={tiles.tile_value}>{value}</span>
+            </span>
+            {sub ? <span className={css.stat_sub}>{sub}</span> : null}
+        </span>
+    );
+};
 
 function SeasonSummary({ summary }) {
     const season = useSeason();
@@ -777,11 +784,12 @@ function SeasonSummary({ summary }) {
 
                 <div className={css.stats}>
                     <SummaryStat label="Events" value={eventCount} sub={slots.some((slot) => slot.typeId === EWC_TYPE_ID) ? "with the Esports World Cup" : slots.some((slot) => slot.typeId === PREMIER_WORLD_TYPE_ID) ? "with the Premier World Final" : null} />
-                    <SummaryStat label="Pick'em challenges" value={`${won}/${challenges.length}`} sub="won" tone={won * 2 >= challenges.length ? "good" : "bad"} />
+                    <SummaryStat label="Pick'em challenges" value={`${won}/${challenges.length}`} sub="won" tone={won * 2 >= challenges.length ? "good" : "bad"} look={challenges.length && won === challenges.length ? "perfect" : null} />
                     <SummaryStat label="Pick'em balance" value={`${margin >= 0 ? "+" : ""}${margin}`} sub="points over all challenges" tone={margin >= 0 ? "good" : "bad"} />
                     {mostTitles.length ? (
                         <SummaryStat
                             label="Most titles"
+                            look="champion"
                             value={
                                 <span className={css.stat_teams}>
                                     {mostTitles.map((item) => (

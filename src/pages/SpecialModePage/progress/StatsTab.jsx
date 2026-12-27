@@ -13,6 +13,8 @@ import { PlaceMedal } from "../components/Trophies.jsx";
 import { achievementValue, recordName, recordTier } from "./progressEngine.js";
 import { levelInfo } from "./progressConfig.js";
 import { TASK_DIFF_COLORS, TASK_LOOKS, formatTaskDate, formatXp } from "./progressUi.js";
+import { wornOf } from "./skillTree.js";
+import { DaysTile, LevelTile, StreakTile, Tile } from "../../../components/StatTile/StatTile.jsx";
 import { TASK_CATEGORIES, TASK_LOG_LIMIT, taskCategoriesOf, taskEntryInfo } from "./tasks.js";
 
 const TIER_ORDER = Object.keys(TOURNAMENT_TIERS);
@@ -178,24 +180,6 @@ const teamStatsOfRecords = (records) => {
     };
 };
 
-export function Tile({ label, value, sub, tone, bar, dot }) {
-    return (
-        <span className={hcss.stat} data-tone={tone}>
-            <span className={hcss.stat_label}>{label}</span>
-            <span className={hcss.stat_value}>
-                {dot ? <span className={hcss.stat_dot} style={{ background: dot }} /> : null}
-                {value}
-                {sub != null && sub !== "" ? <small>{sub}</small> : null}
-            </span>
-            {bar != null ? (
-                <span className={hcss.stat_bar}>
-                    <span style={{ width: `${bar}%` }} />
-                </span>
-            ) : null}
-        </span>
-    );
-}
-
 export function Strip({ children }) {
     return <div className={`${hcss.stats} ${css.stats_strip}`}>{children}</div>;
 }
@@ -337,6 +321,13 @@ function TaskLog({ history, cats }) {
     );
 }
 
+const taskVars = (key) => ({ "--tint": TASK_LOOKS[key].color, "--tint-2": `color-mix(in srgb, ${TASK_LOOKS[key].color} 72%, #000000)` });
+
+function TaskIcon({ category }) {
+    const Icon = TASK_LOOKS[category].icon;
+    return <Icon style={{ color: TASK_LOOKS[category].color }} aria-hidden="true" />;
+}
+
 export function TaskSection({ history, game = "special" }) {
     const cats = taskCategoriesOf(game);
     const total = cats.reduce((sum, { key }) => sum + (history.done[key] ?? 0), 0);
@@ -351,7 +342,7 @@ export function TaskSection({ history, game = "special" }) {
             <Strip>
                 <Tile label="Tasks completed" value={total.toLocaleString("en-US")} sub={`${formatXp(totalXp)} XP`} />
                 {cats.map(({ key, label }) => (
-                    <Tile key={key} label={label} value={(history.done[key] ?? 0).toLocaleString("en-US")} dot={TASK_LOOKS[key].color} sub={`${formatXp(history.xp[key] ?? 0)} XP`} />
+                    <Tile key={key} label={label} value={(history.done[key] ?? 0).toLocaleString("en-US")} look="task" vars={taskVars(key)} icon={<TaskIcon category={key} />} sub={`${formatXp(history.xp[key] ?? 0)} XP`} />
                 ))}
             </Strip>
             {history.log.some((entry) => cats.some((def) => def.key === entry.c)) ? <TaskLog history={history} cats={cats} /> : null}
@@ -385,6 +376,7 @@ export function StatsTab({ progress }) {
 
     const { challenges: ch, picks: pk, teams: tm } = data;
     const stats = progress.stats;
+    const flame = wornOf(progress).flame ?? null;
     const level = levelInfo(progress.xp).level;
     const first = ch.timeline[0] ?? null;
     const latest = ch.timeline.at(-1) ?? null;
@@ -399,9 +391,9 @@ export function StatsTab({ progress }) {
                 <Tile label="Pick'em score" value={signed(ch.score)} tone={ch.score >= 0 ? "good" : "bad"} />
                 <Tile label="Challenges won" value={ch.won} tone="good" />
                 <Tile label="Challenges lost" value={ch.lost} tone="bad" />
-                <Tile label="Win rate" value={`${pct(ch.won, ch.played)}%`} bar={pct(ch.won, ch.played)} />
-                <Tile label="Win streak" value={ch.runs.current} sub={`now · best ${ch.runs.best}`} />
-                <Tile label="Picks right" value={`${pct(pk.wins, pk.wins + pk.losses)}%`} sub={`${pk.wins} of ${pk.total}`} bar={pct(pk.wins, pk.wins + pk.losses)} />
+                <Tile label="Win rate" look="aim" value={`${pct(ch.won, ch.played)}%`} bar={pct(ch.won, ch.played)} />
+                <StreakTile label="Win streak" flame={flame} value={ch.runs.current} sub={`now · best ${ch.runs.best}`} />
+                <Tile label="Picks right" look="aim" value={`${pct(pk.wins, pk.wins + pk.losses)}%`} sub={`${pk.wins} of ${pk.total}`} bar={pct(pk.wins, pk.wins + pk.losses)} />
                 <Tile label="Tournaments" value={ch.played} sub={ch.seasons.length ? plural(ch.seasons.length, "Season") : null} />
             </Strip>
 
@@ -413,15 +405,15 @@ export function StatsTab({ progress }) {
                 <>
                     <h3 className={css.section_title}>Pick&apos;em challenges</h3>
                     <Strip>
-                        {ch.best ? <Tile label="Best challenge" value={signed(diffOf(ch.best))} tone={toneOf(diffOf(ch.best))} sub={<RecordName record={ch.best} />} /> : null}
+                        {ch.best ? <Tile label="Best challenge" look={diffOf(ch.best) > 0 ? "finish" : null} value={signed(diffOf(ch.best))} tone={toneOf(diffOf(ch.best))} sub={<RecordName record={ch.best} />} /> : null}
                         {ch.worst ? <Tile label="Worst challenge" value={signed(diffOf(ch.worst))} tone={toneOf(diffOf(ch.worst))} sub={<RecordName record={ch.worst} />} /> : null}
-                        {ch.closestWin ? <Tile label="Closest win" value={signed(diffOf(ch.closestWin))} tone="good" sub={<RecordName record={ch.closestWin} />} /> : null}
+                        {ch.closestWin ? <Tile label="Closest win" look="close" value={signed(diffOf(ch.closestWin))} tone="good" sub={<RecordName record={ch.closestWin} />} /> : null}
                         {ch.closestMiss ? <Tile label="Closest miss" value={signed(diffOf(ch.closestMiss))} tone="bad" sub={<RecordName record={ch.closestMiss} />} /> : null}
                     </Strip>
                     <Strip>
                         <Tile label="Points earned" value={ch.achieved.toLocaleString("en-US")} sub={`of ${ch.needed.toLocaleString("en-US")} needed`} bar={Math.min(100, pct(ch.achieved, ch.needed))} />
                         <Tile label="Average result" value={signed(Math.round((ch.score / ch.played) * 10) / 10)} tone={toneOf(ch.score)} sub="per tournament" />
-                        <Tile label="Longest dry spell" value={ch.runs.worst} sub={ch.runs.cold ? `${ch.runs.cold} now` : "challenges lost in a row"} tone={ch.runs.worst ? "bad" : undefined} />
+                        <Tile label="Longest dry spell" look="rain" value={ch.runs.worst} sub={ch.runs.cold ? `${ch.runs.cold} now` : "challenges lost in a row"} tone={ch.runs.worst ? "bad" : undefined} />
                     </Strip>
                     <RecentForm timeline={ch.timeline} />
 
@@ -524,15 +516,15 @@ export function StatsTab({ progress }) {
                         <Tile label="Picks made" value={pk.total.toLocaleString("en-US")} sub={pk.ties ? `${pk.ties} tied` : null} />
                         <Tile label="Right" value={pk.wins.toLocaleString("en-US")} tone="good" />
                         <Tile label="Wrong" value={pk.losses.toLocaleString("en-US")} tone="bad" />
-                        <Tile label="Pick streak" value={pk.runs.current} sub={`now · best ${pk.runs.best}`} />
-                        <Tile label="Worst cold run" value={pk.runs.worst} tone={pk.runs.worst ? "bad" : undefined} sub="wrong in a row" />
+                        <StreakTile label="Pick streak" flame={flame} value={pk.runs.current} sub={`now · best ${pk.runs.best}`} />
+                        <Tile label="Worst cold run" look="cold" value={pk.runs.worst} tone={pk.runs.worst ? "bad" : undefined} sub="wrong in a row" />
                     </Strip>
                     <Strip>
-                        <Tile label="Underdogs that won" value={pk.upsets} tone="good" sub="beat a higher-ranked team" />
-                        <Tile label="Sweeps" value={pk.sweeps} sub="by your picks" />
-                        <Tile label="Comebacks" value={pk.comebacks} sub="by your picks" />
-                        <Tile label="Deciders won" value={`${pk.decidersWon}/${pk.deciders}`} bar={pct(pk.decidersWon, pk.deciders)} />
-                        <Tile label="Overtime sets won" value={`${pk.otSetsWon}/${pk.otSets}`} bar={pct(pk.otSetsWon, pk.otSets)} />
+                        <Tile label="Underdogs that won" look="upset" value={pk.upsets} tone="good" sub="beat a higher-ranked team" />
+                        <Tile label="Sweeps" look="sweep" value={pk.sweeps} sub="by your picks" />
+                        <Tile label="Comebacks" look="comeback" value={pk.comebacks} sub="by your picks" />
+                        <Tile label="Deciders won" look="decider" value={`${pk.decidersWon}/${pk.deciders}`} bar={pct(pk.decidersWon, pk.deciders)} />
+                        <Tile label="Overtime sets won" look="overtime" value={`${pk.otSetsWon}/${pk.otSets}`} bar={pct(pk.otSetsWon, pk.otSets)} />
                         <Tile label="Sets" value={`${pk.setsWon}-${pk.setsLost}`} sub={`rounds ${signed(pk.roundsFor - pk.roundsAgainst)}`} />
                     </Strip>
                     {pk.formats.length ? (
@@ -569,7 +561,7 @@ export function StatsTab({ progress }) {
                         <Tile label="Different teams" value={pk.teamCount} />
                         {pk.reliable ? <Tile label="Most reliable" value={`${pct(pk.reliable.wins, pk.reliable.picks)}%`} tone="good" dot={pk.reliable.team.color} sub={`Team ${pk.reliable.team.name}`} /> : null}
                         {pk.letDown ? <Tile label="Let you down most" value={pk.letDown.losses} tone="bad" dot={pk.letDown.team.color} sub={`Team ${pk.letDown.team.name}`} /> : null}
-                        {pk.nemesis ? <Tile label="Your nemesis" value={pk.nemesis.n} tone="bad" dot={pk.nemesis.team.color} sub={`Team ${pk.nemesis.team.name}`} /> : null}
+                        {pk.nemesis ? <Tile label="Your nemesis" look="nemesis" value={pk.nemesis.n} tone="bad" dot={pk.nemesis.team.color} sub={`Team ${pk.nemesis.team.name}`} /> : null}
                         {pk.victim ? <Tile label="Favourite victim" value={pk.victim.n} tone="good" dot={pk.victim.team.color} sub={`Team ${pk.victim.team.name}`} /> : null}
                     </Strip>
                     {pk.teams.length ? (
@@ -602,9 +594,9 @@ export function StatsTab({ progress }) {
                     <h3 className={css.section_title}>Champions & medals</h3>
                     <Strip>
                         <Tile label="Different champions" value={tm.champions} />
-                        <Tile label="Champions called" value={stats.championsGuessed ?? 0} tone="good" sub={`grand finals ${stats.grandFinalsCorrect ?? 0}/${stats.grandFinals ?? 0}`} />
-                        {tm.medals[0] ? <Tile label="Most titles" value={tm.medals[0].gold} dot={tm.medals[0].team.color} sub={`Team ${tm.medals[0].team.name}`} /> : null}
-                        <Tile label="Host cities" value={tm.cities.length} sub={tm.cities[0] ? `most: ${tm.cities[0].city}` : null} />
+                        <Tile label="Champions called" look="champion" value={stats.championsGuessed ?? 0} tone="good" sub={`grand finals ${stats.grandFinalsCorrect ?? 0}/${stats.grandFinals ?? 0}`} />
+                        {tm.medals[0] ? <Tile label="Most titles" look="champion" value={tm.medals[0].gold} dot={tm.medals[0].team.color} sub={`Team ${tm.medals[0].team.name}`} /> : null}
+                        <Tile label="Host cities" look="world" value={tm.cities.length} sub={tm.cities[0] ? `most: ${tm.cities[0].city}` : null} />
                     </Strip>
                     {tm.medals.length ? (
                         <FitDown>
@@ -649,44 +641,45 @@ export function StatsTab({ progress }) {
             <Strip>
                 <Tile label="Series" value={(stats.seriesPlayed ?? 0).toLocaleString("en-US")} />
                 <Tile label="Sets" value={(stats.setsPlayed ?? 0).toLocaleString("en-US")} />
-                <Tile label="Overtimes" value={stats.overtimes ?? 0} />
-                <Tile label="Deciders" value={stats.deciders ?? 0} />
-                <Tile label="Sweeps" value={stats.sweeps ?? 0} />
-                <Tile label="Comebacks" value={stats.comebacks ?? 0} />
+                <Tile label="Overtimes" look="overtime" value={stats.overtimes ?? 0} />
+                <Tile label="Deciders" look="decider" value={stats.deciders ?? 0} />
+                <Tile label="Sweeps" look="sweep" value={stats.sweeps ?? 0} />
+                <Tile label="Comebacks" look="comeback" value={stats.comebacks ?? 0} />
             </Strip>
             <Strip>
-                <Tile label="13-11 sets" value={stats.closeSets ?? 0} />
-                <Tile label="Bagels" value={stats.bagels ?? 0} sub="13-0" />
-                <Tile label="Penalties" value={stats.penaltySets ?? 0} />
-                <Tile label="Extended rounds" value={stats.erSets ?? 0} />
-                <Tile label="Perfect rounds" value={stats.perfectRounds ?? 0} />
+                <Tile label="13-11 sets" look="close" value={stats.closeSets ?? 0} />
+                <Tile label="Bagels" look="bagel" value={stats.bagels ?? 0} sub="13-0" />
+                <Tile label="Penalties" look="penalty" value={stats.penaltySets ?? 0} />
+                <Tile label="Extended rounds" look="extended" value={stats.erSets ?? 0} />
+                <Tile label="Perfect rounds" look="perfect" value={stats.perfectRounds ?? 0} />
             </Strip>
 
             <h3 className={css.section_title}>Calls, bonuses & perks</h3>
             <Strip>
                 <Tile label="Favourites called" value={stats.favoritesCorrect ?? 0} />
-                <Tile label="Upsets called" value={stats.upsetPicks ?? 0} tone="good" sub="by win chance" />
-                <Tile label="Long shots" value={stats.longShots ?? 0} tone="good" />
-                <Tile label="Best pick streak" value={stats.bestStreak ?? 0} sub={`now ${stats.streak ?? 0}`} />
+                <Tile label="Upsets called" look="upset" value={stats.upsetPicks ?? 0} tone="good" sub="by win chance" />
+                <Tile label="Long shots" look="longShot" value={stats.longShots ?? 0} tone="good" />
+                <StreakTile label="Best pick streak" flame={flame} value={stats.bestStreak ?? 0} sub={`now ${stats.streak ?? 0}`} />
             </Strip>
             <Strip>
                 <Tile label="Bonus points" value={signed(stats.perkPoints ?? 0)} tone={toneOf(stats.perkPoints ?? 0)} />
                 <Tile label="Knockout bonus" value={signed(stats.knockoutBonusPoints ?? 0)} tone={toneOf(stats.knockoutBonusPoints ?? 0)} />
                 <Tile label="Overtime bonus" value={signed(stats.overtimeBonusPoints ?? 0)} tone={toneOf(stats.overtimeBonusPoints ?? 0)} />
-                <Tile label="Streak shield" value={stats.shieldSaves ?? 0} sub={shieldWord} />
-                <Tile label="Insurance paid" value={stats.insurancePaid ?? 0} />
-                <Tile label="XP from boosts" value={formatXp(stats.boostXp ?? 0)} />
+                <Tile label="Streak shield" look="shield" value={stats.shieldSaves ?? 0} sub={shieldWord} />
+                <Tile label="Insurance paid" look="insurance" value={stats.insurancePaid ?? 0} />
+                <Tile label="XP from boosts" look="boost" value={formatXp(stats.boostXp ?? 0)} />
             </Strip>
 
             {progress.taskHistory ? <TaskSection history={progress.taskHistory} /> : null}
 
             <h3 className={css.section_title}>Your journey</h3>
             <Strip>
-                <Tile label="Level" value={level} sub={`${formatXp(progress.xp)} XP`} />
-                <Tile label="Achievement steps" value={achievementValue(progress, "achievementSteps")} />
+                <LevelTile level={level} sub={`${formatXp(progress.xp)} XP`} />
+                <Tile label="Achievement steps" look="medal" value={achievementValue(progress, "achievementSteps")} />
                 <Tile label="Days played" value={stats.daysPlayed ?? 0} />
+                <DaysTile label="Best daily streak" days={stats.bestDailyStreak ?? 0} value={stats.bestDailyStreak ?? 0} />
                 <Tile label="Seasons completed" value={stats.seasonsCompleted ?? 0} sub={`${stats.winningSeasons ?? 0} winning`} />
-                <Tile label="Season finales called" value={stats.seasonFinalesGuessed ?? 0} />
+                <Tile label="Season finales called" look="champion" value={stats.seasonFinalesGuessed ?? 0} />
             </Strip>
             {first ? (
                 <Strip>

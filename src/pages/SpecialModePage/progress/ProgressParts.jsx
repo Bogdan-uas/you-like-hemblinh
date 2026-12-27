@@ -4,6 +4,8 @@ import { motion, useTransform } from "framer-motion";
 import { FaTrophy } from "react-icons/fa6";
 import css from "./Progress.module.css";
 import { DIFFICULTIES, levelInfo } from "./progressConfig.js";
+import IconImage from "../../../components/EpicTrophyIcon/IconImage.jsx";
+import { MEDAL_SHADOW, medalIconOf } from "./medalIcon.js";
 import { BarDecor, LookNumber } from "./Cosmetics.jsx";
 import { annivTint, emblemTint, useHats, useWorn } from "./cosmeticLooks.js";
 import { HolidayHat } from "./HolidayHat.jsx";
@@ -70,7 +72,7 @@ export const LevelNumber = ({ level, className = "", sparkles = true }) => {
     );
 };
 
-export const AchievementMedal = ({ id, tierIndex = -1, locked = false, size = 56 }) => {
+export const AchievementMedal = ({ id, tierIndex = -1, locked = false, size = 56, flat = false }) => {
     const Icon = ACHIEVEMENT_ICONS[id] ?? FaTrophy;
     const look = achievementLook(id, tierIndex);
     return (
@@ -84,7 +86,7 @@ export const AchievementMedal = ({ id, tierIndex = -1, locked = false, size = 56
                 boxShadow: locked ? "none" : `0 0 ${Math.round(size / 4)}px ${look.color}88`,
             }}
         >
-            <Icon size={Math.round(size * 0.46)} aria-hidden="true" />
+            {flat ? <IconImage icon={medalIconOf(id, Icon)} ratio={1} size={Math.round(size * 0.46)} style={{ filter: MEDAL_SHADOW }} aria-hidden="true" /> : <Icon size={Math.round(size * 0.46)} aria-hidden="true" />}
         </span>
     );
 };

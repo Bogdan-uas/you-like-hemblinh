@@ -23,23 +23,28 @@
     transition: transform 1000ms ease-in-out;
 }
 
-.privacy_link {
+.page_links {
     position: absolute;
     top: 14px;
     left: 20px;
     z-index: 2;
+    display: flex;
+    gap: 18px;
+}
+
+.page_link {
     font-size: 14px;
     color: var(--ui-text-muted);
     text-decoration: none;
 }
 
-.privacy_link:hover {
+.page_link:hover {
     color: #747bff;
     text-decoration: underline;
 }
 
 @media (min-width: 1024px) {
-    .privacy_link {
+    .page_links {
         position: fixed;
     }
 }

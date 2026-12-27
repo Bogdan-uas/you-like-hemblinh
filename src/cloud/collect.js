@@ -44,7 +44,7 @@ export const collectSave = async ({ local, page, keys }, onItem) => {
             const total = 1 + (page == null ? 0 : 1) + keys.hall.length + seasonGroups.length + runGroups.length;
             let index = 0;
             const give = async (kind, key, value) => {
-                await onItem({ kind, key, text: toText(value) }, index, total);
+                await onItem({ kind, key, text: toText(value), value }, index, total);
                 index += 1;
             };
 

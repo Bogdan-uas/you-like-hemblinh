@@ -81,6 +81,11 @@ import { importanceOf } from "./tension.js";
 const INTRO_ROOM = { official: 1250, ess: 1250, swc: 1140, cst: 1120, ewc: 1100 };
 
 export function SeriesScreen({ header, series, labels, actions }) {
+    useEffect(() => {
+        document.documentElement.setAttribute("data-series-on", "");
+        return () => document.documentElement.removeAttribute("data-series-on");
+    }, []);
+
     const {
         isLeaderboardButtonShown,
         isLeaderboardOpen,

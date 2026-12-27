@@ -7108,6 +7108,10 @@ button.breakdown_er_tag:not(:disabled):hover {
     max-width: 100%;
 }
 
+.settings_inline > .settings_tabs {
+    margin-bottom: 24px;
+}
+
 .settings_scroll {
     flex: 1 1 0;
 }

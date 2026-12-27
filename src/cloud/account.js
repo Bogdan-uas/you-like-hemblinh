@@ -3,7 +3,8 @@ import { canPack } from "./codec.js";
 import { readRecordKeys } from "./collect.js";
 import { readLocalEntries } from "./saveKeys.js";
 import { isBehind, summaryOfEntries } from "./summary.js";
-import { readAccountName, readSync, writeAccountName, writeSync } from "./sync.js";
+import { sendFacts } from "./profile.js";
+import { readAccountName, readAutoSave, readIsAdmin, readSync, writeAccountName, writeAutoSave, writeIsAdmin, writeSync } from "./sync.js";
 import { backupInfo, emptySlot, freeSlot } from "./vault.js";
 import { planRestore } from "./restore.js";
 import { readPageState } from "../pages/SpecialModePage/logic/pageStateStore.js";
@@ -12,7 +13,7 @@ const FLUSH_EVENT = "special-mode-save-flush";
 const TAB_LOCK = "site-open";
 const MOVED_TRIES = 4;
 
-let state = { phase: "idle", user: null, name: readAccountName(), current: null, history: [], usage: null, backup: null, job: null, ask: null };
+let state = { phase: "idle", user: null, name: readAccountName(), current: null, history: [], usage: null, ban: null, admin: null, backup: null, job: null, ask: null, auto: { on: readAutoSave(), trouble: null } };
 let worker = null;
 let stopJob = null;
 let cancelled = false;
@@ -55,7 +56,7 @@ export const keepSaveInBrowser = async ({ mayAsk = false } = {}) => {
     }
 };
 
-const askServer = async (path, options = {}) => {
+export const askServer = async (path, options = {}) => {
     let response;
     let data;
     try {
@@ -68,14 +69,34 @@ const askServer = async (path, options = {}) => {
     return data;
 };
 
-const takeOverview = ({ user, current, history, usage }) => {
+const takeOverview = ({ user, current, history, usage, ban = null, admin = null }) => {
     writeAccountName(user.name || user.email);
-    setState({ phase: "signed-in", user, name: user.name || user.email, current, history, usage });
+    if (readIsAdmin() !== !!admin) writeIsAdmin(!!admin);
+    setState({ phase: "signed-in", user, name: user.name || user.email, current, history, usage, ban, admin });
+};
+
+const showBanned = ({ user, ban }) => {
+    writeAccountName(user.name || user.email);
+    setState({ phase: "banned", user, name: user.name || user.email, current: null, history: [], usage: null, ban, admin: null });
+};
+
+export const noteReports = (reports) => {
+    if (state.admin) setState({ admin: { reports } });
+};
+
+export const noteAuto = (trouble) => {
+    if (state.auto.trouble !== trouble) setState({ auto: { ...state.auto, trouble } });
+};
+
+export const setAutoSave = (on) => {
+    writeAutoSave(on);
+    setState({ auto: { on, trouble: null } });
 };
 
 const showSignedOut = () => {
     writeAccountName(null);
-    setState({ phase: "signed-out", user: null, name: null, current: null, history: [], usage: null });
+    writeIsAdmin(false);
+    setState({ phase: "signed-out", user: null, name: null, current: null, history: [], usage: null, ban: null, admin: null });
 };
 
 export const refreshBackup = async () => setState({ backup: await backupInfo().catch(() => null) });
@@ -87,9 +108,11 @@ export const refreshAccount = async () => {
         const { ready } = await askServer("cloud/status");
         if (!ready) throw problem("not-set-up");
         takeOverview(await askServer("cloud/overview"));
-    } catch ({ code }) {
+    } catch ({ code, extra }) {
         if (code === "signed-out") {
             showSignedOut();
+        } else if (code === "banned") {
+            showBanned(extra);
         } else {
             setState({ phase: code === "not-set-up" ? "off" : "offline" });
         }
@@ -159,7 +182,7 @@ const asJob = async (kind, action) => {
     }
 };
 
-const readSave = async () => {
+export const readSave = async () => {
     window.dispatchEvent(new Event(FLUSH_EVENT));
     const keys = await readRecordKeys();
     const local = readLocalEntries();
@@ -178,22 +201,30 @@ const whileStill = async (action) => {
     }
 };
 
-export const saveToCloud = ({ over = null } = {}) =>
-    asJob("upload", async () => {
-        keepSaveInBrowser({ mayAsk: true });
+export const saveToCloud = ({ over = null, auto = false } = {}) =>
+    asJob(auto ? "auto" : "upload", async () => {
+        if (!auto) keepSaveInBrowser({ mayAsk: true });
         takeOverview(await askServer("cloud/overview"));
         const { user, current } = state;
         const mine = await mySummary();
         const sync = readSync();
+        if (auto && (!current || sync?.user !== user.id)) return { ask: { mine, cloud: current } };
         const known = !current || (sync?.user === user.id && sync.revision === current.revision && !isBehind(mine, current.summary));
         stopIfCancelled();
         if (!known && over !== current.revision) return { ask: { mine, cloud: current } };
         try {
-            const saved = await whileStill((save) => runWorker({ type: "upload", ...save, base: current?.revision ?? 0 }));
-            writeSync({ user: user.id, revision: saved.current.revision });
+            let sent = null;
+            const saved = await whileStill((save) => {
+                sent = save;
+                return runWorker({ type: "upload", ...save, auto, base: current?.revision ?? 0 });
+            });
+            writeSync({ user: user.id, revision: saved.current.revision, at: Date.now() });
+            noteAuto(null);
             setState({ current: saved.current, history: saved.history, usage: saved.usage });
+            await sendFacts(sent, saved.recent);
             return { saved: true };
         } catch (error) {
+            if (error.code === "banned") refreshAccount();
             if (error.code !== "conflict") throw error;
             takeOverview(await askServer("cloud/overview"));
             return { ask: { mine, cloud: state.current } };
@@ -280,7 +311,7 @@ export const deleteAccount = (userId) =>
             await askServer(`cloud/account/${encodeURIComponent(userId)}`, { method: "DELETE", headers: { "x-cloud-save": "1" } });
         } catch (error) {
             await refreshAccount();
-            if (error.code === "offline" && state.phase !== "signed-out") throw problem(state.phase === "signed-in" ? "delete-failed" : "delete-unknown");
+            if (error.code === "offline" && state.phase !== "signed-out") throw problem(["signed-in", "banned"].includes(state.phase) ? "delete-failed" : "delete-unknown");
             if (error.code !== "offline") throw error;
         }
         writeSync(null);

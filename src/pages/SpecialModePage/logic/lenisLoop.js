@@ -2,6 +2,7 @@ const FIRST_STEP_MS = 8;
 
 export const runLenisLoop = (lenis) => {
     const { animate } = lenis;
+    lenis.updateClassName = () => {};
     const begin = animate.fromTo.bind(animate);
     let frame = 0;
 

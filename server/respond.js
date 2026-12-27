@@ -13,6 +13,16 @@ export const json = (body, status = 200) =>
         headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
     });
 
+export const picture = (data, cache) =>
+    new Response(data, {
+        headers: {
+            "Content-Type": "image/webp",
+            "Cache-Control": cache,
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "default-src 'none'",
+        },
+    });
+
 export const failure = (error) => {
     if (error instanceof ApiError) return json({ error: error.code, ...error.extra }, error.status);
     const full = error?.code === 8000 || /space quota|over your .*quota/i.test(error?.message ?? "");

@@ -5,7 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import css from "../GamblingPage.module.css";
 import ui from "../GamblingUi.module.css";
 import PointsGraph from "../components/PointsGraph.jsx";
-import RunStats from "../components/RunStats.jsx";
+import RunStats, { RunStat } from "../components/RunStats.jsx";
+import { difficultyLookOf } from "../../../components/StatTile/statLooks.jsx";
 import { QualifierGroupNav } from "../../SpecialModePage/components/QualifierGroupNav.jsx";
 import { FestiveShelf } from "../../../festive/FestiveShelf.jsx";
 import { useScreenLenis } from "../../SpecialModePage/progress/progressUi.js";
@@ -174,39 +175,13 @@ const HallOfFame = ({ g }) => {
                 </div>
 
                 <div className={`${ui.stats} ${ui.hall_stats}`}>
-                    <div className={ui.stat}>
-                        <span className={ui.stat_label}>Finished runs</span>
-                        <span className={ui.stat_value}>{fmt(summary.runs)}</span>
-                    </div>
-                    <div className={ui.stat} data-tone-edge="good">
-                        <span className={ui.stat_label}>Won</span>
-                        <span className={ui.stat_value}>
-                            {fmt(summary.won)}
-                            <small>{summary.rate.toFixed(0)}%</small>
-                        </span>
-                    </div>
-                    <div className={ui.stat} data-tone-edge="bad">
-                        <span className={ui.stat_label}>Lost</span>
-                        <span className={ui.stat_value}>{fmt(summary.lost)}</span>
-                    </div>
-                    <div className={ui.stat}>
-                        <span className={ui.stat_label}>Hardest cleared</span>
-                        <span className={`${ui.stat_value} ${summary.hardest ? titleClassOf(summary.hardest, css) : ""}`}>
-                            {summary.hardest ?? "—"}
-                        </span>
-                    </div>
-                    <div className={ui.stat}>
-                        <span className={ui.stat_label}>Highest points</span>
-                        <span className={ui.stat_value}>{fmtShort(summary.best)}</span>
-                    </div>
-                    <div className={ui.stat}>
-                        <span className={ui.stat_label}>Bets placed</span>
-                        <span className={ui.stat_value}>{fmt(summary.bets)}</span>
-                    </div>
-                    <div className={ui.stat}>
-                        <span className={ui.stat_label}>Jackpots</span>
-                        <span className={ui.stat_value}>{fmt(summary.jackpots)}</span>
-                    </div>
+                    <RunStat label="Finished runs" value={fmt(summary.runs)} />
+                    <RunStat label="Won" value={fmt(summary.won)} sub={`${summary.rate.toFixed(0)}%`} look="finish" />
+                    <RunStat label="Lost" value={fmt(summary.lost)} tone="bad" />
+                    <RunStat label="Hardest win" {...difficultyLookOf(summary.hardest)} />
+                    <RunStat label="Highest points" value={fmtShort(summary.best)} look="peak" />
+                    <RunStat label="Bets placed" value={fmt(summary.bets)} />
+                    <RunStat label="Jackpots" value={fmt(summary.jackpots)} look="jackpot" />
                 </div>
 
                 <span className={ui.section_label}>Difficulties</span>

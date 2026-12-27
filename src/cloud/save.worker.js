@@ -1,5 +1,6 @@
 import { SAVE_FORMAT, hashOf, splitText, zip } from "./codec.js";
 import { KINDS, collectSave } from "./collect.js";
+import { addRecent } from "./recent.js";
 import { fillSlot, openItem, packItem } from "./vault.js";
 
 const FILE_TYPE = "you-like-gambling-save";
@@ -60,12 +61,13 @@ const inParallel = async (list, action) => {
     );
 };
 
-const upload = async ({ local, page, keys, base, summary }) => {
+const upload = async ({ local, page, keys, base, summary, auto }) => {
     const items = [];
     let batch = new Map();
     let batchItems = 0;
     let batchChars = 0;
     let first = true;
+    let recent = [];
 
     const send = async () => {
         if (!batch.size) return;
@@ -77,7 +79,8 @@ const upload = async ({ local, page, keys, base, summary }) => {
         batchChars = 0;
     };
 
-    await collectSave({ local, page, keys }, async ({ kind, key, text }, i, total) => {
+    await collectSave({ local, page, keys }, async ({ kind, key, text, value }, i, total) => {
+        if (kind === "hall") recent = addRecent(recent, value);
         const pieces = splitText(text);
         const hashes = await Promise.all(pieces.map(hashOf));
         items.push({ kind, key, pieces: hashes });
@@ -89,9 +92,9 @@ const upload = async ({ local, page, keys, base, summary }) => {
     });
     await send();
     report("commit", 0.97);
-    const saved = await request("POST", "commit", { format: SAVE_FORMAT, base, summary, items });
+    const saved = await request("POST", "commit", { format: SAVE_FORMAT, base, summary, auto, items });
     report("commit", 1);
-    return saved;
+    return { ...saved, recent };
 };
 
 const download = async ({ revision, slot }) => {

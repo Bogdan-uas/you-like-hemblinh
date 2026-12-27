@@ -1,4 +1,5 @@
 import { HALL_DB, upgradeDatabase } from "../../../cloud/databases.js";
+import { announceMilestone } from "../../../cloud/milestone.js";
 import { syncOfficialHosts } from "./officialHosts.js";
 
 const HALL_OF_FAME_STORE = "tournaments";
@@ -43,7 +44,10 @@ export const saveHallTournament = async (record) => {
     return new Promise((resolve, reject) => {
         const request = db.transaction(HALL_OF_FAME_STORE, "readwrite")
             .objectStore(HALL_OF_FAME_STORE).put(record);
-        request.onsuccess = () => resolve(record);
+        request.onsuccess = () => {
+            announceMilestone();
+            resolve(record);
+        };
         request.onerror = () => reject(request.error);
     });
 };

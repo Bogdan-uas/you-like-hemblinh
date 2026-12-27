@@ -292,6 +292,10 @@ const OFFICIAL_SECTIONS = [
         label: "Levels, XP, Tasks and Achievements",
     },
     {
+        id: "player-profiles",
+        label: "Profiles and other players",
+    },
+    {
         id: "holidays-explained",
         label: "Holidays and seasons",
     },
@@ -1208,6 +1212,7 @@ const RoomShot = shotsOf(import.meta.glob("../../../assets/images/room-*.webp", 
 const HostShot = shotsOf(import.meta.glob("../../../assets/images/hosts-*.webp", { eager: true, import: "default" }), "hosts");
 const HallShot = shotsOf(import.meta.glob("../../../assets/images/hall-*.webp", { eager: true, import: "default" }), "hall");
 const SettingsShot = shotsOf(import.meta.glob("../../../assets/images/settings-*.webp", { eager: true, import: "default" }), "settings");
+const PlayerShot = shotsOf(import.meta.glob("../../../assets/images/players-*.webp", { eager: true, import: "default" }), "players");
 const SeasonShot = shotsOf(import.meta.glob("../../../assets/images/seasons-*.webp", { eager: true, import: "default" }), "seasons");
 
 const WorldMapExplained = ({ scrollToAnchor }) => (
@@ -1417,7 +1422,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 Above, you see already a familiar <b>header</b> with two buttons: "Restart the game?" and "Terminate the game?".
                 First restarts the tournament and redirects you to this page again & second redirects you to Home Page but doesn't restart the tournament.
                 Near those two, you will see an orange button, named as "Leaderboard" and right next to it, the button, called as "Hall of Fame". We will come to those in a minute, ok? <br />
-                And in the top-right corner of the header, there is a small round button with a person on it (or with the first letter of your name, once you are logged in), which opens the <b>Account & Settings</b>, and right before it, a round button with "LVL 1" in it, which is my <b>level</b>. Even further left, there is the <b>Season</b> pill with the number of the current Season and the event of it, which is next ("1/10" here, since Season 1 has 10 events). All three of them stay there on every screen of the Special Mode, but more on them a little bit later too (the level has its own section,{" "}
+                And in the top-right corner of the header, there is a small round button with a person on it (or with the first letter of your name, once you are logged in), which opens a small menu with your profile, all players and the <b>Account & Settings</b>, and right before it, a round button with "LVL 1" in it, which is my <b>level</b>. Even further left, there is the <b>Season</b> pill with the number of the current Season and the event of it, which is next ("1/10" here, since Season 1 has 10 events). All three of them stay there on every screen of the Special Mode, but more on them a little bit later too (the level has its own section,{" "}
                 <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("levels-explained")} href='#levels-explained'>Levels, XP, Tasks and Achievements</a>
                 ). <br />
                 Below the header, there is the title "Special Mode" with the question "Are you intuitive enough to guess which team could win?" right under it, and the button leading to this Info Page nearby. <br />
@@ -1531,10 +1536,10 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 They are gathered from all of the registered and played tournaments. "Pick'em points" will meet us again soon...
             </p>
             <p className={css.info_text}>
-                Before we start anything, let&apos;s also click on that round button with a person in the top-right corner. It smoothly opens the <b>Account & Settings</b> on top of the screen you are on, so you can use them at any moment, even in the middle of a series. There are four tabs: <b>Account</b> (more on it below), <b>General</b> for the whole website, <b>Special Mode</b> and <b>Gambling</b> for each of the two games:
+                Before we start anything, let&apos;s also click on that round button with a person in the top-right corner and choose <b>Account & Settings</b>. They smoothly open on top of the screen you are on, so you can use them at any moment, even in the middle of a series. There are four tabs: <b>Account</b> (more on it below), <b>General</b> for the whole website, <b>Special Mode</b> and <b>Gambling</b> for each of the two games:
             </p>
             <div className={css.image_container}>
-                <img src={settingsPanelImg} alt="The top of the Settings: the Gambling and Simulate sections" className={css.image} style={{ width: '24vw', height: 'auto' }} />
+                <img src={settingsPanelImg} alt="The top of the Special Mode tab: the Gambling and Simulate sections" className={css.image} style={{ width: '24vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>
                 These are the options, which make playing the Special Mode more comfortable: <br />
@@ -1569,8 +1574,9 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 <br />• <b>Skip the podium reveal</b>: the Winners&apos; Screen shows the whole Top 4 at once instead of revealing them one by one
                 <br />• <b>Winners&apos; Screen effects</b>: the rays, sparkles and confetti around the podium
             </p>
-            <SettingsShot n={2} alt="The Broadcast HUD and World Map parts of the Settings" width="24vw" />
-            <SettingsShot n={3} alt="The Holidays & Seasons and Winners' Screen parts of the Settings with the reset buttons at the bottom" width="24vw" />
+            <SettingsShot n={2} alt="The Broadcast HUD part of the Special Mode tab" width="24vw" />
+            <SettingsShot n={3} alt="The World Map and Winners' Screen parts of the Special Mode tab with the reset buttons at the bottom" width="24vw" />
+            <SettingsShot n={4} alt="The General tab: the Windows, Level & XP and Holidays & Seasons sections" width="24vw" />
             <p className={css.info_text}>
                 The greyed out options only become available once you choose a Gambling Key (or turn off "Skip the podium reveal" for the effects, or allow the playback of the simulated rounds for "What it simulates", "Speed" and "Slow down on important moments"). All the settings are saved, so they stay the same after reloading the page, and the button at the bottom of each tab ("Reset the General settings", for example) brings only that tab back to its defaults (with a chance to undo it, of course).
                 Gambling Key is "Off" by default, so nothing changes until you pick one. <br />
@@ -1581,10 +1587,15 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 And the <b>Account</b> tab keeps your progress safe: <br />
                 <br />• <b>Continue with Google</b>: logs you in, so your progress can be kept in the cloud. The website works without it too
                 <br />• <b>Save to cloud</b>: puts everything (both games, both Halls of Fame, your level and your settings) into the cloud. If the save in the cloud comes from another device or is further than this one, you see both next to each other first and decide, which one stays
+                <br />• <b>Save automatically</b>: while you are logged in, your progress goes into the cloud by itself after every finished tournament and run, and every 5 minutes while you play. It never loads anything by itself, and you can turn it off
                 <br />• <b>Load from cloud</b>: brings that save to the device you are on. The last three saves before it stay there too, as <b>Older saves in the cloud</b>
                 <br />• <b>Download my save</b> and <b>Load a save file</b>: the same, but with a file on your device and without any account
                 <br />• <b>Bring it back</b>: every time you load a save, the one you had before is kept as a backup, so you can always change your mind
-                <br />• <b>Delete my account</b>: deletes your account and all your saves in the cloud for good, while the progress in your browser stays
+                <br />• <b>Delete my account</b>: deletes your account, your profile with its picture and all your saves in the cloud for good, while the progress in your browser stays
+            </p>
+            <SettingsShot n={5} alt="The Account tab after logging in: the save in the cloud, the Save and Load buttons and Save automatically" width="30vw" />
+            <p className={css.info_text}>
+                An account also comes with a profile of your own, which other players can see if you want them to (more on it in <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("player-profiles")} href='#player-profiles'>Profiles and other players</a>).
             </p>
             <p className={css.info_text}>
                 Now, let's go back to the Intro Page and click on that addition on the "Start Game" button with an arrow. It opens the <b>Tournaments and Seasons</b> modal:
@@ -2376,6 +2387,34 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 At the end, <b>Match moments</b> and <b>Calls, bonuses &amp; perks</b> collect the series, sets, Overtimes and other moments, my bonus points, streak shields and insurances and the XP from boosts.
                 <b>Tasks</b> keeps every task I&apos;ve completed: how many of each kind and how much XP they gave, and a list of them, the newest first, with the date, the kind, the task, its difficulty and its XP (it can be filtered by kind and shows more on a click).
                 And <b>Your journey</b> shows my days played, Seasons and my first and latest tournament.
+            </p>
+        </section>
+        <section>
+            <div id="player-profiles" style={{ marginTop: '24px' }} className={css.divider_container}>
+                <h3 style={{ marginTop: '12px', width: "max-content" }} className={css.title}>Profiles and other players</h3>
+                <div className={css.divider} />
+            </div>
+            <p className={css.info_text}>
+                Once you are logged in to your account, you also have a <b>profile</b>. The round button in the top-right corner (the one with the <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("starting-off")} href='#starting-off'>Settings</a>) takes you there: "My profile" shows it the way everyone else would see it, "Edit my profile" changes it and "All players" opens the Players page.
+                It shows your level with the look you wear from the Showman tab, your numbers from the Special Mode and the Gambling Page, your achievements and the trophies of your favourite team:
+            </p>
+            <PlayerShot n={2} alt="A player's profile: the banner, the picture, the favourite team, the level, the showcase and the Special Mode numbers" width="30vw" />
+            <p className={css.info_text}>
+                This is what you can change about it: <br />
+                <br />• <b>Name</b>: 3 to 20 letters and numbers, which nobody else has. It&apos;s also the end of the link to your profile
+                <br />• <b>Picture</b>: one of the ready ones (all of them are free) or <b>your own picture</b> with up to 8 MB, best 384 x 384 px or bigger. GIFs and animated WebPs with up to 4 MB and 15 seconds work too, and they move on your profile. You choose the part of it you want to show, and it&apos;s there right away
+                <br />• <b>Banner</b>: the big scene behind your picture. Here, too, you can take one of the ready ones or upload <b>your own banner</b> with up to 8 MB, best 1536 x 320 px or bigger. It can be animated too, just like the picture. The Players page shows both as a still picture
+                <br />• <b>Favourite team</b>: its color goes through the whole profile, and its trophies get a section of their own
+                <br />• <b>Showcase</b>: your proudest trophies, medals and achievements, right under your name
+                <br />• <b>Public profile</b>: off at the beginning, so only you can see your profile until you turn it on. Your email, your Google name and your Google picture are never shown to anyone
+            </p>
+            <PlayerShot n={3} alt="Editing the profile: the name, the Public profile switch, the own picture and the ready pictures" width="30vw" />
+            <p className={css.info_text}>
+                Everyone with a public profile is on the <b>Players</b> page. It can be sorted by the level, the Seasons, the tournaments, the right picks and the won runs, and a click on a player opens their profile. There are no prizes for the first place, it&apos;s just for fun:
+            </p>
+            <PlayerShot n={1} alt="The Players page: six players sorted by their level" width="30vw" />
+            <p className={css.info_text}>
+                The numbers come from everyone&apos;s own save. If a player has impossible numbers, a bad name or a picture or banner which doesn&apos;t belong here, press the <b>Report</b> button on their profile, choose the reason and, if you want, add a few words. You have to be logged in for that, and the player won&apos;t find out who reported them.
             </p>
         </section>
         <section>

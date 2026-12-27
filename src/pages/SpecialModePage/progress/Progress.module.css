@@ -1161,6 +1161,7 @@
     flex-direction: column;
     background: #ffffff;
     color: var(--ui-text);
+    overflow-x: hidden;
     overflow-y: auto;
     transition: none;
 }

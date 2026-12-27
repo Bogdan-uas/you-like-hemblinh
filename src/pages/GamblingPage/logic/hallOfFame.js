@@ -1,3 +1,4 @@
+import { announceMilestone } from "../../../cloud/milestone.js";
 import { RUNS_DB, upgradeDatabase } from "../../../cloud/databases.js";
 
 export const HALL_KEY = "gamblingHallOfFame";
@@ -137,6 +138,7 @@ export const saveRunToHall = async (run) => {
     if (useIndexedDb) {
         try {
             await writeRuns(await openDb(), [run]);
+            announceMilestone();
             return true;
         } catch {
             return saveToLegacy(run);

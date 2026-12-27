@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, lazy } from "react";
 import { Routes, Route } from "react-router-dom";
 import HomePage from "../../pages/HomePage/HomePage";
 import Loader from '../Loader/Loader';
@@ -12,8 +12,12 @@ import GameShell from "../GameShell/GameShell.jsx";
 import AccountShell from "../../cloud/AccountShell.jsx";
 
 import AppToaster from "./AppToaster.jsx";
+import SmoothPage from "../PageScrollbar/SmoothPage.jsx";
 import PageScrollbar from "../PageScrollbar/PageScrollbar.jsx";
 import FestiveLayer from "../../festive/FestiveLayer.jsx";
+
+const PlayersRoutes = lazy(() => import("../../pages/PlayersPage/PlayersRoutes.jsx"));
+const AdminPage = lazy(() => import("../../pages/AdminPage/AdminPage.jsx"));
 
 function App() {
   return (
@@ -23,6 +27,7 @@ function App() {
       <FestiveLayer />
       <Suspense fallback={<Loader />}>
         <AccountShell>
+          <SmoothPage />
           <Layout>
             <Routes>
               <Route path="/" element={<HomePage />} />
@@ -32,6 +37,8 @@ function App() {
                 <Route path="/gambling" element={<GamblingPage />} />
               </Route>
               <Route path="/special-mode-info" element={<SpecialModeInfoPage />} />
+              <Route path="/players/*" element={<PlayersRoutes />} />
+              <Route path="/admin/:tab?/:id?" element={<AdminPage />} />
               <Route path="/privacy" element={<PrivacyPage />} />
               <Route path="*" element={<HomePage />} />
             </Routes>

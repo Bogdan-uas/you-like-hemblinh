@@ -52,7 +52,11 @@ const HomePage = () => {
     return (
         <div className={css.home_page} data-home-page>
             <HomeBackdrop />
-            <Link to="/privacy" className={css.privacy_link}>Privacy</Link>
+            <nav className={css.page_links}>
+                <Link to="/players" className={css.page_link}>Players</Link>
+                <Link to="/players/me" className={css.page_link}>My profile</Link>
+                <Link to="/privacy" className={css.page_link}>Privacy</Link>
+            </nav>
             <div className={`${css.home_container} ${isShrinking ? css.shrink : ""}`}>
                 <SlotTitle />
                 <DoorCards records={records} puff={puff} onLeave={leaveTo} />

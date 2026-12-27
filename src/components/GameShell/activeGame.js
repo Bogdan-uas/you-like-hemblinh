@@ -15,4 +15,6 @@ export const useActiveGame = () => useContext(ActiveGameContext);
 
 export const SettingsOpenContext = createContext({ open: false, setOpen: () => {} });
 
+export const SettingsChangeContext = createContext(() => {});
+
 export const useSettingsOpen = () => useContext(SettingsOpenContext);

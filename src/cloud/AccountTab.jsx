@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { FaCloudArrowDown, FaCloudArrowUp, FaFileArrowDown, FaFileArrowUp, FaGoogle, FaRotateLeft } from "react-icons/fa6";
 import css from "./Account.module.css";
 import page from "../pages/SpecialModePage/SpecialModePage.module.css";
@@ -20,15 +20,21 @@ import {
     readSaveFile,
     refreshAccount,
     saveToCloud,
+    setAutoSave,
     signIn,
     signOut,
     undoLoad,
     useAccount,
 } from "./account.js";
-import { errorText } from "./messages.js";
+import { BanNotice } from "./BanNotice.jsx";
+import { SettingsSwitch } from "../pages/SpecialModePage/components/SettingsSwitch.jsx";
+import { AUTO_TROUBLE, errorText } from "./messages.js";
+import { OWN_PAGE, fromHere } from "./ownPage.js";
+import { readSync } from "./sync.js";
 
 const STEPS = {
     upload: "Saving to the cloud...",
+    auto: "Saving automatically...",
     commit: "Finishing the save in the cloud...",
     download: "Getting your save from the cloud...",
     export: "Preparing the file...",
@@ -54,11 +60,11 @@ const FACTS = [
 
 const numberText = (value) => (value ? value.toLocaleString("en-US") : "0");
 
-function SaveCard({ title, at, summary }) {
+function SaveCard({ title, at, summary, auto = false }) {
     return (
         <div className={css.card}>
             <span className={css.card_title}>{title}</span>
-            <span className={css.card_date}>{[at ? dateText(at) : "Right now", summary?.device].filter(Boolean).join(" · ")}</span>
+            <span className={css.card_date}>{[at ? dateText(at) : "Right now", summary?.device, auto ? "saved automatically" : null].filter(Boolean).join(" · ")}</span>
             <dl className={css.facts}>
                 {FACTS.map(([key, label]) => (
                     <div key={key} className={css.fact}>
@@ -125,7 +131,7 @@ const DIALOGS = {
     },
     delete: {
         title: "Delete your account?",
-        text: "Your account, all your saves in the cloud and every login are deleted forever, and nobody can bring them back. The progress in your browser stays.",
+        text: "Your account, your profile, your picture, all your saves in the cloud and every login are deleted forever, and nobody can bring them back. The progress in your browser stays.",
         hold: "Hold to delete my account",
         action: ({ user }) => run(() => deleteAccount(user.id), () => toast.always("Your account and your cloud saves are deleted.", { icon: "👋", duration: 5000 })),
     },
@@ -188,11 +194,26 @@ function Question({ ask }) {
     );
 }
 
+const autoTrouble = ({ auto, user, current }) => {
+    if (!auto.on) return null;
+    const sync = readSync();
+    const isOther = sync?.user === user.id && sync.revision !== (current?.revision ?? 0);
+    return isOther ? "conflict" : auto.trouble;
+};
+
+const autoText = ({ auto, user }, trouble) => {
+    if (!auto.on) return "Off. Only the Save to cloud button saves to the cloud.";
+    if (trouble) return AUTO_TROUBLE[trouble] ?? "The last try didn't work. It's tried again by itself.";
+    if (readSync()?.user !== user.id) return "Starts after you use Save to cloud or Load from cloud once on this device.";
+    return "After every finished tournament and run, and every 5 minutes while you play. It never loads anything by itself.";
+};
+
 const askToLoad = (other) => run(mySummary, (mine) => askFirst({ type: "cloud", mine, other }));
 
 function CloudPart({ account, busy }) {
-    const { phase, user, current, usage } = account;
+    const { phase, user, current, usage, ban } = account;
     const lock = busy ? page.locked : "";
+    const trouble = phase === "signed-in" ? autoTrouble(account) : null;
 
     if (phase === "idle" || phase === "loading") return <p className={page.settings_hint}>Checking your account...</p>;
     if (phase === "off") return <p className={page.settings_hint}>Cloud saves aren&apos;t set up on this website yet. You can still keep your progress in a file.</p>;
@@ -210,7 +231,7 @@ function CloudPart({ account, busy }) {
             <div className={page.settings_option}>
                 <p className={page.settings_info_text}>Log in to save your progress in the cloud</p>
                 <p className={page.settings_hint}>
-                    Then you can continue on another device, and clearing the browser doesn&apos;t cost you anything. Other players can&apos;t see your data. What&apos;s stored and how to delete it: <Link to="/privacy" className={css.link}>Privacy</Link>
+                    Then you can continue on another device, and clearing the browser doesn&apos;t cost you anything. Other players only see something if you make your profile public. What&apos;s stored and how to delete it: <Link to="/privacy" className={css.link}>Privacy</Link>
                 </p>
                 <button type="button" className={`${page.gamble_button} ${css.with_icon} ${lock}`} disabled={busy} onClick={() => run(signIn)}>
                     <FaGoogle aria-hidden="true" />
@@ -219,21 +240,34 @@ function CloudPart({ account, busy }) {
             </div>
         );
 
+    const person = (
+        <div className={css.person}>
+            <span className={css.person_initial} aria-hidden="true">{[...(user.name || user.email)][0].toUpperCase()}</span>
+            <span className={css.person_text}>
+                <span className={css.person_name}>{user.name}</span>
+                <span className={css.person_email}>{user.email}</span>
+            </span>
+            <button type="button" className={`${page.cancel_button} ${lock}`} disabled={busy} onClick={() => run(signOut)}>
+                Log out
+            </button>
+        </div>
+    );
+
+    if (phase === "banned")
+        return (
+            <>
+                {person}
+                <BanNotice ban={ban} />
+            </>
+        );
+
     return (
         <>
-            <div className={css.person}>
-                <span className={css.person_initial} aria-hidden="true">{[...(user.name || user.email)][0].toUpperCase()}</span>
-                <span className={css.person_text}>
-                    <span className={css.person_name}>{user.name}</span>
-                    <span className={css.person_email}>{user.email}</span>
-                </span>
-                <button type="button" className={`${page.cancel_button} ${lock}`} disabled={busy} onClick={() => run(signOut)}>
-                    Log out
-                </button>
-            </div>
+            {person}
+            {ban ? <BanNotice ban={ban} /> : null}
 
             {current ? (
-                <SaveCard title="Your save in the cloud" at={current.at} summary={current.summary} />
+                <SaveCard title="Your save in the cloud" at={current.at} summary={current.summary} auto={current.auto} />
             ) : (
                 <div className={`${css.card} ${css.card_empty}`}>Nothing is saved in the cloud yet.</div>
             )}
@@ -260,12 +294,17 @@ function CloudPart({ account, busy }) {
                 </span>
                 <span className={css.usage_text}>{sizeText(usage.bytes)} of {sizeText(usage.limit)} used</span>
             </div>
+
+            <div className={css.auto} data-trouble={trouble || undefined}>
+                <SettingsSwitch id="account-auto-save" label="Save automatically" hint={autoText(account, trouble)} checked={account.auto.on} onChange={setAutoSave} />
+            </div>
         </>
     );
 }
 
-export function AccountTab() {
+export function AccountTab({ inProfile = false }) {
     const account = useAccount();
+    const location = useLocation();
     const { job, ask, backup, history } = account;
     const fileRef = useRef(null);
     const busy = !!job;
@@ -295,7 +334,7 @@ export function AccountTab() {
     return (
         <div data-account-tab>
             <h3 className={page.settings_section_title}>Cloud</h3>
-            <div className={css.cloud} data-known={!!account.name || undefined}>
+            <div className={css.cloud} data-known={(!!account.name && account.phase !== "banned") || undefined}>
                 <CloudPart account={account} busy={busy} />
             </div>
 
@@ -358,6 +397,18 @@ export function AccountTab() {
                 </>
             ) : null}
 
+            {account.phase === "signed-in" && !inProfile ? (
+                <>
+                    <div className={page.settings_divider} />
+                    <h3 className={page.settings_section_title}>Profile</h3>
+                    <div className={page.settings_option}>
+                        <p className={page.settings_info_text}>Show other players how far you are</p>
+                        <p className={page.settings_hint}>Choose a name, a picture and a banner. Your profile is private until you make it public.</p>
+                        <Link to={OWN_PAGE} state={fromHere(location)} className={`${page.gamble_button} ${css.link_button}`}>My profile</Link>
+                    </div>
+                </>
+            ) : null}
+
             {history.length ? (
                 <>
                     <div className={page.settings_divider} />
@@ -365,7 +416,7 @@ export function AccountTab() {
                     <div className={css.older}>
                         {history.map((old) => (
                             <div key={old.revision} className={css.older_row}>
-                                <span className={css.older_date}>{dateText(old.at)}</span>
+                                <span className={css.older_date}>{dateText(old.at)}{old.auto ? " · automatic" : ""}</span>
                                 <span className={css.older_facts}>
                                     Level {numberText(old.summary.level)} · Season {numberText(old.summary.season)}
                                 </span>
@@ -378,14 +429,14 @@ export function AccountTab() {
                 </>
             ) : null}
 
-            {account.phase === "signed-in" ? (
+            {["signed-in", "banned"].includes(account.phase) ? (
                 <>
                     <div className={page.settings_divider} />
                     <h3 className={page.settings_section_title}>Delete account</h3>
                     <div className={page.settings_option}>
                         <p className={page.settings_info_text}>Delete my account</p>
                         <p className={page.settings_hint}>
-                            Deletes your account and all your saves in the cloud. Your progress in this browser stays. What&apos;s stored: <Link to="/privacy" className={css.link}>Privacy</Link>
+                            Deletes your account, your profile and all your saves in the cloud. Your progress in this browser stays. What&apos;s stored: <Link to="/privacy" className={css.link}>Privacy</Link>
                         </p>
                         <button type="button" className={`${page.confirm_button} ${lock}`} disabled={busy} onClick={() => askFirst({ type: "delete", user: account.user })}>
                             Delete my account

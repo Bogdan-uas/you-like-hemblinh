@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { promisify } from "node:util";
 import { gunzip } from "node:zlib";
 import { Binary, ObjectId } from "mongodb";
-import { HISTORY_SIZE, MAX_ITEMS, MAX_PIECE_BYTES, MAX_UPLOAD_BYTES, ORPHAN_AGE_MS, SAVE_FORMAT } from "./config.js";
+import { AUTO_KEEP_MS, HISTORY_SIZE, MAX_ITEMS, MAX_PIECE_BYTES, MAX_UPLOAD_BYTES, ORPHAN_AGE_MS, SAVE_FORMAT } from "./config.js";
 import { ApiError } from "./respond.js";
 
 const unzip = promisify(gunzip);
@@ -16,7 +16,14 @@ const refsOf = (save) => save.items.flatMap((item) => item.pieces);
 
 const allSaves = (doc) => (doc ? [doc.current, ...(doc.history ?? [])].filter(Boolean) : []);
 
-const cardOf = (save) => ({ revision: save.revision, at: save.at, summary: save.summary });
+const cardOf = (save) => ({ revision: save.revision, at: save.at, summary: save.summary, auto: save.auto === true });
+
+const historyAfter = (doc, { auto, same }) => {
+    const history = doc.history ?? [];
+    if (same) return history;
+    const passing = auto && doc.current.auto && history.length && doc.current.at - history[0].at < AUTO_KEEP_MS;
+    return passing ? history : [doc.current, ...history].slice(0, HISTORY_SIZE);
+};
 
 const fingerprintOf = (items) => createHash("sha256").update(JSON.stringify(items)).digest("hex");
 
@@ -147,14 +154,14 @@ export const createSaves = ({ db, limit, now = () => Date.now() }) => {
         if (matchedCount !== ids.length) throw new ApiError(422, "incomplete");
 
         const same = doc?.current?.fingerprint === fingerprint;
-        const next = { revision: revision + 1, at: new Date(now()), format: SAVE_FORMAT, summary: cleanSummary(body.summary), fingerprint, items };
+        const auto = body.auto === true;
+        const next = { revision: revision + 1, at: new Date(now()), format: SAVE_FORMAT, auto: same ? auto && doc.current.auto === true : auto, summary: cleanSummary(body.summary), fingerprint, items };
         if (!doc) {
             await saves.insertOne({ _id: userId, current: next, history: [] }).catch((error) => {
                 throw error.code === DUPLICATE ? new ApiError(409, "conflict") : error;
             });
         } else {
-            const history = same ? doc.history ?? [] : [doc.current, ...(doc.history ?? [])].slice(0, HISTORY_SIZE);
-            const { matchedCount: changed } = await saves.updateOne({ _id: userId, "current.revision": revision }, { $set: { current: next, history } });
+            const { matchedCount: changed } = await saves.updateOne({ _id: userId, "current.revision": revision }, { $set: { current: next, history: historyAfter(doc, { auto, same }) } });
             if (!changed) throw new ApiError(409, "conflict");
         }
         await clean(userId).catch((error) => console.error("Couldn't clean up old cloud pieces:", error));

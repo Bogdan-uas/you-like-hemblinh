@@ -1,0 +1,50 @@
+.tile_value {
+    min-width: 0;
+}
+
+.tile_value[data-long] {
+    font-size: 16px;
+    line-height: 24px;
+}
+
+.tile_icon,
+.tile_flame,
+.tile > span > svg {
+    flex: 0 0 auto;
+    align-self: center;
+    font-size: 0.78em;
+    vertical-align: -0.08em;
+}
+
+.tile_flame {
+    display: inline-flex;
+    color: #ff8a00;
+}
+
+.tile_flame svg {
+    display: block;
+}
+
+.tile[data-look] {
+    border-left-color: var(--tint);
+    background: linear-gradient(100deg, color-mix(in srgb, var(--tint) 14%, #ffffff) 0%, #ffffff 46%, #f8f9fc 100%);
+}
+
+.tile[data-look] .tile_icon {
+    color: var(--tint);
+}
+
+.tile[data-look] .tile_value {
+    color: var(--tint-2);
+}
+
+.tile[data-look="superJackpot"] .tile_value {
+    background: linear-gradient(100deg, #ff4d6d 0%, #ff9f1c 18%, #f5c400 34%, #3ccf5a 50%, #1fb6ff 66%, #8b5cf6 82%, #ff4dd2 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.tile .tile_bar {
+    background: linear-gradient(90deg, var(--tint), var(--tint-2));
+}

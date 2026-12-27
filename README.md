@@ -195,13 +195,20 @@ Both games share one **level**, one pool of **XP**, the **daily streak**, the Sh
 
 ## Accounts and saves
 
-The website works without an account: everything stays in the browser. The Account tab, behind the round button in the top-right corner, adds two ways to keep it safe or to take it to another device.
+The website works without an account: everything stays in the browser. The Account tab (the round button in the top-right corner, then "Account & Settings") adds two ways to keep it safe or to take it to another device.
 
-- **Cloud save**: log in with Google, then use **Save to cloud** and **Load from cloud**. The cloud keeps the current save and the three before it. Only the parts that changed are uploaded. If the save in the cloud comes from another device or is further than yours, both are shown next to each other before anything is replaced.
+- **Cloud save**: log in with Google, then use **Save to cloud** and **Load from cloud**. The cloud keeps the current save and the three before it. Only the parts that changed are uploaded. **Save automatically** (on by default) does it after every finished tournament and run and every 5 minutes while you play; it never loads anything by itself. If the save in the cloud comes from another device or is further than yours, both are shown next to each other before anything is replaced.
 - **Save file**: **Download my save** puts everything into one compressed file, and **Load a save file** opens it again. No account needed.
 - **Undo**: every load first backs up the save you have. If something goes wrong on the way (a full disk, a closed tab), the old save comes back or the loading continues on the next visit, so a save is never left half replaced.
 
-A save holds both games, both Halls of Fame, the Seasons, your level and your settings. **Delete my account** removes the account, its logins and all its cloud saves at once, while the progress in the browser stays. The `/privacy` page explains what is stored for an account.
+A save holds both games, both Halls of Fame, the Seasons, your level and your settings. **Delete my account** removes the account, its logins, its profile with the uploaded pictures and all its cloud saves at once, while the progress in the browser stays. The `/privacy` page explains what is stored for an account.
+
+### Profiles and the Players page
+
+Every account has a profile with a name, a picture, a banner, a favourite team and a showcase of trophies, medals and achievements. It shows the level with the Showman look you wear and the numbers of both games, taken from your own save. A profile is private until you turn on **Public profile**; then it gets its own link (`/players/your-name`) and a row on the Players page. The email, the Google name and the Google picture are never shown.
+
+- **Own picture and banner**: you can upload a JPG, PNG, WebP or GIF with up to 8 MB for each (best 384 x 384 px or bigger for the picture and 1536 x 320 px or bigger for the banner) and choose the part to show. GIFs and animated WebPs (up to 4 MB, 15 seconds and 300 frames) keep moving on the profile, and the Players page shows their first frame. The server redraws it as a small WebP, which also removes everything hidden in the file, like the place it was taken.
+- **Reports**: every public profile has a Report button for impossible numbers, bad names and pictures or banners that don't belong there. The reported player isn't told who sent it.
 
 ---
 
@@ -211,16 +218,16 @@ A save holds both games, both Halls of Fame, the Seasons, your level and your se
 - **CSS Modules** for styling, plus a small custom Vite plugin (`vite.rubber.js`). It turns pixel sizes in CSS and JSX into scalable units, so the whole interface scales with the screen.
 - **framer-motion** for animations, **Lenis** for smooth scrolling, **react-hot-toast** for notifications, **react-countup** and **react-odometerjs** for rolling numbers, **react-fitty** for fitting text, **react-icons** for icons.
 - **d3-random** for the normal and uniform distributions behind the multipliers.
-- **Better Auth** for the Google login and **MongoDB** for the accounts and cloud saves, behind one Vercel function in `api/`.
+- **Better Auth** for the Google login and **MongoDB** for the accounts and cloud saves, behind one Vercel function in `api/`. **sharp** redraws the uploaded pictures and banners.
 - Deployed on **Vercel**; `vercel.json` sends `/api/…` to that function and every other route to the single-page app.
 
 ## Project structure
 
 ```
 api/                   the entry point of the back-end on Vercel
-server/                the back-end: login, cloud saves, limits
+server/                the back-end: login, cloud saves, profiles, pictures, reports, bans, limits
 src/
-  cloud/               the Account tab, cloud saves, save files, backups and loading
+  cloud/               the account button and tab, cloud saves, automatic saving, save files, backups and loading
   components/          shared UI: App shell, the game shell (Level and Season for the games), Header, Layout, Loader, page scrollbar, trophy icons
   festive/             seasons and holidays: calendar, themes, twists, quests, the Sakura Festival
   pages/
@@ -242,6 +249,8 @@ src/
     SpecialModeInfoPage/   the illustrated guide
     GamblingPage/      the classic game: logic (game hook, config, Hall of Fame), screens and components
     GetOutPage/        the exit
+    PlayersPage/       public profiles, the profile editor and the Players page
+    AdminPage/         reports, players and bans, only for the owner of the website
     PrivacyPage/       what is stored for an account
 assets/images/         screenshots used by the Info Page
 extension/             the Door Closer browser extension (closes the tab after the Get Out slam)
@@ -264,6 +273,7 @@ The dev server also runs the back-end under `/api`, with a database of its own (
 | `MONGODB_URI` | the connection string of the MongoDB database |
 | `BETTER_AUTH_SECRET` | a long random text that signs the logins |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | the Google login, with `<address>/api/auth/callback/google` as its redirect address |
+| `ADMIN_EMAIL` | optional: the Google account that can open the admin page at `/admin` |
 | `SAVE_LIMIT_MB` | optional: the space of one account, 200 by default |
 
 ### Door Closer extension
