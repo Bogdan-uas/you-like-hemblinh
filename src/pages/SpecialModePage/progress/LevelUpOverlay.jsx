@@ -9,6 +9,7 @@ import { LevelNumber, WaapiParticles } from "./ProgressParts.jsx";
 import { LevelUpTheme, LookNumber } from "./Cosmetics.jsx";
 import { annivTint, levelUpTextClassOf, levelUpTitleClassOf, useWorn } from "./cosmeticLooks.js";
 import { SixSevenDigits } from "../components/SixSeven.jsx";
+import { keep, tr } from "../../../i18n/translate.js";
 
 const SPARK_COUNT = 26;
 const CONFETTI_COLORS = ["#ffd700", "#747bff", "#ff4d6d", "#2ecc71", "#4fd8ff", "#ffffff", "#f2994a"];
@@ -69,9 +70,9 @@ export function LevelUpOverlay({ level, onDone }) {
     const unlockedPerks = useMemo(() => {
         const opened = openedAtLevel(level);
         const lines = [
-            ...opened.skills.map(({ skill, index, value }) => `${skill.name}${skill.ranks.length > 1 ? ` rank ${index + 1}` : ""}: ${skill.describe(value)}`),
-            ...opened.cosmetics.map((item) => `${item.name} (${COSMETIC_CATEGORIES.find((c) => c.key === item.category)?.label ?? "Cosmetic"})`),
-        ].map((line) => `Now open: ${line}`);
+            ...opened.skills.map(({ skill, index, value }) => `${tr(skill.name)}${skill.ranks.length > 1 ? tr(` rank ${index + 1}`) : ""}${tr(": ")}${tr(skill.describe(value))}`),
+            ...opened.cosmetics.map((item) => `${tr(item.name)} (${tr(COSMETIC_CATEGORIES.find((c) => c.key === item.category)?.label ?? "Cosmetic")})`),
+        ].map((line) => keep(tr(`Now open: ${keep(line)}`)));
         return lines.length > 4 ? [...lines.slice(0, 3), `Now open: ${lines.length - 3} more in the skill tree`] : lines;
     }, [level]);
 
@@ -161,8 +162,8 @@ export function LevelUpOverlay({ level, onDone }) {
             <WaapiParticles items={confetti} />
             <WaapiParticles items={fireworks} />
             <div className={css.lvl_stage}>
-                <div className={`${css.lvl_title} ${levelUpTitleClassOf(theme)}`}>
-                    {title.split("").map((ch, i) => (
+                <div className={`${css.lvl_title} ${levelUpTitleClassOf(theme)}`} style={{ "--letters": tr(title).length }}>
+                    {tr(title).split("").map((ch, i) => (
                         <motion.span
                             key={i}
                             initial={{ y: -40, opacity: 0, scale: 1.6 }}

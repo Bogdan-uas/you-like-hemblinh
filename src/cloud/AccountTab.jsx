@@ -1,12 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { FaCloudArrowDown, FaCloudArrowUp, FaFileArrowDown, FaFileArrowUp, FaGoogle, FaRotateLeft } from "react-icons/fa6";
+import { FaCloudArrowDown, FaCloudArrowUp, FaFileArrowDown, FaFileArrowUp, FaRotateLeft } from "react-icons/fa6";
 import css from "./Account.module.css";
 import page from "../pages/SpecialModePage/SpecialModePage.module.css";
 import progress from "../pages/SpecialModePage/progress/Progress.module.css";
 import toast from "../pages/SpecialModePage/logic/renderSafeToast.js";
 import { FadeOut } from "../pages/SpecialModePage/components/FadeOut.jsx";
 import { HoldButton } from "../pages/SpecialModePage/progress/HoldButton.jsx";
+import { Dialog } from "../pages/PlayersPage/Dialog.jsx";
 import {
     askFirst,
     cancelJob,
@@ -21,12 +22,15 @@ import {
     refreshAccount,
     saveToCloud,
     setAutoSave,
-    signIn,
     signOut,
     undoLoad,
     useAccount,
 } from "./account.js";
 import { BanNotice } from "./BanNotice.jsx";
+import { LoginAgain } from "./LoginAgain.jsx";
+import { LoginBox } from "./LoginBox.jsx";
+import { readWays } from "./logins.js";
+import { WaysPart } from "./WaysPart.jsx";
 import { SettingsSwitch } from "../pages/SpecialModePage/components/SettingsSwitch.jsx";
 import { AUTO_TROUBLE, errorText } from "./messages.js";
 import { OWN_PAGE, fromHere } from "./ownPage.js";
@@ -171,7 +175,7 @@ function Question({ ask }) {
             </p>
             {dialog.hold ? (
                 <>
-                    <p className={css.dialog_email}>{ask.user.email}</p>
+                    <p className={css.dialog_email} translate="no">{ask.user.email ?? ask.user.name}</p>
                     <HoldButton text={dialog.hold} doneText="Deleting..." onDone={confirm} />
                 </>
             ) : (
@@ -233,10 +237,7 @@ function CloudPart({ account, busy }) {
                 <p className={page.settings_hint}>
                     Then you can continue on another device, and clearing the browser doesn&apos;t cost you anything. Other players only see something if you make your profile public. What&apos;s stored and how to delete it: <Link to="/privacy" className={css.link}>Privacy</Link>
                 </p>
-                <button type="button" className={`${page.gamble_button} ${css.with_icon} ${lock}`} disabled={busy} onClick={() => run(signIn)}>
-                    <FaGoogle aria-hidden="true" />
-                    Continue with Google
-                </button>
+                <LoginBox />
             </div>
         );
 
@@ -244,8 +245,8 @@ function CloudPart({ account, busy }) {
         <div className={css.person}>
             <span className={css.person_initial} aria-hidden="true">{[...(user.name || user.email)][0].toUpperCase()}</span>
             <span className={css.person_text}>
-                <span className={css.person_name}>{user.name}</span>
-                <span className={css.person_email}>{user.email}</span>
+                <span className={css.person_name} translate="no">{user.name}</span>
+                <span className={css.person_email}>{user.email ?? "Account without Google"}</span>
             </span>
             <button type="button" className={`${page.cancel_button} ${lock}`} disabled={busy} onClick={() => run(signOut)}>
                 Log out
@@ -302,6 +303,45 @@ function CloudPart({ account, busy }) {
     );
 }
 
+function DeletePart({ busy }) {
+    const [ways, setWays] = useState(null);
+    const [checking, setChecking] = useState(false);
+    const off = busy || checking;
+    const close = () => setWays(null);
+    const ask = () => askFirst({ type: "delete", user: readAccount().user });
+
+    const start = async () => {
+        setChecking(true);
+        await run(readWays, (found) => (found.deletable ? ask() : setWays(found)));
+        setChecking(false);
+    };
+
+    return (
+        <div className={page.settings_option}>
+            <p className={page.settings_info_text}>Delete my account</p>
+            <p className={page.settings_hint}>
+                Deletes your account, your profile and all your saves in the cloud. Your progress in this browser stays. What&apos;s stored: <Link to="/privacy" className={css.link}>Privacy</Link>
+            </p>
+            <button type="button" className={`${page.confirm_button} ${off ? page.locked : ""}`} disabled={off} onClick={start}>
+                Delete my account
+            </button>
+            <Dialog open={!!ways} title="Log in again" onClose={close}>
+                {ways ? (
+                    <LoginAgain
+                        ways={ways}
+                        note="Your last login is a while ago. Logging in again makes sure that nobody else deletes your account."
+                        onDone={() => {
+                            close();
+                            ask();
+                        }}
+                        onClose={close}
+                    />
+                ) : null}
+            </Dialog>
+        </div>
+    );
+}
+
 export function AccountTab({ inProfile = false }) {
     const account = useAccount();
     const location = useLocation();
@@ -334,7 +374,7 @@ export function AccountTab({ inProfile = false }) {
     return (
         <div data-account-tab>
             <h3 className={page.settings_section_title}>Cloud</h3>
-            <div className={css.cloud} data-known={(!!account.name && account.phase !== "banned") || undefined}>
+            <div className={css.cloud} data-known={(!!account.name && account.phase !== "banned") || undefined} data-open={(!account.name && ["idle", "loading", "signed-out"].includes(account.phase)) || undefined}>
                 <CloudPart account={account} busy={busy} />
             </div>
 
@@ -429,19 +469,20 @@ export function AccountTab({ inProfile = false }) {
                 </>
             ) : null}
 
+            {account.phase === "signed-in" ? (
+                <>
+                    <div className={page.settings_divider} />
+                    <h3 className={page.settings_section_title}>Ways to log in</h3>
+                    <p className={`${page.settings_hint} ${css.ways_hint}`}>All of them open this same account. With two or more, you can still get in if you lose one.</p>
+                    <WaysPart busy={busy} />
+                </>
+            ) : null}
+
             {["signed-in", "banned"].includes(account.phase) ? (
                 <>
                     <div className={page.settings_divider} />
                     <h3 className={page.settings_section_title}>Delete account</h3>
-                    <div className={page.settings_option}>
-                        <p className={page.settings_info_text}>Delete my account</p>
-                        <p className={page.settings_hint}>
-                            Deletes your account, your profile and all your saves in the cloud. Your progress in this browser stays. What&apos;s stored: <Link to="/privacy" className={css.link}>Privacy</Link>
-                        </p>
-                        <button type="button" className={`${page.confirm_button} ${lock}`} disabled={busy} onClick={() => askFirst({ type: "delete", user: account.user })}>
-                            Delete my account
-                        </button>
-                    </div>
+                    <DeletePart busy={busy} />
                 </>
             ) : null}
 

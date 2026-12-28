@@ -9,6 +9,7 @@ import base from "../../SpecialModePage.module.css";
 import { FitText } from "./FitText.jsx";
 import { HudTrophy } from "./HudTrophies.jsx";
 import { PEM_SLOT_COUNT, getPemPenaltyWindow, pemInkOn } from "./pemHud.js";
+import { trTeam } from "../../../../i18n/translate.js";
 
 export const PemTrophy = ({ type, size, className }) => (
     <span className={`${css.pem_trophy} ${className ?? ""}`}>
@@ -186,7 +187,7 @@ export const PemNameTab = ({ side, team, cheat, finale = null, celebrate = false
     >
         {finale === "won" ? <FaCrown className={css.name_crown} aria-hidden="true" /> : null}
         <span className={css.name_prefix}>Team</span>
-        <span className={css.name_text}>{team?.name}</span>
+        <span className={css.name_text}>{trTeam(team?.name)}</span>
         {cheat ? <span className={`${base.cheat_indicator} ${side === "left" ? base.cheat_indicator_left : base.cheat_indicator_right}`} aria-hidden="true" /> : null}
     </span>
 );

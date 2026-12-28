@@ -19,6 +19,7 @@ import { getPemPenaltyWindow } from "./pemHud.js";
 import { DuelSign } from "./DuelSign.jsx";
 import { ER_TO_WIN, erStateOf, seededDots } from "./hudFlow.js";
 import { EASE, POP, STREAK_MIN, boardModelOf, erTileOf, lowerFirst, rowModelOf, tagLine, teamVars, useBugModel, useHudIntro } from "./hudKit.js";
+import { trShort } from "../../../../i18n/translate.js";
 
 const INTRO_MS = 4400;
 const SUN_TRAVEL = 13;
@@ -299,7 +300,7 @@ export const IslandSets = ({ chips, bestOf, selectedIndex = null, onSelect = nul
                         className={`${css.set} ${css[`set_${chip.status}`] ?? ""} ${selected ? css.set_selected : ""}`}
                         style={chip.winnerTeam ? { "--set-color": chip.winnerTeam.color } : undefined}
                     >
-                        <span className={css.set_label}>{chip.label === "DEC" ? "Decider" : `Set ${chip.set}`}</span>
+                        <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
                         {chip.result ? (
                             <span className={css.set_value}>
                                 {chip.result.headStart ? "Adv." : `${chip.result.leftScore}-${chip.result.rightScore}`}

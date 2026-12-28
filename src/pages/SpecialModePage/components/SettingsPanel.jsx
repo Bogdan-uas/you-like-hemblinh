@@ -28,6 +28,8 @@ import { clearPile } from "../../../festive/pileTouch.js";
 import { AccountTab } from "../../../cloud/AccountTab.jsx";
 import { AccountMenu } from "../../../cloud/AccountMenu.jsx";
 import { useAccount } from "../../../cloud/account.js";
+import { LanguagePicker } from "../../../i18n/LanguagePicker.jsx";
+import { trAs } from "../../../i18n/translate.js";
 
 const CUSTOM_KEY = "custom";
 const SECRET_REVEAL_CLICKS = 5;
@@ -432,7 +434,8 @@ export function SettingsPanel({ tab, setTab, settings, onChange, open = false, s
 
         {tab === "general" ? (
         <>
-        <h3 className={css.settings_section_title}>Windows</h3>
+        <LanguagePicker />
+        <h3 className={css.settings_section_title}>{trAs("Windows", "settings")}</h3>
         <div className={css.settings_row}>
             <SettingsSwitch
                 id="settings-close-with-escape"

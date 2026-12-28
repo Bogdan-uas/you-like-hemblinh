@@ -4,6 +4,7 @@ import { SealLook } from "./Cosmetics.jsx";
 import { useWorn } from "./cosmeticLooks.js";
 import { TASK_DIFF_COLORS as DIFF_COLORS, TASK_LOOKS, formatTaskDate as formatDoneDate, formatXp } from "./progressUi.js";
 import { isCrazyTasks } from "./tasks.js";
+import { trAs } from "../../../i18n/translate.js";
 
 export function TaskSeal() {
     const seal = useWorn().seal;
@@ -46,6 +47,7 @@ export function TaskFace({
             className={`${css.task_card} ${done ? css.task_done : ""} ${fresh ? css.card_new : ""} ${isCrazyTasks(cat) ? css.task_crazy : ""}`}
             style={{ "--task-color": TASK_LOOKS[cat]?.color ?? TASK_LOOKS.daily.color }}
             data-task-uid={uid}
+            data-text="done ✓"
         >
             {children}
             {done ? <TaskSeal /> : null}
@@ -62,7 +64,7 @@ export function TaskFace({
                 <span className={done ? css.task_done_label : undefined}>{done ? <>Completed {formatDoneDate(doneAt)}</> : progressText}</span>
                 <span className={css.task_tags}>
                     <span className={css.task_diff} style={{ "--diff-color": DIFF_COLORS[difficultyKey] ?? DIFF_COLORS.medium }}>
-                        {difficultyLabel}
+                        {difficultyLabel ? trAs(difficultyLabel, "task") : difficultyLabel}
                     </span>
                     <span className={`${css.chip_xp} ${done ? css.task_xp_done : ""}`} title={xpTitle} data-task-xp={xpAnchor ? "" : undefined}>
                         +{formatXp(xp)} XP

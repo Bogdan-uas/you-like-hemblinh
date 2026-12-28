@@ -1,5 +1,6 @@
 import { applyTaskRun, emptyTaskHistory, normalizeTaskHistory } from "./tasks.js";
 import { COMEBACK_NAMES, comebackSizeOf } from "../logic/comebacks.js";
+import { withOfficialCities } from "../logic/officialHosts.js";
 import {
     ACHIEVEMENTS,
     FAVORITE_CHANCE,
@@ -238,9 +239,9 @@ export const normalizeProgress = (raw) => {
         curve: raw.curve ?? 1,
         rewards: raw.rewards ?? 1,
         tree: raw.tree && typeof raw.tree === "object" ? raw.tree : null,
-        stats: { ...base.stats, ...(raw.stats || {}) },
+        stats: { ...base.stats, ...(raw.stats || {}), dayLog: withOfficialCities(raw.stats?.dayLog ?? base.stats.dayLog) },
         achievements: { ...(raw.achievements || {}) },
-        lastSummary: legacyPending ?? raw.lastSummary ?? null,
+        lastSummary: withOfficialCities(legacyPending ?? raw.lastSummary ?? null),
         pendingSummary: legacyPending ? legacyPending.id : raw.pendingSummary ?? null,
         taskHistory: normalizeTaskHistory(raw.taskHistory, raw.tasks),
         gstats: { ...base.gstats, ...(raw.gstats && typeof raw.gstats === "object" ? raw.gstats : {}) },

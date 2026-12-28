@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { FaFlag, FaGoogle } from "react-icons/fa6";
+import { FaFlag } from "react-icons/fa6";
 import css from "./Players.module.css";
 import page from "../SpecialModePage/SpecialModePage.module.css";
 import toast from "../SpecialModePage/logic/renderSafeToast.js";
-import { refreshAccount, signIn, useAccount } from "../../cloud/account.js";
+import { refreshAccount, useAccount } from "../../cloud/account.js";
+import { LoginBox } from "../../cloud/LoginBox.jsx";
 import { errorText } from "../../cloud/messages.js";
 import { reportPlayer } from "../../cloud/profile.js";
 import { Dialog } from "./Dialog.jsx";
@@ -90,14 +91,9 @@ export function ReportButton({ slug, name, uploads }) {
                         <p className={css.dialog_text}>
                             {phase === "signed-out" ? "Log in first, then you can report this player." : phase === "banned" ? errorText({ code: "banned" }) : ["off", "offline"].includes(phase) ? errorText({ code: phase === "off" ? "not-set-up" : phase }) : "Checking your account..."}
                         </p>
+                        {phase === "signed-out" ? <LoginBox /> : null}
                         <div className={css.dialog_buttons}>
                             <button type="button" className={page.cancel_button} onClick={close}>Cancel</button>
-                            {phase === "signed-out" ? (
-                                <button type="button" className={`${page.gamble_button} ${css.with_icon}`} onClick={() => signIn().catch(tell)}>
-                                    <FaGoogle aria-hidden="true" />
-                                    Continue with Google
-                                </button>
-                            ) : null}
                         </div>
                     </>
                 )}

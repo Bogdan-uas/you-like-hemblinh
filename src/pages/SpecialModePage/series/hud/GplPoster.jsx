@@ -5,6 +5,7 @@ import { PemTrophy } from "./PemParts.jsx";
 import { getPemExtendedCue, getPemStingerCue } from "./pemHud.js";
 import { useCueFlow } from "./hudFlow.js";
 import { GPL_INTRO_IMAGES, loadGplIntro } from "./gplPaper.js";
+import { tr } from "../../../../i18n/translate.js";
 
 const LAND_MS = 750;
 const RIP_MS = 660;
@@ -68,7 +69,7 @@ const Print = ({ words, pemType }) => (
             <span className={css.words}>
                 <span className={css.sub}>{words.sub}</span>
                 <span className={css.headline}>
-                    {words.text.split(" ").map((word, i) => (
+                    {tr(words.text).split(" ").map((word, i) => (
                         <span key={i} className={css.word} style={{ "--word": i, "--tilt": `${i % 2 ? 9 : -9}deg` }}>
                             {word}
                         </span>

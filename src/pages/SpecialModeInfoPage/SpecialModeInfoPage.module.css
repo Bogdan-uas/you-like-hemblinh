@@ -702,6 +702,10 @@
     color: #5b5e6e;
 }
 
+.lb_example_row:not(:lang(en)) {
+    grid-template-columns: 1fr auto 82px 82px;
+}
+
 .lb_example_where {
     color: #8a8c9c;
     white-space: nowrap;
@@ -748,6 +752,16 @@ section {
     align-items: center;
     flex-direction: column;
 }
+@media (max-width: 1279.98px) {
+    .title:not(:lang(en)) {
+        max-width: 100%;
+    }
+
+    .lb_name:not(:lang(en)) {
+        font-size: 0.84em;
+    }
+}
+
 @media (max-width: 1023.98px) {
     .infoNavigation {
         display: none;
@@ -851,5 +865,14 @@ section {
         grid-template-columns: 1fr auto 42px 42px;
         gap: 8px;
         padding: 7px 10px;
+    }
+
+    .lb_example_row:not(:lang(en)) {
+        grid-template-columns: 1fr auto 58px 58px;
+        gap: 5px;
+    }
+
+    .lb_example_head:not(:lang(en)) {
+        font-size: 8.4px;
     }
 }

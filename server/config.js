@@ -15,17 +15,29 @@ export const MAX_ANIMATION_BYTES = 4 * 1024 * 1024;
 export const DAY_MS = 24 * 60 * 60 * 1000;
 export const KEEP_CLOSED_MS = 90 * DAY_MS;
 export const FRESH_LOGIN_MS = 12 * 60 * 60 * 1000;
+export const FRESH_CHANGE_MS = 30 * 60 * 1000;
+export const LINK_MS = 15 * 60 * 1000;
+export const HELP_LINK_MS = DAY_MS;
+export const MAIL_CODE_MS = 15 * 60 * 1000;
 
-const DEFAULT_LIMIT_MB = 200;
+const PLAYER_LIMIT_MB = 60;
+const OWNER_LIMIT_MB = 200;
+const MB = 1024 * 1024;
 
 export const missingSettings = (env) => REQUIRED.filter((name) => !env[name]?.trim());
 
-export const saveLimitBytes = (env) => {
+export const saveLimits = (env) => {
     const megabytes = Number(env.SAVE_LIMIT_MB);
-    return (megabytes > 0 ? megabytes : DEFAULT_LIMIT_MB) * 1024 * 1024;
+    const owner = Math.max(megabytes || 0, OWNER_LIMIT_MB) * MB;
+    if (megabytes > 0) return { limit: megabytes * MB, ownerLimit: owner };
+    return { limit: env.ADMIN_EMAIL?.trim() ? PLAYER_LIMIT_MB * MB : owner, ownerLimit: owner };
 };
 
-export const isAdmin = (env, user) => {
+export const hasDiscord = (env) => !!env.DISCORD_CLIENT_ID?.trim() && !!env.DISCORD_CLIENT_SECRET?.trim();
+
+export const hasMail = (env) => !!env.MAIL_USER?.trim() && !!env.MAIL_PASSWORD?.trim();
+
+export const isOwner = (env, user) => {
     const admin = env.ADMIN_EMAIL?.trim().toLowerCase();
     return !!admin && user?.emailVerified === true && user.email.trim().toLowerCase() === admin;
 };

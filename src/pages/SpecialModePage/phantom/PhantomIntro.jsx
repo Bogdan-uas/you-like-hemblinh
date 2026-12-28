@@ -6,6 +6,7 @@ import base from "../SpecialModePage.module.css";
 import ph from "./Phantom.module.css";
 import { PhantomCrest } from "./PhantomCrest.jsx";
 import { BestOfBadge } from "../components/BestOfBadge.jsx";
+import { tr, trTeam } from "../../../i18n/translate.js";
 
 const INTRO_MS = 3900;
 const EASE = [0.22, 1, 0.36, 1];
@@ -32,7 +33,7 @@ export function PhantomIntro({ seriesState, kicker, title = "Exhibition", setsTo
 
     const witness = seriesState.leftTeam;
     const phantom = seriesState.rightTeam;
-    const letters = [...title.toUpperCase()];
+    const letters = [...tr(title).toUpperCase()];
 
     return (
         <AnimatePresence onExitComplete={onDone}>
@@ -111,7 +112,7 @@ export function PhantomIntro({ seriesState, kicker, title = "Exhibition", setsTo
                             >
                                 <span className={ph.intro_disc} style={{ background: witness?.gradient ?? witness?.color, "--team-color": witness?.color ?? "#8b909e" }} />
                                 <span className={`${base.team_name_fancy} ${ph.intro_name}`} style={gradientText(witness)}>
-                                    <span className={base.team_name_prefix}>Team</span> {witness?.name}
+                                    <span className={base.team_name_prefix}>Team</span> {trTeam(witness?.name)}
                                 </span>
                                 <IntroHome team={witness} className={ph.intro_home} />
                             </motion.div>

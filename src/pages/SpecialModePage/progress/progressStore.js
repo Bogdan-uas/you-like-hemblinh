@@ -733,9 +733,16 @@ export const progressRecheck = () => {
     publish();
 };
 
-export const progressFestiveVisit = (festive) => {
+export const progressFestiveVisit = (festive, isGreetingLater = false) => {
     const seen = progress.festive ?? {};
     if (!festive?.dayKey || seen.lastOpen === festive.dayKey) return null;
+    if (isGreetingLater) {
+        if (festive.event?.isMain && !seen.mainSeen?.[festive.event.key]) {
+            setProgress({ ...progress, festive: { ...seen, mainSeen: { ...seen.mainSeen, [festive.event.key]: festive.dayKey } } });
+            publish();
+        }
+        return null;
+    }
     let missed = null;
     let greet = null;
     if (festive.eventsOn) {
@@ -743,7 +750,7 @@ export const progressFestiveVisit = (festive) => {
             const [y, m, d] = seen.lastOpen.split("-").map(Number);
             missed = missedMainDays(new Date(y, m - 1, d), festive.date).find((day) => festiveEventOf(day.id) && !seen.mainSeen?.[day.key]) ?? null;
         }
-        if (festive.event?.isMain && !seen.mainSeen?.[festive.event.key]) greet = festive.event;
+        if (festive.event?.isMain && (seen.mainSeen?.[festive.event.key] ?? festive.dayKey) === festive.dayKey) greet = festive.event;
     }
     const mainSeen = greet ? { ...seen.mainSeen, [greet.key]: festive.dayKey } : seen.mainSeen;
     setProgress({ ...progress, festive: { ...seen, lastOpen: festive.dayKey, mainSeen } });

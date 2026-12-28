@@ -62,6 +62,7 @@ import { buildLeaderboard, loadTeamRatings, formatOrdinal, PLACEMENT_COLORS } fr
 import { useScreenLenis } from "../progress/progressUi.js";
 import { useSpecialModeSettings } from "../logic/settings.js";
 import CountryFlag from "../worldMap/CountryFlag.jsx";
+import { trAs } from "../../../i18n/translate.js";
 
 const useHallRecords = (active) => {
     const [records, setRecords] = useState(getSeasonHallRecords);
@@ -215,7 +216,7 @@ const SlotCard = ({ slot, index, info = null, final, number, isNext, onOpen, wid
             <span className={css.tile_head}>
                 <span className={css.tile_pattern} aria-hidden="true" />
                 <span className={css.tile_index}>
-                    <span className={css.tile_index_label}>{info?.stage ? "Stage" : finale ? "Finale" : "Event"}</span>
+                    <span className={css.tile_index_label}>{info?.stage ? trAs("Stage", "season") : finale ? "Finale" : "Event"}</span>
                     <span className={css.tile_index_number}>{info ? (info.stage ? info.short : info.number) : index + 1}</span>
                 </span>
                 <span className={css.tile_trophy}>

@@ -1,6 +1,7 @@
 import { COSMETICS, cosmeticStatus, showmanOf, showmanPointsOf, pointsOf, titleNameOf } from "./skillTree.js";
 import { gPointsOf } from "./gamblingTree.js";
 import { levelInfo } from "./progressConfig.js";
+import { keep, tr } from "../../../i18n/translate.js";
 
 export const SHOPKEEPER = "Old Wendel";
 export const SHOP_NAME = "Wendel's Wonders";
@@ -300,10 +301,12 @@ const POOL_WEIGHTS = { chatter: 5, sellHint: 3, unspent: 3, rich: 2, title: 2, l
 const timeOfDay = (hour) => (hour >= 5 && hour < 12 ? "greetMorning" : hour >= 12 && hour < 18 ? "greetAfternoon" : hour >= 18 && hour < 23 ? "greetEvening" : "greetNight");
 
 const fill = (text, ctx) =>
-    text
-        .replaceAll("{holiday}", ctx.holiday ?? "the holidays")
-        .replaceAll("{title}", ctx.title ?? "friend")
-        .replaceAll("{level}", ctx.level.toLocaleString("en-US"));
+    keep(
+        tr(text)
+            .replaceAll("{holiday}", tr(ctx.holiday ?? "the holidays"))
+            .replaceAll("{title}", tr(ctx.title ?? "friend"))
+            .replaceAll("{level}", tr(ctx.level.toLocaleString("en-US"))),
+    );
 
 const pickFrom = (pool, recent, rng) => {
     const entries = (L[pool] ?? []).map((text, i) => ({ id: `${pool}:${i}`, text }));

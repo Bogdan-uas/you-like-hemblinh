@@ -13,6 +13,7 @@ import { useScreenLenis } from "../../SpecialModePage/progress/progressUi.js";
 import { useSpecialModeSettings } from "../../SpecialModePage/logic/settings.js";
 import { difficultyName } from "../logic/config.js";
 import { DIFFICULTY_KEYS, dailyLabel, bestOfLabel, fmt, fmtShort, fmtX, lookStyle, multTone, titleClassOf } from "../logic/look.js";
+import { trAs } from "../../../i18n/translate.js";
 
 const RESULT_FILTERS = ["all", "won", "lost"];
 const RESULT_LABELS = { all: "All runs", won: "Won", lost: "Lost" };
@@ -30,7 +31,7 @@ const RunCard = ({ run, onOpen }) => (
         <span className={ui.run_card_head}>
             <span className={ui.run_card_top}>
                 <span className={ui.run_card_mode}>{modeText(run)}</span>
-                <span className={ui.run_card_result}>{run.won ? "Won" : "Lost"}</span>
+                <span className={ui.run_card_result}>{trAs(run.won ? "Won" : "Lost", "run")}</span>
             </span>
             <span className={ui.run_card_name}>{difficultyName(run.difficulty)}</span>
             <span className={ui.run_card_date}>{dateOf(run.at)}</span>
@@ -83,7 +84,7 @@ const RunDetail = ({ run, onClose }) => (
                     {modeText(run)}
                 </span>
                 <span className={`${ui.over_difficulty} ${titleClassOf(run.difficulty, css)}`}>{difficultyName(run.difficulty)} Mode</span>
-                <h1 className={ui.over_title}>{run.won ? "Won" : "Lost"}</h1>
+                <h1 className={ui.over_title}>{trAs(run.won ? "Won" : "Lost", "run")}</h1>
                 <p className={ui.over_message}>{dateOf(run.at)}</p>
             </div>
             <div className={ui.over_body}>
@@ -167,7 +168,7 @@ const HallOfFame = ({ g }) => {
                 <div className={ui.hall_top}>
                     <div className={ui.picker_head}>
                         <span className={ui.kicker}>Gambling Page</span>
-                        <h2 className={ui.picker_title}>Hall of Fame</h2>
+                        <h2 className={ui.picker_title} data-no-fit>Hall of Fame</h2>
                     </div>
                     <button type="button" className={css.gamble_button} onClick={() => setShowHallOfFame(false)}>
                         Go back
@@ -176,8 +177,8 @@ const HallOfFame = ({ g }) => {
 
                 <div className={`${ui.stats} ${ui.hall_stats}`}>
                     <RunStat label="Finished runs" value={fmt(summary.runs)} />
-                    <RunStat label="Won" value={fmt(summary.won)} sub={`${summary.rate.toFixed(0)}%`} look="finish" />
-                    <RunStat label="Lost" value={fmt(summary.lost)} tone="bad" />
+                    <RunStat label={trAs("Won", "runs")} value={fmt(summary.won)} sub={`${summary.rate.toFixed(0)}%`} look="finish" />
+                    <RunStat label={trAs("Lost", "runs")} value={fmt(summary.lost)} tone="bad" />
                     <RunStat label="Hardest win" {...difficultyLookOf(summary.hardest)} />
                     <RunStat label="Highest points" value={fmtShort(summary.best)} look="peak" />
                     <RunStat label="Bets placed" value={fmt(summary.bets)} />
@@ -204,8 +205,8 @@ const HallOfFame = ({ g }) => {
                     ))}
                 </div>
 
-                <div className={ui.hall_filters}>
-                    <QualifierGroupNav value={result} onChange={setResult} groups={RESULT_FILTERS} labelOf={(k) => RESULT_LABELS[k]} anchorId="gambling-hall-result" />
+                <div className={ui.hall_filters} data-no-fit>
+                    <QualifierGroupNav value={result} onChange={setResult} groups={RESULT_FILTERS} labelOf={(k) => trAs(RESULT_LABELS[k], "runs")} anchorId="gambling-hall-result" />
                     <span className={ui.hall_divider} aria-hidden="true" />
                     <QualifierGroupNav value={mode} onChange={setMode} groups={MODE_FILTERS} labelOf={(k) => MODE_LABELS[k]} anchorId="gambling-hall-mode" />
                 </div>

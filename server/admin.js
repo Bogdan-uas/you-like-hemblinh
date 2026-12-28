@@ -1,5 +1,7 @@
 import { ObjectId } from "mongodb";
 import { FRESH_LOGIN_MS } from "./config.js";
+import { realEmail } from "./loginRules.js";
+import { wayOf } from "./logins.js";
 import { ApiError } from "./respond.js";
 
 const PAGE = 30;
@@ -28,7 +30,7 @@ const idOf = (value) => {
 
 const objectId = (value) => new ObjectId(idOf(value));
 
-export const createAdmin = ({ db, saves, profiles, photos, reports, bans, log, accounts, now = () => Date.now() }) => {
+export const createAdmin = ({ db, saves, profiles, photos, reports, bans, log, accounts, logins, now = () => Date.now() }) => {
     const users = db.collection("user");
     const sessions = db.collection("session");
 
@@ -49,7 +51,8 @@ export const createAdmin = ({ db, saves, profiles, photos, reports, bans, log, a
                 { $project: { name: 1, email: 1, createdAt: 1, uid: { $toString: "$_id" } } },
                 { $lookup: { from: "profiles", localField: "uid", foreignField: "_id", as: "profile", pipeline: [{ $project: { name: 1, slug: 1, public: 1, picture: 1, photo: 1, bannedUntil: 1, fixes: 1, unlisted: 1, factsAt: 1, "facts.xp": 1 } }] } },
                 { $set: { profile: { $first: "$profile" } } },
-                { $match: { $and: [match, words ? { $or: [{ name: word }, { email: word }, { "profile.name": word }, { "profile.slug": word }] } : {}] } },
+                ...(words ? [{ $lookup: { from: "logins", localField: "uid", foreignField: "userId", as: "login", pipeline: [{ $project: { name: 1, email: 1 } }] } }] : []),
+                { $match: { $and: [match, words ? { $or: [{ name: word }, { email: word }, { "profile.name": word }, { "profile.slug": word }, { "login.name": word }, { "login.email": word }] } : {}] } },
                 { $sort: { createdAt: -1, _id: 1 } },
                 { $facet: { total: [{ $count: "n" }], shown: [{ $match: isShown(time) }, { $count: "n" }], list: [{ $skip: at * PAGE }, { $limit: PAGE }] } },
             ])
@@ -63,7 +66,7 @@ export const createAdmin = ({ db, saves, profiles, photos, reports, bans, log, a
             players: result.list.map(({ uid, name, email, createdAt, profile }) => ({
                 id: uid,
                 account: name,
-                email,
+                email: realEmail(email),
                 createdAt,
                 name: profile?.name ?? null,
                 public: profile?.public === true && !(profile.bannedUntil > time),
@@ -79,17 +82,21 @@ export const createAdmin = ({ db, saves, profiles, photos, reports, bans, log, a
 
     const player = async (id, adminId) => {
         const user = await userOf(id);
-        const [profile, save, about, history, networks, changes, last] = await Promise.all([
+        const [profile, save, about, history, networks, changes, last, ways, helpLink] = await Promise.all([
             profiles.forAdmin(id),
-            saves.overview(id),
+            saves.overview(id, id === adminId),
             reports.about(id),
             bans.list({ userId: id, email: user.email }),
             bans.networksOf(id),
             log.list({ target: id }),
             sessions.find({ userId: new ObjectId(id) }).sort({ updatedAt: -1 }).limit(1).toArray(),
+            logins.readWays(id),
+            logins.helpLinkOf(id),
         ]);
         return {
-            user,
+            user: { ...user, email: realEmail(user.email) },
+            ways,
+            helpLink,
             isYou: id === adminId,
             profile,
             save: { current: save.current, usage: save.usage },
@@ -145,7 +152,7 @@ export const createAdmin = ({ db, saves, profiles, photos, reports, bans, log, a
         const networks = body?.network === true ? (await bans.networksOf(user.id)).map(({ network }) => network) : [];
         const allowed = networks.filter((network) => !adminNetworks.includes(network));
         const name = await nameOf(user.id);
-        const ban = await bans.add({ userId: user.id, email: user.email, name, kind: body?.kind, days: body?.days, reason: body?.reason, networks: allowed });
+        const ban = await bans.add({ userId: user.id, email: user.email, name, kind: body?.kind, days: body?.days, reason: body?.reason, networks: allowed, loginKeys: await logins.keysOf(user.id) });
         await log.add({ action: "ban", target: user.id, name, after: { ban: String(ban._id), kind: ban.kind, until: ban.until, reason: ban.reason, networks: allowed.length } });
         return { skipped: networks.length - allowed.length };
     };
@@ -161,6 +168,18 @@ export const createAdmin = ({ db, saves, profiles, photos, reports, bans, log, a
         if (outcome === "fine") for (const upload of [profile?.photo, profile?.cover].filter(Boolean)) await photos.setHidden(id, upload.id, false);
         const count = await reports.close(id, outcome);
         if (count) await log.add({ action: "reports-closed", target: id, name: profile?.name ?? null, after: { outcome, count } });
+    };
+
+    const changeHelpLink = async (user, open) => {
+        if (typeof open !== "boolean") throw new ApiError(400, "bad-link");
+        const name = (await nameOf(user.id)) ?? user.name;
+        if (open) {
+            const link = await logins.openHelpLink(user.id);
+            await log.add({ action: "login-link", target: user.id, name, after: { until: link.until } });
+            return { token: link.token };
+        }
+        if (await logins.stopHelpLink(user.id)) await log.add({ action: "login-link-stopped", target: user.id, name });
+        return {};
     };
 
     const remove = async (user) => {
@@ -191,7 +210,7 @@ export const createAdmin = ({ db, saves, profiles, photos, reports, bans, log, a
     const handle = async ({ method, path, query, readBody, session, networks }) => {
         const [area, id, action] = path;
         const { user: admin, session: login } = session;
-        if (now() - new Date(login.createdAt).getTime() > FRESH_LOGIN_MS) throw new ApiError(403, "login-again");
+        if (wayOf(login) !== "google" || now() - new Date(login.createdAt).getTime() > FRESH_LOGIN_MS) throw new ApiError(403, "login-again");
         const route = `${method} ${area}${id ? "/:id" : ""}${action ? `/${action}` : ""}`;
 
         switch (route) {
@@ -220,13 +239,14 @@ export const createAdmin = ({ db, saves, profiles, photos, reports, bans, log, a
         const user = await userOf(idOf(id));
         const body = await readBody();
         const isAdmin = user.id === admin.id;
-        if (isAdmin && ["ban", "delete"].includes(action)) throw new ApiError(409, "own-account");
+        if (isAdmin && ["ban", "delete", "link"].includes(action)) throw new ApiError(409, "own-account");
         let more = {};
         if (action === "edit") await edit(user, body);
         else if (action === "numbers") await setNumbers(user, body?.fixes);
         else if (action === "flags") await setFlags(user, body);
         else if (action === "photo") await changePhoto(user, body ?? {});
         else if (action === "ban") more = await addBan(user, body, [...networks, ...(await bans.networksOf(admin.id)).map(({ network }) => network)]);
+        else if (action === "link") more = await changeHelpLink(user, body?.open);
         else if (action === "reports") await close(user.id, body?.outcome, { user });
         else if (action === "delete") {
             if (body?.id !== user.id) throw new ApiError(409, "other-account");

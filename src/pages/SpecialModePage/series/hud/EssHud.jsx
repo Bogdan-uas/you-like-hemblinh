@@ -30,6 +30,7 @@ import {
     pemTextOn,
     useOtMorphPreview,
 } from "./pemHud.js";
+import { tr, trShort, trTeam } from "../../../../i18n/translate.js";
 
 const REGULATION_ROUNDS = 24;
 const OT_ROUNDS = 6;
@@ -528,7 +529,7 @@ const Panel = ({ seriesState, setsToWin }) => {
 };
 
 const letters = (word, from) =>
-    String(word)
+    tr(String(word))
         .split("")
         .map((ch, i) => (
             <span key={i} className={css.fn_char} style={{ animationDelay: `${from + i * 45}ms` }}>
@@ -608,7 +609,7 @@ export const EssSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, 
                         className={`${css.set} ${css[`set_${chip.status}`] ?? ""} ${selected ? css.set_selected : ""}`}
                         style={chip.winnerTeam ? { "--set-color": chip.winnerTeam.color } : undefined}
                     >
-                        <span className={css.set_label}>{chip.label === "DEC" ? "Decider" : `Set ${chip.set}`}</span>
+                        <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
                         {chip.result ? (
                             <span className={css.set_value}>
                                 {chip.result.leftScore}-{chip.result.rightScore}
@@ -1039,7 +1040,7 @@ export function EssIntro({ seriesState, eventName, eventNumber, stageText, setsT
 
     const left = seriesState.leftTeam;
     const right = seriesState.rightTeam;
-    const words = String(eventName ?? "").split(" ");
+    const words = tr(String(eventName ?? "")).split(" ");
 
     return (
         <AnimatePresence onExitComplete={onDone}>
@@ -1112,7 +1113,7 @@ export function EssIntro({ seriesState, eventName, eventNumber, stageText, setsT
                                     >
                                         <span className={css.intro_prefix}>Team</span>
                                         <span className={css.intro_name_text}>
-                                            <Fit>{team?.name}</Fit>
+                                            <Fit>{trTeam(team?.name)}</Fit>
                                         </span>
                                         <IntroHome team={team} className={css.intro_home} />
                                     </motion.span>

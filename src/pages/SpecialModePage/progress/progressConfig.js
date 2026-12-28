@@ -1,6 +1,7 @@
 import { GAMBLING_ACHIEVEMENTS, GAMBLING_ACHIEVEMENT_CATEGORIES } from "./gamblingAchievements.js";
 import { COMEBACK_RULE_TEXT, comebackMaxFor } from "../logic/comebacks.js";
 import { STAT_KEYS } from "../logic/teamStats.js";
+import { trAs } from "../../../i18n/translate.js";
 
 export const OVERLOAD_ALL_STATS = STAT_KEYS.length;
 
@@ -269,12 +270,12 @@ export const DIFFICULTIES = {
 export const PUBLIC_DIFFICULTIES = Object.keys(DIFFICULTIES).filter((key) => key !== "secret");
 
 export const TIERS = [
-    { key: "bronze", label: "Bronze", mult: 1, color: "#cd7f32", light: "#f0c08a", dark: "#7a4616" },
-    { key: "silver", label: "Silver", mult: 2, color: "#b8bcc4", light: "#f4f6fa", dark: "#6c717b" },
-    { key: "gold", label: "Gold", mult: 4, color: "#f5c400", light: "#fff3a6", dark: "#a67c00" },
-    { key: "diamond", label: "Diamond", mult: 7, color: "#4fd8ff", light: "#d8f7ff", dark: "#1574a8" },
-    { key: "platinum", label: "Platinum", mult: 12, color: "#c9b8ff", light: "#ffffff", dark: "#5b47b8" },
-    { key: "master", label: "Master", mult: 20, color: "#ff5ec8", light: "#fff0fa", dark: "#9c1677" },
+    { key: "bronze", label: trAs("Bronze", "tier"), mult: 1, color: "#cd7f32", light: "#f0c08a", dark: "#7a4616" },
+    { key: "silver", label: trAs("Silver", "tier"), mult: 2, color: "#b8bcc4", light: "#f4f6fa", dark: "#6c717b" },
+    { key: "gold", label: trAs("Gold", "tier"), mult: 4, color: "#f5c400", light: "#fff3a6", dark: "#a67c00" },
+    { key: "diamond", label: trAs("Diamond", "tier"), mult: 7, color: "#4fd8ff", light: "#d8f7ff", dark: "#1574a8" },
+    { key: "platinum", label: trAs("Platinum", "tier"), mult: 12, color: "#c9b8ff", light: "#ffffff", dark: "#5b47b8" },
+    { key: "master", label: trAs("Master", "tier"), mult: 20, color: "#ff5ec8", light: "#fff0fa", dark: "#9c1677" },
 ];
 
 export const ONE_TIME_LOOK = { key: "unlocked", label: "Unlocked", color: "#2ecc71", light: "#c9f7dc", dark: "#127a43" };
@@ -363,7 +364,7 @@ export const ACHIEVEMENTS = [
     { id: "bountyHunter", name: "Bounty Hunter", category: "circuits", difficulty: "medium", since: 2, stat: "kind:pbs", tiers: [1, 3, 6, 12, 25], text: (n) => `Finish ${n} Premier Bounty ${s(n, "Series", "Series")}` },
     { id: "grandmaster", name: "Grandmaster", category: "circuits", difficulty: "medium", since: 2, stat: "kind:pgx", tiers: [1, 3, 6, 12, 25], text: (n) => `Finish ${n} PGX ${s(n, "Grandmasters", "Grandmasters")}` },
     { id: "starPower", name: "Star Power", category: "circuits", difficulty: "medium", since: 2, stat: "kind:ess", tiers: [1, 3, 6, 12, 25], text: (n) => `Finish ${n} Elite Star ${s(n, "Series", "Series")}` },
-    { id: "skylineWalker", name: "Skyline Walker", category: "circuits", difficulty: "easy", since: 2, stat: "kind:skylines", tiers: [1, 3, 6, 12, 25], text: (n) => `Finish ${n} Official ${s(n, "Skylines", "Skylines")}` },
+    { id: "skylineWalker", name: "Skyline Walker", category: "circuits", difficulty: "easy", since: 2, stat: "kind:skylines", tiers: [1, 3, 6, 12, 25], text: (n) => `Finish ${n} Official Skylines` },
     { id: "cupRunner", name: "Cup Runner", category: "circuits", difficulty: "easy", since: 2, stat: "kind:gcc", tiers: [1, 3, 6, 12, 25], text: (n) => `Finish ${n} Global Challenger ${s(n, "Cup")}` },
 
     { id: "climber", name: "Climber", category: "milestones", difficulty: "hard", since: 2, stat: "level", tiers: [10, 25, 50, 75, 100], text: (n) => `Reach Level ${n}` },
@@ -457,6 +458,8 @@ export const SECRET_ID = "beyondTheVeil";
 export const SIX_SEVEN_ID = "sixSeven";
 export const CHANGED_MIND_ID = "changedMyMind";
 export const DOOR_SLAMMER_ID = "doorSlammer";
+export const BILINGUAL_ID = "bilingual";
+export const TOUCH_GRASS_ID = "touchGrass";
 export const SIX_SEVEN_TITLE = "ach:sixSeven";
 export const SIX_SEVEN_POINTS = 67;
 export const SIX_SEVEN_XP = 6700;
@@ -469,6 +472,8 @@ export const SECRET_ACHIEVEMENTS = [
     { id: SIX_SEVEN_ID, name: "Six Seven", category: "secrets", difficulty: "secret", flag: true, secret: true, hidden: true, xp: 6767, text: () => "Catch a 67 moment. It unlocks the \"67\" title in the Showman tab" },
     { id: CHANGED_MIND_ID, name: "Changed My Mind", category: "secrets", difficulty: "secret", flag: true, secret: true, hidden: true, xp: 300, text: () => "Reconsider your decision on the way out" },
     { id: DOOR_SLAMMER_ID, name: "Door Slammer", category: "secrets", difficulty: "secret", flag: true, secret: true, hidden: true, xp: 500, text: () => "Let the door slam behind you, then come back anyway" },
+    { id: BILINGUAL_ID, name: "Bilingual", category: "secrets", difficulty: "secret", flag: true, secret: true, hidden: true, xp: 600, text: () => "Learn a language nobody speaks" },
+    { id: TOUCH_GRASS_ID, name: "Touch Some Grass!", category: "secrets", difficulty: "secret", flag: true, secret: true, hidden: true, xp: 700, text: () => "Let the door slam behind you and stay away for 24 hours" },
 ];
 
 export const achievementById = Object.fromEntries([...ACHIEVEMENTS, ...SECRET_ACHIEVEMENTS].map((a) => [a.id, a]));

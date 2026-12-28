@@ -47,7 +47,7 @@ const CLEAN = {
     banner: ownOrLook,
     team: (value) => {
         if (value === null) return null;
-        if (!TEAM.test(value)) throw new ApiError(400, "bad-profile");
+        if (typeof value !== "string" || !TEAM.test(value)) throw new ApiError(400, "bad-profile");
         return value;
     },
     pins: (value) => {

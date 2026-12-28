@@ -77,6 +77,7 @@ import { PhantomIntro } from "../phantom/PhantomIntro.jsx";
 import { PhantomBackdrop } from "../phantom/PhantomBackdrop.jsx";
 import { PHANTOM_TROPHY_NAME, formatEggDate } from "../phantom/phantomQuest.js";
 import { importanceOf } from "./tension.js";
+import { trTeam } from "../../../i18n/translate.js";
 
 const INTRO_ROOM = { official: 1250, ess: 1250, swc: 1140, cst: 1120, ewc: 1100 };
 
@@ -1049,7 +1050,6 @@ export function SeriesScreen({ header, series, labels, actions }) {
                         <PgxScorebug
                             official={officialStyle === "pgx"}
                             fast={quick || !!simulation?.running}
-                            officialCity={host?.city ?? null}
                             entrance={openingMode === "entrance"}
                             seriesState={seriesState}
                             setsToWin={setsToWin}
@@ -1252,7 +1252,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                                 }}
                                 className={`${css.team_name_left} ${css.team_name_fancy}`} data-side="left">
                                 <span className={css.team_name_prefix}>Team</span>{" "}
-                                <span className={css.team_name_main}>{seriesState.leftTeam?.name}</span>
+                                <span className={css.team_name_main}>{trTeam(seriesState.leftTeam?.name)}</span>
                                 <HudPick side="left" hud="classic" />
                                 {isCheatTargeting(shownCheat, "left") ? <span className={`${css.cheat_indicator} ${css.cheat_indicator_left}`} aria-hidden="true" /> : null}
                             </motion.span>
@@ -1636,7 +1636,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                                     }}
                                     className={`${css.team_name_left} ${css.team_name_fancy}`} data-side="left">
                                     <span className={css.team_name_prefix}>Team</span>{" "}
-                                    <span className={css.team_name_main}>{seriesState.leftTeam?.name}</span>
+                                    <span className={css.team_name_main}>{trTeam(seriesState.leftTeam?.name)}</span>
                                     <HudPick side="left" hud="classic" />
                                     {isCheatTargeting(shownCheat, "left") ? <span className={`${css.cheat_indicator} ${css.cheat_indicator_left}`} aria-hidden="true" /> : null}
                                 </motion.span>
@@ -1760,7 +1760,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                                 }}
                                 className={`${css.team_name_right} ${css.team_name_fancy}`} data-side="right">
                                 <span className={css.team_name_prefix}>Team</span>{" "}
-                                <span className={css.team_name_main}>{seriesState.rightTeam?.name}</span>
+                                <span className={css.team_name_main}>{trTeam(seriesState.rightTeam?.name)}</span>
                                 <HudPick side="right" hud="classic" />
                                 {isCheatTargeting(shownCheat, "right") ? <span className={`${css.cheat_indicator} ${css.cheat_indicator_right}`} aria-hidden="true" /> : null}
                             </motion.span>
@@ -2151,7 +2151,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
                                     }}
                                     className={`${css.team_name_right} ${css.team_name_fancy}`} data-side="right">
                                     <span className={css.team_name_prefix}>Team</span>{" "}
-                                    <span className={css.team_name_main}>{seriesState.rightTeam?.name}</span>
+                                    <span className={css.team_name_main}>{trTeam(seriesState.rightTeam?.name)}</span>
                                     <HudPick side="right" hud="classic" />
                                     {isCheatTargeting(shownCheat, "right") ? <span className={`${css.cheat_indicator} ${css.cheat_indicator_right}`} aria-hidden="true" /> : null}
                                 </motion.span>

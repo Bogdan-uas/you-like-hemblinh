@@ -18,6 +18,7 @@ import { HudTrophy } from "./HudTrophies.jsx";
 import { buildPemSetChips, getPemPenaltyWindow, isFreshPemSeries, isPemExtendedRoundNow, otPreviewRound, otPreviewState, pemTextOn, useOtMorphPreview } from "./pemHud.js";
 import { DuelSign } from "./DuelSign.jsx";
 import { CUE_DELAY_MS, ER_TO_WIN, ROUND_LAND_MS, erStateOf, liveTagOf, nextSetView, roundTotalOf, rowTagOf, seededDots, useCueFlow, useLaggedScore, useMorphTag, useRoundWon, winnerSideOf } from "./hudFlow.js";
+import { trShort } from "../../../../i18n/translate.js";
 
 const STREAK_MIN = 5;
 const MORPH_MS = 480;
@@ -413,7 +414,7 @@ export const NightfallSets = ({ chips, bestOf, selectedIndex = null, onSelect = 
                         <svg className={css.set_star} viewBox="-11 -11 22 22" aria-hidden="true">
                             <path d={STAR} />
                         </svg>
-                        <span className={css.set_label}>{chip.label === "DEC" ? "Decider" : `Set ${chip.set}`}</span>
+                        <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
                         {chip.result ? (
                             <span className={css.set_value}>
                                 {chip.result.headStart ? "Advantage" : `${chip.result.leftScore}-${chip.result.rightScore}`}

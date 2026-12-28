@@ -3,6 +3,7 @@ import { useFestive } from "./festiveState.js";
 import { themeOf } from "./themes.js";
 import { eventOf } from "./quests.js";
 import { progressFestiveVisit } from "../pages/SpecialModePage/progress/progressStore.js";
+import { isPrank } from "../i18n/language.js";
 import { useActiveGame } from "../components/GameShell/activeGame.js";
 import toast from "../pages/SpecialModePage/logic/renderSafeToast.js";
 import fx from "./Festive.module.css";
@@ -17,7 +18,7 @@ export function FestiveGreeter() {
     const gambling = useActiveGame() === "gambling";
 
     useEffect(() => {
-        const visit = progressFestiveVisit(festive);
+        const visit = progressFestiveVisit(festive, isPrank);
         if (!visit) return;
         if (visit.missed) {
             const event = eventOf(visit.missed.id);

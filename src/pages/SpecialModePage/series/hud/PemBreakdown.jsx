@@ -6,6 +6,7 @@ import { PemStreak } from "./PemStreak.jsx";
 import { FitText } from "./FitText.jsx";
 import { PemHalf, PemMainFrame, PemMiniGrid, PemNameTab, PemPenaltyGrid } from "./PemParts.jsx";
 import { pemInkOn } from "./pemHud.js";
+import { trAs } from "../../../../i18n/translate.js";
 
 const cleanLabel = (label) => String(label ?? "").replace(/!+$/, "");
 
@@ -170,7 +171,7 @@ export const PemBoard = ({
     const centre = ggBanner
         ? { tone: "gg", top: "GG", bottom: `Team ${ggTeam?.name}` }
         : roundsPlayed != null
-            ? { tone: "normal", top: `${roundsPlayed} ${roundsLabel}`, bottom: caption ?? "Played" }
+            ? { tone: "normal", top: `${roundsPlayed} ${roundsLabel}`, bottom: caption ?? trAs("Played", "rounds") }
             : { tone: "tiebreak", top: "Extended", bottom: "Rounds" };
 
     return (

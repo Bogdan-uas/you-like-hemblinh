@@ -6,6 +6,7 @@ import { TaskFace } from "./TaskFace.jsx";
 import { WaapiParticles } from "./ProgressParts.jsx";
 import { taskPopClassOf, useWorn } from "./cosmeticLooks.js";
 import { TASK_LOOKS, formatXp, taskTierOf as tierOf, taskDiffOf as diffOf } from "./progressUi.js";
+import { tr } from "../../../i18n/translate.js";
 
 const KICKERS = ["Daily task complete", "Weekly task complete", "Monthly task conquered", "Crazy task crushed!"];
 const RAINBOW = ["#ff3d77", "#ffb02e", "#ffe14d", "#3dffa2", "#00e5ff", "#7c4dff"];
@@ -104,7 +105,7 @@ function Kicker({ tier, text }) {
     }
     return (
         <span className={css.tpop_kicker}>
-            {text.split("").map((ch, i) => (
+            {tr(text).split("").map((ch, i) => (
                 <span key={i} className={css.tpop_letter} style={{ "--d": `${(landOf(tier) + 0.05 + i * 0.03).toFixed(2)}s` }}>
                     {ch === " " ? " " : ch}
                 </span>

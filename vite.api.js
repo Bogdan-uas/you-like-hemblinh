@@ -1,7 +1,7 @@
 import { Readable } from "node:stream";
 import { loadEnv } from "vite";
 
-const ENV_PREFIXES = ["MONGODB_", "BETTER_AUTH_", "GOOGLE_", "SAVE_LIMIT_", "ADMIN_"];
+const ENV_PREFIXES = ["MONGODB_", "BETTER_AUTH_", "GOOGLE_", "DISCORD_", "MAIL_", "SAVE_LIMIT_", "ADMIN_"];
 
 const toRequest = (req) => {
     const headers = new Headers();

@@ -1059,6 +1059,10 @@
     gap: 10px;
 }
 
+.picker_actions:lang(fr) {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
 .picker_actions .picker_back {
     grid-column: 1 / -1;
 }
@@ -1960,6 +1964,7 @@
 }
 
 .run_card_mode {
+    white-space: nowrap;
     padding: 2px 8px;
     border: 1px solid rgba(255, 255, 255, 0.35);
     border-radius: 999px;
@@ -1987,6 +1992,7 @@
 }
 
 .run_card_result {
+    white-space: nowrap;
     padding: 2px 10px;
     border-radius: 999px;
     background: #fff;
@@ -1995,6 +2001,12 @@
     font-weight: 900;
     letter-spacing: 0.14em;
     text-transform: uppercase;
+}
+
+.run_card_mode:not(:lang(en)),
+.run_card_result:not(:lang(en)) {
+    padding: 2px 6px;
+    letter-spacing: 0.02em;
 }
 
 .run_card[data-won] .run_card_result {

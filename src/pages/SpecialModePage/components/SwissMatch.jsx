@@ -185,12 +185,9 @@ export const MatchRect = ({
                     #{dataIdx}
                 </div>
             )}
-            {isPlayed && (
-                <div className={css.successPickemIndicator} data-won={isUserWin ? "" : undefined} data-pick={pickIsRight ? "right" : "left"} />
-            )}
             <div className={css.team_cell_ro32}>
                 <TeamCircle team={leftTeam} shouldPlaceholderCirclesBeRendered={shouldPlaceholderCirclesBeRendered} />
-                {!!match.pickTeamId && match.pickTeamId === leftTeam?.id && <PickBadge className={css.swiss_pick} />}
+                {(match.pickTeamId ? match.pickTeamId === leftTeam?.id : isPlayed) && <PickBadge className={css.swiss_pick} result={isPlayed ? isUserWin : undefined} />}
                 <LivePick match={match} team={leftTeam} className={css.swiss_pick} />
             </div>
 
@@ -296,7 +293,7 @@ export const MatchRect = ({
 
             <div className={css.team_cell_ro32}>
                 <TeamCircle team={rightTeam} shouldPlaceholderCirclesBeRendered={shouldPlaceholderCirclesBeRendered} />
-                {!!match.pickTeamId && match.pickTeamId === rightTeam?.id && <PickBadge className={css.swiss_pick} />}
+                {!!match.pickTeamId && match.pickTeamId === rightTeam?.id && <PickBadge className={css.swiss_pick} result={isPlayed ? isUserWin : undefined} />}
                 <LivePick match={match} team={rightTeam} className={css.swiss_pick} />
             </div>
         </div>

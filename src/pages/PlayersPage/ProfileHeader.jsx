@@ -24,7 +24,7 @@ export const ProfileHeader = memo(function ProfileHeader({ profile }) {
             <div className={css.header_main}>
                 <Avatar picture={picture} level={info.level} worn={worn} pantheon={!!facts?.pantheon} />
                 <div className={css.header_text}>
-                    <h1 className={css.header_name}>{name || "Your name"}</h1>
+                    <h1 className={css.header_name} translate={name ? "no" : undefined}>{name || "Your name"}</h1>
                     <div className={css.header_chips}>
                         {title ? <TitleRibbon name={title} /> : null}
                         {team ? <TeamPill team={team} /> : null}

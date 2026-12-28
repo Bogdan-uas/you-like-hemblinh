@@ -171,6 +171,8 @@ import {
     FaClone,
     FaCalendarXmark,
     FaFaceGrinStars,
+    FaLanguage,
+    FaLeaf,
 } from "react-icons/fa6";
 import { ONE_TIME_LOOK, TIERS, anniversaryRank, dailyWarmUpXp, levelInfo, achievementById } from "./progressConfig.js";
 import { perksOf } from "./skillTree.js";
@@ -183,6 +185,8 @@ export const ACHIEVEMENT_ICONS = {
     beyondTheVeil: FaGhost,
     changedMyMind: FaArrowRotateLeft,
     doorSlammer: FaDoorClosed,
+    bilingual: FaLanguage,
+    touchGrass: FaLeaf,
     hiddenSecret: FaQuestion,
     regular: FaFlagCheckered,
     hallOfFamer: FaLandmark,

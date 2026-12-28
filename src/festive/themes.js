@@ -31,6 +31,7 @@ import {
 import { FireworkIcon } from "./FireworkIcon.jsx";
 import { SNOW_CRYSTALS } from "./SnowIcons.jsx";
 import { PaperLantern, SakuraBloom, SakuraPetal } from "./SakuraIcons.jsx";
+import { trAs } from "../i18n/translate.js";
 
 const SNOWMAN = { hat: "beanie", tool: "shovel", face: "snow", button: "#39404e", scarf: "#5b8fe0", scarfDark: "#3f6fb8", scarfLight: "#dce9fa" };
 const LEAF_MAN = { hat: "straw", tool: "rake", face: "leaf", button: "#4a2c18", scarf: "#4d7f5a", scarfDark: "#3b6547", scarfLight: "#f3d99a" };
@@ -51,7 +52,7 @@ export const THEMES = {
         corners: [],
     },
     spring: {
-        name: "Spring",
+        name: trAs("Spring", "season"),
         icon: GiFlowers,
         accent: "#5e9f4b",
         colors: ["#f4b6cf", "#c8e6a8", "#fbe39a"],

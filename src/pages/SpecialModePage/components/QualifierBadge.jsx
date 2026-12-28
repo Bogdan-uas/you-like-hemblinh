@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { keep, tr } from "../../../i18n/translate.js";
 import { roundedPolygonPath, QUALIFIER_SCRIPT_FONT, ensureQualifierScriptFont } from "../logic/qualifierBadge.js";
 
 export const QualifierBadge = ({ height = 30, color = "#2e2f42", textColor = "#ffffff", style = {} }) => {
@@ -6,7 +7,8 @@ export const QualifierBadge = ({ height = 30, color = "#2e2f42", textColor = "#f
         ensureQualifierScriptFont();
     }, []);
 
-    const width = Math.round(height * 3.4);
+    const text = keep(tr("Qualifier"));
+    const width = Math.round(height * (3.4 + Math.max(0, text.length - 9) * 0.4));
     const inset = Math.round(height * 0.4);
     const radius = Math.max(2, Math.round(height * 0.2));
     const shape = roundedPolygonPath(
@@ -40,6 +42,7 @@ export const QualifierBadge = ({ height = 30, color = "#2e2f42", textColor = "#f
                 <path d={shape} fill={color} />
             </svg>
             <span
+                data-no-fit
                 style={{
                     position: "relative",
                     fontFamily: QUALIFIER_SCRIPT_FONT,
@@ -57,7 +60,7 @@ export const QualifierBadge = ({ height = 30, color = "#2e2f42", textColor = "#f
                     transition: "none",
                 }}
             >
-                Qualifier
+                {text}
             </span>
         </span>
     );

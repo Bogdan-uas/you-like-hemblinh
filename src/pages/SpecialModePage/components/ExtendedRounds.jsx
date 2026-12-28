@@ -9,6 +9,7 @@ import { LeadingIndicator, LeadChevron } from "./LeadingIndicator.jsx";
 import { BreakdownSquares } from "./BreakdownParts.jsx";
 import { lightenHex, getBrightness } from "../logic/colors.js";
 import { TIE_BANNER_GRADIENT } from "../logic/breakdownStyles.js";
+import { trTeam } from "../../../i18n/translate.js";
 
 const EXTENDED_ROUNDS_TO_WIN = 4;
 const LABEL_TONES = [null, css.ot_level_1, css.ot_level_2, css.ot_level_3, css.ot_level_4];
@@ -268,7 +269,7 @@ const ExtendedRoundsSide = ({ team, score, side, dimmed }) => (
             style={{ "--team-color": team?.color, display: "inline-block", ...gradientText(team) }}
         >
             <span className={css.team_name_prefix}>Team</span>{" "}
-            <span className={css.team_name_main}>{team?.name}</span>
+            <span className={css.team_name_main}>{trTeam(team?.name)}</span>
             <HudPick side={side} hud="board" />
         </span>
         <div className={css.ert_side_row} style={{ flexDirection: side === "left" ? "row" : "row-reverse" }}>

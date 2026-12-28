@@ -32,6 +32,7 @@ import {
     pemTextOn,
     useOtMorphPreview,
 } from "./pemHud.js";
+import { trShort, trTeam } from "../../../../i18n/translate.js";
 
 const REGULATION_ROUNDS = 24;
 const OT_ROUNDS = 6;
@@ -1069,7 +1070,7 @@ export const PgxSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, 
                         className={`${css.set} ${css[`set_${chip.status}`] ?? ""} ${selected ? css.set_selected : ""}`}
                         style={{ "--set-color": chip.winnerTeam?.color ?? "transparent", "--set-fill": chip.winnerTeam?.gradient ?? chip.winnerTeam?.color ?? "transparent" }}
                     >
-                        <span className={css.set_label}>{chip.label === "DEC" ? "Decider" : `Set ${chip.set}`}</span>
+                        <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
                         {chip.result ? (
                             <span className={css.set_value}>
                                 <span className={css.set_win} />
@@ -1092,10 +1093,10 @@ export const PgxSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, 
     </div>
 );
 
-const OfficialCrest = ({ eventName, eventNumber, stageText, pemType, city, angle }) => (
+const OfficialCrest = ({ eventName, eventNumber, stageText, pemType, angle }) => (
     <FlipNudge angle={angle} className={`${css.top} ${css.crest_row}`}>
         <span className={`${css.crest_plate} ${css.crest_plate_left}`}>
-            <span className={css.crest_kicker}>{city ?? "Official"}</span>
+            <span className={css.crest_kicker}>The Dominion</span>
             <span className={css.crest_title}>
                 <Fit>
                     {eventName} <span className={css.crest_number}>{eventNumber}</span>
@@ -1161,7 +1162,6 @@ export function PgxScorebug({
     overtimeToWin,
     entrance = false,
     official = false,
-    officialCity = null,
 }) {
     const perksShown = useHudPerksShown();
     const flip = useFlipDeck(seriesState, { displayedRound, point, finalRoundMinis, displayedMiniSquares }, setsToWin, point, official, fast);
@@ -1245,7 +1245,7 @@ export function PgxScorebug({
             {setsToWin > 1 || perksShown ? <PgxSets chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="pgx" hud={css} seriesState={s} />} /> : null}
             {official ? <LiveCondition hud="pgx_off" seriesState={s} /> : null}
             {official ? (
-                <OfficialCrest eventName={eventName} eventNumber={eventNumber} stageText={stageText} pemType={pemType} city={officialCity} angle={turn.angle} />
+                <OfficialCrest eventName={eventName} eventNumber={eventNumber} stageText={stageText} pemType={pemType} angle={turn.angle} />
             ) : (
                 <TopTab eventName={eventName} eventNumber={eventNumber} stageText={stageText} pemType={pemType} />
             )}
@@ -1540,7 +1540,7 @@ export function PgxIntro({ seriesState, eventName, eventNumber, stageText, setsT
                                         <span className={css.intro_name}>
                                             <span className={css.intro_prefix}>Team</span>
                                             <span className={css.intro_name_text}>
-                                                <Fit>{team?.name}</Fit>
+                                                <Fit>{trTeam(team?.name)}</Fit>
                                             </span>
                                             <IntroHome team={team} className={css.intro_home} />
                                         </span>

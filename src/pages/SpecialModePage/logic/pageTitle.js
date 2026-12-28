@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { fitTitle, setTabTitle } from "../../../components/TabTitle/tabTitle.js";
+import { trTeam } from "../../../i18n/translate.js";
 import { officialHostOf } from "./officialHosts.js";
 import { formatTournamentNumber } from "./tournamentNames.js";
 import {
@@ -90,9 +91,11 @@ const tournamentTitle = (name, qualifier) => {
     return fitTitle(spot && `${name} · ${spot}`, group && step && `${name} · ${step} ${group.replace("Group ", "")}`, group && `${name} · ${group}`, step && `${name} · ${step}`, name);
 };
 
+const viewTitle = (name, view) => fitTitle(`${name} · ${view}`, `${name.replace(/^.+ (?=Official #)/, "")} · ${view}`, name);
+
 const seriesTitle = ({ leftTeam, rightTeam, setsToWin, playerWonSets, playerLostSets, roundWins, roundLosses }) => {
-    const left = leftTeam?.name ?? "?";
-    const right = rightTeam?.name ?? "?";
+    const left = trTeam(leftTeam?.name ?? "?");
+    const right = trTeam(rightTeam?.name ?? "?");
     if (setsToWin === 1) {
         const over = playerWonSets || playerLostSets;
         return `${left} ${over ? playerWonSets : roundWins}:${over ? playerLostSets : roundLosses} ${right}`;
@@ -108,9 +111,9 @@ export const usePageTitle = (screen) => {
     useEffect(() => {
         if (series) setTabTitle(series.phase === "phantom" ? "Special Mode" : seriesTitle(series));
         else if (modal) setTabTitle(`${modal[0].name} vs. ${modal[1].name}`);
-        else if (summary) setTabTitle(`${name} · Pick'em`);
-        else if (winners) setTabTitle(`${name} · Winners`);
-        else if (hall) setTabTitle(hall.record ? `${name} · ${hall.record.preview ? "Preview" : "Results"}` : "Hall of Fame");
+        else if (summary) setTabTitle(viewTitle(name, "Pick'em"));
+        else if (winners) setTabTitle(viewTitle(name, "Winners"));
+        else if (hall) setTabTitle(hall.record ? viewTitle(name, hall.record.preview ? "Preview" : "Results") : "Hall of Fame");
         else if (leaderboard) setTabTitle(trophies ? "Trophy Room" : map ? "World Map" : profile ? `Team ${profile.name}` : "Leaderboard");
         else if (intro) setTabTitle("Special Mode");
         else setTabTitle(tournamentTitle(name, qualifier));

@@ -1882,7 +1882,7 @@
     display: flex;
     gap: 4px;
     color: #ffffff;
-    font-size: 56px;
+    font-size: min(56px, calc(96vw / var(--letters, 1)));
     font-weight: 900;
     letter-spacing: 0.14em;
     text-shadow: 0 0 24px rgba(154, 160, 255, 0.9);
@@ -2855,7 +2855,13 @@
     min-height: 34px;
 }
 
+.level_replay {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
 .level_streak {
+    flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -5953,7 +5959,7 @@
 }
 
 .tp_polaroid .task_card::after {
-    content: "done ✓";
+    content: attr(data-text);
     right: 22px;
     bottom: 10px;
     z-index: 1;
@@ -6794,7 +6800,13 @@
         gap: 4px 12px;
     }
 
+    .level_replay > span {
+        flex: 0 1 auto !important;
+        white-space: normal !important;
+    }
+
     .level_streak {
+        flex: 0 1 auto;
         white-space: normal;
     }
 
@@ -6884,5 +6896,12 @@
 @media (max-width: 1023.98px) {
     :root:has([data-set-breakdown]) .level_button {
         visibility: hidden;
+    }
+}
+
+@media (max-width: 599.98px) {
+    :root:not([lang="en"]) .table td {
+        hyphens: auto;
+        overflow-wrap: break-word;
     }
 }

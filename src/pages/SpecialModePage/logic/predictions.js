@@ -8,6 +8,7 @@ import {
 } from "./gameConstants.js";
 import { resolveRollEdge, otherSide } from "./statEffects.js";
 import { conditionContextOf, createConditionForecast } from "./condition.js";
+import { keep, tr, trTeam } from "../../../i18n/translate.js";
 
 const PREDICTION_TEXT_TIERS = [
     {
@@ -287,7 +288,7 @@ export const pickPredictionText = ({ diff, favorite, underdog, seed }) => {
     const { texts } = PREDICTION_TEXT_TIERS[tierIndex];
     const text = texts[hashString(`${seed}|${tierIndex}`) % texts.length];
 
-    return text.split("{fav}").join(favorite ?? "").split("{dog}").join(underdog ?? "");
+    return keep(tr(text).split("{fav*}").join(trTeam(favorite ?? "")).split("{dog*}").join(trTeam(underdog ?? "")).split("{fav}").join(tr(favorite ?? "")).split("{dog}").join(tr(underdog ?? "")));
 };
 
 const PREDICTION_STREAK_CAP = 12;

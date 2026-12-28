@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ProgressLayer } from "../SpecialModePage/progress/ProgressLayer.jsx";
 import { progressUnlockSecret } from "../SpecialModePage/progress/progressStore.js";
 import { DOOR_SLAMMER_ID } from "../SpecialModePage/progress/progressConfig.js";
-import { takeSlammed } from "../GetOutPage/leaving.js";
+import { RETURN_EVENT, takeReturn } from "../GetOutPage/leaving.js";
 import { useGlobalTips } from "../SpecialModePage/logic/useGlobalTips.js";
 import SlotTitle from "./SlotTitle.jsx";
 import DoorCards from "./DoorCards.jsx";
@@ -13,7 +13,7 @@ import WendelPeek from "./WendelPeek.jsx";
 import HighlightsTicker from "./HighlightsTicker.jsx";
 import HomeBackdrop from "./HomeBackdrop.jsx";
 import { useHallRecords } from "./homeData.js";
-import { WENDEL_BACK, pickLine } from "./homeLines.js";
+import { WENDEL_BACK, pickLine, returnLinesOf } from "./homeLines.js";
 import css from "./HomePage.module.css";
 
 const LEAVE_MS = 900;
@@ -31,14 +31,21 @@ const HomePage = () => {
     useGlobalTips();
 
     useEffect(() => {
-        const slammed = takeSlammed();
-        if (slammed) progressUnlockSecret(DOOR_SLAMMER_ID, "home");
-        const back = slammed ? "slammed" : location.state?.back ?? null;
-        if (back) {
-            setGreeting(greetingOf(back));
-            if (location.state?.back) navigate(location.pathname, { replace: true, state: null });
-        }
-        return () => clearTimeout(leaveTimer.current);
+        const welcome = () => {
+            const away = takeReturn();
+            if (away === null) return false;
+            progressUnlockSecret(DOOR_SLAMMER_ID, "home");
+            setGreeting(pickLine(returnLinesOf(away)));
+            return true;
+        };
+        const back = location.state?.back ?? null;
+        if (!welcome() && back) setGreeting(greetingOf(back));
+        if (back) navigate(location.pathname, { replace: true, state: null });
+        window.addEventListener(RETURN_EVENT, welcome);
+        return () => {
+            clearTimeout(leaveTimer.current);
+            window.removeEventListener(RETURN_EVENT, welcome);
+        };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 

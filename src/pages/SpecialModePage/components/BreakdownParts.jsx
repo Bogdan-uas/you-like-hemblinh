@@ -14,6 +14,7 @@ import { SeriesBanner } from "./SeriesBanner.jsx";
 import { RoundScore } from "./RoundScore.jsx";
 import { RoundBadge } from "./SeriesBadges.jsx";
 import { FaCaretRight } from "react-icons/fa";
+import { trTeam } from "../../../i18n/translate.js";
 
 const MINI_TAPE_MAX_COLUMNS = 22;
 
@@ -241,7 +242,7 @@ export const BreakdownTeamName = ({ team, side, style, winnerDot = false }) => (
     >
         <span style={fancyNameStyle(team)}>
             <span className={css.team_name_prefix}>Team</span>{" "}
-            <span className={css.team_name_main}>{team?.name}</span>
+            <span className={css.team_name_main}>{trTeam(team?.name)}</span>
         </span>
         <HudPick side={side} hud="classic" />
         {winnerDot ? (

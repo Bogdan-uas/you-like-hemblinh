@@ -74,6 +74,8 @@ const ACTIONS = {
     ban: ({ after }) => `${BAN_KINDS[after?.kind] ?? "Ban"} ${untilText(after?.until)}${after?.networks ? ", with the network" : ""}`,
     unban: ({ before }) => `Lifted: ${BAN_KINDS[before?.kind] ?? "Ban"}`,
     "reports-closed": ({ after }) => `Closed ${after?.count ?? ""} ${after?.count === 1 ? "report" : "reports"}: ${after?.outcome === "fine" ? "all fine" : "taken care of"}`,
+    "login-link": ({ after }) => `Made a one-time link for a new password${after?.until ? `, open until ${timeText(after.until)}` : ""}`,
+    "login-link-stopped": () => "Stopped the one-time link",
     "account-deleted": () => "Deleted an account",
 };
 

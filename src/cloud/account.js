@@ -13,7 +13,7 @@ import { readPageState } from "../pages/SpecialModePage/logic/pageStateStore.js"
 const FLUSH_EVENT = "special-mode-save-flush";
 const MOVED_TRIES = 4;
 
-let state = { phase: "idle", user: null, name: readAccountName(), current: null, history: [], usage: null, ban: null, admin: null, backup: null, job: null, ask: null, auto: { on: readAutoSave(), trouble: null } };
+let state = { phase: "idle", user: null, name: readAccountName(), current: null, history: [], usage: null, ban: null, admin: null, backup: null, job: null, ask: null, discord: false, mail: false, recovery: null, waysRound: 0, auto: { on: readAutoSave(), trouble: null } };
 let worker = null;
 let stopJob = null;
 let cancelled = false;
@@ -46,6 +46,15 @@ export const keepSaveInBrowser = async ({ mayAsk = false } = {}) => {
     }
 };
 
+const OWN_CODES = {
+    UNAUTHORIZED: "signed-out",
+    SESSION_NOT_FRESH: "login-again",
+    PASSKEY_NOT_FOUND: "no-passkey",
+    CHALLENGE_NOT_FOUND: "passkey-failed",
+    AUTHENTICATION_FAILED: "passkey-failed",
+    FAILED_TO_VERIFY_REGISTRATION: "passkey-failed",
+};
+
 export const askServer = async (path, options = {}) => {
     let response;
     let data;
@@ -55,7 +64,7 @@ export const askServer = async (path, options = {}) => {
     } catch {
         throw problem(response?.ok || response?.status === 404 ? "not-set-up" : "offline");
     }
-    if (!response.ok) throw problem(data?.error ?? "server", data);
+    if (!response.ok) throw problem(data?.error ?? OWN_CODES[data?.code] ?? (response.status === 429 ? "slow-down" : "server"), data);
     return data;
 };
 
@@ -96,8 +105,9 @@ export const refreshAccount = async () => {
     if (state.phase === "idle" || state.phase === "offline") setState({ phase: "loading" });
     refreshBackup();
     try {
-        const { ready } = await askServer("cloud/status");
+        const { ready, discord = false, mail = false } = await askServer("cloud/status");
         if (!ready) throw problem("not-set-up");
+        if (state.discord !== discord || state.mail !== mail) setState({ discord, mail });
         takeOverview(await askServer("cloud/overview"));
     } catch ({ code, extra }) {
         if (code === "signed-out") {
@@ -110,20 +120,29 @@ export const refreshAccount = async () => {
     }
 };
 
-const postAuth = (path, body) =>
-    askServer(`auth/${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+export const postAuth = (path, body = {}) =>
+    askServer(`auth/${path}`, { method: "POST", headers: { "Content-Type": "application/json", "x-cloud-save": "1" }, body: JSON.stringify(body) });
 
-export const signIn = async () => {
+const goToService = async (path, provider, done) => {
     const { pathname } = window.location;
-    const { url } = await postAuth("sign-in/social", {
-        provider: "google",
-        callbackURL: `${pathname}?account=in`,
+    const { url } = await postAuth(path, {
+        provider,
+        callbackURL: `${pathname}?account=${done}`,
         errorCallbackURL: `${pathname}?account=failed`,
         disableRedirect: true,
     });
     if (!url) throw problem("server");
     window.location.assign(url);
+    return new Promise(() => {});
 };
+
+export const signIn = (provider = "google") => goToService("sign-in/social", provider, "in");
+
+export const connect = (provider) => goToService("link-social", provider, "linked");
+
+export const showRecovery = (recovery) => setState({ recovery });
+
+export const noteWays = () => setState({ waysRound: state.waysRound + 1 });
 
 export const signOut = async () => {
     await postAuth("sign-out", {});

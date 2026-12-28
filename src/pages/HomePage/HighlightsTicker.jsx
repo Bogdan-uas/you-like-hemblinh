@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { FaCalendarDay, FaCoins, FaDice, FaFire, FaFlagCheckered, FaTrophy } from "react-icons/fa6";
 import { TournamentNumberText } from "../SpecialModePage/components/TournamentNumberText.jsx";
 import { championsOf, gamblingFactsOf, lastPickemOf, useGamblingRuns, useNextUp, useSpecialFacts } from "./homeData.js";
+import { trAs } from "../../i18n/translate.js";
 import css from "./HighlightsTicker.module.css";
 
 const PX_PER_SECOND = 70;
@@ -25,7 +26,7 @@ export default function HighlightsTicker({ records }) {
                 icon: <FaTrophy />,
                 body: (
                     <>
-                        <b style={{ color: champ.color ?? undefined }}>Team {champ.team}</b> won <TournamentNumberText text={champ.title} />
+                        <b style={{ color: champ.color ?? undefined }}>Team {champ.team}</b> {trAs("won", "event")} <TournamentNumberText text={champ.title} />
                     </>
                 ),
             })

@@ -6,7 +6,6 @@ import { useSkinMarks } from "../logic/skinMarks.js";
 import css from "../SpecialModePage.module.css";
 import { ChampionCrown, NameCrown } from "../components/ChampionCrown.jsx";
 import { PickBadge } from "../components/PickBadge.jsx";
-import { PickResultMark } from "../components/PickResultMark.jsx";
 import { BracketConnectors } from "../components/BracketConnectors.jsx";
 import { PLAYOFFS_CONNECTOR_LINKS, winnerDataOf } from "../logic/bracketConnectors.js";
 import Header from "../../../components/Header/Header.jsx";
@@ -61,9 +60,10 @@ import hcss from "./HallCard.module.css";
 import { SummaryHero, ModernSectionTitle } from "./HallSummaryParts.jsx";
 import { isSecretUnlocked, useSpecialModeSettings } from "../logic/settings.js";
 import { matchDomKey } from "../logic/matchDomKey.js";
-import { cardVarsOf } from "../logic/tournamentSkins.js";
+import { cardNameOf, cardNameProps, cardVarsOf } from "../logic/tournamentSkins.js";
 import { eliteOf } from "../logic/tournamentSkins.js";
 import { SixSevenStamp } from "../components/SixSeven.jsx";
+import { trAs } from "../../../i18n/translate.js";
 
 const SEASON_PREVIEW_EVENT = {
     "PEM Small Tournament": "main",
@@ -1489,8 +1489,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                                         style={{ background: team.color }}
                                                         title={`Team ${team.name}`}
                                                     >
-                                                        {displayMatch.pickTeamId === team.id && <PickBadge />}
-                                                        {(displayMatch.pickTeamId ? displayMatch.pickTeamId === team.id : side === 0) ? <PickResultMark won={!!isUserWin} /> : null}
+                                                        {(displayMatch.pickTeamId ? displayMatch.pickTeamId === team.id : side === 0) ? <PickBadge result={!!isUserWin} /> : null}
                                                     </div>
                                                 ) : (
                                                     <div className={css.placeholder_circle}>?</div>
@@ -1504,9 +1503,10 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                                     fontSize: 16
                                                 }}
                                                 className={css.team_name_placeholder}
+                                                {...cardNameProps(team)}
                                             >
                                                 {won && stage === "gf" && <NameCrown />}
-                                                {team ? `Team ${team.name}` : "TBD"}
+                                                {cardNameOf(team)}
                                             </div>
 
                                             <span
@@ -1700,7 +1700,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                         <ReactFitty key={podium.winner?.name} className={css.firstPlaceName} maxSize={16} minSize={10}>
                             Team <b>{podium.winner.name}</b>
                         </ReactFitty>
-                        <span className={css.firstPlaceLabel}>Winner</span>
+                        <span className={css.firstPlaceLabel}>{trAs("Winner", "podium")}</span>
                         {winnerBadge}
                     </div>
                 </div>
@@ -2142,8 +2142,6 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     {teamRow(get("stage2")?.teams)}
                     <HallOfFameSectionTitle text="Stage I" marginTop="64px" />
                     {staticBlock(renderSwissBracket(opening.stage1, { archived: true, record }))}
-                    <HallOfFameSectionTitle text="Official Skylines · Round 1" marginTop="64px" />
-                    {staticBlock(renderSkylinesBuilding(opening.skylines, { archived: true, record, roundView: 0 }))}
                 </>
             );
         } else if (slot.typeId === PEM_SMALL_TYPE_ID || slot.typeId === PEM_BIG_TYPE_ID || isPemTwinType(slot.typeId)) {
@@ -2281,6 +2279,13 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     {teamRow(allSorted)}
                     {body}
                 </div>
+                {finale ? (
+                    <div className={`${css.page_container} ${scss.preview_skylines}`}>
+                        <div className={scss.preview_skylines_back} aria-hidden="true"><span /></div>
+                        <HallOfFameSectionTitle text="Official Skylines · Round 1" />
+                        {staticBlock(renderSkylinesBuilding(opening.skylines, { archived: true, record, roundView: 0 }))}
+                    </div>
+                ) : null}
             </>
         );
     };
@@ -3801,7 +3806,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                         ) : renderSummaryHero(record, anchor)}
 
                         <HallOfFameSectionTitle text="Tournament start" />
-                        <div style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "center", width: "max-content" }}>
+                        <div style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "center", width: "max-content", maxWidth: "100%" }}>
                             {isFivefold ? (
                                 <div>
                                     <h4 className={css.game_title} style={{ fontSize: 22, color: "#999" }}>
@@ -3929,7 +3934,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                         ) : renderSummaryHero(record, "hall-pem-big")}
 
                         <HallOfFameSectionTitle text="Tournament start" />
-                        <div style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "center", width: "max-content" }}>
+                        <div style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "center", width: "max-content", maxWidth: "100%" }}>
                             <div>
                                 <h4 className={css.game_title} style={{ fontSize: 22, color: "#999" }}>
                                     Auto-qualifiers to Stage II
@@ -4370,7 +4375,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                     ) : renderSummaryHero(record)}
 
                     <HallOfFameSectionTitle text="Tournament start" />
-                    <div style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "center", width: "max-content" }}>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "center", width: "max-content", maxWidth: "100%" }}>
                         <div>
                             <h4 className={css.game_title} style={{ fontSize: 22, color: "#999" }}>
                                 Qualifiers for Stage I

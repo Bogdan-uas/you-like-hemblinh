@@ -1,5 +1,7 @@
 import { PROGRESS_LS_KEY } from "./progressConfig.js";
 import { SYNC_KEYS } from "../../../cloud/sync.js";
+import { JOKE_FOUND_KEY } from "../../../i18n/prank.js";
+import { LEAVING_KEYS } from "../../GetOutPage/leaving.js";
 
 export const PRISTINE_LS_KEY = "specialMode_pristine_v1";
 
@@ -74,7 +76,7 @@ export const hasStorageChanges = () => {
 
 export const removeEverythingFromStorage = () => {
     try {
-        [...managedKeys(), PRISTINE_LS_KEY, ...SYNC_KEYS].forEach((key) => localStorage.removeItem(key));
+        [...managedKeys(), PRISTINE_LS_KEY, JOKE_FOUND_KEY, ...LEAVING_KEYS, ...SYNC_KEYS].forEach((key) => localStorage.removeItem(key));
         sessionStorage.clear();
         const blocked = () => {};
         Storage.prototype.setItem = blocked;

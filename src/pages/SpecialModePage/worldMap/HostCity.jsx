@@ -7,6 +7,7 @@ import CountryStage from "./CountryStage.jsx";
 import CountryFlag from "./CountryFlag.jsx";
 import { hostPlaceText } from "../logic/hostCities.js";
 import { TournamentNumberText } from "../components/TournamentNumberText.jsx";
+import { trShort } from "../../../i18n/translate.js";
 import css from "./WorldMap.module.css";
 
 const HOLD_MS = 1700;
@@ -88,7 +89,7 @@ export function HostBadge({ host, label = null, variant = "chip", className = ""
     const [open, setOpen] = useState(false);
     if (!host) return null;
     const isMain = host.relation === "main";
-    const prefix = label ?? (isMain ? "Main event" : null);
+    const prefix = label ?? (isMain ? trShort("Main event") : null);
     const openPopup = (e) => {
         e.preventDefault();
         e.stopPropagation();

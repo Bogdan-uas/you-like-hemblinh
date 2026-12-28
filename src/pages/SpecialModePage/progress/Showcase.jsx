@@ -481,7 +481,7 @@ export function ShowcasePreview({ category, kind }) {
                         </span>
                         <span className={css.tpop_kicker}>Daily task complete</span>
                     </span>
-                    <span className={`${css.task_card} ${css.task_done}`}>
+                    <span className={`${css.task_card} ${css.task_done}`} data-text="done ✓">
                         <span className={css.task_top}>
                             <span className={css.task_check}>
                                 <FaCheck />

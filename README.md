@@ -88,7 +88,7 @@ Tournaments are grouped into **Seasons**: a row of events in which no tournament
 
 Everything is stored in the browser: the running tournament in `localStorage`, the Hall of Fame in IndexedDB. If `localStorage` ever gets full, the running tournament moves to IndexedDB by itself, so no save is lost.
 
-If you want, you can also log in with Google and keep your progress in the cloud, or download it as a file (see [Accounts and saves](#accounts-and-saves)).
+If you want, you can also log in and keep your progress in the cloud, or download it as a file (see [Accounts and saves](#accounts-and-saves)).
 
 ### The Info Page
 
@@ -198,15 +198,25 @@ Both games share one **level**, one pool of **XP**, the **daily streak**, the Sh
 
 The website works without an account: everything stays in the browser. The Account tab (the round button in the top-right corner, then "Account & Settings") adds two ways to keep it safe or to take it to another device.
 
-- **Cloud save**: log in with Google, then use **Save to cloud** and **Load from cloud**. The cloud keeps the current save and the three before it. Only the parts that changed are uploaded. **Save automatically** (on by default) does it after every finished tournament and run and every 5 minutes while you play; it never loads anything by itself. If the save in the cloud comes from another device or is further than yours, both are shown next to each other before anything is replaced.
+- **Cloud save**: log in, then use **Save to cloud** and **Load from cloud**. The cloud keeps the current save and the three before it. Only the parts that changed are uploaded. **Save automatically** (on by default) does it after every finished tournament and run and every 5 minutes while you play; it never loads anything by itself. If the save in the cloud comes from another device or is further than yours, both are shown next to each other before anything is replaced.
 - **Save file**: **Download my save** puts everything into one compressed file, and **Load a save file** opens it again. No account needed.
 - **Undo**: every load first backs up the save you have. If something goes wrong on the way (a full disk, a closed tab), the old save comes back or the loading continues on the next visit, so a save is never left half replaced.
 
 A save holds both games, both Halls of Fame, the Seasons, your level and your settings. **Delete my account** removes the account, its logins, its profile with the uploaded pictures and all its cloud saves at once, while the progress in the browser stays. The `/privacy` page explains what is stored for an account.
 
+### Ways to log in
+
+- **Google**, **Discord**, a **passkey** (added to an account you already have) or a **username and password** without any email. The Account tab connects several of them to the same account, and the last one can't be removed.
+- **Password check**: while you type, a strength meter looks for common passwords, words, names, dates, keyboard patterns and simple letter swaps, and says what would make the password better. The server repeats the same check, so a weak password is never saved.
+- **Recovery code**: shown once after creating the account. With it, a forgotten password can be replaced through a one-time link, which works for 15 minutes. Afterwards there is a new code.
+- **Email**: optional, and confirmed with a code before it's used. If the password is forgotten, the website sends an 8-digit code there (15 minutes, 5 tries), which opens the same one-time link. The email of a connected Google login works without adding it.
+- **Changing the password** needs the current one, which is checked right away while typing (20 wrong tries per 15 minutes), and the new one twice.
+- **Your other devices**: one button logs all of them out, for example after losing a phone. Deleting the account or changing the ways to log in needs a login from the last 30 minutes.
+- Passwords, recovery codes, email codes and links are only stored as hashes (scrypt for passwords). Wrong tries are limited, and so are new accounts per internet connection.
+
 ### Profiles and the Players page
 
-Every account has a profile with a name, a picture, a banner, a favourite team and a showcase of trophies, medals and achievements. It shows the level with the Showman look you wear and the numbers of both games, taken from your own save. A profile is private until you turn on **Public profile**; then it gets its own link (`/players/your-name`) and a row on the Players page. The email, the Google name and the Google picture are never shown.
+Every account has a profile with a name, a picture, a banner, a favourite team and a showcase of trophies, medals and achievements. It shows the level with the Showman look you wear and the numbers of both games, taken from your own save. A profile is private until you turn on **Public profile**; then it gets its own link (`/players/your-name`) and a row on the Players page. The username for the login, the email, and the name and picture from Google or Discord are never shown.
 
 - **Own picture and banner**: you can upload a JPG, PNG, WebP or GIF with up to 8 MB for each (best 384 x 384 px or bigger for the picture and 1536 x 320 px or bigger for the banner) and choose the part to show. GIFs and animated WebPs (up to 4 MB, 15 seconds and 300 frames) keep moving on the profile, and the Players page shows their first frame. The server redraws it as a small WebP, which also removes everything hidden in the file, like the place it was taken.
 - **Reports**: every public profile has a Report button for impossible numbers, bad names and pictures or banners that don't belong there. The reported player isn't told who sent it.
@@ -217,19 +227,23 @@ Every account has a profile with a name, a picture, a banner, a favourite team a
 
 - **React 19** with **React Router 7**, built with **Vite 7** (SWC plugin).
 - **CSS Modules** for styling, plus a small custom Vite plugin (`vite.rubber.js`). It turns pixel sizes in CSS and JSX into scalable units, so the whole interface scales with the screen.
-- **framer-motion** for animations, **Lenis** for smooth scrolling, **react-hot-toast** for notifications, **react-countup** and **react-odometerjs** for rolling numbers, **react-fitty** for fitting text, **react-icons** for icons.
+- **framer-motion** for animations, **Lenis** for smooth scrolling, **react-hot-toast** for notifications, **react-countup** for rolling numbers, **react-fitty** for fitting text, **react-icons** for icons.
+- Translations with a small custom Vite plugin (`vite.i18n.js`) instead of a library: the English texts stay in the code and are the keys, and every text is translated right before React shows it. The game itself and the saves never see a translated text, and an English visitor doesn't load any of it. The Info Page has dictionaries of its own, which only load together with that page.
 - **d3-random** for the normal and uniform distributions behind the multipliers.
-- **Better Auth** for the Google login and **MongoDB** for the accounts and cloud saves, behind one Vercel function in `api/`. **sharp** redraws the uploaded pictures and banners.
+- **Better Auth** for the logins (**zxcvbn-ts** rates the passwords) and **MongoDB** for the accounts and cloud saves, behind one Vercel function in `api/`. **sharp** redraws the uploaded pictures and banners.
 - Deployed on **Vercel**; `vercel.json` sends `/api/…` to that function and every other route to the single-page app.
+- **Security headers**: also in `vercel.json`. The Content Security Policy only allows the website's own scripts, Google Fonts and its own pictures, and no other website can show this one in a frame. `vite.headers.js` uses the same rules on localhost, so anything new from outside (a font, a picture, a request) that isn't allowed yet already fails there. Add its address to the policy in `vercel.json`.
 
 ## Project structure
 
 ```
 api/                   the entry point of the back-end on Vercel
-server/                the back-end: login, cloud saves, profiles, pictures, reports, bans, limits
+server/                the back-end: logins, cloud saves, profiles, pictures, reports, bans, limits
+shared/                what the website and the back-end both use, like the password check
 src/
   cloud/               the account button and tab, cloud saves, automatic saving, save files, backups and loading
   components/          shared UI: App shell, the game shell (Level and Season for the games), Header, Layout, Loader, page scrollbar, trophy icons
+  i18n/                languages: choosing one, translating texts, fitting longer texts, one folder per language in locales/
   festive/             seasons and holidays: calendar, themes, twists, quests, the Sakura Festival
   pages/
     HomePage/          the landing question
@@ -251,8 +265,9 @@ src/
     GamblingPage/      the classic game: logic (game hook, config, Hall of Fame), screens and components
     GetOutPage/        the exit
     PlayersPage/       public profiles, the profile editor and the Players page
-    AdminPage/         reports, players and bans, only for the owner of the website
+    AdminPage/         reports, players, bans and one-time links for lost passwords, only for the owner of the website
     PrivacyPage/       what is stored for an account
+    ResetPasswordPage/ a new password through a one-time link
 assets/images/         screenshots used by the Info Page
 extension/             the Door Closer browser extension (closes the tab after the Get Out slam)
 ```
@@ -274,8 +289,10 @@ The dev server also runs the back-end under `/api`, with a database of its own (
 | `MONGODB_URI` | the connection string of the MongoDB database |
 | `BETTER_AUTH_SECRET` | a long random text that signs the logins |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | the Google login, with `<address>/api/auth/callback/google` as its redirect address |
+| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | optional: the Discord login, with `<address>/api/auth/callback/discord` as its redirect address. Without them the Discord button isn't shown |
+| `MAIL_USER`, `MAIL_PASSWORD` | optional: the Gmail address that sends the codes for a forgotten password, and an [app password](https://myaccount.google.com/apppasswords) of it (needs 2-step verification). Without them only the recovery code works |
 | `ADMIN_EMAIL` | optional: the Google account that can open the admin page at `/admin` |
-| `SAVE_LIMIT_MB` | optional: the space of one account, 200 by default |
+| `SAVE_LIMIT_MB` | optional: the space of one account in MB, 60 by default. The account of `ADMIN_EMAIL` always has at least 200, and without an `ADMIN_EMAIL` everyone has 200 |
 
 ### Door Closer extension
 

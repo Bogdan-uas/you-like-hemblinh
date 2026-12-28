@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { JackpotFx } from "../GamblingPage/components/JackpotFx.jsx";
 import { HOME_PASS_EVENT } from "./homeData.js";
+import { trAs } from "../../i18n/translate.js";
 import css from "./SlotTitle.module.css";
 
 const HOME_WORD = "Gambling";
@@ -86,10 +87,10 @@ export default function SlotTitle() {
     return (
         <h1 className={css.title} data-home-title>
             You like
-            <button type="button" ref={anchorRef} className={css.reel} onClick={spin} data-spinning={reel.spinning || undefined} title="Give it a spin!" aria-label={`${reel.strip[reel.at]}. Spin the reel`}>
+            <button type="button" ref={anchorRef} className={css.reel} onClick={spin} data-no-fit data-spinning={reel.spinning || undefined} title="Give it a spin!" aria-label={`${reel.strip[reel.at]}. Spin the reel`}>
                 <span className={css.sizer} aria-hidden="true">
                     {ALL_WORDS.map((word) => (
-                        <span key={word}>{word}</span>
+                        <span key={word}>{trAs(word, "slot")}</span>
                     ))}
                 </span>
                 <span className={css.window} aria-hidden="true">
@@ -100,7 +101,7 @@ export default function SlotTitle() {
                     >
                         {reel.strip.map((word, i) => (
                             <span key={`${i}-${word}`} className={css.word} data-jackpot={word === JACKPOT_WORD || undefined}>
-                                {word}
+                                {trAs(word, "slot")}
                             </span>
                         ))}
                     </span>

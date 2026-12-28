@@ -1,6 +1,6 @@
 import { ObjectId } from "mongodb";
 
-export const createAccounts = ({ client, db, stores }) => {
+export const createAccounts = ({ client, db, stores, logins }) => {
     const users = db.collection("user");
 
     const clearData = async (userId) => {
@@ -18,6 +18,7 @@ export const createAccounts = ({ client, db, stores }) => {
             session.withTransaction(async () => {
                 await db.collection("account").deleteMany({ userId: id }, { session });
                 await db.collection("session").deleteMany({ userId: id }, { session });
+                await logins.deleteOf(userId, { session });
                 await users.deleteOne({ _id: id }, { session });
             }),
         );

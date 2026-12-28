@@ -39,6 +39,7 @@ import { useHiddenBehind } from "../logic/coveredPage.js";
 import { hasTrophyRoom, trophyRoomCounts } from "../logic/trophyCase.js";
 import rcss from "../trophyRoom/TrophyRoom.module.css";
 import { capFromInfo, overloadInfoOf, useOverload } from "../progress/overload.js";
+import { trAs } from "../../../i18n/translate.js";
 
 const RESULT_WORD = { W: "Win", L: "Loss", T: "Tie" };
 const PROFILE_PAGE = 20;
@@ -923,7 +924,7 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
                     {home ? (
                         <>
                             <h3 className={css.section_title}>
-                                Home <span className={css.section_count}>{home.country} · {home.hq?.city}</span>
+                                {trAs("Home", "team")} <span className={css.section_count}>{home.country} · {home.hq?.city}</span>
                             </h3>
                             <div
                                 role="button"

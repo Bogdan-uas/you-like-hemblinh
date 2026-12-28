@@ -23,7 +23,7 @@ export default function PrivacyPage() {
                     Go back
                 </Link>
             </header>
-            <p className={css.date}>Last updated: 27 December 2026</p>
+            <p className={css.date}>Last updated: 28 December 2026</p>
 
             <p className={css.lead}>
                 &quot;You like gambling?&quot; is a free hobby website. You can play everything without an account, and no real money is ever involved. An account is only there to keep your progress in the cloud and, if you want, to show it to other players.
@@ -33,10 +33,17 @@ export default function PrivacyPage() {
             <p>Your progress and your settings stay in your own browser. They aren&apos;t sent to this website&apos;s database.</p>
 
             <h2 className={css.heading}>With an account</h2>
-            <p>When you log in with Google and save to the cloud, this is stored:</p>
+            <p>You choose how you log in, and only the data of the ways you use is stored:</p>
             <ul className={css.list}>
-                <li><strong>From your Google account:</strong> your name, your email address and the link to your profile picture. This website never sees your password.</li>
-                <li><strong>For the login:</strong> your Google account ID, the login keys Google gives this website (the access keys are encrypted), and the time, IP address and browser of each login.</li>
+                <li><strong>With a username and a password:</strong> your username, and your password and your recovery code only as fingerprints (hashes). Nobody can read them from those, not even the owner of this website. No email address is needed. If you add one for a forgotten password, it&apos;s stored too.</li>
+                <li><strong>With Google:</strong> your name, your email address, the link to your profile picture, your Google account ID and the login keys Google gives this website (the access keys are encrypted). This website never sees your Google password.</li>
+                <li><strong>With Discord:</strong> your Discord ID, your name there, the link to your profile picture and the login keys Discord gives this website (the access keys are encrypted). It doesn&apos;t ask for your email address.</li>
+                <li><strong>With a passkey:</strong> only the public half of the key and its name. The secret half, your fingerprint, your face and your PIN never leave your device.</li>
+            </ul>
+            <p>This is stored for every account:</p>
+            <ul className={css.list}>
+                <li><strong>For each login:</strong> the time, the IP address, the browser and the way you logged in.</li>
+                <li><strong>Against password guessing:</strong> how often a login was tried or a code was asked for, together with a fingerprint of the username, of the email address and of the IP address. It&apos;s deleted after a day at the latest.</li>
                 <li><strong>Your saves:</strong> your progress in both games, both Halls of Fame, your settings, and the kind of browser and system you saved from.</li>
                 <li><strong>Your profile:</strong> the name, picture, banner, favourite team and showcase you choose, and the numbers it shows. They&apos;re taken from your progress with every save to the cloud, even while your profile is private.</li>
                 <li><strong>Your own picture and banner, if you upload them:</strong> only the part you chose, in a small size. Hidden data in the photo, like the place or the time it was taken, is removed before it&apos;s stored. The old one is deleted when you upload a new one.</li>
@@ -52,14 +59,14 @@ export default function PrivacyPage() {
                 <li>your results in Special Mode and on the Gambling Page, your last champions and the trophies of your favourite team,</li>
                 <li>the date of your last save to the cloud.</li>
             </ul>
-            <p>It never shows your email address, your Google name or your Google picture. Only upload pictures you&apos;re allowed to use, and no photos of other people without their permission. You can make it private again at any time, and it&apos;s gone from the website right away (an uploaded picture within a few minutes). Other people or search engines may have kept a copy by then.</p>
+            <p>It never shows your username, your email address, or your name and picture from Google or Discord. Only upload pictures you&apos;re allowed to use, and no photos of other people without their permission. You can make it private again at any time, and it&apos;s gone from the website right away (an uploaded picture within a few minutes). Other people or search engines may have kept a copy by then.</p>
 
             <h2 className={css.heading}>Reports and bans</h2>
             <p>Logged-in players can report a public profile. The report is stored with who sent it, the reason, the text, and the name, picture and banner of the reported profile at that moment. The owner of this website uses it to check the profile. The reported player never finds out who sent it. If several players report a picture or a banner, it&apos;s hidden until it&apos;s checked.</p>
             <p>Someone who breaks the rules can lose the public profile or the account for a while or forever, and always sees the reason. For that, this is stored:</p>
             <ul className={css.list}>
                 <li>the reason, the time and the length of the ban,</li>
-                <li>a fingerprint of the email address, so the ban still counts after the account is deleted. The address can&apos;t be read from it,</li>
+                <li>a fingerprint of the email address, the username, the Discord ID and the passkeys, so the ban still counts after the account is deleted. They can&apos;t be read from it,</li>
                 <li>in serious cases, a fingerprint and a shortened form of the IP address, to stop new logins from there for up to 30 days,</li>
                 <li>a fingerprint of a removed picture or banner, so it can&apos;t be uploaded again.</li>
             </ul>
@@ -71,7 +78,8 @@ export default function PrivacyPage() {
             <ul className={css.list}>
                 <li><strong>MongoDB Atlas</strong> stores the accounts, the profiles, the uploaded pictures and banners and the saves.</li>
                 <li><strong>Vercel</strong> runs the website and handles technical data of every visit, like your IP address.</li>
-                <li><strong>Google</strong> handles the login. The fonts of this website come from Google too, so your browser sends Google your IP address when it loads them.</li>
+                <li><strong>Google</strong> handles the login if you log in with Google. If you ask for a code by email, Gmail sends it, and a copy of the email stays in the mailbox of this website. The fonts of this website come from Google too, so your browser sends Google your IP address when it loads them.</li>
+                <li><strong>Discord</strong> handles the login if you log in with Discord.</li>
             </ul>
 
             <h2 className={css.heading}>Cookies</h2>
@@ -79,15 +87,16 @@ export default function PrivacyPage() {
 
             <h2 className={css.heading}>How long it&apos;s kept</h2>
             <p>Your account, your profile and your saves are kept until you delete them. The cloud keeps your current save and the three before it. The data of a login is deleted when you log out.</p>
-            <p>Reports are deleted 90 days after they were checked, and bans 90 days after they ended. If you delete your account, reports about you and your checked reports are deleted right away, and your open ones stay without your name. A ban that&apos;s still running stays too, but without your name. The owner&apos;s notes about changed profiles are deleted after a year, and what they say about you as soon as you delete your account. Fingerprints of removed pictures and banners are kept, but they don&apos;t say whose they were.</p>
+            <p>Reports are deleted 90 days after they were checked, and bans 90 days after they ended. If you delete your account, reports about you and your checked reports are deleted right away, and your open ones stay without your name. A ban that&apos;s still running stays too, but without your name. The owner&apos;s notes about changed profiles and one-time links are deleted after a year, and what they say about you as soon as you delete your account. Fingerprints of removed pictures and banners are kept, but they don&apos;t say whose they were.</p>
 
             <h2 className={css.heading}>Your data, your choice</h2>
             <p>
-                In the Account tab, you can download your save at any time, and <strong>Delete my account</strong> deletes your account and everything stored with it right away. For anything else, like seeing or correcting your data, write to <MailLink /> from the email address you log in with. You get an answer within one month at the latest.
+                In the Account tab, you can download your save at any time, and <strong>Delete my account</strong> deletes your account and everything stored with it right away. For anything else, like seeing or correcting your data, write to <MailLink />, from the email address you log in with if you have one there. You get an answer within one month at the latest.
             </p>
             <p>
                 You can take back this website&apos;s access in the{" "}
-                <a className={css.link} href="https://myaccount.google.com/connections" target="_blank" rel="noreferrer">connections of your Google account</a>. That alone doesn&apos;t delete what&apos;s stored here. If you think your data isn&apos;t handled properly, you can also complain to the data protection authority of your country.
+                <a className={css.link} href="https://myaccount.google.com/connections" target="_blank" rel="noreferrer">connections of your Google account</a>{" "}
+                or in the authorized apps of your Discord settings. That alone doesn&apos;t delete what&apos;s stored here. If you think your data isn&apos;t handled properly, you can also complain to the data protection authority of your country.
             </p>
 
             <h2 className={css.heading}>Questions</h2>

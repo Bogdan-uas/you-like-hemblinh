@@ -47,6 +47,8 @@ export const ensureBanIndexes = (db) => {
         bans.createIndex({ userId: 1 }),
         bans.createIndex({ emailKey: 1 }),
         bans.createIndex({ networkKey: 1 }),
+        bans.createIndex({ loginKeys: 1 }),
+        bans.createIndex({ others: 1 }),
         bans.createIndex({ purgeAt: 1 }, { expireAfterSeconds: 0 }),
     ]);
 };
@@ -61,9 +63,11 @@ export const createBans = ({ db, secret, now = () => Date.now() }) => {
     const running = () => ({ endedAt: null, $or: [{ until: null }, { until: { $gt: new Date(now()) } }] });
 
     const of = async ({ userId, email }) => {
-        const found = await bans.find({ kind: { $in: KINDS }, $and: [running(), { $or: [{ userId }, { emailKey: emailKeyOf(email) }] }] }).toArray();
+        const found = await bans.find({ kind: { $in: KINDS }, $and: [running(), { $or: [{ userId }, { others: userId }, { emailKey: emailKeyOf(email) }] }] }).toArray();
         return found.find(({ kind }) => kind === "account") ?? found[0] ?? null;
     };
+
+    const follow = (userId, loginKey) => bans.updateMany({ loginKeys: keyOf("login", loginKey), userId: { $ne: userId }, ...running() }, { $addToSet: { others: userId } });
 
     const ofNetwork = async (network) => (network ? bans.findOne({ kind: "network", networkKey: keyOf("network", network), ...running() }) : null);
 
@@ -91,15 +95,15 @@ export const createBans = ({ db, secret, now = () => Date.now() }) => {
         await bans.updateMany({ ...filter, endedAt: null }, { $set: { endedAt: at, purgeAt: new Date(at.getTime() + KEEP_CLOSED_MS) } });
     };
 
-    const add = async ({ userId, email, name, kind, days, reason, networks = [] }) => {
+    const add = async ({ userId, email, name, kind, days, reason, networks = [], loginKeys = [] }) => {
         if (!KINDS.includes(kind) || !DAYS.includes(days)) throw new ApiError(400, "bad-ban");
         const text = cleanReason(reason);
         const at = new Date(now());
         const untilOf = (length) => (length ? new Date(at.getTime() + length * DAY_MS) : null);
         const entry = (more, until) => ({ _id: new ObjectId(), userId, name, reason: text, at, until, endedAt: null, purgeAt: until ? new Date(until.getTime() + KEEP_CLOSED_MS) : null, ...more });
-        const main = entry({ kind, emailKey: emailKeyOf(email) }, untilOf(days));
+        const main = entry({ kind, emailKey: emailKeyOf(email), loginKeys: loginKeys.map((key) => keyOf("login", key)) }, untilOf(days));
         const extra = networks.map((network) => entry({ kind: "network", networkKey: keyOf("network", network), text: maskOf(network) }, untilOf(days || MOST_NETWORK_DAYS)));
-        await end({ $or: [{ userId }, { emailKey: main.emailKey }] });
+        await end({ $or: [{ userId }, { others: userId }, { emailKey: main.emailKey }] });
         await bans.insertMany([main, ...extra]);
         await markProfile(userId, main);
         return main;
@@ -115,12 +119,15 @@ export const createBans = ({ db, secret, now = () => Date.now() }) => {
 
     const list = async ({ past = false, userId = null, email = null } = {}) => {
         const time = new Date(now());
-        const filter = userId ? { $or: [{ userId }, { emailKey: emailKeyOf(email) }] } : past ? { $or: [{ endedAt: { $ne: null } }, { until: { $ne: null, $lte: time } }] } : running();
-        const found = await bans.find(filter, { projection: { emailKey: 0, networkKey: 0, purgeAt: 0 } }).sort({ at: -1 }).limit(200).toArray();
+        const filter = userId ? { $or: [{ userId }, { others: userId }, { emailKey: emailKeyOf(email) }] } : past ? { $or: [{ endedAt: { $ne: null } }, { until: { $ne: null, $lte: time } }] } : running();
+        const found = await bans.find(filter, { projection: { emailKey: 0, networkKey: 0, loginKeys: 0, others: 0, purgeAt: 0 } }).sort({ at: -1 }).limit(200).toArray();
         return found.map(({ _id, ...ban }) => ({ id: String(_id), ...ban, active: !ban.endedAt && (!ban.until || ban.until > time) }));
     };
 
-    const removeAll = (userId) => bans.updateMany({ userId }, { $set: { userId: null, name: null } });
+    const removeAll = async (userId) => {
+        await bans.updateMany({ userId }, { $set: { userId: null, name: null } });
+        await bans.updateMany({ others: userId }, { $pull: { others: userId } });
+    };
 
-    return { of, ofNetwork, networksOf, add, lift, list, removeAll };
+    return { of, follow, ofNetwork, networksOf, add, lift, list, removeAll };
 };

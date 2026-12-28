@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import css from "../SpecialModePage.module.css";
 import { TIE_BANNER_COLOR, TIE_BANNER_GRADIENT } from "../logic/breakdownStyles.js";
+import { tr } from "../../../i18n/translate.js";
 
 const LETTER_STAGGER = 0.11;
 const LETTER_DURATION = 0.5;
@@ -34,7 +35,7 @@ export const SeriesBanner = ({ tie = false, team, size = 72, celebrate = true, p
     const animateLetters = !celebrate || started;
     const color = tie ? TIE_BANNER_COLOR : team?.color ?? TIE_BANNER_COLOR;
     const gradient = tie ? TIE_BANNER_GRADIENT : team?.gradient ?? TIE_BANNER_GRADIENT;
-    const chars = (tie ? "TIE" : "GG").split("");
+    const chars = (tie ? tr("TIE") : "GG").split("");
     const markDelay = (chars.length - 1) * LETTER_STAGGER + LETTER_DURATION * 0.62;
     const impact = markDelay + MARK_DURATION * MARK_PEAK;
     const burst = buildBurst(particles, size * (tie ? 2.1 : 1.9), tie);

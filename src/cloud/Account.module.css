@@ -6,8 +6,31 @@
     min-height: 150px;
 }
 
+.ways_hint {
+    margin-top: -12px;
+    margin-bottom: 14px;
+}
+
 .cloud[data-known] {
     min-height: 432px;
+}
+
+.cloud[data-open] {
+    min-height: 656px;
+}
+
+:root:is([lang="de"], [lang="fr"]) .cloud[data-open] {
+    min-height: 660px;
+}
+
+@media (max-width: 479.98px) {
+    .cloud[data-open] {
+        min-height: 747px;
+    }
+
+    :root:is([lang="de"], [lang="fr"]) .cloud[data-open] {
+        min-height: 802px;
+    }
 }
 
 .person {

@@ -4,7 +4,7 @@ const ACHIEVEMENT = /^[a-zA-Z0-9]{2,40}$/;
 const AWARD = /^[a-zA-Z0-9]{2,20}$/;
 const HARDEST = /^[a-zA-Z]+(?: [a-zA-Z]+)?$/;
 const TEAM = /^(?:[1-9]|[1-5][0-9]|6[0-4])$/;
-const SECRETS = new Set(["beyondTheVeil", "sixSeven", "changedMyMind", "doorSlammer"]);
+const SECRETS = new Set(["beyondTheVeil", "sixSeven", "changedMyMind", "doorSlammer", "bilingual", "touchGrass"]);
 const MOST_XP = 1e12;
 const MOST = 1e9;
 const MOST_POINTS = 1e30;
@@ -26,6 +26,8 @@ const PARTS = [
 const count = (value, most = MOST) => (Number.isFinite(value) && value > 0 ? Math.min(most, Math.floor(value)) : 0);
 
 const counts = (source, keys) => Object.fromEntries(keys.map((key) => [key, count(source?.[key], POINT_KEYS.has(key) ? MOST_POINTS : MOST)]));
+
+const fits = (value, rule) => (typeof value === "string" && rule.test(value) ? value : null);
 
 const isRecord = (value) => !!value && typeof value === "object" && !Array.isArray(value);
 
@@ -54,7 +56,7 @@ const when = (value, now) => {
 export const cleanFacts = (facts, now = Date.now()) => {
     const clean = {
         xp: count(facts?.xp, MOST_XP),
-        worn: cleanMap(facts?.worn, 30, CATEGORY, (look) => (typeof look === "string" && LOOK.test(look) ? look : null)),
+        worn: cleanMap(facts?.worn, 30, CATEGORY, (look) => fits(look, LOOK)),
         pantheon: when(facts?.pantheon, now),
         achievements: cleanMap(facts?.achievements, 300, ACHIEVEMENT, (tier) => count(tier, 6)),
         special: counts(facts?.special, SPECIAL_KEYS),
@@ -67,8 +69,8 @@ export const cleanFacts = (facts, now = Date.now()) => {
             .slice(0, 5)
             .map((entry) => ({
                 title: line(entry?.title, 80),
-                team: TEAM.test(entry?.team) ? entry.team : null,
-                award: AWARD.test(entry?.award ?? "") ? entry.award : null,
+                team: fits(entry?.team, TEAM),
+                award: fits(entry?.award, AWARD),
                 number: count(entry?.number, 1e6),
                 at: when(entry?.at, now),
             }))

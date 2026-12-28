@@ -8,6 +8,7 @@ import { HudPickSpot } from "../../components/HudPick.jsx";
 import base from "../../SpecialModePage.module.css";
 import { BestOfBadge } from "../../components/BestOfBadge.jsx";
 import { isFreshPemSeries } from "./pemHud.js";
+import { trTeam } from "../../../../i18n/translate.js";
 
 const INTRO_MS = 3300;
 const EASE = [0.22, 1, 0.36, 1];
@@ -152,7 +153,7 @@ export function OfficialIntro({ seriesState, labelParts, medallion, plate = null
                                             />
                                         </HudPickSpot>
                                         <span className={`${base.team_name_fancy} ${css.name}`} style={gradientText(team)}>
-                                            <span className={base.team_name_prefix}>Team</span> {team?.name}
+                                            <span className={base.team_name_prefix}>Team</span> {trTeam(team?.name)}
                                         </span>
                                         <IntroHome team={team} className={css.home} />
                                     </motion.div>

@@ -18,6 +18,7 @@ import { getPemPenaltyWindow } from "./pemHud.js";
 import { DuelSign } from "./DuelSign.jsx";
 import { ER_TO_WIN, erStateOf } from "./hudFlow.js";
 import { EASE, POP, STREAK_MIN, boardModelOf, erTileOf, lowerFirst, rowModelOf, tagLine, teamVars, useBugModel, useHudIntro } from "./hudKit.js";
+import { trAs, trShort } from "../../../../i18n/translate.js";
 
 const INTRO_MS = 4400;
 const TICKS = 24;
@@ -108,7 +109,7 @@ const throneAfter = (throne, winnerSide) => {
 };
 
 const throneRoleOf = (throne, side) => {
-    if (throne.king !== side) return throne.oldKing === side ? "Old King" : "Challenger";
+    if (throne.king !== side) return throne.oldKing === side ? "Old King" : trAs("Challenger", "compass");
     if (throne.defences >= throne.target) return "Crowned";
     return throne.oldKing ? "New King" : "King";
 };
@@ -340,7 +341,7 @@ export const CompassSets = ({ chips, bestOf, selectedIndex = null, onSelect = nu
                         className={`${css.set} ${css.flag} ${css[`set_${chip.status}`] ?? ""} ${selected ? css.set_selected : ""}`}
                         style={chip.winnerTeam ? { "--set-color": chip.winnerTeam.color } : undefined}
                     >
-                        <span className={css.set_label}>{chip.label === "DEC" ? "Decider" : `Set ${chip.set}`}</span>
+                        <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
                         {chip.result ? (
                             <span className={css.set_value}>
                                 {chip.result.headStart ? "Adv." : `${chip.result.leftScore}-${chip.result.rightScore}`}
@@ -579,7 +580,7 @@ export function CompassIntro({ seriesState, eventName, eventNumber, stageText, s
                                     <span className={css.intro_name}>
                                         <Fit>{team?.name}</Fit>
                                     </span>
-                                    {throne ? <span className={css.intro_role}>{throne.king === side ? `King · ${throne.defences} of ${throne.target} defences` : "Challenger"}</span> : null}
+                                    {throne ? <span className={css.intro_role}>{throne.king === side ? `King · ${throne.defences} of ${throne.target} defences` : trAs("Challenger", "compass")}</span> : null}
                                     <IntroHome team={team} className={css.intro_home} />
                                 </span>
                             </motion.div>

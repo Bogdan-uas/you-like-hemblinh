@@ -9,23 +9,34 @@ const qualifierGroupLabel = (group) => (group === PLAY_IN_GROUP ? "Play-in" : `G
 export const QualifierGroupNav = ({ value, onChange, fixed = false, groups = QUALIFIER_GROUPS, labelOf = qualifierGroupLabel, anchorId = "qualifier-groups" }) => {
     const wrapRef = useRef(null);
     const hasMeasuredRef = useRef(false);
-    const [indicator, setIndicator] = useState({ left: 0, width: 0, animate: false });
+    const [indicator, setIndicator] = useState({ left: 0, width: 0, lift: 0, animate: false });
 
     useLayoutEffect(() => {
+        const wrap = wrapRef.current;
+        const active = wrap?.querySelector("[data-group-active='true']");
+        if (!active) return undefined;
+        let measured = 0;
         const measure = (animate) => {
-            const wrap = wrapRef.current;
-            if (!wrap) return;
-            const active = wrap.querySelector("[data-group-active='true']");
-            if (!active) return;
-            setIndicator({ left: active.offsetLeft, width: active.offsetWidth, animate });
+            const bottomOf = (button) => button.offsetTop + button.offsetHeight;
+            const lowest = Math.max(...[...wrap.querySelectorAll("[data-group-active]")].map(bottomOf));
+            const lift = lowest - bottomOf(active);
+            measured = active.offsetWidth;
+            setIndicator({ left: active.offsetLeft, width: measured, lift: lift > active.offsetHeight / 2 ? lift : 0, animate });
         };
 
         measure(hasMeasuredRef.current);
         hasMeasuredRef.current = true;
 
         const handleResize = () => measure(false);
+        const observer = new ResizeObserver(() => {
+            if (active.offsetWidth !== measured) measure(false);
+        });
+        observer.observe(active);
         window.addEventListener("resize", handleResize);
-        return () => window.removeEventListener("resize", handleResize);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener("resize", handleResize);
+        };
     }, [value]);
 
     return (
@@ -52,7 +63,7 @@ export const QualifierGroupNav = ({ value, onChange, fixed = false, groups = QUA
                 <motion.div
                     className={css.groupNavigationIndicator}
                     initial={false}
-                    animate={{ left: indicator.left, width: indicator.width }}
+                    animate={{ left: indicator.left, width: indicator.width, y: -indicator.lift }}
                     transition={indicator.animate ? { type: "tween", duration: 0.3, ease: "easeInOut" } : { duration: 0 }}
                 />
             </div>

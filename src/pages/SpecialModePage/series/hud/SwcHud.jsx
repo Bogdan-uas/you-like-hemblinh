@@ -28,6 +28,7 @@ import {
     pemTextOn,
     useOtMorphPreview,
 } from "./pemHud.js";
+import { tr, trShort } from "../../../../i18n/translate.js";
 
 const REGULATION_ROUNDS = 24;
 const OT_ROUNDS = 6;
@@ -720,7 +721,7 @@ const OddsPanel = ({ seriesState: s, setsToWin }) => {
 };
 
 const splitStage = (stageText) => {
-    const parts = String(stageText ?? "").split(" | ").filter(Boolean);
+    const parts = String(stageText ?? "").split(" | ").filter(Boolean).map(tr);
     if (parts.length > 1) return [parts.slice(0, -1).join(" · "), parts[parts.length - 1]];
     const words = (parts[0] ?? "").split(" ");
     if (words.length < 2) return ["", parts[0] ?? ""];
@@ -788,7 +789,7 @@ export const SwcSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, 
                     className={`${css.set} ${css[`set_${chip.status}`] ?? ""} ${selected ? css.set_selected : ""}`}
                     style={{ "--set-color": chip.winnerTeam?.color ?? "transparent", "--set-gradient": chip.winnerTeam?.color ?? "transparent" }}
                 >
-                    <span className={css.set_label}>{chip.label === "DEC" ? "Decider" : `Set ${chip.set}`}</span>
+                    <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
                     {chip.result?.headStart ? (
                         <span className={`${css.set_value} ${css.set_extra}`}>Advantage</span>
                     ) : chip.result ? (

@@ -52,10 +52,13 @@ import { usesPlayoffsHud } from "../logic/playoffsHud.js";
 import { formatOrdinal } from "../logic/teamData.js";
 import { overloadInfoOf, useOverload } from "../progress/overload.js";
 import { PEM_BIG_TYPE_ID, PEM_SMALL_TYPE_ID, NIGHTFALL_MASTERS_TYPE_ID, FIVEFOLD_MASTERS_TYPE_ID } from "../logic/tournamentTypes.jsx";
+import { trAs } from "../../../i18n/translate.js";
 
 const PLACINGS_MAX_ROWS = 5;
 const PLACINGS_INNER_EDGE = 46;
 const PLACINGS_OUTER_EDGE = 22;
+const PLACINGS_NAME_LINE = 18;
+const PLACINGS_OFFSET = 5;
 
 const placingsLayoutOf = (left, right) => {
     const count = Math.max(left.length, right.length);
@@ -66,16 +69,19 @@ const placingsLayoutOf = (left, right) => {
     return { fontSize, column, row: count > 5 ? 16 : 17, extra: Math.max(0, columns * column + PLACINGS_OUTER_EDGE - PLACINGS_INNER_EDGE) };
 };
 
-const PlacingsColumns = ({ items, side, layout }) => {
+const PlacingsColumns = ({ items, side, layout, aboveName = false }) => {
     if (!items.length) return null;
     const rows = Math.ceil(items.length / Math.ceil(items.length / PLACINGS_MAX_ROWS));
+    const row = aboveName && rows === PLACINGS_MAX_ROWS ? Math.min(layout.row, 15) : layout.row;
+    const lift = aboveName ? Math.max(PLACINGS_OFFSET, (rows * row) / 2 - PLACINGS_NAME_LINE) : PLACINGS_OFFSET;
 
     return (
         <div
             className={css.placings_columns}
             data-side={side}
             style={{
-                gridTemplateRows: `repeat(${rows}, ${layout.row}px)`,
+                gridTemplateRows: `repeat(${rows}, ${row}px)`,
+                transform: lift > PLACINGS_OFFSET ? `translateY(calc(-50% - ${lift}px))` : undefined,
                 gridAutoColumns: layout.column,
                 fontSize: layout.fontSize,
                 [side === "left" ? "right" : "left"]: `calc(100% - ${PLACINGS_INNER_EDGE}px)`,
@@ -91,31 +97,93 @@ const PlacingsColumns = ({ items, side, layout }) => {
     );
 };
 
-const LABEL_START = -76;
-const LABEL_END = 102;
+const LABEL_ROOM = 152;
 const LABEL_FLAG = 20;
+const LABEL_GAP = 6;
+const LABEL_EDGE = 10;
+const LABEL_HALF_HEIGHT = 8;
+const PLACING_HALF_HEIGHT = 5;
+
+const labelLead = (label, unit) => {
+    const name = label.querySelector("[data-label-name]");
+    const badge = label.querySelector("[data-label-badge]");
+    return LABEL_FLAG * unit + (name && badge ? Math.max(0, name.offsetLeft - badge.offsetLeft) : 0);
+};
+
+const labelRoom = (label, unit) => {
+    const row = label.closest(`.${css.match_modal_row}`);
+    const rowBox = row?.getBoundingClientRect();
+    const zoom = row ? rowBox.width / row.offsetWidth : 0;
+    if (!(zoom > 0)) return LABEL_ROOM * unit;
+    const holder = label.offsetParent.getBoundingClientRect();
+    const start = holder.left + label.offsetLeft * zoom;
+    const middle = holder.top + (label.offsetTop + label.offsetHeight / 2) * zoom;
+    const reach = (LABEL_HALF_HEIGHT + PLACING_HALF_HEIGHT) * unit * zoom;
+    let room = Math.min(LABEL_ROOM * unit, (rowBox.right - start) / zoom - LABEL_EDGE * unit);
+    row.querySelectorAll(`.${css.placings_item}`).forEach((item) => {
+        const box = item.getBoundingClientRect();
+        if (box.left <= start || Math.abs((box.top + box.bottom) / 2 - middle) >= reach) return;
+        room = Math.min(room, (box.left - start) / zoom - LABEL_GAP * unit);
+    });
+    row.querySelectorAll(`.${css.finished_modal_team_label}`).forEach((other) => {
+        if (other === label) return;
+        const otherStart = other.offsetParent.getBoundingClientRect().left + other.offsetLeft * zoom;
+        if (otherStart <= start) return;
+        room = Math.min(room, (otherStart - start) / zoom - labelLead(other, unit) - LABEL_GAP * unit);
+    });
+    return room;
+};
 
 const FinishedTeamLabel = ({ children }) => {
     const ref = useRef(null);
     const [fit, setFit] = useState({ scale: 1, shift: 0 });
 
     useLayoutEffect(() => {
-        const parts = [...ref.current.children];
+        const label = ref.current;
         const unit = rubberUnit();
-        const start = Math.min(...parts.map((part) => part.offsetLeft ?? 0)) - LABEL_FLAG * unit;
-        const end = Math.max(...parts.map((part) => (part.offsetLeft ?? 0) + (part.offsetWidth ?? 0)));
-        const scale = Math.min(1, ((LABEL_END - LABEL_START) * unit) / (end - start));
-        const shift = Math.min(Math.max(0, end * scale - LABEL_END * unit), Math.max(0, start * scale - LABEL_START * unit));
+        const nameStart = label.querySelector("[data-label-name]")?.offsetLeft ?? 0;
+        const end = Math.max(...[...label.children].map((part) => (part.offsetLeft ?? 0) + (part.offsetWidth ?? 0)));
+        const scale = Math.min(1, labelRoom(label, unit) / (end - nameStart));
+        const shift = nameStart * scale;
         setFit((prev) => (Math.abs(prev.scale - scale) < 0.005 && Math.abs(prev.shift - shift) < 0.5 ? prev : { scale, shift }));
     });
 
     return (
         <span
             ref={ref}
-            style={{ width: "max-content", top: "62%", zIndex: 3, transform: fit.scale < 1 || fit.shift > 0 ? `translateX(${-fit.shift}px) scale(${fit.scale})` : undefined, transformOrigin: "left center", transition: "none" }}
+            data-no-fit
+            style={{ width: "max-content", top: "62%", zIndex: 3, transform: fit.scale < 1 || fit.shift !== 0 ? `translateX(${-fit.shift}px) scale(${fit.scale})` : undefined, transformOrigin: "left center", transition: "none" }}
             className={css.finished_modal_team_label}
         >
             {children}
+        </span>
+    );
+};
+
+const NAME_GAP = 6;
+
+const TeamNameLabel = ({ name, style }) => {
+    const ref = useRef(null);
+    const [scale, setScale] = useState(1);
+
+    useLayoutEffect(() => {
+        const label = ref.current;
+        const row = label.closest(`.${css.match_modal_row}`);
+        const zoom = row ? row.getBoundingClientRect().width / row.offsetWidth : 0;
+        if (!(zoom > 0)) return;
+        const first = row.querySelector("[data-team-label]");
+        const middle = row.querySelector(`.${css.modal_versus}`);
+        const versus = middle.getBoundingClientRect();
+        const gap = Number(getComputedStyle(middle).getPropertyValue("--name-gap")) || NAME_GAP;
+        const start = first.offsetParent.getBoundingClientRect().left + first.offsetLeft * zoom;
+        const room = ((versus.left + versus.right) / 2 - start) / zoom - gap * rubberUnit();
+        const next = Math.min(1, room / label.offsetWidth);
+        setScale((prev) => (Math.abs(prev - next) < 0.005 ? prev : next));
+    });
+
+    return (
+        <span ref={ref} className={css.modal_team_label} data-no-fit data-team-label="" style={{ ...style, transform: scale < 1 ? `scale(${scale})` : undefined }}>
+            {name}
         </span>
     );
 };
@@ -332,7 +400,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                     transition: "none"
                 }}
             >
-                {isPlayedModal ? (
+                {isPlayedModal && !currentModalMatch?.pickTeamId ? (
                     <div className={css.modalSuccessPickemIndicator} style={{ top: "-15px", left: "-15px" }}>
                         <FaCircle size={32} color={didUserWin ? "#37b737" : "#be3939"} />
                         {didUserWin ? <FaCheck size={20} color="#ffffff" /> : <FaXmark size={20} color="#ffffff" />}
@@ -467,7 +535,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                         transform: "translateY(-50%)",
                                         zIndex: 2,
                                         pointerEvents: "none",
-                                        ...(side === "left" ? { right: "75%" } : { left: "75%" }),
+                                        ...(side === "left" ? { right: "77%" } : { left: "77%" }),
                                     }}
                                 >
                                     <UnbeatenStreakFire value={value} size={STREAK_FIRE_MODAL_SIZE} />
@@ -655,7 +723,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                             ? "#2e7d32"
                                                             : "red",
                                                     fontWeight: 900,
-                                                    marginRight: "-2px",
+                                                    marginRight: "1px",
                                                     display: "inline-flex",
                                                     alignItems: "center",
                                                     gap: "2px",
@@ -762,7 +830,8 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                 {rankLeftSticker()}
                                             </span>
 
-                                            <span
+                                            <TeamNameLabel
+                                                name={modalLeftTeam?.name}
                                                 style={{
                                                     color: "#fff",
                                                     textShadow:
@@ -772,10 +841,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                                 ? "0 0 2px #000, 0 1px 4px #000, 0 0 4px #646cff"
                                                                 : "0 0 2px #000, 0 1px 4px #000",
                                                 }}
-                                                className={css.modal_team_label}
-                                            >
-                                                {modalLeftTeam?.name}
-                                            </span>
+                                            />
                                             <CountryFlag team={modalLeftTeam} size={14} className={css.modal_team_flag} />
                                         </button>
                                         {rsPrediction && (
@@ -835,8 +901,8 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                 {rankRightSticker()}
                                             </span>
 
-                                            <span
-                                                className={css.modal_team_label}
+                                            <TeamNameLabel
+                                                name={modalRightTeam?.name}
                                                 style={{
                                                     color: "#ffffff",
                                                     textShadow:
@@ -846,9 +912,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                                 ? "0 0 2px #000, 0 1px 4px #000, 0 0 4px #646cff"
                                                                 : "0 0 2px #000, 0 1px 4px #000",
                                                 }}
-                                            >
-                                                {modalRightTeam?.name}
-                                            </span>
+                                            />
                                             <CountryFlag team={modalRightTeam} size={14} className={css.modal_team_flag} />
                                         </button>
                                         {rsPrediction && (
@@ -985,7 +1049,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
 
                             const labelFlag = (team, badge) => {
                                 const flag = <CountryFlag team={team} size={14} style={{ position: "absolute", right: "100%", top: "50%", translate: "-3px -50%", transition: "none" }} />;
-                                return badge ? React.cloneElement(badge, { style: { ...badge.props.style, position: "relative" } }, flag, badge.props.children) : flag;
+                                return badge ? React.cloneElement(badge, { "data-label-badge": "", style: { ...badge.props.style, position: "relative" } }, flag, badge.props.children) : flag;
                             };
 
                             const getPlacementBadge = (isWinner, isLoser) => {
@@ -1142,7 +1206,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                             style={{ marginBottom: isBo1Modal ? 0 : "10px" }}
                                             className={css.match_modal_row}
                                         >
-                                            <PlacingsColumns items={placingItems.left} side="left" layout={placingsLayout} />
+                                            <PlacingsColumns items={placingItems.left} side="left" layout={placingsLayout} aboveName />
                                             {renderStreakFire("left")}
                                             <div
                                                 className={css.modal_team_btn}
@@ -1151,7 +1215,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                     pointerEvents: "none",
                                                 }}
                                             >
-                                                {leftIsPick && <PickBadge className={css.modal_pick} />}
+                                                {leftIsPick && <PickBadge className={css.modal_pick} result={!!didUserWin} />}
                                                 {withPbsTags(modalPlayedLeft, withPotBadge(modalPlayedLeft, (
                                                     <TeamCircle team={modalPlayedLeft} showRating beforeRatingValue={currentModalMatch?.ratingMeta?.before?.[modalPlayedLeft?.id]?.points} ratingValue={(currentModalMatch?.ratingMeta?.after?.[modalPlayedLeft?.id]?.points ?? (teamRatings[modalPlayedLeft?.id] ?? 0)) + pbsBonusOf(modalPlayedLeft?.id)} specialStyle={{ ...circleStyle(currentModalMatch.pickTeamId === modalPlayedLeft?.id && leftIsPick ? (leftPickFailed ? "#b03434" : "#2e7d32") : null), zIndex: 2 }} />
                                                 )), true)}
@@ -1170,7 +1234,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
 
                                                         const rankSticker = () => {
                                                             return (
-                                                                <span style={{ color: placementColor }}>
+                                                                <span style={{ color: placementColor, whiteSpace: "nowrap" }}>
                                                                     {formatOrdinal(afterRank)}
                                                                 </span>
                                                             );
@@ -1184,7 +1248,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                                             style={{
                                                                                 color: deltaPlaces > 0 ? "#2e7d32" : "red",
                                                                                 fontWeight: 900,
-                                                                                marginRight: "-2px",
+                                                                                marginRight: "1px",
                                                                                 display: "inline-flex",
                                                                                 alignItems: "center",
                                                                                 gap: "2px",
@@ -1209,9 +1273,9 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                                 </span>
                                                                 <FinishedTeamLabel>
                                                                     {labelFlag(modalPlayedLeft, getPlacementBadge(winnerIsLeft, leftIsLoser))}
-                                                                    <span style={{ color: '#ffffff', textShadow: currentModalMatch.pickTeamId === modalPlayedLeft?.id && leftIsPick ? leftPickFailed ? '0 0 2px #000, 0 1px 4px #000, 0 0 8px red' : '0 0 2px #000, 0 1px 4px #000, 0 0 8px #2e7d32' : '0 0 2px #000, 0 1px 4px #000' }}>
+                                                                    <span data-label-name="" style={{ color: '#ffffff', textShadow: currentModalMatch.pickTeamId === modalPlayedLeft?.id && leftIsPick ? leftPickFailed ? '0 0 2px #000, 0 1px 4px #000, 0 0 8px red' : '0 0 2px #000, 0 1px 4px #000, 0 0 8px #2e7d32' : '0 0 2px #000, 0 1px 4px #000' }}>
                                                                         {modalPlayedLeft?.name}
-                                                                        {leftStakeText === "path ends here, for now!" || leftStakeText === "second place is still wonderful!" ? "'s" : ""}
+                                                                        {leftStakeText === "path ends here, for now!" || leftStakeText === "second place is still wonderful!" ? trAs("'s", "name") : ""}
                                                                     </span>
                                                                     {deltaPoints !== 0 && (
                                                                         <span style={{ color: deltaPoints > 0 ? "#2e7d32" : "red", fontWeight: 900, marginLeft: '4px' }}>
@@ -1308,7 +1372,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                     pointerEvents: "none",
                                                 }}
                                             >
-                                                {rightIsPick && <PickBadge className={css.modal_pick} />}
+                                                {rightIsPick && <PickBadge className={css.modal_pick} result={!!didUserWin} />}
                                                 {withPbsTags(modalPlayedRight, withPotBadge(modalPlayedRight, (
                                                     <TeamCircle team={modalPlayedRight} showRating beforeRatingValue={currentModalMatch?.ratingMeta?.before?.[modalPlayedRight?.id]?.points} ratingValue={(currentModalMatch?.ratingMeta?.after?.[modalPlayedRight?.id]?.points ?? (teamRatings[modalPlayedRight?.id] ?? 0)) + pbsBonusOf(modalPlayedRight?.id)} specialStyle={{ ...circleStyle(currentModalMatch.pickTeamId === modalPlayedRight?.id && rightIsPick ? (rightPickFailed ? "#b03434" : "#2e7d32") : null), zIndex: 2 }} />
                                                 )), true)}
@@ -1327,7 +1391,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
 
                                                         const rankSticker = () => {
                                                             return (
-                                                                <span style={{ color: placementColor }}>
+                                                                <span style={{ color: placementColor, whiteSpace: "nowrap" }}>
                                                                     {formatOrdinal(afterRank)}
                                                                 </span>
                                                             );
@@ -1341,7 +1405,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                                             style={{
                                                                                 color: deltaPlaces > 0 ? "#2e7d32" : "red",
                                                                                 fontWeight: 900,
-                                                                                marginRight: "-2px",
+                                                                                marginRight: "1px",
                                                                                 display: "inline-flex",
                                                                                 alignItems: "center",
                                                                                 gap: "2px",
@@ -1366,9 +1430,9 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                                 </span>
                                                                 <FinishedTeamLabel>
                                                                     {labelFlag(modalPlayedRight, getPlacementBadge(winnerIsRight, rightIsLoser))}
-                                                                    <span style={{ color: '#ffffff', textShadow: currentModalMatch.pickTeamId === modalPlayedRight?.id && rightIsPick ? rightPickFailed ? '0 0 2px #000, 0 1px 4px #000, 0 0 8px red' : '0 0 2px #000, 0 1px 4px #000, 0 0 8px #2e7d32' : '0 0 2px #000, 0 1px 4px #000' }}>
+                                                                    <span data-label-name="" style={{ color: '#ffffff', textShadow: currentModalMatch.pickTeamId === modalPlayedRight?.id && rightIsPick ? rightPickFailed ? '0 0 2px #000, 0 1px 4px #000, 0 0 8px red' : '0 0 2px #000, 0 1px 4px #000, 0 0 8px #2e7d32' : '0 0 2px #000, 0 1px 4px #000' }}>
                                                                         {modalPlayedRight?.name}
-                                                                        {rightStakeText === "path ends here, for now!" || rightStakeText === "second place is still wonderful!" ? "'s" : ""}
+                                                                        {rightStakeText === "path ends here, for now!" || rightStakeText === "second place is still wonderful!" ? trAs("'s", "name") : ""}
                                                                     </span>
                                                                     {deltaPoints !== 0 && (
                                                                         <span style={{ color: deltaPoints > 0 ? "#2e7d32" : "red", fontWeight: 900, marginLeft: '4px' }}>
@@ -1386,61 +1450,29 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                                     })()}
                                                 </span>
                                             </div>
-                                            <PlacingsColumns items={placingItems.right} side="right" layout={placingsLayout} />
+                                            <PlacingsColumns items={placingItems.right} side="right" layout={placingsLayout} aboveName />
                                             {renderStreakFire("right")}
                                         </div>
-                                        {leftStakeText && (
-                                            <div
-                                                style={{
-                                                    position: "relative",
-                                                    zIndex: 2,
-                                                    marginTop: modalPbs?.meta?.bountyBonus ? "-8px" : "-24px",
-                                                    marginBottom: "8px",
-                                                    marginLeft: "48px",
-                                                    fontSize: "13px",
-                                                    fontWeight: 700,
-                                                    textShadow: `
-                                                                     0 0 2px rgba(0,0,0,0.8),
-                                                                     0 1px 3px rgba(0,0,0,0.6),
-                                                                     0 0 3px ${modalPlayedLeft?.color},
-                                                                    0 0 7px ${modalPlayedLeft?.color}66,
-                                                                    0 1px 3px rgba(0,0,0,0.4)
-                                                                `,
-                                                    color: "#ffffff",
-                                                    width: '216.8px',
-                                                    height: 'auto',
-                                                    textAlign: 'center',
-                                                }}
-                                            >
-                                                {leftStakeText}
+                                        {leftStakeText || rightStakeText ? (
+                                            <div className={css.stake_texts} data-low={modalPbs?.meta?.bountyBonus ? "" : undefined}>
+                                                {[[leftStakeText, modalPlayedLeft], [rightStakeText, modalPlayedRight]].map(([text, team], side) => (
+                                                    <div
+                                                        key={side}
+                                                        style={{
+                                                            textShadow: `
+                                                                0 0 2px rgba(0,0,0,0.8),
+                                                                0 1px 3px rgba(0,0,0,0.6),
+                                                                0 0 3px ${team?.color},
+                                                                0 0 7px ${team?.color}66,
+                                                                0 1px 3px rgba(0,0,0,0.4)
+                                                            `,
+                                                        }}
+                                                    >
+                                                        {text}
+                                                    </div>
+                                                ))}
                                             </div>
-                                        )}
-                                        {rightStakeText && (
-                                            <div
-                                                style={{
-                                                    position: "relative",
-                                                    zIndex: 2,
-                                                    marginTop: "-28px",
-                                                    marginBottom: "8px",
-                                                    marginLeft: "260px",
-                                                    fontSize: "13px",
-                                                    fontWeight: 700,
-                                                    textShadow: `
-                                                                     0 0 2px rgba(0,0,0,0.8),
-                                                                     0 1px 3px rgba(0,0,0,0.6),
-                                                                     0 0 3px ${modalPlayedRight?.color},
-                                                                    0 0 7px ${modalPlayedRight?.color}66,
-                                                                    0 1px 3px rgba(0,0,0,0.4)
-                                                                `,
-                                                    color: "#ffffff",
-                                                    width: '216.8px',
-                                                    height: 'auto',
-                                                    textAlign: 'center',
-                                                }}
-                                            >
-                                                {rightStakeText}
-                                            </div>
-                                        )}
+                                        ) : null}
                                         <span className={css.match_stage} data-win={winSide} aria-hidden="true" />
                                         <MatchMultiplierStrip match={currentModalMatch} leftTeam={modalPlayedLeft} rightTeam={modalPlayedRight} />
                                     </div>

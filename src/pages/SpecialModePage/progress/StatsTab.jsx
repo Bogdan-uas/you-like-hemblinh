@@ -16,6 +16,7 @@ import { TASK_DIFF_COLORS, TASK_LOOKS, formatTaskDate, formatXp } from "./progre
 import { wornOf } from "./skillTree.js";
 import { DaysTile, LevelTile, StreakTile, Tile } from "../../../components/StatTile/StatTile.jsx";
 import { TASK_CATEGORIES, TASK_LOG_LIMIT, taskCategoriesOf, taskEntryInfo } from "./tasks.js";
+import { trAs } from "../../../i18n/translate.js";
 
 const TIER_ORDER = Object.keys(TOURNAMENT_TIERS);
 const BIG_TIERS = ["official", "tier1"];
@@ -300,7 +301,7 @@ function TaskLog({ history, cats }) {
                                 <td>{info.text}</td>
                                 <td>
                                     <span className={css.task_diff} style={{ "--diff-color": TASK_DIFF_COLORS[info.difficulty.key] }}>
-                                        {info.difficulty.label}
+                                        {trAs(info.difficulty.label, "task")}
                                     </span>
                                 </td>
                                 <td>+{formatXp(entry.x)} XP</td>
@@ -514,7 +515,7 @@ export function StatsTab({ progress }) {
                     <h3 className={css.section_title}>Your picks</h3>
                     <Strip>
                         <Tile label="Picks made" value={pk.total.toLocaleString("en-US")} sub={pk.ties ? `${pk.ties} tied` : null} />
-                        <Tile label="Right" value={pk.wins.toLocaleString("en-US")} tone="good" />
+                        <Tile label={trAs("Right", "pick")} value={pk.wins.toLocaleString("en-US")} tone="good" />
                         <Tile label="Wrong" value={pk.losses.toLocaleString("en-US")} tone="bad" />
                         <StreakTile label="Pick streak" flame={flame} value={pk.runs.current} sub={`now · best ${pk.runs.best}`} />
                         <Tile label="Worst cold run" look="cold" value={pk.runs.worst} tone={pk.runs.worst ? "bad" : undefined} sub="wrong in a row" />
@@ -534,7 +535,7 @@ export function StatsTab({ progress }) {
                                 <tr>
                                     <th style={{ width: "22%" }}>Format</th>
                                     <th>Picks</th>
-                                    <th>Right</th>
+                                    <th>{trAs("Right", "pick")}</th>
                                     <th>Sweeps</th>
                                     <th>Went the distance</th>
                                     <th style={{ width: "22%" }}>Accuracy</th>

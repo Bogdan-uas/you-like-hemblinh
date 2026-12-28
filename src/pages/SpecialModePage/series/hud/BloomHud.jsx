@@ -16,6 +16,7 @@ import { getPemPenaltyWindow } from "./pemHud.js";
 import { DuelSign } from "./DuelSign.jsx";
 import { ER_TO_WIN, OT_ROUNDS, REGULATION_ROUNDS, erStateOf, seededDots } from "./hudFlow.js";
 import { EASE, POP, STREAK_MIN, boardModelOf, erTileOf, lowerFirst, rowModelOf, tagLine, teamVars, useBugModel, useHudIntro } from "./hudKit.js";
+import { trShort } from "../../../../i18n/translate.js";
 
 const INTRO_MS = 4600;
 const MAX_FIREFLIES = 12;
@@ -463,7 +464,7 @@ const Pad = ({ chip, i = 0, selectedIndex = null, onSelect = null }) => {
         >
             <span className={css.leaf} aria-hidden="true" />
             {chip.winnerTeam ? <Seal lit /> : null}
-            <span className={css.set_label}>{chip.label === "DEC" ? "Decider" : `Set ${chip.set}`}</span>
+            <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
             {chip.result ? (
                 <span className={css.set_value}>
                     {chip.result.headStart ? "Adv." : `${chip.result.leftScore}-${chip.result.rightScore}`}

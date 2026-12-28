@@ -608,6 +608,7 @@ import { GameControlModals } from "./screens/GameControlModals.jsx";
 import { useSettingsOpen } from "../../components/GameShell/activeGame.js";
 import { useGambleKey, useSecretKeys, useSimulateKey, isSecretUnlocked, useSpecialModeSettings, SECRET_EVENT } from "./logic/settings.js";
 import { DEFAULT_CHEAT_DRAFT, CHEAT_SCRIPTS, TIE_SCORE, buildCheatAnchor, getCheatMiniWinner, isCheatFinished, describeCheat, getMiniRoundOdds, getRoundOdds, normalizeCheatDraft, loadCheatDraft, saveCheatDraft } from "./logic/secretCheats.js";
+import { trAs } from "../../i18n/translate.js";
 
 const withSixSeven = (record) => {
     const achieved = Number(record?.achievedPickemPoints);
@@ -6537,7 +6538,7 @@ function SpecialModeContent() {
 
                 if (!isKeyOtRound) roundToast(
                     <span>
-                        {renderTeamLabel(wonOtRound ? prev.leftTeam : prev.rightTeam)} has won this{miniWinsToWinRound === 10 ? " Extended " : " "}OT round!
+                        {renderTeamLabel(wonOtRound ? prev.leftTeam : prev.rightTeam)} has won this{miniWinsToWinRound === 10 ? ` ${trAs("Extended", "round")} ` : " "}OT round!
                     </span>,
                     { icon: miniWinsToWinRound === 10 ? "🔥" : "😜", duration: 2000, accent: (wonOtRound ? prev.leftTeam : prev.rightTeam)?.color, label: miniWinsToWinRound === 10 ? "Extended OT round" : "OT round won" }
                 );
@@ -6983,7 +6984,7 @@ function SpecialModeContent() {
 
             if (!isKeyRegularRound) roundToast(
                 <span>
-                    {renderTeamLabel(playerWonRound ? prev.leftTeam : prev.rightTeam)} has won this{miniWinsToWinRound === 10 ? " Extended " : " "}round!
+                    {renderTeamLabel(playerWonRound ? prev.leftTeam : prev.rightTeam)} has won this{miniWinsToWinRound === 10 ? ` ${trAs("Extended", "round")} ` : " "}round!
                 </span>,
                 { icon: miniWinsToWinRound === 10 ? "🔥" : "😜", duration: 2000, accent: (playerWonRound ? prev.leftTeam : prev.rightTeam)?.color }
             );

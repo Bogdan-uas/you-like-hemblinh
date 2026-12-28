@@ -347,7 +347,8 @@
     z-index: 3;
     margin-bottom: -16px;
     color: #ffffff;
-    font-family: cursive, sans-serif;
+    font-family: "Slanted Te", cursive, sans-serif;
+    font-synthesis: var(--slanted-te, none);
     font-size: 28px;
     font-style: italic;
     font-weight: 900;
@@ -375,7 +376,8 @@
     z-index: 3;
     margin-top: -34px;
     color: #ffffff;
-    font-family: cursive, sans-serif;
+    font-family: "Slanted Te", cursive, sans-serif;
+    font-synthesis: var(--slanted-te, none);
     font-size: 46px;
     font-style: italic;
     font-weight: 900;
@@ -459,7 +461,8 @@
 .place_label {
     flex: 0 0 auto;
     color: #ffffff;
-    font-family: cursive, sans-serif;
+    font-family: "Slanted Te", cursive, sans-serif;
+    font-synthesis: var(--slanted-te, none);
     font-size: 15px;
     font-style: italic;
     font-weight: 900;
@@ -474,7 +477,8 @@
 
 .qualified_word {
     color: #ffffff;
-    font-family: cursive, sans-serif;
+    font-family: "Slanted Te", cursive, sans-serif;
+    font-synthesis: var(--slanted-te, none);
     font-size: 32px;
     font-style: italic;
     font-weight: 900;
@@ -528,7 +532,8 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     color: #ffffff;
-    font-family: cursive, sans-serif;
+    font-family: "Slanted Te", cursive, sans-serif;
+    font-synthesis: var(--slanted-te, none);
     font-size: 16px;
     font-style: italic;
     font-weight: 900;
@@ -651,7 +656,8 @@
 .classic_host_badge {
     pointer-events: auto;
     color: #2e2f42;
-    font-family: cursive, sans-serif;
+    font-family: "Slanted Te", cursive, sans-serif;
+    font-synthesis: var(--slanted-te, none);
     font-size: 15px;
     font-style: italic;
     font-weight: 900;
@@ -664,6 +670,24 @@
 .place_name[data-len="long"] {
     font-size: 12.5px;
     letter-spacing: -0.01em;
+}
+
+.place_name[data-two-lines] {
+    flex: 1 1 0;
+    align-self: center;
+    font-size: min(14px, calc(130px / var(--letters, 9)));
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    white-space: pre;
+}
+
+.place_name[data-two-lines] + .place_label {
+    align-self: center;
+    font-size: 13px;
+}
+
+.place_name[data-two-lines]::first-line {
+    font-size: 0.74em;
 }
 
 .place_name,

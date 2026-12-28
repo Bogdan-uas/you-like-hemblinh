@@ -38,7 +38,7 @@ function Admin({ gate, setGate, error, onRetry }) {
             <PageHead key={`${tab}-${id ?? ""}`} title="Admin page" />
             {gate === "login-again" ? (
                 <div className={players.notice}>
-                    <p>Your last login is more than 12 hours old. Please log in again to use the admin page.</p>
+                    <p>The admin page needs a login with Google from the last 12 hours. Please log in again.</p>
                     <button type="button" className={`${page.gamble_button} ${players.with_icon}`} onClick={logIn}>
                         <FaGoogle aria-hidden="true" />
                         Continue with Google

@@ -23,6 +23,7 @@ import {
     pemSetLabel,
     useOtMorphPreview,
 } from "./pemHud.js";
+import { trShort } from "../../../../i18n/translate.js";
 
 const REGULATION_ROUNDS = 24;
 const OT_ROUNDS = 6;
@@ -599,7 +600,7 @@ export const EwcSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, 
                     const selected = selectedIndex === i;
                     const leftWon = chip.result ? (chip.result.extra ? chip.result.extra.left > chip.result.extra.right : chip.result.leftScore > chip.result.rightScore) : null;
                     const many = chips.length > 5;
-                    const name = chip.label === "DEC" ? (many ? "DEC" : "Decider") : many ? `S${chip.set}` : `Set ${chip.set}`;
+                    const name = chip.label === "DEC" ? (many ? "DEC" : trShort("Decider")) : many ? `S${chip.set}` : `Set ${chip.set}`;
                     const mark = chip.label === "DEC" ? "DEC" : `S${chip.set}`;
                     const done = !!chip.result;
                     return (

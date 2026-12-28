@@ -1,3 +1,5 @@
+import { trAs } from "../i18n/translate.js";
+
 const DAY = 86400000;
 
 const at = (year, month, day) => new Date(year, month - 1, day);
@@ -83,7 +85,7 @@ export const holidayById = Object.fromEntries(HOLIDAYS.map((holiday) => [holiday
 
 export const SEASONS = {
     winter: { id: "winter", name: "Winter" },
-    spring: { id: "spring", name: "Spring" },
+    spring: { id: "spring", name: trAs("Spring", "season") },
     summer: { id: "summer", name: "Summer" },
     autumn: { id: "autumn", name: "Autumn" },
 };

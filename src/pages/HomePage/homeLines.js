@@ -28,10 +28,136 @@ export const WENDEL_TIPS = [
 export const WENDEL_HELLO = ["Psst! Click me for a tip.", "Good to see you!", "Fancy a tip? Click me!"];
 
 export const WENDEL_BACK = {
-    slammed: ["You came back. I knew you would.", "Back already? The door's still rattling!", "You came back. The dice missed you."],
     reconsidered: ["Good choice. The dice missed you.", "Changed your mind? Smart move!", "Welcome back. Let's pretend that never happened."],
     rolled: ["The dice brought you home. Welcome back!", "Lucky roll! Come in, come in.", "See? The dice wanted you to stay."],
 };
+
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+const RETURN_LINES = [
+    [
+        MINUTE,
+        () => [
+            "Back already? The door's still rattling!",
+            "That was quick. Did you even reach the street?",
+            "You forgot to actually leave.",
+            "I hadn't even sat down yet!",
+            "The dust hasn't even settled, and here you are.",
+        ],
+    ],
+    [
+        10 * MINUTE,
+        () => [
+            "You came back. I knew you would.",
+            "My tea is still hot. That's how long you lasted.",
+            "One lap around the house? Nice walk.",
+            "Biscuit won the bet. He said under ten minutes.",
+            "Forgot your umbrella? Sure, sure…",
+        ],
+    ],
+    [
+        HOUR,
+        (away) => [
+            `${Math.floor(away / MINUTE)} minutes! A new personal best?`,
+            "You just opened a window, didn't you? That's not outside.",
+            "Was it raining, or did you just miss me?",
+            "Enough fresh air for one day?",
+            "Fetching a snack doesn't count as leaving.",
+        ],
+    ],
+    [
+        3 * HOUR,
+        () => [
+            "That was a balcony, not grass.",
+            "Did you see a tree? Through the window doesn't count.",
+            "One film and you're back. Was it any good?",
+            "The grass called. You never showed up.",
+            "You smell of sofa, not of meadow.",
+            "You came back. The dice missed you.",
+        ],
+    ],
+    [
+        6 * HOUR,
+        (away) => [
+            `${Math.floor(away / HOUR)} hours? That gets you to the bus stop and back.`,
+            "That was a nap. I can still see the pillow on your cheek.",
+            "A walk in the park? Show me your shoes. Hm. Clean.",
+            "You touched a houseplant, didn't you?",
+            "The ducks in the park say hello. They hardly saw you.",
+        ],
+    ],
+    [
+        12 * HOUR,
+        (away) => [
+            `${Math.floor(away / HOUR)} hours! Work, school, or a very long queue?`,
+            "You only slept, admit it. So did the dice.",
+            "Not bad! The grass almost learned your name.",
+            "Biscuit had already moved into your chair.",
+            "Now that's a proper walk. The meadow wants more, though.",
+        ],
+    ],
+    [
+        20 * HOUR,
+        (away) => [
+            `${Math.floor(away / HOUR)} hours! You must have seen the sun at least once.`,
+            "More than half a day! I nearly sold your chair.",
+            "You're getting good at this leaving thing.",
+            "So that's what you look like in daylight!",
+        ],
+    ],
+    [
+        DAY,
+        (away) => [
+            `${Math.floor(away / HOUR)} hours! A few more cups of tea and it's a whole day.`,
+            "So close to a whole day! The grass was right there.",
+            "Almost! I already had the confetti in my hand.",
+            "The grass was already leaning towards you…",
+        ],
+    ],
+    [
+        2 * DAY,
+        () => [
+            "You smell of fresh air. Suspicious.",
+            "A whole day! Is that… grass on your knee?",
+            "You really went outside! Is the sun still up there?",
+            "A full day without dice! I'm not crying, it's the onions.",
+            "Rosy cheeks, green fingers… Who are you?",
+        ],
+    ],
+    [
+        7 * DAY,
+        (away) => [
+            `${Math.floor(away / DAY)} days! Biscuit asked about you. Twice.`,
+            `${Math.floor(away / DAY)} days outside! Did you build a hut?`,
+            "I kept your chair clean. Well, Biscuit slept on it.",
+            "Is that a tan, or is it ketchup?",
+            "The dice practised while you were away. Careful.",
+        ],
+    ],
+    [
+        30 * DAY,
+        (away) => [
+            `${Math.floor(away / DAY)} days! I was about to rent out your chair.`,
+            "Did you move into a forest?",
+            "I've been telling new customers legends about you.",
+            "Is it really you? Blink twice.",
+        ],
+    ],
+    [
+        Infinity,
+        (away) => [
+            `${Math.floor(away / DAY)} days! My beard grew a whole inch.`,
+            "I thought you'd become a shepherd.",
+            "A ghost! Oh, it's you. Come in, come in!",
+            "The spiders run the shop now. They send their regards.",
+            "After all this time, the dice still know your name.",
+        ],
+    ],
+];
+
+export const returnLinesOf = (away) => RETURN_LINES.find(([limit]) => away < limit)[1](away);
 
 export const pickLine = (pool, avoid = null) => {
     const choices = pool.length > 1 ? pool.filter((line) => line !== avoid) : pool;

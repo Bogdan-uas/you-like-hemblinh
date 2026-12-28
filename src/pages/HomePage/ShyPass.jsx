@@ -442,7 +442,7 @@ export default function ShyPass({ onNear }) {
                         onFocus={() => onNear(true)}
                         onBlur={() => onNear(false)}
                     >
-                        <span className={css.labels} aria-hidden="true">
+                        <span className={css.labels} aria-hidden="true" data-no-fit>
                             <span className={css.label} data-on={!disguise || undefined}>
                                 Nah, I'd pass
                             </span>

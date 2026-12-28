@@ -1,5 +1,6 @@
 import { animate } from "framer-motion";
 import { levelInfo } from "./progressConfig.js";
+import { tr } from "../../../i18n/translate.js";
 
 export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -105,7 +106,7 @@ const impact = (container, classes, to, text) => {
     }
     if (!text) return;
     const label = node(container, classes.label);
-    label.textContent = text;
+    label.textContent = tr(text);
     label.animate(
         [
             { transform: `translate(${to.x}px, ${to.y - 14}px) scale(0.7)`, opacity: 0 },

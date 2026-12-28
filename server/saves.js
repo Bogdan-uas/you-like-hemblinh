@@ -10,6 +10,8 @@ const HASH = /^[a-f0-9]{64}$/;
 const KINDS = new Set(["local", "page", "hall", "seasons", "runs"]);
 const DUPLICATE = 11000;
 
+const isHash = (value) => typeof value === "string" && HASH.test(value);
+
 const pieceId = (userId, hash) => `${userId}:${hash}`;
 
 const refsOf = (save) => save.items.flatMap((item) => item.pieces);
@@ -46,7 +48,7 @@ const cleanItems = (items) => {
     return items.map((item) => {
         const { kind, key, pieces } = item ?? {};
         const keyOk = typeof key === "number" ? Number.isFinite(key) : typeof key === "string" && key.length <= 200;
-        const piecesOk = Array.isArray(pieces) && pieces.length > 0 && pieces.length <= 100 && pieces.every((hash) => HASH.test(hash));
+        const piecesOk = Array.isArray(pieces) && pieces.length > 0 && pieces.length <= 100 && pieces.every(isHash);
         const id = `${kind}|${typeof key}|${key}`;
         if (!KINDS.has(kind) || !keyOk || !piecesOk || seen.has(id)) throw new ApiError(400, "bad-save");
         seen.add(id);
@@ -60,14 +62,14 @@ export const ensureIndexes = (db) =>
         db.collection("pieceData").createIndex({ userId: 1, _id: 1 }),
     ]);
 
-export const createSaves = ({ db, limit, now = () => Date.now() }) => {
+export const createSaves = ({ db, limit, ownerLimit = limit, now = () => Date.now() }) => {
     const saves = db.collection("saves");
     const pieces = db.collection("pieces");
     const pieceData = db.collection("pieceData");
 
-    const usageOf = async (userId) => {
+    const usageOf = async (userId, isOwner) => {
         const [sum] = await pieces.aggregate([{ $match: { userId } }, { $group: { _id: null, bytes: { $sum: "$size" } } }]).toArray();
-        return { bytes: sum?.bytes ?? 0, limit };
+        return { bytes: sum?.bytes ?? 0, limit: isOwner ? ownerLimit : limit };
     };
 
     const clean = async (userId) => {
@@ -85,12 +87,12 @@ export const createSaves = ({ db, limit, now = () => Date.now() }) => {
         if (lost.length) await pieceData.deleteMany({ _id: { $in: lost } });
     };
 
-    const overview = async (userId) => {
+    const overview = async (userId, isOwner = false) => {
         const doc = await saves.findOne({ _id: userId }, { projection: { "current.items": 0, "history.items": 0 } });
         return {
             current: doc?.current ? cardOf(doc.current) : null,
             history: (doc?.history ?? []).map(cardOf),
-            usage: await usageOf(userId),
+            usage: await usageOf(userId, isOwner),
         };
     };
 
@@ -101,7 +103,7 @@ export const createSaves = ({ db, limit, now = () => Date.now() }) => {
     };
 
     const missing = async (userId, hashes, first) => {
-        if (!Array.isArray(hashes) || hashes.length > 1000 || !hashes.every((hash) => HASH.test(hash))) throw new ApiError(400, "bad-save");
+        if (!Array.isArray(hashes) || hashes.length > 1000 || !hashes.every(isHash)) throw new ApiError(400, "bad-save");
         if (first) await clean(userId);
         const ids = [...new Set(hashes)].map((hash) => pieceId(userId, hash));
         await pieces.updateMany({ _id: { $in: ids } }, { $set: { usedAt: new Date(now()) } });
@@ -109,13 +111,13 @@ export const createSaves = ({ db, limit, now = () => Date.now() }) => {
         return { missing: [...new Set(hashes)].filter((hash) => !found.has(hash)) };
     };
 
-    const putPiece = async (userId, hash, body) => {
+    const putPiece = async (userId, hash, body, isOwner = false) => {
         if (!HASH.test(hash)) throw new ApiError(400, "bad-save");
         if (!body.length || body.length > MAX_UPLOAD_BYTES) throw new ApiError(413, "too-big");
         const raw = await unzip(body, { maxOutputLength: MAX_PIECE_BYTES }).catch(() => null);
         if (!raw || createHash("sha256").update(raw).digest("hex") !== hash) throw new ApiError(422, "damaged");
-        const { bytes } = await usageOf(userId);
-        if (bytes + body.length > limit) throw new ApiError(413, "full", { bytes, limit });
+        const { bytes, limit: space } = await usageOf(userId, isOwner);
+        if (bytes + body.length > space) throw new ApiError(413, "full", { bytes, limit: space });
         const dataId = new ObjectId();
         await pieceData.insertOne({ _id: dataId, userId, data: new Binary(body) });
         const claimed = await pieces
@@ -140,13 +142,13 @@ export const createSaves = ({ db, limit, now = () => Date.now() }) => {
         return Buffer.from(stored.data.buffer);
     };
 
-    const commit = async (userId, body) => {
+    const commit = async (userId, body, isOwner = false) => {
         if (body?.format !== SAVE_FORMAT) throw new ApiError(400, "bad-save");
         const items = cleanItems(body.items);
         const fingerprint = fingerprintOf(items);
         const doc = await saves.findOne({ _id: userId });
         const revision = doc?.current?.revision ?? 0;
-        if (doc?.current && body.base === revision - 1 && doc.current.fingerprint === fingerprint) return { ...(await overview(userId)), unchanged: true };
+        if (doc?.current && body.base === revision - 1 && doc.current.fingerprint === fingerprint) return { ...(await overview(userId, isOwner)), unchanged: true };
         if (body.base !== revision) throw new ApiError(409, "conflict", { current: doc?.current ? cardOf(doc.current) : null });
 
         const ids = [...new Set(items.flatMap((item) => item.pieces))].map((hash) => pieceId(userId, hash));
@@ -165,7 +167,7 @@ export const createSaves = ({ db, limit, now = () => Date.now() }) => {
             if (!changed) throw new ApiError(409, "conflict");
         }
         await clean(userId).catch((error) => console.error("Couldn't clean up old cloud pieces:", error));
-        return { ...(await overview(userId)), unchanged: same };
+        return { ...(await overview(userId, isOwner)), unchanged: same };
     };
 
     const removeAll = async (userId) => {

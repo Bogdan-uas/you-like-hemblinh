@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion, useMotionValue } from "framer-motion";
 import css from "./Progress.module.css";
+import { tr } from "../../../i18n/translate.js";
 
 const SIX_SEVEN_LEVEL = 67;
 import { DailyStreakBadge } from "./DailyStreak.jsx";
@@ -221,7 +222,7 @@ function AchievementPop({ gain }) {
                     </span>
                     <span className={css.ach_name}>{a.name}</span>
                     <span className={css.ach_tier} style={{ color: look.dark }}>
-                        {word.split("").map((ch, i) => (
+                        {tr(word).split("").map((ch, i) => (
                             <motion.span
                                 key={i}
                                 initial={{ opacity: 0, y: 22, scale: 2 }}

@@ -164,6 +164,7 @@ import { formatXp } from "./progressUi.js";
 import { edgeChance } from "../../GamblingPage/logic/series.js";
 import { CosmeticPreview } from "./Cosmetics.jsx";
 import { contentSizeOf } from "../logic/rowWatch.js";
+import { tr, trNumbers } from "../../../i18n/translate.js";
 
 const SKILL_ICONS = {
     insurance: FaShieldHalved,
@@ -516,7 +517,7 @@ const launchShards = (layer, from, to, { count = 8, delay = 0, text = null } = {
                     if (text) {
                         const label = document.createElement("span");
                         label.className = sk.loss_label;
-                        label.textContent = text;
+                        label.textContent = tr(text);
                         layer.appendChild(label);
                         label.animate(
                             [
@@ -538,7 +539,7 @@ const floatLabel = (layer, at, text, className) => {
     if (!layer || !at) return;
     const label = document.createElement("span");
     label.className = className;
-    label.textContent = text;
+    label.textContent = tr(text);
     layer.appendChild(label);
     label.animate(
         [
@@ -567,7 +568,7 @@ const playUnequip = (layer, el, result) => {
 
 function PointsCounter({ value }) {
     const mv = useMotionValue(value);
-    const text = useTransform(mv, (v) => Math.round(v).toLocaleString("en-US"));
+    const text = useTransform(mv, (v) => trNumbers(Math.round(v).toLocaleString("en-US")));
     const ref = useRef(null);
     const first = useRef(true);
     useEffect(() => {

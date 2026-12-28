@@ -8,17 +8,27 @@ import { teamFill, formatHallDate, glowOf, anniversaryFrameOf } from "./hallCard
 import { PlaceMedal } from "../components/Trophies.jsx";
 import css from "./HallCard.module.css";
 import { SixSevenStamp } from "../components/SixSeven.jsx";
+import { cardNameOf, cardNameProps } from "../logic/tournamentSkins.js";
 
 const lengthTier = (name) => ((name ?? "").length > 9 ? "long" : (name ?? "").length > 6 ? "mid" : "short");
 
 const placeMarkOf = (place, medal) => (place >= 2 && place <= 4 ? <PlaceMedal place={place} size={26} variant={medal} /> : null);
+
+const PlaceName = ({ team }) => {
+    const twoLines = cardNameProps(team);
+    if ("data-two-lines" in twoLines) {
+        const text = cardNameOf(team);
+        return <span className={css.place_name} {...twoLines} style={{ "--letters": text.length - text.indexOf("\n") - 1 }}>{text}</span>;
+    }
+    return <span className={css.place_name} data-len={(team?.name ?? "").length > 8 ? "long" : lengthTier(team?.name)}>Team {team?.name ?? "—"}</span>;
+};
 
 const PlaceRow = ({ place, label, team, mark = null, medal = null }) => (
     <span className={css.place} data-place={place} style={{ "--team": team?.color ?? "#8a8d99" }}>
         <span className={css.place_mark} data-text={mark ? "" : undefined}>{mark ?? placeMarkOf(place, medal) ?? place}</span>
         <span className={css.place_circle} style={{ background: teamFill(team) }} />
         <span className={css.place_text}>
-            <span className={css.place_name} data-len={(team?.name ?? "").length > 8 ? "long" : lengthTier(team?.name)}>Team {team?.name ?? "—"}</span>
+            <PlaceName team={team} />
             <span className={css.place_label} data-len={typeof label === "string" && label.length > 10 ? "long" : undefined} style={{ textShadow: glowOf(team?.color) }}>
                 {label}
             </span>

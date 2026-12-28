@@ -1,3 +1,5 @@
+import { trAs } from "../../../i18n/translate.js";
+
 export const SKILL_BRANCHES = [
     { key: "strategist", label: "Strategist", tagline: "Pick'em", color: "#747bff", glow: "rgba(116, 123, 255, 0.55)" },
     { key: "endurance", label: "Endurance", tagline: "Streaks", color: "#f59e0b", glow: "rgba(245, 158, 11, 0.55)" },
@@ -128,7 +130,7 @@ export const COSMETIC_CATEGORIES = [
     { key: "title", label: "Title", note: "Shown below your level" },
 ];
 
-const C = (category, key, name, level, describe) => ({ category, key, name, level, describe });
+const C = (category, key, name, level, describe) => ({ category, key, name: trAs(name, "look"), level, describe });
 
 export const COSMETICS = [
     C("frame", "laurel", "Laurel", 3, "A golden laurel wreath"),

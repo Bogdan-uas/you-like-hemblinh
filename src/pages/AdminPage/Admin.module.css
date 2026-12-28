@@ -116,6 +116,11 @@
     white-space: pre-wrap;
 }
 
+.login_link {
+    width: 100%;
+    max-width: none;
+}
+
 .actions {
     display: flex;
     flex-wrap: wrap;

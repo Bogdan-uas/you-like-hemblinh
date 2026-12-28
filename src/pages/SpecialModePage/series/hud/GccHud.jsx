@@ -6,6 +6,7 @@ import css from "./PemHud.module.css";
 import { HudPickSpot } from "../../components/HudPick.jsx";
 import { PemCircle, PemTrophy } from "./PemParts.jsx";
 import { STINGER_MIN_MS, getPemExtendedCue, getPemStingerCue, isFreshPemSeries } from "./pemHud.js";
+import { tr, trTeam } from "../../../../i18n/translate.js";
 
 const INTRO_MS = 3400;
 const FLASH_MS = 1500;
@@ -220,7 +221,7 @@ export function GccIntro({ seriesState, eventName, eventNumber, stageText, setsT
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const words = String(eventName ?? "").split(" ");
+    const words = tr(String(eventName ?? "")).split(" ");
 
     return (
         <AnimatePresence onExitComplete={onDone}>
@@ -302,7 +303,7 @@ export function GccIntro({ seriesState, eventName, eventNumber, stageText, setsT
                                         </span>
                                         <span className={css.gcc_in_name}>
                                             <span className={css.name_prefix}>Team</span>
-                                            {team?.name}
+                                            {trTeam(team?.name)}
                                             <IntroHome team={team} className={css.gcc_in_home} />
                                         </span>
                                     </motion.div>

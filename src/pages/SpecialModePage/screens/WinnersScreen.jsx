@@ -12,6 +12,7 @@ import { isPemTwinType } from "../logic/pemConfig.js";
 import { isOpsEvent, opsEventOf } from "../logic/eventKinds.js";
 import { medalVariantOf } from "../logic/placeMedals.js";
 import { PODIUM_QUOTES, WINNERS_TIMELINE, EWC_PODIUM_TROPHY_SIZE, EWC_PODIUM_TROPHY_STYLE, OFFICIAL_HOST_PODIUM_TROPHY_SIZE, EPIC_PODIUM_TROPHY_SIZE, EPIC_PODIUM_TROPHY_STYLE, SLIM_PODIUM_TROPHY_STYLE, WIDE_PODIUM_TROPHY_SIZE, WIDE_PODIUM_TROPHY_STYLE, officialHostPodiumStyle } from "../logic/winnersAndPickem.js";
+import { trAs } from "../../../i18n/translate.js";
 
 const RISE_EASE = [0.16, 1, 0.3, 1];
 const POP_SPRING = { type: "spring", stiffness: 260, damping: 15 };
@@ -233,7 +234,7 @@ export function WinnersScreen({ winners, labels, actions }) {
                         animate={{ opacity: 1, scale: 1 }}
                         transition={animated ? { ...POP_SPRING, ...at(0.15) } : { duration: 0 }}
                     >
-                        {place.labelText}
+                        {trAs(place.labelText, "podium")}
                     </motion.span>
                     {isWinner && isPgxQualifiedWinner ? (
                         <motion.span

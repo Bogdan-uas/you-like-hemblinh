@@ -7,9 +7,11 @@ const GENERIC = [
     "The next jackpot was right there…",
     "Somewhere, a comeback is starting without you…",
     "The trophies will gather dust…",
+    "Go touch some grass!",
+    "The grass outside has been asking about you…",
 ];
 
-export const IMPATIENT = ["Well? I haven't got all day…", "Tick… tock…", "Are you going or not?", "My tea's getting cold here.", "Any day now…", "I can wait. I'm old, not busy."];
+export const IMPATIENT = ["Well? I haven't got all day…", "Tick… tock…", "Are you going or not?", "My tea's getting cold here.", "Any day now…", "I can wait. I'm old, not busy.", "Go on, the grass is waiting."];
 
 const shuffle = (list) => {
     const out = [...list];

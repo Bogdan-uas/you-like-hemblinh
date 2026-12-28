@@ -9,6 +9,7 @@ import { PBS_DRAFT_SPEEDS, usePbsClockValue } from "../logic/pbsDraftClock.js";
 import { windowProgress, easeInOut, getPbsSlotLanding, PBS_PICK_REASONS } from "../logic/pbs.jsx";
 import { PBS_ROUND_TITLES } from "../logic/pbsConfig.js";
 import { rubberPx as px } from "../../../rubber.js";
+import { cardNameOf, cardNameProps } from "../logic/tournamentSkins.js";
 
 const SLOT_W = 68;
 const CIRCLE = 46;
@@ -463,7 +464,7 @@ export const PbsDraftSlot = ({ clock, team, landAt, slotDataKey, highlightWindow
                     <div key="placeholder" data-pbs-slot={slotDataKey} style={{ fontSize: "20px", transition: "none" }} className={css.placeholder_circle}>?</div>
                 )}
             </div>
-            <div className={css.team_name_placeholder} style={{ transition: "none" }}>{shown ? `Team ${team.name}` : "TBD"}</div>
+            <div className={css.team_name_placeholder} {...(shown ? cardNameProps(team) : {})} style={{ transition: "none" }}>{cardNameOf(shown ? team : null)}</div>
         </>
     );
 };

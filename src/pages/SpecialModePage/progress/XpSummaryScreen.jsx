@@ -14,6 +14,7 @@ import { barTargetOf, centerOf, flyToken, playLevelUp, tweenXp } from "./progres
 import { WinConfetti } from "./Cosmetics.jsx";
 import { summaryClassOf, useWorn } from "./cosmeticLooks.js";
 import { SceneDecor } from "./Showcase.jsx";
+import { trNumbers } from "../../../i18n/translate.js";
 
 const EVENT_SOURCES = new Set(["finish", "pickemWon", "margin", "champion", "perfectRound", "sharpEye"]);
 
@@ -58,7 +59,7 @@ export function XpSummaryScreen({ mode, data, replay = false }) {
     const barRef = useRef(null);
     const totalRef = useRef(null);
     const totalMV = useMotionValue(0);
-    const totalText = useTransform(totalMV, (v) => `+${formatXp(v)} XP`);
+    const totalText = useTransform(totalMV, (v) => trNumbers(`+${formatXp(v)} XP`));
     const startLevel = levelInfo(startXp).level;
     const endLevel = levelInfo(endXp).level;
     const levelUps = isCatchUp || endLevel - startLevel > 3 ? "final" : "each";

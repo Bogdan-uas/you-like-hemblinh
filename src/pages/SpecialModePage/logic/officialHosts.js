@@ -115,12 +115,20 @@ export const nameCityOf = (city) => (city ? NAME_CITY[city] ?? city : city);
 
 export const officialNameOf = (number) => {
     const { host, city } = officialHostOf(number);
-    return host.id === "pem" && city ? `PEM ${nameCityOf(city)} Official` : `${host.name} Official`;
+    return `${host.name} ${nameCityOf(city)} Official`;
 };
 
 export const officialLongNameOf = (number) => {
     const { host, city } = officialHostOf(number);
-    return host.id === "pem" && city ? `${host.longName} ${nameCityOf(city)} Official` : `${host.longName ?? host.name} Official`;
+    return `${host.longName ?? host.name} ${nameCityOf(city)} Official`;
+};
+
+const CITYLESS_NAME = new RegExp(`\\b(${[OFFICIAL_CREATOR, ...OFFICIAL_HOSTS].map((host) => host.name).join("|")}) Official #(\\d+)`, "g");
+
+export const withOfficialCities = (value) => {
+    const text = JSON.stringify(value);
+    if (!text?.includes(" Official #")) return value;
+    return JSON.parse(text.replace(CITYLESS_NAME, (old, host, number) => (officialHostOf(number).host.name === host ? `${officialNameOf(number)} #${number}` : old)));
 };
 
 export const lockOfficialHosts = (upTo) => {

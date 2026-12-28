@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { ADMIN_PAGE, OWN_PAGE } from "../../cloud/ownPage.js";
+import { tr } from "../../i18n/translate.js";
 
 const HOME_TITLE = "Gambling is everything";
 const MOST = 30;
@@ -16,6 +17,7 @@ const PAGE_TITLES = [
     ["/players", "All Players"],
     [ADMIN_PAGE, "Admin Page"],
     ["/privacy", "Privacy"],
+    ["/reset-password", "New Password"],
 ];
 
 const titleOfPath = (path) => {
@@ -24,10 +26,14 @@ const titleOfPath = (path) => {
     return title === "All Players" && path.length > "/players/".length ? "Player" : title;
 };
 
-export const fitTitle = (...options) => options.find((text) => text && text.length <= MOST) ?? options.filter(Boolean).at(-1);
+export const fitTitle = (...options) => {
+    const texts = options.filter(Boolean).map(tr);
+    return texts.find((text) => text.length <= MOST) ?? texts.at(-1);
+};
 
 export const setTabTitle = (title) => {
-    if (title && document.title !== title) document.title = title;
+    const text = tr(title);
+    if (text && document.title !== text) document.title = text;
 };
 
 export const useTabTitle = (title) => {

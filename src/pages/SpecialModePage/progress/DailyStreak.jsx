@@ -15,6 +15,7 @@ import { twistOf } from "../../../festive/twists.js";
 import { eventOf, mainValue, runsOf } from "../../../festive/quests.js";
 import { useFestive } from "../../../festive/festiveState.js";
 import { SixSevenDigits } from "../components/SixSeven.jsx";
+import { trAs } from "../../../i18n/translate.js";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const RAYS = 7;
@@ -328,7 +329,7 @@ export function DailyStreakSection({ progress }) {
                         <span className={css.perk_chip}>{daysPlayed} {daysPlayed === 1 ? "day" : "days"} played</span>
                         {perks.restDays ? (
                             <span className={css.perk_chip}>
-                                <FaUmbrella aria-hidden="true" /> Rest days: {restLeft} of {perks.restDays} left this {perks.ironStreak ? "week" : "month"}
+                                <FaUmbrella aria-hidden="true" /> Rest days: {restLeft} of {perks.restDays} left this {trAs(perks.ironStreak ? "week" : "month", "rest")}
                             </span>
                         ) : null}
                     </span>

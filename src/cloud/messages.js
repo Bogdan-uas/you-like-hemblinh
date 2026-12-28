@@ -49,9 +49,58 @@ const TEXTS = {
     "too-many-reports": "That's enough reports for one day. Please try again tomorrow.",
     "no-reports": "You can't report players right now.",
     busy: "Something is still running. Please wait a moment.",
+    "bad-username": "This username doesn't work. Use 3 to 20 English letters and numbers. Dots, dashes and underscores are fine in between.",
+    "short-password": "This password is too short. It needs at least 10 characters.",
+    "long-password": "This password is too long. It can have 128 characters at most.",
+    "easy-password": "This password is too easy to guess. Please choose a stronger one.",
+    "wrong-login": "The username or the password is wrong.",
+    "wrong-password": "This password is wrong.",
+    "wrong-code": "The username or the recovery code is wrong.",
+    "wrong-mail-code": "This code is wrong or too old. Check it again, or get a new one.",
+    "bad-email": "This email address doesn't work. Please check it.",
+    "email-taken": "This email already belongs to another account here.",
+    "mail-failed": "The email couldn't be sent. Please try again later.",
+    "mail-full": "No more emails can be sent today. Please try again tomorrow.",
+    "no-mail": "Emails aren't set up on this website yet.",
+    "same-password": "That's already your password. Please choose a new one.",
+    "link-over": "This link was already used, or it's too old. Please get a new one.",
+    "login-again": "Please log in again first.",
+    switched: "You're logged in with another account now. Please check it and try again.",
+    "way-exists": "You already have this way to log in.",
+    "no-way": "This way to log in isn't there anymore.",
+    "last-way": "This is your only way to log in, so it can't be removed.",
+    "owner-needs-google": "This account needs Google for the admin page, so it can't be removed.",
+    "no-password": "This account has no password.",
+    "too-many-passkeys": "You have 10 passkeys already. Remove one first.",
+    "no-passkey": "This passkey doesn't belong to an account here. Log in another way.",
+    "passkey-failed": "The passkey didn't work. Please try again.",
+    "passkey-exists": "This device already has a passkey for your account.",
+    "slow-down": "That was a bit too fast. Please wait a moment and try again.",
+    "other-owner": "This account already belongs to another player here, so it can't be connected.",
+    "other-way": "There's already an account with this email. Log in the way you did before.",
+    "login-stopped": "The login was stopped. Nothing was changed.",
 };
 
-export const errorText = (error) => TEXTS[error?.code] ?? "Something went wrong. Nothing was changed.";
+const LOGIN_ERRORS = {
+    account_already_linked_to_different_user: "other-owner",
+    account_not_linked: "other-way",
+    access_denied: "login-stopped",
+};
+
+export const loginErrorText = (name) => (LOGIN_ERRORS[name] ? TEXTS[LOGIN_ERRORS[name]] : "The login didn't work. Please try again.");
+
+const waitText = (minutes) => {
+    if (minutes > 90) return `${Math.ceil(minutes / 60)} hours`;
+    return minutes === 1 ? "a minute" : `${minutes} minutes`;
+};
+
+export const errorText = (error) => {
+    const minutes = error?.extra?.minutes ?? 1;
+    if (error?.code === "too-many-tries") return `Too many tries. Please wait ${waitText(minutes)} and try again.`;
+    if (error?.code === "too-many-mails") return `That's enough emails for now. Please wait ${waitText(minutes)} and try again.`;
+    if (error?.code === "too-many-accounts") return `Too many new accounts came from your internet connection. Please wait ${waitText(minutes)} and try again.`;
+    return TEXTS[error?.code] ?? "Something went wrong. Nothing was changed.";
+};
 
 export const AUTO_TROUBLE = {
     conflict: "Paused: this device and the cloud have different saves. Use Save to cloud or Load from cloud to decide which one stays.",

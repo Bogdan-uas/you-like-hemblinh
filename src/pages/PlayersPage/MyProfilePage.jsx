@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useScrollRest } from "./useScrollRest.js";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { FaGear, FaGoogle, FaLock, FaPen, FaUser, FaUsers } from "react-icons/fa6";
+import { FaGear, FaLock, FaPen, FaUser, FaUsers } from "react-icons/fa6";
 import css from "./Players.module.css";
 import page from "../SpecialModePage/SpecialModePage.module.css";
 import toast from "../SpecialModePage/logic/renderSafeToast.js";
 import { levelInfo } from "../SpecialModePage/progress/progressConfig.js";
 import { BanNotice } from "../../cloud/BanNotice.jsx";
 import { InlineSettings } from "../../cloud/InlineSettings.jsx";
-import { refreshAccount, signIn, useAccount } from "../../cloud/account.js";
+import { LoginBox } from "../../cloud/LoginBox.jsx";
+import { refreshAccount, useAccount } from "../../cloud/account.js";
 import { errorText } from "../../cloud/messages.js";
 import { keepDraft, keepMine, readMine, useMine } from "../../cloud/mine.js";
 import { OWN_PAGE } from "../../cloud/ownPage.js";
@@ -47,8 +48,6 @@ const NoticeLink = ({ children, button, to }) => {
         </div>
     );
 };
-
-const logIn = () => signIn().catch((error) => toast.error(errorText(error), { duration: 6000 }));
 
 function MyProfile({ userId, revision, tab }) {
     const { profile: mine, draft } = useMine(userId);
@@ -166,19 +165,16 @@ export default function MyProfilePage() {
             {phase === "signed-in" ? (
                 <MyProfile key={user.id} userId={user.id} revision={current?.revision ?? 0} tab={tab} />
             ) : tab === "settings" || phase === "banned" ? null : phase === "signed-out" ? (
-                <div className={css.notice}>
+                <div key="login" className={css.notice}>
                     <p>Log in first, then you can make your own profile. It stays private until you make it public.</p>
-                    <button type="button" className={`${page.gamble_button} ${css.with_icon}`} onClick={logIn}>
-                        <FaGoogle aria-hidden="true" />
-                        Continue with Google
-                    </button>
+                    <LoginBox />
                 </div>
             ) : phase === "off" ? (
-                <div className={css.notice}><p>{errorText({ code: "not-set-up" })}</p></div>
+                <div key="off" className={css.notice}><p>{errorText({ code: "not-set-up" })}</p></div>
             ) : phase === "offline" ? (
                 <Notice button="Try again" onClick={refreshAccount}>{errorText({ code: "offline" })}</Notice>
             ) : (
-                <div className={css.header_waiting} aria-label="Checking your account" />
+                <div key="waiting" className={css.header_waiting} aria-label="Checking your account" />
             )}
         </article>
     );

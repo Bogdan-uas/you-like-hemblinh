@@ -31,6 +31,7 @@ import {
     streakTier,
     useOtMorphPreview,
 } from "./pemHud.js";
+import { tr, trShort } from "../../../../i18n/translate.js";
 
 const REGULATION_ROUNDS = 24;
 const OT_ROUNDS = 6;
@@ -400,7 +401,7 @@ const SetChip = ({ chip, index, selected, onSelect, animated }) => {
             style={teamVars(chip.winnerTeam)}
             title={chip.winnerTeam ? `${chip.label === "DEC" ? "Decider" : `Set ${chip.set}`}: Team ${chip.winnerTeam.name}` : undefined}
         >
-            <span className={css.set_label}>{chip.label === "DEC" ? "Decider" : `Set ${chip.set}`}</span>
+            <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
             {chip.result ? (
                 <span className={css.set_body}>
                     {chip.winnerTeam ? <PemCircle team={chip.winnerTeam} className={css.set_circle} /> : null}
@@ -1178,7 +1179,7 @@ export function PbsIntro({ seriesState, eventName, eventNumber, stageText, setsT
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const stageParts = String(stageText ?? "").split(" | ");
+    const stageParts = tr(String(stageText ?? "")).split(" | ");
     const headline = stageParts[stageParts.length - 1] ?? "";
     const stageSub = stageParts.slice(0, -1).join(" · ");
     const [firstWord, ...restWords] = headline.split(" ");

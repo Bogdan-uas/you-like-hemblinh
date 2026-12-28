@@ -619,7 +619,7 @@ const UnbeatenFireBadge = ({ value = 5, size = 15 }) => {
 
 const KEPT = "Kept between tournaments";
 
-const STAT_EXPLANATIONS = [
+const statExplanations = () => [
     {
         group: "Tab 1",
         stats: [
@@ -924,7 +924,7 @@ const StatExplanations = () => (
         <div className={css.image_container}>
             <img src={finishedMatchModalThreeImg} alt="Finished match modal of Match of 0:0 net #2: Team Coral lost 23:25 to Team Khaki after four Overtimes, with the tooltip on the Overtime info" className={css.image} style={{ width: '35vw', height: 'auto' }} />
         </div>
-        {STAT_EXPLANATIONS.map(({ group, stats }) => (
+        {statExplanations().map(({ group, stats }) => (
             <React.Fragment key={group}>
                 <h4 className={css.stat_group_title}>{group}</h4>
                 {stats.map((stat) => <StatExplanationCard key={stat.name} stat={stat} />)}
@@ -1281,9 +1281,9 @@ const HostCitiesExplained = ({ scrollToAnchor }) => (
 const OfficialHostsExplained = ({ scrollToAnchor }) => (
     <>
         <p className={css.info_text}>
-            The Official #1 was hosted by <b>Fivefold Games</b>, the company which made this simulator, in Budapest, and it stays theirs forever: it is called <b>Fivefold Official #1</b>, its trophy is <b>The Original</b> and its HUD is the one explained in this tab.
+            The Official #1 was hosted by <b>Fivefold Games</b>, the company which made this simulator, in Budapest, and it stays theirs forever: it is called <b>Fivefold Budapest Official #1</b>, its trophy is <b>The Original</b> and its HUD is the one explained in this tab.
             Every Official after it gets a host of its own, which brings its own name, city, trophy and HUD. There are seven of them: <b>PEM</b>, <b>PGX</b>, <b>Premier</b>, <b>Elite</b>, <b>Stormdraft</b>, <b>Lotus</b> and <b>Faceoff</b>.
-            The host is in the name of its Official everywhere: in the tournament itself, on the HUD, in the Hall of Fame, in the hints of the Leaderboard trophies, on the Season screen and in the Trophy room, for example <b>Elite Official #3</b>. An Official hosted by PEM also carries its city, for example <b>PEM Cologne Official #2</b>. Where there is enough room, like on the Season screen, it is written out as <b>Pro Extreme Masters Cologne Official</b>.
+            The host and the city are in the name of every Official, everywhere: in the tournament itself, on the HUD, in the Hall of Fame, in the hints of the Leaderboard trophies, on the Season screen and in the Trophy room, for example <b>PEM Cologne Official #2</b> or <b>PGX Copenhagen Official #3</b>. Where there is enough room, like on the Season screen, it is written out as <b>Pro Extreme Masters Cologne Official</b>.
         </p>
         <p className={css.info_text}>
             The host of an Official is drawn from all the hosts, which aren&apos;t banned: a host, which has just hosted an Official, can&apos;t host one again for the next <b>4 Seasons</b>. Then the host picks one of its cities, but never the city of the Official before:
@@ -1313,24 +1313,24 @@ const OfficialHostsExplained = ({ scrollToAnchor }) => (
             And every host brings its own HUD to its Official, a special version of the HUD of its own tournaments. The breakdowns and the Detailed Match Results of an Official use the same HUD, while the matches of Official #1 keep the HUD of Fivefold. The pictures here are only examples of what the Official #3 would look like with different hosts (even with PEM, which would still be banned after Official #2). In my story, PGX is the host of Official #3:
             <br />• <b>PEM</b> plays its Official in its blue HUD with a background of big blue crystal shards and a simplified Paragon:
         </p>
-        <HostShot n={2} alt="The HUD of PEM Official #3 with its crystal shard background" />
+        <HostShot n={2} alt="The HUD of PEM Stockholm Official #3 with its crystal shard background" />
         <p className={css.info_text}>
-            • <b>PGX</b> turns its HUD into a slab of black glass with a chrome frame and a red glow, and puts a red crest with The Dominion between the host city and the stage on top:
+            • <b>PGX</b> turns its HUD into a slab of black glass with a chrome frame and a red glow, and puts a red crest with The Dominion between the name and the stage on top:
         </p>
-        <HostShot n={3} alt="The HUD of PGX Official #3 with the crest, Copenhagen and the black glass scorebug" />
+        <HostShot n={3} alt="The HUD of PGX Copenhagen Official #3 with the crest and the black glass scorebug" />
         <p className={css.info_text}>
             After every round, the whole bar flips over into cards, which tell who has won it, the number of the round and the new score, and then flips back. Two chess pieces pop up on them, and on the first card, the winner gets the king. Finished sets, Overtimes, the Tiebreaker and the end of the series have cards of their own. As soon as I gamble again, the bar flips back, and while I hold the gamble key or simulate, the cards after the rounds are skipped:
         </p>
-        <HostShot n={11} alt="The card after Round 11 in the HUD of PGX Official #3: Wine wins, with a white king and a black queen" />
+        <HostShot n={11} alt="The card after Round 11 in the HUD of PGX Copenhagen Official #3: Wine wins, with a white king and a black queen" />
         <p className={css.info_text}>
             • <b>Premier</b> and <b>Elite</b> play their Officials in their usual HUDs, only with the name and the trophy of the Official. Everything around the series is made just for the Official here too: the Tournament Intro Screen, the background, the match cards and the match modal.
             <br />• <b>Stormdraft</b> keeps its layout, but the panels turn into a dark storm sky with golden edges, where the clouds move and lightning flashes now and then, the name plate turns golden and The Tempest gets a glow of its own:
         </p>
-        <HostShot n={4} alt="The HUD of Stormdraft Official #3 with the storm sky and the golden name plate" />
+        <HostShot n={4} alt="The HUD of Stormdraft Malta Official #3 with the storm sky and the golden name plate" />
         <p className={css.info_text}>
             • <b>Lotus</b> brings a HUD of its own: a lake at night with a big lotus in the middle. Every won round opens one petal in the color of its winner, so the flower shows the whole set round by round, and the round number is in its center. The teams sit on two wings in the shape of a petal, where the little lotuses above the name are the sets and the seeds below it are the mini-rounds. The multipliers are two petals under the lake, and the higher one gets a golden edge:
         </p>
-        <HostShot n={8} alt="The lotus HUD of Lotus Official #3 in the first half, with ten open petals and both multipliers below" />
+        <HostShot n={8} alt="The lotus HUD of Lotus Shanghai Official #3 in the first half, with ten open petals and both multipliers below" />
         <p className={css.info_text}>
             The first half fills the outer petals and the second half the inner ones. An Overtime, the Extended Rounds and the Penalties start with a new flower. When a team wins 5 rounds in a row, fireflies gather around its circle, one more with every further round, and a small tag counts the streak:
         </p>
@@ -1342,11 +1342,11 @@ const OfficialHostsExplained = ({ scrollToAnchor }) => (
         <p className={css.info_text}>
             • <b>Faceoff</b> has a HUD of its own, the <b>Sovereign</b>: slanted carbon wings with a blade in the team color, the scores at the end of each wing, a big hexagon in the middle with the round and its progress, and diamonds for the mini-rounds, the sets and the penalties:
         </p>
-        <HostShot n={5} alt="The Sovereign HUD of Faceoff Official #3 in the middle of a set" />
+        <HostShot n={5} alt="The Sovereign HUD of Faceoff London Official #3 in the middle of a set" />
         <p className={css.info_text}>
             When a series ends there, the hexagon fills with the color of the winner, a light runs over its wing, a flash and two shockwaves burst out of the hexagon together with glowing shards, and the tag below turns into the colors of the winner:
         </p>
-        <HostShot n={6} alt="The end of a series in the Sovereign HUD of Faceoff Official #3, Team Wine wins the series" />
+        <HostShot n={6} alt="The end of a series in the Sovereign HUD of Faceoff London Official #3, Team Wine wins the series" />
     </>
 );
 
@@ -1436,8 +1436,9 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             </div>
             <p className={css.info_text}>
                 The whole site also works on <b>phones, tablets and laptops</b>, held upright or sideways: every page, bracket and HUD adapts to the screen. My pictures in this guide are from a big screen, so on a smaller one, some things look different or sit in another place. <br />
-                When the buttons of the header don&apos;t fit next to each other anymore, the ones without space move into a <b>burger menu</b> on the left, while the level, the Season pill and the Settings stay where they are. <br />
-                And everything that shows a small hint on hover shows it on a touch screen as well: a tap is enough, and on buttons and other clickable things, it&apos;s a longer press, so nothing gets clicked by accident.
+                When the buttons of the header don&apos;t fit next to each other anymore, the ones without space move into a <b>burger menu</b> on the left, while the level, the Season pill and the account button stay where they are. <br />
+                And everything that shows a small hint on hover shows it on a touch screen as well: a tap is enough, and on buttons and other clickable things, it&apos;s a longer press, so nothing gets clicked by accident. <br />
+                And if the website is open in a background tab, the name of the browser tab still tells you where you are: the page, the phase of the tournament or the score of the series, which is being played.
             </p>
             <p className={css.info_text}>
                 Now, we open <b>the Leaderboard</b> by clicking on the "Leaderboard" button:
@@ -1544,6 +1545,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 These are the options, which make playing the Special Mode more comfortable: <br />
                 <br /><b>General</b>:
+                <br />• <b>Language</b>: the whole website in English, German, French, Ukrainian or Russian. All of them except English are still marked as <b>Beta</b>, so they can have mistakes here and there. Tournaments and trophies keep their English names, and so do the pictures in this guide
                 <br />• <b>Close windows with Esc</b>: Esc closes the match window, the Detailed Match Breakdown and the "Restart" / "Terminate" pop-ups
                 <br />• <b>Smooth scrolling</b>: turn it off, if you prefer the instant, normal mouse wheel scrolling
                 <br />• <b>All XP sources at once</b>: after a series, every XP source on the XP card flies into the level bar at the same time, instead of one after another (more on the XP card in{" "}
@@ -1576,7 +1578,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             </p>
             <SettingsShot n={2} alt="The Broadcast HUD part of the Special Mode tab" width="24vw" />
             <SettingsShot n={3} alt="The World Map and Winners' Screen parts of the Special Mode tab with the reset buttons at the bottom" width="24vw" />
-            <SettingsShot n={4} alt="The General tab: the Windows, Level & XP and Holidays & Seasons sections" width="24vw" />
+            <SettingsShot n={4} alt="The General tab: the Language, Windows and Level & XP sections" width="24vw" />
             <p className={css.info_text}>
                 The greyed out options only become available once you choose a Gambling Key (or turn off "Skip the podium reveal" for the effects, or allow the playback of the simulated rounds for "What it simulates", "Speed" and "Slow down on important moments"). All the settings are saved, so they stay the same after reloading the page, and the button at the bottom of each tab ("Reset the General settings", for example) brings only that tab back to its defaults (with a chance to undo it, of course).
                 Gambling Key is "Off" by default, so nothing changes until you pick one. <br />
@@ -1585,14 +1587,17 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             </p>
             <p className={css.info_text}>
                 And the <b>Account</b> tab keeps your progress safe: <br />
-                <br />• <b>Continue with Google</b>: logs you in, so your progress can be kept in the cloud. The website works without it too
+                <br />• <b>Logging in</b>: with Google, with Discord, with a passkey (your fingerprint, your face or the PIN of your device) or with a username and a password, so your progress can be kept in the cloud. The website works without it too
+                <br />• <b>Create account</b>: makes an account with just a username and a password, without any email. While you type the password, the bar below it shows how strong it is, how long it would take to crack it and what would make it better. Afterwards you get a <b>recovery code</b>, which is shown only once: if you forget your password, it opens a one-time link, where you choose a new one. If you like, add your email too, then you can get a code there instead
                 <br />• <b>Save to cloud</b>: puts everything (both games, both Halls of Fame, your level and your settings) into the cloud. If the save in the cloud comes from another device or is further than this one, you see both next to each other first and decide, which one stays
                 <br />• <b>Save automatically</b>: while you are logged in, your progress goes into the cloud by itself after every finished tournament and run, and every 5 minutes while you play. It never loads anything by itself, and you can turn it off
                 <br />• <b>Load from cloud</b>: brings that save to the device you are on. The last three saves before it stay there too, as <b>Older saves in the cloud</b>
                 <br />• <b>Download my save</b> and <b>Load a save file</b>: the same, but with a file on your device and without any account
                 <br />• <b>Bring it back</b>: every time you load a save, the one you had before is kept as a backup, so you can always change your mind
-                <br />• <b>Delete my account</b>: deletes your account, your profile with its picture and all your saves in the cloud for good, while the progress in your browser stays
+                <br />• <b>Ways to log in</b>: connect more of them to the same account, change your password, add an email for a forgotten password, get a new recovery code or remove a way you don't need anymore. The last one always stays. You can also log out all your other devices there, for example if you lost your phone
+                <br />• <b>Delete my account</b>: deletes your account, your profile with its picture and all your saves in the cloud for good, while the progress in your browser stays. If your last login is a while ago, you log in again first
             </p>
+            <SettingsShot n={6} alt="Creating an account with a username and a password: the bar below the password shows how strong it is" width="20vw" />
             <SettingsShot n={5} alt="The Account tab after logging in: the save in the cloud, the Save and Load buttons and Save automatically" width="30vw" />
             <p className={css.info_text}>
                 An account also comes with a profile of your own, which other players can see if you want them to (more on it in <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("player-profiles")} href='#player-profiles'>Profiles and other players</a>).
@@ -1628,7 +1633,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 <img src={tournamentIntroScreenHoverImg} alt="Hovering onto a team circle to see the team's name in Tournament Intro Screen" className={css.image} style={{ width: '35vw', height: 'auto' }} />
             </div>
             <p className={css.info_text} style={{ marginBottom: '12px' }}>
-                Each new tournament has its order number and since I start the very first Official, I have "Official #1". Its full name is <b>Fivefold Official #1</b> after its host, but in this guide, I mostly just call it "Official #1". And every tournament has its own scene behind its Tournament Intro Screen: here, it&apos;s Fivefold&apos;s folded paper star with paper cranes, somewhere else, it&apos;s a coral reef, an ice cave or a night in the desert.
+                Each new tournament has its order number and since I start the very first Official, I have "Official #1". Its full name is <b>Fivefold Budapest Official #1</b> after its host and its city, but in this guide, I mostly just call it "Official #1". And every tournament has its own scene behind its Tournament Intro Screen: here, it&apos;s Fivefold&apos;s folded paper star with paper cranes, somewhere else, it&apos;s a coral reef, an ice cave or a night in the desert.
             </p>
             <p className={css.info_text}>
                 When you click "Continue", the <b>Official #1</b> starts. You'll start from this: <br />
@@ -1720,8 +1725,9 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             </div>
             <span style={{ fontStyle: 'italic', color: 'black' }} className={css.info_text}>(This yellow glow shows that this match is current)</span>
             <p className={css.info_text}>
-                Only the matches with this glow are clickable and playable.
-                Once the match is played and finished, previously dashed match becomes a match with a yellow glow, which means, it becomes playable. <br />
+                Only the matches with this glow can be played.
+                Once such a match is finished, the next dashed match gets the yellow glow, which means, it becomes playable.
+                All the other matches can be opened as well, as soon as both of their teams are known, but only to take a look at them. <br />
                 To know the order of the matches, look at the right darker part of a match rectangle, where each of the rectangles has its own order number.
             </p>
             <div
@@ -1784,7 +1790,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             <div className={css.image_container}>
                 <img src={chosenLeftTeamModal} alt="Team Lavender chosen in the match modal: its circle gets the blue ring and stays on the left" className={css.image} style={{ width: '35vw', height: 'auto' }} />
                 <span className={css.info_text} style={{ fontStyle: 'italic', color: 'black' }}>
-                    (Your chosen team is being highlighted with blue glow. Both teams keep their sides: in this modal, during the series and in the bracket. A small purple badge marks your pick in the bracket, and during the series every HUD has its own version of it)
+                    (Your chosen team is being highlighted with blue glow. Both teams keep their sides: in this modal, during the series and in the bracket. A small badge with a hand marks your pick in the bracket until the match is over, and during the series every HUD has its own version of it)
                 </span>
             </div>
             <p className={css.info_text}>
@@ -1853,7 +1859,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 After one of the both teams wins, this team goes then into 1:0 net as explained above and the loser team goes to 0:1 net.
                 They go into such placeholder rectangles, which show who has already won 0:0 match or lost it.
                 Once all matches of 0:0 finish, only then rectangles go and matches in two next nets are built by the distribution system as explained <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("distribution-explained")} href='#distribution-explained'>here</a>.
-                The winner side is light-green and the loser side is light-red on the rectangle. Depending if your chosen team won, a green check icon appears and a red cross appears, if lost. The "VS" is replaced by the final score of the match: <br />
+                The winner side is light-green and the loser side is light-red on the rectangle. On the circle of the team you picked, a check shows up if it won, or a cross if it lost (every tournament gives these two its own look). The "VS" is replaced by the final score of the match: <br />
             </p>
             <div className={css.image_container}>
                 <img src={teamChocolateGoesTo10Net} alt="Team Salmon goes to 1:0 net and Team Lavender goes to 0:1 net" className={css.image} style={{ width: '30vw', height: 'auto' }} />
@@ -1911,7 +1917,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 <img src={finishedMatchModalImg} alt="Finished match modal of Match of 0:0 net #1: Team Salmon won 16:14 against Team Lavender after the Overtime, +1 Pick'em point" className={css.image} style={{ width: '35vw', height: 'auto' }} />
             </div>
             <p className={css.info_text}>
-                On the header of the modal, we can see it in light-green or light-red dependent on whether your chosen team won. Above we can see the check icon again (it can also be a cross icon but if the match would have lost). <br />
+                On the header of the modal, we can see it in light-green or light-red dependent on whether your chosen team won. The circle of my picked team wears the same check or cross as in the bracket. <br />
                 And there is also a pill on the right of the "BEST OF" badge, which tells how many <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("pickem-system")} href='#pickem-system'>Pick&apos;em points</a> you got: it&apos;s green with a ✓, if your team won the match, red with a ✗, if it got nothing, and orange with a half-filled circle, if your team lost the match, but still took some sets (and therefore some Pick&apos;em points). <br />
                 In the middle, there is final score of the match, where there are some changes from pre-match modal. The winner team gets 15 points from this win here and changes its placement from 26th place to 17th place. Loser team loses 15 points and moves from 23rd place to 32nd place.<br />
                 Also, the winner team got an <strong>Unbeaten Streak</strong>: consecutive wins without a loss in between will increment it. <br />
@@ -2406,7 +2412,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 <br />• <b>Banner</b>: the big scene behind your picture. Here, too, you can take one of the ready ones or upload <b>your own banner</b> with up to 8 MB, best 1536 x 320 px or bigger. It can be animated too, just like the picture. The Players page shows both as a still picture
                 <br />• <b>Favourite team</b>: its color goes through the whole profile, and its trophies get a section of their own
                 <br />• <b>Showcase</b>: your proudest trophies, medals and achievements, right under your name
-                <br />• <b>Public profile</b>: off at the beginning, so only you can see your profile until you turn it on. Your email, your Google name and your Google picture are never shown to anyone
+                <br />• <b>Public profile</b>: off at the beginning, so only you can see your profile until you turn it on. Your username for the login, your email, and your name and picture from Google or Discord are never shown to anyone
             </p>
             <PlayerShot n={3} alt="Editing the profile: the name, the Public profile switch, the own picture and the ready pictures" width="30vw" />
             <p className={css.info_text}>
@@ -3939,7 +3945,7 @@ const PgxSubPage = ({ scrollToAnchor }) => (
                 lost the Winners&apos; Match 1:2 against Team Frost and then beat that same Team Midnight 2:0 in the Decider Match. Keep an eye on it.
             </p>
             <p className={css.info_text}>
-                The 1st and the 2nd team of every Group then play the <b>Deciders</b>, 4 matches crosswise: 1st of Group A against 2nd of Group B, 1st of Group B against 2nd of Group A, and the same with Groups C and D. All of them are <b>Best of 3</b>
+                The 1st and the 2nd team of every Group then play the <b>Deciders</b>, 4 matches crosswise: 1st of Group A against 2nd of Group B, 1st of Group B against 2nd of Group A, and the same with Groups C and D. All of them are <b>Best of 3</b>{" "}
                 and the 4 winners qualify for the International Masters. Team Blush beat Team Azure 2:1, Team Jade beat Team Ivory 2:0, Team Frost beat Team Apricot 2:1 and Team Honey beat Team Ruby 2:1:
             </p>
             <PgxShot n={11} alt="The finished Deciders of the Candidate Masters with the end buttons" />
@@ -5324,7 +5330,7 @@ const PremierSubPage = ({ scrollToAnchor }) => (
             </p>
             <p className={css.info_text}>
                 The Groups and the Showdown are played between two events, so they are "stages" and don&apos;t count as events of their own, while the Season Final and the World Final do. That&apos;s why such a Season has 10 events.
-                The Season screen shows the stages with a range instead of a number, like <b>3–4</b>. My Season 3, which began after the PEM Official #2 had closed my Season 2, was a Season like that. Its first three events were the Elite Star Series #2, the PEM Stockholm Small #2 and the Stormdraft World Championship #2:
+                The Season screen shows the stages with a range instead of a number, like <b>3–4</b>. My Season 3, which began after the PEM Cologne Official #2 had closed my Season 2, was a Season like that. Its first three events were the Elite Star Series #2, the PEM Stockholm Small #2 and the Stormdraft World Championship #2:
             </p>
             <PremierShot n={1} alt="The Season screen of Season 3 with the Premier Season Groups between Events 3 and 4 and the Premier Season Showdown between Events 4 and 5" />
             <PremierShot n={2} alt="The rest of the Season screen of Season 3: the Premier Season Final as Event 7 and the Premier World Final as Event 9 before the Official" />
@@ -5467,7 +5473,7 @@ const PremierSubPage = ({ scrollToAnchor }) => (
             <PremierShot n={30} alt="The Winners' screen of the Premier World Final #1 with the Premier World trophy" />
             <PremierShot n={31} alt="The finished Playoffs of the Premier World Final #1" />
             <p className={css.info_text}>
-                This time, I lost the Pick&apos;em challenge, 34 out of 37 needed Pick&apos;em points. After it, only the PGX Official #3 was left to close my Season 3.
+                This time, I lost the Pick&apos;em challenge, 34 out of 37 needed Pick&apos;em points. After it, only the PGX Copenhagen Official #3 was left to close my Season 3.
             </p>
         </section>
         <section>
@@ -5518,85 +5524,85 @@ const PremierSubPage = ({ scrollToAnchor }) => (
 const INFO_SUB_PAGES = [
     {
         id: "official",
-        label: <>General Mechanics /<br />Official Skylines /<br/>Official</>,
+        label: () => <>General Mechanics /<br />Official Skylines /<br/>Official</>,
         sections: OFFICIAL_SECTIONS,
         Content: OfficialSubPage,
     },
     {
         id: "seasons",
-        label: <>Seasons</>,
+        label: () => <>Seasons</>,
         sections: SEASONS_SECTIONS,
         Content: SeasonsSubPage,
     },
     {
         id: "pem-small",
-        label: <>PEM Small Tournament Qualifier /<br />Champions Series Tour /<br />PEM Small Tournament</>,
+        label: () => <>PEM Small Tournament Qualifier /<br />Champions Series Tour /<br />PEM Small Tournament</>,
         sections: PEM_SMALL_SECTIONS,
         Content: PemSmallSubPage,
     },
     {
         id: "pem-big",
-        label: <>PEM Big Tournament Qualifier /<br />Elite Competition League /<br />PEM Big Tournament</>,
+        label: () => <>PEM Big Tournament Qualifier /<br />Elite Competition League /<br />PEM Big Tournament</>,
         sections: PEM_BIG_SECTIONS,
         Content: PemBigSubPage,
     },
     {
         id: "masters",
-        label: <>Fivefold Masters /<br />Nightfall Masters</>,
+        label: () => <>Fivefold Masters /<br />Nightfall Masters</>,
         sections: MASTERS_SECTIONS,
         Content: MastersSubPage,
     },
     {
         id: "highs",
-        label: <>Stormdraft Clash /<br />Northlight Masters /<br />Lotus Asia Championship</>,
+        label: () => <>Stormdraft Clash /<br />Northlight Masters /<br />Lotus Asia Championship</>,
         sections: HIGHS_SECTIONS,
         Content: HighsSubPage,
     },
     {
         id: "lows",
-        label: <>Faceoff Elo Clash /<br />Compass Crown /<br />Fortune Cup /<br />Clutch Island</>,
+        label: () => <>Faceoff Elo Clash /<br />Compass Crown /<br />Fortune Cup /<br />Clutch Island</>,
         sections: LOWS_SECTIONS,
         Content: LowsSubPage,
     },
     {
         id: "gpl",
-        label: <>Global Challenger Cup Open Qualifier /<br />Global Challenger Cup /<br />Global Pro League</>,
+        label: () => <>Global Challenger Cup Open Qualifier /<br />Global Challenger Cup /<br />Global Pro League</>,
         sections: GPL_SECTIONS,
         Content: GplSubPage,
     },
     {
         id: "pbs",
-        label: <>Premier Bounty Series Open Qualifier /<br />Premier Bounty Series</>,
+        label: () => <>Premier Bounty Series Open Qualifier /<br />Premier Bounty Series</>,
         sections: PBS_SECTIONS,
         Content: PbsSubPage,
     },
     {
         id: "pgx",
-        label: <>PGX Candidate Masters /<br />PGX International Masters /<br />PGX Grandmasters</>,
+        label: () => <>PGX Candidate Masters /<br />PGX International Masters /<br />PGX Grandmasters</>,
         sections: PGX_SECTIONS,
         Content: PgxSubPage,
     },
     {
         id: "ess",
-        label: <>Elite Star Series Ladder Qualifier /<br />Elite Star Series Challenger /<br />Elite Star Series</>,
+        label: () => <>Elite Star Series Ladder Qualifier /<br />Elite Star Series Challenger /<br />Elite Star Series</>,
         sections: ESS_SECTIONS,
         Content: EssSubPage,
     },
     {
         id: "swc",
-        label: <>Stormdraft World Championship Storm Chase /<br />Stormdraft World Championship</>,
+        label: () => <>Stormdraft World Championship Storm Chase /<br />Stormdraft World Championship</>,
         sections: SWC_SECTIONS,
         Content: SwcSubPage,
     },
     {
         id: "ewc",
-        label: <>Esports World Cup Open Qualifier /<br />Esports World Cup</>,
+        label: () => <>Esports World Cup Open Qualifier /<br />Esports World Cup</>,
         sections: EWC_SECTIONS,
         Content: EwcSubPage,
     },
     {
         id: "premier",
-        label: <>Premier Season Groups /<br />Premier Season Showdown /<br />Premier Season Final /<br />Premier World Final</>,
+        label: () => <>Premier Season Groups /<br />Premier Season Showdown /<br />Premier Season Final /<br />Premier World Final</>,
         sections: PREMIER_SECTIONS,
         Content: PremierSubPage,
     },
@@ -6113,7 +6119,7 @@ const SpecialModeInfoPage = () => {
                                     onClick={() => selectSubPage(page.id)}
                                     className={`${css.sub_page_button} ${isActive ? css.sub_page_button_active : ""}`}
                                 >
-                                    {page.label}
+                                    {page.label()}
                                 </button>
                             );
                         })}
@@ -6176,7 +6182,7 @@ const SpecialModeInfoPage = () => {
             <ImageLightbox className={css.image} />
             <div aria-hidden="true" style={{ height: headerHeight }} />
             {renderInfoNavigation()}
-            <div className={css.page_container}>
+            <div className={css.page_container} data-no-fit>
                 <h2 style={{ marginBottom: '12px' }} className={css.title}>Welcome to Info Page of Special Mode!</h2>
                 <p style={{ fontWeight: '700' }} className={css.info_text}>Here is a full guide, how to correctly play Special Mode.</p>
                 <p style={{ marginTop: '12px', fontWeight: '700', textAlign: 'center' }} className={css.info_text}>P. s. If you clicked the "?" button unintentionally, then here's the back button:</p>

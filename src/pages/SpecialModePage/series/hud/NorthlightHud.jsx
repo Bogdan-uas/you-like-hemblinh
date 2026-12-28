@@ -19,6 +19,7 @@ import { HudTrophy } from "./HudTrophies.jsx";
 import { buildPemSetChips, getPemPenaltyWindow, isFreshPemSeries, isPemExtendedRoundNow, otPreviewRound, otPreviewState, pemTextOn, useOtMorphPreview } from "./pemHud.js";
 import { DuelSign } from "./DuelSign.jsx";
 import { ER_TO_WIN, erStateOf, halfTextOf, liveTagOf, nextSetView, roundTotalOf, rowTagOf, seededDots, useCueFlow, useMorphTag, useRoundWon, winnerSideOf } from "./hudFlow.js";
+import { trShort } from "../../../../i18n/translate.js";
 
 const STREAK_MIN = 5;
 const MORPH_MS = 480;
@@ -419,7 +420,7 @@ export const NorthlightSets = ({ chips, bestOf, selectedIndex = null, onSelect =
                         className={`${css.set} ${css[`set_${chip.status}`] ?? ""} ${selected ? css.set_selected : ""}`}
                         style={chip.winnerTeam ? { "--set-color": chip.winnerTeam.color } : undefined}
                     >
-                        <span className={css.set_label}>{chip.label === "DEC" ? "Decider" : `Set ${chip.set}`}</span>
+                        <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
                         {chip.result ? (
                             <span className={css.set_value}>
                                 {chip.result.headStart ? "Adv." : `${chip.result.leftScore}-${chip.result.rightScore}`}

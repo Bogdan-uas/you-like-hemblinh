@@ -102,7 +102,7 @@ export function AdminPlayers() {
                 <div className={players.sorts} role="group" aria-label="Filter">
                     {FILTERS.map(({ key, label }) => <button key={key} type="button" className={players.sort} aria-pressed={filter === key} onClick={() => go({ filter: key })}>{label}</button>)}
                 </div>
-                <input type="search" className={players.input} value={text} maxLength={60} placeholder="Name or email" aria-label="Name or email" onChange={(event) => setText(event.target.value)} />
+                <input type="search" className={players.input} value={text} maxLength={60} placeholder="Name, username or email" aria-label="Name, username or email" onChange={(event) => setText(event.target.value)} />
             </div>
             {error ? <Trouble error={error} onRetry={reload} /> : !data ? <Waiting /> : (
                 <>
@@ -114,7 +114,7 @@ export function AdminPlayers() {
                                     <span className={css.player_picture}><Picture picture={player.picture} still /></span>
                                     <span className={css.player_text}>
                                         <strong>{player.name ?? "No name yet"}</strong>
-                                        <span className={css.small}>{player.email}</span>
+                                        <span className={css.small}>{player.email ?? player.account}</span>
                                     </span>
                                     <span className={css.tags}>
                                         {player.banned ? <span className={css.tag} data-bad>Banned</span> : null}

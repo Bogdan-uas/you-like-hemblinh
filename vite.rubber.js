@@ -327,6 +327,6 @@ export const rubberJsx = () => ({
 
         if (!changed) return null;
         if (usesRuntime || usesScale) out.prepend(`import { ${[usesRuntime && "__rubber", usesScale && "__rubberScale"].filter(Boolean).join(", ")} } from "${RUNTIME_ID}";\n`);
-        return { code: out.toString(), map: out.generateMap({ hires: true, source: id }) };
+        return { code: out.toString(), map: out.generateMap({ hires: "boundary", source: id }) };
     },
 });

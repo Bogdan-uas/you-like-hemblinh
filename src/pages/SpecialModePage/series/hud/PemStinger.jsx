@@ -4,6 +4,7 @@ import css from "./PemStinger.module.css";
 import { PemTrophy } from "./PemParts.jsx";
 import { getPemExtendedCue, getPemStingerCue } from "./pemHud.js";
 import { useCueFlow, useRoundWon } from "./hudFlow.js";
+import { tr } from "../../../../i18n/translate.js";
 
 const LAND_MS = 750;
 const BLADES = 8;
@@ -115,7 +116,7 @@ export const PemStinger = ({ seriesState: s, setsToWin, pemType }) => {
                                 </motion.span>
                             </span>
                             <span className={`${css.mask} ${css.headline}`}>
-                                {[...words.text].map((letter, i) => (
+                                {[...tr(words.text)].map((letter, i) => (
                                     <motion.span key={i} className={css.letter} variants={rise} custom={0.56 + i * 0.024}>
                                         {letter === " " ? "\u00a0" : letter}
                                     </motion.span>

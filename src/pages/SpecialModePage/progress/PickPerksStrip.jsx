@@ -93,7 +93,7 @@ export function PickPerksStrip({ stage, bestOf = 1, knockout = false, pickChance
                         ? "No Pick'em Insurance left in this tournament"
                         : !insurable
                             ? `Pick'em Insurance works from Best of ${minBestOf} · ${left} left`
-                            : `Pick'em Insurance ${ui.insuranceArmed ? "on" : "off"} · ${left} left`}
+                            : ui.insuranceArmed ? `Pick'em Insurance on · ${left} left` : `Pick'em Insurance off · ${left} left`}
                 </button>
             ) : null}
             {perks.allIn ? (

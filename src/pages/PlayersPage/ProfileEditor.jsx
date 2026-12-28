@@ -117,7 +117,7 @@ export function ProfileEditor({ userId, profile, level, worn, onChange, onSave }
                 <SettingsSwitch
                     id="profile-public"
                     label="Public profile"
-                    hint="On: everyone can open your profile and find you on the Players page. Off: only you can see it. Your email, your Google name and your Google picture are never shown."
+                    hint="On: everyone can open your profile and find you on the Players page. Off: only you can see it. Your username for the login, your email, and your name and picture from Google or Discord are never shown."
                     checked={profile.public}
                     onChange={(on) => onChange({ public: on })}
                 />

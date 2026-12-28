@@ -1,7 +1,7 @@
 export const EWC_PODIUM_TROPHY_SIZE = 140;
 export const EWC_PODIUM_TROPHY_STYLE = { marginLeft: "4px", marginTop: "-108px" };
 export const OFFICIAL_HOST_PODIUM_TROPHY_SIZE = 140;
-export const OFFICIAL_HOST_PODIUM_TROPHY_STYLE = { marginLeft: "-24px", marginTop: "-104px" };
+export const OFFICIAL_HOST_PODIUM_TROPHY_STYLE = { marginLeft: "32px", marginTop: "-108px" };
 export const EPIC_PODIUM_TROPHY_SIZE = 140;
 export const EPIC_PODIUM_TROPHY_STYLE = { marginLeft: "-6px", marginTop: "-122px" };
 export const SLIM_PODIUM_TROPHY_STYLE = { marginLeft: "10px", marginTop: "-118px" };

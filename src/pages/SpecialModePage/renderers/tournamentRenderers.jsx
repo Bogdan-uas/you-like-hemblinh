@@ -101,7 +101,6 @@ import { SwissConnectors } from "../components/SwissConnectors.jsx";
 import { ChampionCrown, NameCrown } from "../components/ChampionCrown.jsx";
 import { LivePick } from "../components/LivePick.jsx";
 import { PickBadge } from "../components/PickBadge.jsx";
-import { PickResultMark } from "../components/PickResultMark.jsx";
 import { BracketConnectors } from "../components/BracketConnectors.jsx";
 import { PLAYOFFS_CONNECTOR_LINKS, winnerDataOf } from "../logic/bracketConnectors.js";
 import { PlaceholderRect, MatchRect, SwissResultBox, SwissResultBoxGradients } from "../components/SwissMatch.jsx";
@@ -139,7 +138,7 @@ import { qualifierSlotSource, canOpenQualifierMatch, getBestOfForQualifier, isSi
 import { getQualifiedBy, getEliminatedBy, getBo1Tiebreak } from "../logic/series.js";
 import { matchDomKey } from "../logic/matchDomKey.js";
 import { isNetUnlocked, teamsInNet, getBestOfForSwissNet, getSwissLayoutFormat, GPL_SWISS_FORMAT } from "../logic/swiss.js";
-import { cardVarsOf } from "../logic/tournamentSkins.js";
+import { cardNameOf, cardNameProps, cardVarsOf } from "../logic/tournamentSkins.js";
 
 const PHASE_NAV_SPOT = { position: "fixed", top: 98, right: "calc(50% + 559px)" };
 
@@ -988,9 +987,8 @@ export function createTournamentRenderers({
                                                     style={{ background: leftTeam.color }}
                                                     title={`Team ${leftTeam.name}`}
                                                 >
-                                                    {m.pickTeamId === leftTeam.id && <PickBadge />}
+                                                    {(m.pickTeamId ? m.pickTeamId === leftTeam.id : isPlayed) && <PickBadge result={isPlayed ? !!isUserWin : undefined} />}
                                                     <LivePick match={m} team={leftTeam} />
-                                                    {isPlayed && (!m.pickTeamId || m.pickTeamId === leftTeam.id) ? <PickResultMark won={isUserWin} /> : null}
                                                 </div>
                                             ) : (
                                                 <PlaceholderWithContenders
@@ -1004,9 +1002,10 @@ export function createTournamentRenderers({
                                         <div
                                             style={{ color: !isPlayed ? "" : winnerIsLeft ? "#2e7d32" : "red" }}
                                             className={css.team_name_placeholder}
+                                            {...cardNameProps(leftTeam)}
                                         >
                                             {winnerIsLeft && stageKey === "gf" && <NameCrown />}
-                                            {leftTeam?.name ? `Team ${leftTeam?.name}` : "TBD"}
+                                            {cardNameOf(leftTeam)}
                                         </div>
                                     </>
                                 )}
@@ -1048,9 +1047,8 @@ export function createTournamentRenderers({
                                                     style={{ background: rightTeam.color }}
                                                     title={`Team ${rightTeam.name}`}
                                                 >
-                                                    {m.pickTeamId === rightTeam.id && <PickBadge />}
+                                                    {m.pickTeamId === rightTeam.id && <PickBadge result={isPlayed ? !!isUserWin : undefined} />}
                                                     <LivePick match={m} team={rightTeam} />
-                                                    {isPlayed && m.pickTeamId === rightTeam.id ? <PickResultMark won={isUserWin} /> : null}
                                                 </div>
                                             ) : (
                                                 <PlaceholderWithContenders
@@ -1064,9 +1062,10 @@ export function createTournamentRenderers({
                                         <div
                                             style={{ color: !isPlayed ? "" : winnerIsRight ? "#2e7d32" : "red" }}
                                             className={css.team_name_placeholder}
+                                            {...cardNameProps(rightTeam)}
                                         >
                                             {winnerIsRight && stageKey === "gf" && <NameCrown />}
-                                            {rightTeam?.name ? `Team ${rightTeam?.name}` : "TBD"}
+                                            {cardNameOf(rightTeam)}
                                         </div>
                                     </>
                                 )}
@@ -1434,7 +1433,7 @@ export function createTournamentRenderers({
                                 <div className={css.team_cell}>
                                     {byeTeam ? <div className={css.team_circle} style={{ background: byeTeam.color }} title={`Team ${byeTeam.name}`} /> : null}
                                 </div>
-                                <div className={css.team_name_placeholder}>{byeTeam?.name ? `Team ${byeTeam.name}` : "TBD"}</div>
+                                <div className={css.team_name_placeholder} {...cardNameProps(byeTeam)}>{cardNameOf(byeTeam)}</div>
                             </div>
                             <div className={css.match_bye_label}>Bye</div>
                         </div>
@@ -1524,9 +1523,8 @@ export function createTournamentRenderers({
                             style={{ background: team.color }}
                             title={`Team ${team.name}`}
                         >
-                            {m.pickTeamId === team.id && <PickBadge />}
+                            {(m.pickTeamId ? m.pickTeamId === team.id : isPlayed && slotKey === "slotA") && <PickBadge result={isPlayed ? !!isUserWin : undefined} />}
                             <LivePick match={m} team={team} />
-                            {isPlayed && (m.pickTeamId ? m.pickTeamId === team.id : slotKey === "slotA") ? <PickResultMark won={isUserWin} /> : null}
                         </div>
                     ) : (
                         renderQualifierPlaceholder(bracket, stage, idx, slotKey, format.slotSource)
@@ -1536,9 +1534,10 @@ export function createTournamentRenderers({
                 <div
                     style={{ color: !isPlayed ? "" : isWinner ? "#2e7d32" : "red" }}
                     className={`${css.team_name_placeholder} ${isCornerScore(score) ? `${css.bo1_team_name} ${css.wide_score_team_name}` : ""}`}
+                    {...cardNameProps(team)}
                 >
                     {isWinner && stage === "gf" && !format.isGroupFinal && <NameCrown />}
-                    {team?.name ? `Team ${team.name}` : "TBD"}
+                    {cardNameOf(team)}
                 </div>
                 <span
                     style={{

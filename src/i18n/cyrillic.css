@@ -1,0 +1,215 @@
+@font-face {
+    font-family: "Bebas Neue";
+    font-weight: 400;
+    font-display: swap;
+    size-adjust: 108%;
+    src: url("https://fonts.gstatic.com/s/alumnisans/v20/nwpHtKqkOwdO2aOIwhWudEWpx_zq_Xna-Xd93-hgq1EI7C8.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+@font-face {
+    font-family: "Bebas Neue";
+    font-weight: 400;
+    font-display: swap;
+    size-adjust: 86%;
+    src: url("https://fonts.gstatic.com/s/robotocondensed/v31/ieVo2ZhZI2eCN5jzbjEETS9weq8-_d6T_POl0fRJeyVVpcBK5XxxKA.woff2") format("woff2");
+    unicode-range: U+0490-0491;
+}
+
+@font-face {
+    font-family: "League Gothic";
+    font-weight: 400;
+    font-display: swap;
+    size-adjust: 106%;
+    src: url("https://fonts.gstatic.com/s/alumnisans/v20/nwpHtKqkOwdO2aOIwhWudEWpx_zq_Xna-Xd93-hgq1EI7C8.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+@font-face {
+    font-family: "League Gothic";
+    font-weight: 400;
+    font-display: swap;
+    size-adjust: 86%;
+    src: url("https://fonts.gstatic.com/s/robotocondensed/v31/ieVo2ZhZI2eCN5jzbjEETS9weq8-_d6T_POl0fRJeyVVpcBK5XxxKA.woff2") format("woff2");
+    unicode-range: U+0490-0491;
+}
+
+@font-face {
+    font-family: "Barlow Condensed";
+    font-weight: 500;
+    font-display: swap;
+    size-adjust: 92%;
+    src: url("https://fonts.gstatic.com/s/robotocondensed/v31/ieVo2ZhZI2eCN5jzbjEETS9weq8-_d6T_POl0fRJeyWAosBK5XxxKA.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+@font-face {
+    font-family: "Barlow Condensed";
+    font-weight: 600;
+    font-display: swap;
+    size-adjust: 92%;
+    src: url("https://fonts.gstatic.com/s/robotocondensed/v31/ieVo2ZhZI2eCN5jzbjEETS9weq8-_d6T_POl0fRJeyVspcBK5XxxKA.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+@font-face {
+    font-family: "Barlow Condensed";
+    font-weight: 700;
+    font-display: swap;
+    size-adjust: 92%;
+    src: url("https://fonts.gstatic.com/s/robotocondensed/v31/ieVo2ZhZI2eCN5jzbjEETS9weq8-_d6T_POl0fRJeyUypcBK5XxxKA.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+@font-face {
+    font-family: "Saira Condensed";
+    font-weight: 600;
+    font-display: swap;
+    size-adjust: 93%;
+    src: url("https://fonts.gstatic.com/s/robotocondensed/v31/ieVo2ZhZI2eCN5jzbjEETS9weq8-_d6T_POl0fRJeyVspcBK5XxxKA.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+@font-face {
+    font-family: "Saira Condensed";
+    font-weight: 700;
+    font-display: swap;
+    size-adjust: 93%;
+    src: url("https://fonts.gstatic.com/s/robotocondensed/v31/ieVo2ZhZI2eCN5jzbjEETS9weq8-_d6T_POl0fRJeyVVpcBK5XxxKA.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+@font-face {
+    font-family: "Saira Condensed";
+    font-weight: 800;
+    font-display: swap;
+    size-adjust: 93%;
+    src: url("https://fonts.gstatic.com/s/robotocondensed/v31/ieVo2ZhZI2eCN5jzbjEETS9weq8-_d6T_POl0fRJeyUbpcBK5XxxKA.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+@font-face {
+    font-family: "Saira Semi Condensed";
+    font-weight: 600;
+    font-display: swap;
+    size-adjust: 94%;
+    src: url("https://fonts.gstatic.com/s/exo2/v26/7cH1v4okm5zmbvwkAx_sfcEuiD8jYPWsPdC_nps.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+@font-face {
+    font-family: "Saira Semi Condensed";
+    font-weight: 700;
+    font-display: swap;
+    size-adjust: 94%;
+    src: url("https://fonts.gstatic.com/s/exo2/v26/7cH1v4okm5zmbvwkAx_sfcEuiD8jWfWsPdC_nps.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+@font-face {
+    font-family: "Saira Semi Condensed";
+    font-weight: 800;
+    font-display: swap;
+    size-adjust: 94%;
+    src: url("https://fonts.gstatic.com/s/exo2/v26/7cH1v4okm5zmbvwkAx_sfcEuiD8jPvWsPdC_nps.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+@font-face {
+    font-family: "Tomorrow";
+    font-weight: 500;
+    font-display: swap;
+    size-adjust: 98%;
+    src: url("https://fonts.gstatic.com/s/exo2/v26/7cH1v4okm5zmbvwkAx_sfcEuiD8jYPWsPdC_nps.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+@font-face {
+    font-family: "Tomorrow";
+    font-weight: 600;
+    font-display: swap;
+    size-adjust: 98%;
+    src: url("https://fonts.gstatic.com/s/exo2/v26/7cH1v4okm5zmbvwkAx_sfcEuiD8jWfWsPdC_nps.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+@font-face {
+    font-family: "Tomorrow";
+    font-weight: 700;
+    font-display: swap;
+    size-adjust: 98%;
+    src: url("https://fonts.gstatic.com/s/russoone/v18/Z9XUDmZRWg6M1LvRYsHOy8mJrrg.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+@font-face {
+    font-family: "Permanent Marker";
+    font-weight: 400;
+    font-display: swap;
+    size-adjust: 95%;
+    src: url("https://fonts.gstatic.com/s/shantellsans/v13/FeUaS0pCoLIo-lcdY7kjvNoQqWVWB0qWpl29ajppTuUTu_kJKmHesPOL-maYi4xZeHCNQ09eBlmv2QcUzJ39-rAISYT8TFi1wv0Bjw.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+@font-face {
+    font-family: "Shippori Mincho B1";
+    font-weight: 700;
+    font-display: swap;
+    size-adjust: 100%;
+    src: url("https://fonts.gstatic.com/s/playfairdisplay/v40/nuFvD-vYSZviVYUb_rj3ij__anPXJzDwcbmjWBN2PKeiunDTbtPY_Q.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+@font-face {
+    font-family: "Shippori Mincho B1";
+    font-weight: 800;
+    font-display: swap;
+    size-adjust: 100%;
+    src: url("https://fonts.gstatic.com/s/playfairdisplay/v40/nuFvD-vYSZviVYUb_rj3ij__anPXJzDwcbmjWBN2PKfFunDTbtPY_Q.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+@font-face {
+    font-family: "Abril Fatface";
+    font-weight: 400;
+    font-display: swap;
+    size-adjust: 98%;
+    src: url("https://fonts.gstatic.com/s/playfairdisplay/v40/nuFvD-vYSZviVYUb_rj3ij__anPXJzDwcbmjWBN2PKfsunDTbtPY_Q.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+@font-face {
+    font-family: "Cinzel";
+    font-weight: 600;
+    font-display: swap;
+    size-adjust: 97%;
+    src: url("https://fonts.gstatic.com/s/playfairdisplaysc/v18/ke80OhoaMkR6-hSn7kbHVoFf7ZfgMPr_nQIpBcgXLrIU.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+@font-face {
+    font-family: "Cinzel";
+    font-weight: 700;
+    font-display: swap;
+    size-adjust: 97%;
+    src: url("https://fonts.gstatic.com/s/playfairdisplaysc/v18/ke80OhoaMkR6-hSn7kbHVoFf7ZfgMPr_nQIpBcgXLrIU.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+@font-face {
+    font-family: "Cinzel";
+    font-weight: 800;
+    font-display: swap;
+    size-adjust: 97%;
+    src: url("https://fonts.gstatic.com/s/playfairdisplaysc/v18/ke80OhoaMkR6-hSn7kbHVoFf7ZfgMPr_nTorBcgXLrIU.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+@font-face {
+    font-family: "Lilita One";
+    font-weight: 400;
+    font-display: swap;
+    size-adjust: 94%;
+    src: url("https://fonts.gstatic.com/s/rubik/v31/iJWZBXyIfDnIV5PNhY1KTN7Z-Yh-h4-FU0U1Z4Y.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}

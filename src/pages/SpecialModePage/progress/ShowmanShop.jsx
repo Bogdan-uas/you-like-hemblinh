@@ -15,6 +15,7 @@ import { DecorBack, DecorFront, DecorShelf, SeasonView } from "./shopDecor.jsx";
 import { tugGarland } from "./garlandRope.js";
 import { useFestive } from "../../../festive/festiveState.js";
 import { HatArt } from "./HolidayHat.jsx";
+import { tr } from "../../../i18n/translate.js";
 
 const CAT_HAT_THEMES = ["christmas", "newYear"];
 
@@ -168,7 +169,7 @@ const SPOTS = {
 function SpokenLine({ text, delay }) {
     const words = useMemo(() => {
         let index = 0;
-        return text.split(" ").map((word) => {
+        return tr(text).split(" ").map((word) => {
             const chars = [...word].map((ch) => ({ ch, i: index++ }));
             index += 1;
             return chars;

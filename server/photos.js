@@ -4,6 +4,7 @@ import { DAY_MS } from "./config.js";
 import { ApiError } from "./respond.js";
 
 const ID = /^[a-f0-9]{32}$/;
+const DUPLICATE = 11000;
 const FORMATS = ["jpeg", "png", "webp"];
 const MOVING_FORMATS = ["gif", "webp"];
 const MOST_PIXELS = 4096 * 4096;
@@ -18,6 +19,7 @@ const TRIES = [
     { quality: 40, scale: 0.45 },
 ];
 const DAILY_PHOTOS = 10;
+const UNUSED_MS = 10 * 60 * 1000;
 const LIKENESS = 10;
 const PLAIN = 12;
 
@@ -130,31 +132,48 @@ const drawMoving = async (body, { width: wide, height: tall, least, small }, tex
 
 export const ensurePhotoIndexes = (db) => db.collection("photos").createIndex({ userId: 1 });
 
-export const createPhotos = ({ db, visible, now = () => Date.now() }) => {
+export const createPhotos = ({ db, limits, visible, now = () => Date.now() }) => {
     const photos = db.collection("photos");
     const profiles = db.collection("profiles");
     const blocked = db.collection("blockedPhotos");
 
     const clean = async (userId) => {
         const doc = await profiles.findOne({ _id: userId }, { projection: { photo: 1, cover: 1 } });
-        await photos.deleteMany({ userId, _id: { $nin: FIELDS.map((field) => doc?.[field]?.id ?? null) }, held: { $ne: true } });
+        await photos.deleteMany({ userId, _id: { $nin: FIELDS.map((field) => doc?.[field]?.id ?? null) }, held: { $ne: true }, newSince: { $not: { $gt: new Date(now() - UNUSED_MS) } } });
+    };
+
+    const ensureProfile = (userId, at) =>
+        profiles.updateOne({ _id: userId }, { $setOnInsert: { createdAt: at } }, { upsert: true }).catch((error) => {
+            if (error.code !== DUPLICATE) throw error;
+        });
+
+    const claim = async (userId, kind, id, at) => {
+        const { field, uploads } = KINDS[kind];
+        const recent = { $filter: { input: { $ifNull: [`$${uploads}`, []] }, cond: { $gt: ["$$this", new Date(at.getTime() - DAY_MS)] } } };
+        await ensureProfile(userId, at);
+        const { matchedCount } = await profiles.updateOne({ _id: userId, $expr: { $lt: [{ $size: recent }, DAILY_PHOTOS] } }, [{ $set: { [uploads]: { $concatArrays: [recent, [at]] } } }, { $unset: field }, { $set: { [field]: { id, at }, [kind]: "photo" } }]);
+        return matchedCount > 0;
     };
 
     const put = async (userId, body, kind = "picture", box = null) => {
-        const { field, uploads } = KINDS[kind];
+        const { uploads } = KINDS[kind];
         const profile = await profiles.findOne({ _id: userId }, { projection: { noUploads: 1, [uploads]: 1 } });
         if (profile?.noUploads) throw new ApiError(403, "no-uploads");
+        await limits.take("photo-try", userId);
         const at = new Date(now());
-        const recent = (profile?.[uploads] ?? []).filter((time) => at - time < DAY_MS);
-        if (recent.length >= DAILY_PHOTOS) throw new ApiError(429, "too-many-photos");
+        if ((profile?.[uploads] ?? []).filter((time) => at - time < DAY_MS).length >= DAILY_PHOTOS) throw new ApiError(429, "too-many-photos");
         const drawn = await (box === null ? draw(body, KINDS[kind]) : drawMoving(body, KINDS[kind], box));
         const never = await blocked.find({}, { projection: { look: 1, looks: 1 } }).toArray();
         if (never.some(({ _id, look, looks }) => isAlike(drawn, { hash: _id, look, looks }))) throw new ApiError(403, "photo-blocked");
         const waiting = await photos.find({ userId, hidden: true }, { projection: { hash: 1, look: 1, looks: 1 } }).toArray();
         if (waiting.some((photo) => isAlike(drawn, photo))) throw new ApiError(403, "photo-waiting");
         const id = randomBytes(16).toString("hex");
-        await photos.insertOne({ _id: id, userId, kind, data: new Binary(drawn.data), hash: drawn.hash, look: drawn.look, ...(drawn.still ? { still: new Binary(drawn.still), looks: drawn.looks } : {}), at });
-        await profiles.updateOne({ _id: userId }, { $set: { [field]: { id, at }, [kind]: "photo", [uploads]: [...recent, at] }, $setOnInsert: { createdAt: at } }, { upsert: true });
+        await photos.insertOne({ _id: id, userId, kind, data: new Binary(drawn.data), hash: drawn.hash, look: drawn.look, ...(drawn.still ? { still: new Binary(drawn.still), looks: drawn.looks } : {}), at, newSince: at });
+        if (!(await claim(userId, kind, id, at))) {
+            await photos.deleteOne({ _id: id });
+            throw new ApiError(429, "too-many-photos");
+        }
+        await photos.updateOne({ _id: id }, { $unset: { newSince: "" } });
         await clean(userId);
     };
 

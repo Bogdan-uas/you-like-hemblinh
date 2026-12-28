@@ -20,6 +20,7 @@ import { HudTrophy } from "./HudTrophies.jsx";
 import { buildPemSetChips, getPemPenaltyWindow, isFreshPemSeries, isPemExtendedRoundNow, otPreviewRound, otPreviewState, pemTextOn, useOtMorphPreview } from "./pemHud.js";
 import { DuelSign } from "./DuelSign.jsx";
 import { ER_TO_WIN, erStateOf, liveTagOf, nextSetView, roundTotalOf, rowTagOf, seededDots, useCueFlow, useRoundWon, winnerSideOf } from "./hudFlow.js";
+import { trShort } from "../../../../i18n/translate.js";
 
 const STREAK_MIN = 5;
 const GOLDEN_STREAK = 10;
@@ -441,7 +442,7 @@ export const LotusSets = ({ chips, bestOf, selectedIndex = null, onSelect = null
                         style={chip.winnerTeam ? { "--set-color": chip.winnerTeam.color } : undefined}
                     >
                         <span className={css.set_cord} aria-hidden="true" />
-                        <span className={css.set_label}>{chip.label === "DEC" ? "Decider" : `Set ${chip.set}`}</span>
+                        <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
                         {chip.result ? (
                             <span className={css.set_value}>
                                 {chip.result.headStart ? "Adv." : `${chip.result.leftScore}-${chip.result.rightScore}`}

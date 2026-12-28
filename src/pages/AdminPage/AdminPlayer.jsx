@@ -7,6 +7,7 @@ import toast from "../SpecialModePage/logic/renderSafeToast.js";
 import { HoldButton } from "../SpecialModePage/progress/HoldButton.jsx";
 import { SettingsSwitch } from "../SpecialModePage/components/SettingsSwitch.jsx";
 import { refreshAccount } from "../../cloud/account.js";
+import { resetPath } from "../../cloud/logins.js";
 import { ADMIN_PAGE, fromHere } from "../../cloud/ownPage.js";
 import { Banner } from "../PlayersPage/banners.jsx";
 import { ProfileBody } from "../PlayersPage/ProfileBody.jsx";
@@ -42,10 +43,13 @@ const Part = ({ title, note, children }) => (
 );
 
 function Facts({ data }) {
-    const { user, save, seen } = data;
+    const { user, ways, save, seen } = data;
+    const logins = [ways.google && "Google", ways.discord && "Discord", ways.password && `password (${ways.password.name})`, ways.passkeys.length && `${ways.passkeys.length} passkey${ways.passkeys.length === 1 ? "" : "s"}`].filter(Boolean);
     const rows = [
-        ["Email", user.email],
-        ["Google name", user.name],
+        ["Email", user.email ?? "none"],
+        ["Account name", user.name],
+        ["Logs in with", logins.join(", ")],
+        ...(ways.password?.email ? [["Email for a forgotten password", ways.password.email]] : []),
         ["Account since", timeText(user.createdAt)],
         ["Last login used", timeText(seen)],
         ["Last cloud save", save.current ? timeText(save.current.at) : "never"],
@@ -150,6 +154,47 @@ function BanForm({ networks, act }) {
     );
 }
 
+function LoginLink({ ways, helpLink, act, busy }) {
+    const [made, setMade] = useState("");
+    const link = helpLink ? made : "";
+    const canCopy = !!link && !busy;
+    const canStop = !!helpLink && !busy;
+
+    const open = async () => {
+        const result = await act("link", { open: true }, "The link is ready.");
+        if (result?.token) setMade(`${window.location.origin}${resetPath(result.token)}`);
+    };
+
+    const copy = async () => {
+        try {
+            await navigator.clipboard.writeText(link);
+            toast.always("The link is copied.", { icon: "📋", duration: 2500 });
+        } catch {
+            toast.error("Copying didn't work. Click the link and copy it yourself.", { duration: 5000 });
+        }
+    };
+
+    if (!ways.password)
+        return (
+            <Part title="Lost password">
+                <p className={players.empty}>This account has no username and password, so there&apos;s no password to replace.</p>
+            </Part>
+        );
+
+    return (
+        <Part title="Lost password" note="For a player who lost the password and the recovery code. The link lets them choose a new password. It works once, for 24 hours, and you only see it right after making it.">
+            <p className={css.part_note}><strong>Whoever has the link gets the account.</strong> Ask first for something only the real player knows, like when they made the account or last saved to the cloud, and compare it with the dates above.</p>
+            <input type="text" className={`${players.input} ${css.login_link}`} value={link} readOnly placeholder={helpLink ? "Make a new link to see it again" : "The link shows up here"} aria-label="One-time link" data-login-link onFocus={(event) => event.target.select()} />
+            <p className={css.part_note}>{helpLink ? `A link is open until ${timeText(helpLink)}. A new one replaces it.` : "No link is open right now."}</p>
+            <div className={css.actions}>
+                <button type="button" className={`${page.gamble_button} ${busy ? page.locked : ""}`} disabled={busy} onClick={open}>Make a one-time link</button>
+                <button type="button" className={`${page.gamble_button} ${canCopy ? "" : page.locked}`} disabled={!canCopy} onClick={copy}>Copy the link</button>
+                <button type="button" className={`${page.confirm_button} ${canStop ? "" : page.locked}`} disabled={!canStop} onClick={() => act("link", { open: false }, "The link doesn't work anymore.")}>Stop the link</button>
+            </div>
+        </Part>
+    );
+}
+
 function WholeProfile({ profile }) {
     const { facts, team, pins } = profile;
     const shown = useMemo(() => (facts ? { ...facts, team: team ? facts.teams[team] ?? {} : null } : null), [facts, team]);
@@ -166,7 +211,7 @@ function Player({ data, setData, reload }) {
     const [edit, setEdit] = useState(null);
     const [round, setRound] = useState(0);
     const [view, setView] = useState("manage");
-    const { user, profile, reports, bans, networks, log, isYou } = data;
+    const { user, ways, helpLink, profile, reports, bans, networks, log, isYou } = data;
     const shown = { ...profile, ...draft };
     const active = bans.filter((ban) => ban.active);
     const isOpen = reports.some(({ closedAt }) => !closedAt);
@@ -222,6 +267,8 @@ function Player({ data, setData, reload }) {
                         ) : null}
                     </Part>
                 ) : null}
+
+                {isYou ? null : <LoginLink ways={ways} helpLink={helpLink} act={act} busy={busy} />}
 
                 <Part title="Limits">
                     {FLAGS.map(({ key, label, hint }) => <SettingsSwitch key={key} id={`admin-${key}`} label={label} hint={hint} checked={profile[key]} disabled={busy} onChange={(on) => act("flags", { [key]: on }, "Saved.")} />)}

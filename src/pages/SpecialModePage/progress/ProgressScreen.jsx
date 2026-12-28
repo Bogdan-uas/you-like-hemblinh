@@ -38,6 +38,7 @@ import { SceneDecor } from "./Showcase.jsx";
 import { FestiveShelf } from "../../../festive/FestiveShelf.jsx";
 import { backdropClassOf, badgeClassOf, streakClassOf, tabsClassOf } from "./cosmeticLooks.js";
 import sk from "./SkillTree.module.css";
+import { FitText } from "../series/hud/FitText.jsx";
 import { QualifierGroupNav } from "../components/QualifierGroupNav.jsx";
 import { isSecretUnlocked, useSpecialModeSettings } from "../logic/settings.js";
 import { FaAnglesDown, FaBolt, FaRotateLeft } from "react-icons/fa6";
@@ -52,6 +53,7 @@ import { UnbeatenStreakFire } from "../components/StreakBadges.jsx";
 import { DailyStreakSection } from "./DailyStreak.jsx";
 import { PantheonSeal, PantheonSection } from "./PantheonAward.jsx";
 import { PhantomShrine } from "../phantom/PhantomShrine.jsx";
+import { trAs } from "../../../i18n/translate.js";
 
 const SEEN_AFTER_MS = 1100;
 const DIFFICULTY_ORDER = Object.keys(DIFFICULTIES);
@@ -144,8 +146,8 @@ function LevelHead({ progress, displayXp, game }) {
                 {game === "special" ? (
                 <div className={css.level_extras}>
                     {progress.lastSummary ? (
-                        <button type="button" className={page.cancel_button} onClick={progressOpenLastSummary}>
-                            Show the XP of {progress.lastSummary.name}
+                        <button type="button" className={`${page.cancel_button} ${css.level_replay}`} onClick={progressOpenLastSummary}>
+                            <FitText watch={progress.lastSummary.name}>Show the XP of {progress.lastSummary.name}</FitText>
                         </button>
                     ) : <span />}
                     <span
@@ -325,7 +327,7 @@ function LevelTab({ progress, game }) {
                 </table>
             ))}
             <p className={css.note}>
-                Achievements give XP as well, depending on their difficulty ({difficultyKeysOf(progress).map((key) => DIFFICULTIES[key]).map((d) => `${d.label} ${formatXp(d.xp)}`).join(", ")} XP)
+                Achievements give XP as well, depending on their difficulty ({difficultyKeysOf(progress).map((key) => DIFFICULTIES[key]).map((d) => `${trAs(d.label, "task")} ${formatXp(d.xp)}`).join(", ")} XP)
                 and, for the ones with tiers, on the tier ({TIERS.map((t) => `${t.label} ×${t.mult}${t.key === "master" ? " (only Completionist)" : ""}`).join(", ")}). See the{" "}
                 <a style={{ color: "Highlight", fontStyle: "italic", cursor: "pointer" }} onClick={() => openProgressScreen("achievements")}>Achievements</a> tab.
             </p>
@@ -584,7 +586,7 @@ function AchievementsTab({ progress, rootRef, game = "special" }) {
                             style={{ "--diff-color": DIFFICULTIES[key].color }}
                             onClick={() => toggleDifficulty(key)}
                         >
-                            {DIFFICULTIES[key].label}
+                            {trAs(DIFFICULTIES[key].label, "task")}
                         </button>
                     );
                 })}
@@ -601,7 +603,7 @@ function AchievementsTab({ progress, rootRef, game = "special" }) {
                     return (
                         <section>
                             <h3 className={css.section_title}>
-                                {difficulties.map((key) => DIFFICULTIES[key].label).join(", ")} · {list.length} {list.length === 1 ? "achievement" : "achievements"}
+                                {difficulties.map((key) => trAs(DIFFICULTIES[key].label, "task")).join(", ")} · {list.length} {list.length === 1 ? "achievement" : "achievements"}
                             </h3>
                             {list.length ? <div className={css.cards}>{list.map((a) => renderCard(a, true))}</div> : <p className={css.note}>No achievements match these filters.</p>}
                         </section>
@@ -663,7 +665,7 @@ export function ProgressScreen({ tab, onTab }) {
             <FestiveShelf />
             <div ref={contentRef} className={css.screen_inner}>
                 <div className={css.screen_sticky}>
-                <div className={`${css.screen_sticky_nav} ${tabsClassOf(worn.tabs)}`}>
+                <div className={`${css.screen_sticky_nav} ${tabsClassOf(worn.tabs)}`} data-no-fit="">
                 <span className={`${page.second_header} ${css.screen_sticky_nav_bg}`} aria-hidden="true" />
                 <QualifierGroupNav
                     value={tab}

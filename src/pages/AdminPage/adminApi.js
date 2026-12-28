@@ -9,6 +9,7 @@ const TEXTS = {
     "own-account": "That's your own account, so this isn't possible here.",
     "already-undone": "This was already undone.",
     "cant-undo": "This can't be undone.",
+    "no-password": "This account has no username and password, so there's no password to replace.",
     "no-ban": "This ban is over already.",
     "needs-save": "This player never saved to the cloud, so there are no numbers to correct.",
     "no-player": "This account doesn't exist anymore.",

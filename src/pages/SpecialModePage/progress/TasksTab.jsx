@@ -7,6 +7,7 @@ import css from "./Progress.module.css";
 import { DAILY_TASK_KEYS, TASK_CATEGORIES, TASK_PERIOD, boostedTaskXp, canReroll, isCrazyTasks, nextRefreshAt, rerollAllowance, rerollsLeft, taskBoostOf, taskCategoriesOf, taskInfo, taskRerollsExtra } from "./tasks.js";
 import { progressMarkTasksSeen, progressRefreshTasks, progressRerollTask, unseenTaskIds } from "./progressStore.js";
 import { TASK_LOOKS, formatXp } from "./progressUi.js";
+import { keep, tr } from "../../../i18n/translate.js";
 
 const SEEN_AFTER_MS = 1100;
 
@@ -183,7 +184,7 @@ export function TasksTab({ progress, rootRef, game = "special" }) {
                                             <span
                                                 className={css.tl_timer}
                                                 title={
-                                                    `${DAILY_TASK_KEYS.includes(def.key) ? `${allowance === 1 ? "One task" : `${allowance} tasks`} can be re-rolled every day` : `${allowance} re-rolls every week, and every task can be re-rolled only once`}${extraRerolls ? ` (${extraRerolls} of them from your level)` : ""}`
+                                                    keep(`${tr(DAILY_TASK_KEYS.includes(def.key) ? (allowance === 1 ? "One task can be re-rolled every day" : `${allowance} tasks can be re-rolled every day`) : `${allowance} re-rolls every week, and every task can be re-rolled only once`)}${extraRerolls ? ` ${tr(`(${extraRerolls} of them from your level)`)}` : ""}`)
                                                 }
                                             >
                                                 <FaDiceFive aria-hidden="true" /> Re-rolls <b>{left} / {allowance}</b>

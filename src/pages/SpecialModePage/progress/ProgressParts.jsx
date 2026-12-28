@@ -6,6 +6,7 @@ import css from "./Progress.module.css";
 import { DIFFICULTIES, levelInfo } from "./progressConfig.js";
 import IconImage from "../../../components/EpicTrophyIcon/IconImage.jsx";
 import { MEDAL_SHADOW, medalIconOf } from "./medalIcon.js";
+import { tr, trAs, trNumbers } from "../../../i18n/translate.js";
 import { BarDecor, LookNumber } from "./Cosmetics.jsx";
 import { annivTint, emblemTint, useHats, useWorn } from "./cosmeticLooks.js";
 import { HolidayHat } from "./HolidayHat.jsx";
@@ -95,7 +96,7 @@ export const DifficultyChip = ({ difficulty, hidden = false }) => {
     const d = DIFFICULTIES[difficulty];
     return (
         <span className={css.difficulty} style={{ background: d.color }}>
-            {hidden ? "???" : d.label}
+            {hidden ? "???" : trAs(d.label, "task")}
         </span>
     );
 };
@@ -151,7 +152,7 @@ export const LevelCircle = ({ xpMV, size = "lg" }) => {
     const pulse = useLevelUpPulse(level);
     const remaining = useTransform(xpMV, (x) => {
         const info = levelInfo(x);
-        return `${formatXp(info.need - info.into)} XP`;
+        return trNumbers(`${formatXp(info.need - info.into)} XP`);
     });
     return (
         <span
@@ -235,9 +236,9 @@ export const LevelBar = ({ xpMV, small = false, barRef = null }) => {
 export const XpNumbers = ({ xpMV }) => {
     const text = useTransform(xpMV, (x) => {
         const info = levelInfo(x);
-        return `${formatXp(info.into)} / ${formatXp(info.need)} XP`;
+        return trNumbers(`${formatXp(info.into)} / ${formatXp(info.need)} XP`);
     });
-    const total = useTransform(xpMV, (x) => `Total: ${formatXp(x)} XP`);
+    const total = useTransform(xpMV, (x) => tr(`Total: ${formatXp(x)} XP`));
     return (
         <span className={css.level_numbers}>
             <motion.span>{text}</motion.span>

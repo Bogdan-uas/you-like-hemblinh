@@ -5,10 +5,11 @@ import { SettingsPanel } from "../pages/SpecialModePage/components/SettingsPanel
 import { SettingsContext, loadSettings, saveSettings } from "../pages/SpecialModePage/logic/settings.js";
 import toast from "../pages/SpecialModePage/logic/renderSafeToast.js";
 import { takeRestoreResult } from "./restore.js";
-import { AUTO_TROUBLE, RESTORED, errorText } from "./messages.js";
+import { AUTO_TROUBLE, RESTORED, errorText, loginErrorText } from "./messages.js";
 import { startAutoSave } from "./autoSave.js";
 import { refreshAccount } from "./account.js";
 import { OWN_PAGE, isAdminPage, isOwnPage } from "./ownPage.js";
+import { RecoveryCode } from "./RecoveryCode.jsx";
 import { readIsAdmin } from "./sync.js";
 
 const LOGIN_PARAM = "account";
@@ -20,14 +21,14 @@ const tabOf = (path) => {
 };
 
 export default function AccountShell({ children }) {
-    const { pathname, search, state } = useLocation();
+    const { pathname, search, hash, state } = useLocation();
     const navigate = useNavigate();
     const [settings, setSettings] = useState(loadSettings);
     const [open, setOpen] = useState(false);
     const [tab, setTab] = useState("account");
-    const [openPath, setOpenPath] = useState(pathname);
-    if (openPath !== pathname) {
-        setOpenPath(pathname);
+    const [openPath, setOpenPath] = useState(pathname + hash);
+    if (openPath !== pathname + hash) {
+        setOpenPath(pathname + hash);
         setOpen(false);
     }
 
@@ -73,6 +74,7 @@ export default function AccountShell({ children }) {
         const params = new URLSearchParams(search);
         const login = params.get(LOGIN_PARAM);
         if (!login) return;
+        const reason = params.get("error");
         [LOGIN_PARAM, "error", "error_description"].forEach((name) => params.delete(name));
         navigate({ pathname, search: params.toString() }, { replace: true, state });
         if (!isOwnPage(pathname) && !isAdminPage(pathname)) {
@@ -80,13 +82,15 @@ export default function AccountShell({ children }) {
             setOpen(true);
         }
         if (login === "banned") toast.error(errorText({ code: "network-banned" }), { duration: 9000 });
-        if (login === "failed") toast.error("The login didn't work. Please try again.", { duration: 5000 });
+        if (login === "failed") toast.error(loginErrorText(reason), { duration: 7000 });
+        if (login === "linked") toast.always("It's connected! You can use it to log in from now on.", { icon: "🔑", duration: 4000 });
     }, [search, pathname, navigate, state]);
 
     return (
         <SettingsContext.Provider value={settings}>
             <SettingsOpenContext.Provider value={openValue}>
                 <SettingsChangeContext.Provider value={updateSettings}>{children}</SettingsChangeContext.Provider>
+                <RecoveryCode />
                 {pathname.startsWith("/get-out") ? null : (
                     <SettingsPanel tab={tab} setTab={setTab} settings={settings} onChange={updateSettings} open={open} setOpen={openValue.setOpen} />
                 )}

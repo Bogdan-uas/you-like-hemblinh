@@ -30,6 +30,7 @@ import {
     pemTextOn,
     useOtMorphPreview,
 } from "./pemHud.js";
+import { trShort } from "../../../../i18n/translate.js";
 
 const REGULATION_ROUNDS = 24;
 const OT_ROUNDS = 6;
@@ -545,7 +546,7 @@ export const FaceoffSets = ({ chips, bestOf, selectedIndex = null, onSelect = nu
                         className={`${css.set} ${css[`set_${chip.status}`] ?? ""} ${selected ? css.set_selected : ""}`}
                         style={chip.winnerTeam ? { "--set-color": chip.winnerTeam.color } : undefined}
                     >
-                        <span className={css.set_label}>{chip.label === "DEC" ? "Decider" : `Set ${chip.set}`}</span>
+                        <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
                         {chip.result ? (
                             <span className={css.set_value}>
                                 {chip.result.leftScore}-{chip.result.rightScore}

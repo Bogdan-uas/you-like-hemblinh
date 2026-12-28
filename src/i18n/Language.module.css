@@ -1,0 +1,115 @@
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 4px;
+    width: 100%;
+    padding: 4px;
+    background: #f1f2f6;
+    border: 2px solid #ccc;
+    border-radius: var(--ui-radius-card);
+}
+
+.option {
+    white-space: nowrap;
+}
+
+.option[data-new] {
+    animation: option_in 700ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes option_in {
+    from {
+        opacity: 0;
+        transform: scale(0.4) rotate(-8deg);
+    }
+}
+
+.beta {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 6px;
+    background: #ffd700;
+    border-radius: var(--ui-radius);
+    color: #2e2f42;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.2;
+    vertical-align: middle;
+}
+
+.note {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.steps {
+    display: grid;
+}
+
+.step {
+    display: inline-flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 200ms ease-out;
+}
+
+.step[data-on] {
+    visibility: visible;
+    opacity: 1;
+}
+
+.search {
+    flex: 0 1 180px;
+    height: 10px;
+    overflow: hidden;
+    border-radius: var(--ui-radius);
+    background: #e2e5f3;
+}
+
+.search_bar {
+    display: block;
+    height: 100%;
+    background: #747bff;
+    transform-origin: left;
+    animation: search_english linear both;
+}
+
+@keyframes search_english {
+    0% {
+        transform: scaleX(0);
+    }
+
+    45% {
+        transform: scaleX(0.93);
+        animation-timing-function: ease-out;
+    }
+
+    65% {
+        transform: scaleX(0.3);
+    }
+
+    100% {
+        transform: scaleX(0.99);
+    }
+}
+
+.back {
+    padding: 6px 12px;
+    background: #747bff;
+    border: none;
+    border-radius: var(--ui-radius);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.back:hover {
+    background: #0d6aff;
+}

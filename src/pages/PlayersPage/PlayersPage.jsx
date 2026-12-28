@@ -47,7 +47,7 @@ function PlayerRow({ player, rank, sort, isMine, state }) {
                 <Avatar picture={player.picture} level={level} worn={worn} pantheon={player.pantheon} size="md" still />
                 <span className={css.row_text}>
                     <span className={css.row_name}>
-                        {player.name}
+                        <span translate="no">{player.name}</span>
                         {isMine ? <span className={css.you}>You</span> : null}
                         {team ? <span className={`${page.team_circle} ${css.team_dot}`} style={{ background: team.color }} title={`Team ${team.name}`} /> : null}
                     </span>
