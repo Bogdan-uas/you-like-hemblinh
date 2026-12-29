@@ -135,7 +135,7 @@ const EDGE_RUN = { open: { peak: 4.6, ms: 520 }, closed: { peak: 3.4, ms: 420 },
 const POINT_ICONS = { set: FaFlagCheckered, match: FaTrophy, shoot: FaCrosshairs };
 
 const Wing = ({ side, team, pane = null, wonLabel = "Round win", pointLabel = "", pointIcon = "set", fast = false, animated = true }) => {
-    const [track, setTrack] = useState({ pane, last: pane, opened: !!pane, wipes: 0, won: wonLabel, point: pointLabel, icon: pointIcon, roll: "none" });
+    const [track, setTrack] = useState({ pane, last: pane, opened: !!pane, wipes: 0, won: wonLabel, point: pointLabel, icon: pointIcon, roll: "none", swap: false });
     if (track.pane !== pane || (pane === "won" && track.won !== wonLabel) || (pane === "point" && (track.point !== pointLabel || track.icon !== pointIcon))) {
         const roll = !animated
             ? "none"
@@ -143,15 +143,19 @@ const Wing = ({ side, team, pane = null, wonLabel = "Round win", pointLabel = ""
             ? "out"
             : track.pane === "won" && pane === "name" && track.roll === "out"
             ? "back"
+            : track.pane === "won" && pane === "point"
+            ? "fold"
             : track.pane === pane
             ? track.roll
             : "none";
+        const wiped = !!track.pane && !!pane && track.pane !== pane && roll === "none";
         setTrack({
             pane,
             last: pane ?? track.last,
             opened: track.opened || !!pane,
             roll,
-            wipes: track.pane && pane && track.pane !== pane && roll === "none" ? track.wipes + 1 : track.wipes,
+            swap: track.pane === pane ? track.swap : animated && wiped,
+            wipes: wiped ? track.wipes + 1 : track.wipes,
             won: pane === "won" ? wonLabel : track.won,
             point: pane === "point" ? pointLabel : track.point,
             icon: pane === "point" ? pointIcon : track.icon,
@@ -179,7 +183,7 @@ const Wing = ({ side, team, pane = null, wonLabel = "Round win", pointLabel = ""
     }, [state, animated, quick]);
 
     return (
-        <span className={css.wing} data-side={side} data-state={state} data-fast={quick ? "true" : "false"} data-pane={pane ?? track.last ?? "none"} data-roll={track.roll} data-still={animated ? "false" : "true"} style={teamVars(team)} aria-hidden="true">
+        <span className={css.wing} data-side={side} data-state={state} data-fast={quick ? "true" : "false"} data-pane={pane ?? track.last ?? "none"} data-roll={track.roll} data-swap={track.swap ? "true" : "false"} data-still={animated ? "false" : "true"} style={teamVars(team)} aria-hidden="true">
             <span className={css.wing_run}>
                 <span className={css.pane} data-kind="name">
                     <span className={css.pane_text}><Fit>{team?.name}</Fit></span>
@@ -480,12 +484,10 @@ const setWinLabel = (set, setsToWin) => {
 const useWingPhase = (s, ready, setsToWin) => {
     const [phase, setPhase] = useState(null);
     const [fast, setFast] = useState(false);
-    const timerRef = useRef(null);
-    const phaseRef = useRef(null);
     const rw = s.roundWins ?? 0;
     const rl = s.roundLosses ?? 0;
     const action = s.pendingAction;
-    const prevRef = useRef([rw, rl]);
+    const [score, setScore] = useState({ rw, rl });
     const set = s.setNumber ?? 1;
     const block = s.isOvertime ? Math.max(1, s.overtimeBlock ?? 1) : 0;
     const startKey = s.banner || action ? null : s.tiebreakerPhase === "penalties" ? `pens-${set}` : s.tiebreakerPhase === "idle" ? `set-${set}-${block}` : null;
@@ -494,25 +496,21 @@ const useWingPhase = (s, ready, setsToWin) => {
     const takenRef = useRef(taken);
 
     const show = (value, ms) => {
-        clearTimeout(timerRef.current);
-        phaseRef.current = value;
         setFast(false);
-        setPhase(value);
-        timerRef.current = setTimeout(() => {
-            phaseRef.current = null;
-            setPhase(null);
-        }, ms);
+        setPhase({ ...value, ms });
     };
 
+    if (score.rw !== rw || score.rl !== rl) {
+        const side = rw === score.rw + 1 && rl === score.rl ? "left" : rl === score.rl + 1 && rw === score.rw ? "right" : null;
+        setScore({ rw, rl });
+        if (side && !s.banner && s.tiebreakerPhase === "idle" && (!action || action.type === "NEXT_OT")) show({ kind: "won", side, label: "Round win" }, WON_MS);
+    }
+
     useEffect(() => {
-        const [pw, pl] = prevRef.current;
-        prevRef.current = [rw, rl];
-        const side = rw === pw + 1 && rl === pl ? "left" : rl === pl + 1 && rw === pw ? "right" : null;
-        if (!side || s.banner || s.tiebreakerPhase !== "idle") return;
-        if (s.pendingAction && s.pendingAction.type !== "NEXT_OT") return;
-        show({ kind: "won", side, label: "Round win" }, WON_MS);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [rw, rl]);
+        if (!phase) return undefined;
+        const timer = setTimeout(() => setPhase(null), phase.ms);
+        return () => clearTimeout(timer);
+    }, [phase]);
 
     useEffect(() => {
         if (!action?.executeAt || s.banner || !SET_ACTIONS.includes(action.type)) return;
@@ -532,16 +530,11 @@ const useWingPhase = (s, ready, setsToWin) => {
         const before = takenRef.current;
         takenRef.current = taken;
         if (taken <= before || s.pendingAction || s.banner) return;
-        const kind = phaseRef.current?.kind;
-        if (kind !== "won" && kind !== "names") return;
-        clearTimeout(timerRef.current);
-        phaseRef.current = null;
+        if (!phase) return;
         setFast(true);
         setPhase(null);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [taken]);
-
-    useEffect(() => () => clearTimeout(timerRef.current), []);
 
     return { phase, fast };
 };

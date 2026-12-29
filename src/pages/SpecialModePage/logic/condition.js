@@ -1,7 +1,11 @@
-const SIDES = ["left", "right"];
+import * as legacy from "./conditionLegacy.js";
 
-export const TIRED_AT = 50;
-export const EXHAUSTED_AT = 80;
+const SIDES = ["left", "right"];
+const RULES = 2;
+
+const STAGES = [20, 45, 75];
+const TIRED_STAGES = [50, 65, 80];
+const NERVES_STAGES = [0.02, 0.05, 0.08];
 
 const TIRED_PER_ROUND = 0.75;
 const TIRED_OT_FACTOR = 1.25;
@@ -10,26 +14,31 @@ const TIRED_PUSH_FROM = 40;
 const TIRED_PUSH_MAX = 0.04;
 const TIRED_EDGE_FADE = 0.25;
 
-const TILT_LIFE = 20;
-const FIRED_LIFE = 16;
-const RELAXED_LIFE = 12;
-const RELAXED_POWER = 0.045;
-const RELAXED_MARGIN = 7;
-const FIRED_POWER = 0.05;
+const MOOD_PUSH = { tilt: -0.13, fire: 0.09, ease: -0.07 };
+const MOOD_KEEP = { tilt: 0.6, fire: 0.4, ease: 0 };
+const TILT_KEEP_AFTER_WIN = 0.25;
+const TILT_GROWS_FROM = 4;
+const TILT_GROWTH = 3;
 
 const NERVES_FROM = 60;
 const NERVES_MAX = 0.07;
 const NERVES_MATCH_FACTOR = 1.3;
-const NERVES_SHOWN_AT = 0.02;
+const NERVES_WASTED = 0.014;
+const NERVES_CAP = 0.13;
+
+const PUSH_CAP = 0.16;
 
 const EXPECTED_SET_ROUNDS = 23;
-const EXPECTED_SEVERITY = 0.35;
-const EXPECTED_BLOWOUT = 0.35;
+const EXPECTED_MARGINS = [[2, 0.27], [3, 0.12], [4, 0.13], [5, 0.12], [6, 0.11], [7, 0.09], [8, 0.07], [9, 0.05], [10, 0.03], [11, 0.01]];
+const EXPECTED_THROWN = 4;
+const EXPECTED_FADE_ROUNDS = 9;
 
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 const valueOf = (stats, key, fallback = 50) => clamp(Number.isFinite(Number(stats?.[key])) ? Number(stats[key]) : fallback, 0, 150);
 const foeOf = (side) => (side === "left" ? "right" : "left");
 const round3 = (n) => Math.round(n * 1000) / 1000;
+const bySide = (read) => ({ left: read("left"), right: read("right") });
+const stageOf = (value, stages) => stages.filter((from) => value >= from).length;
 
 const rollOf = (text) => {
     let h = 2166136261;
@@ -45,6 +54,8 @@ const rollOf = (text) => {
     return (h >>> 0) / 4294967296;
 };
 
+const isStaged = (setup) => setup?.rules === RULES;
+
 export const buildConditionSetup = (seededStats, fatigue) => {
     const sideOf = (side) => {
         const stamina = clamp((valueOf(seededStats?.[side], "marathon") + valueOf(seededStats?.[side], "endurance")) / 2, 0, 100);
@@ -54,19 +65,23 @@ export const buildConditionSetup = (seededStats, fatigue) => {
             start: Math.round(before * 0.3),
         };
     };
-    return { left: sideOf("left"), right: sideOf("right") };
+    return { rules: RULES, left: sideOf("left"), right: sideOf("right") };
 };
 
 const freshCondition = (setup) => ({
-    tired: { left: setup.left.start, right: setup.right.start },
-    mood: { left: null, right: null },
+    tired: bySide((side) => setup[side].start),
+    tilt: { left: 0, right: 0 },
+    fire: { left: 0, right: 0 },
+    ease: { left: 0, right: 0 },
     lead: { left: 0, right: 0 },
-    point: { left: false, right: false },
+    wasted: { left: 0, right: 0 },
+    run: { left: 0, right: 0 },
 });
 
 export const conditionOf = (s) => {
     const setup = s?.matchCtx?.condition;
     if (!setup) return null;
+    if (!isStaged(setup)) return legacy.conditionOf(s);
     return s.condition ?? freshCondition(setup);
 };
 
@@ -91,15 +106,20 @@ export const conditionContextOf = (s) => {
 const tiredShareOf = (value) => clamp((value - TIRED_PUSH_FROM) / (100 - TIRED_PUSH_FROM), 0, 1);
 const tiredPushOf = (value) => TIRED_PUSH_MAX * tiredShareOf(value);
 
-const moodPushOf = (mood) => (mood ? (mood.kind === "fired" ? 1 : -1) * mood.power * clamp(mood.life / mood.total, 0, 1) : 0);
+const partPushOf = (part, value) => (value >= STAGES[0] ? (MOOD_PUSH[part] * Math.min(100, value)) / 100 : 0);
+const moodPushOf = (state, side) => partPushOf("tilt", state.tilt[side]) + partPushOf("fire", state.fire[side]) + partPushOf("ease", state.ease[side]);
 
-const nervesPushOf = (composure, matchPoint) =>
-    clamp((NERVES_FROM - composure) / NERVES_FROM, 0, 1) * NERVES_MAX * (matchPoint ? NERVES_MATCH_FACTOR : 1);
+const nervesPushOf = (composure, matchPoint, wasted = 0) =>
+    Math.min(
+        NERVES_CAP,
+        clamp((NERVES_FROM - composure) / NERVES_FROM, 0, 1) * NERVES_MAX * (matchPoint ? NERVES_MATCH_FACTOR : 1) +
+            wasted * NERVES_WASTED * clamp(1.4 - composure / 100, 0.2, 1.4),
+    );
 
-const combine = ({ leftTired, rightTired, moodGap, pointSide, matchPoint, stats }) => {
-    const nerves = pointSide ? nervesPushOf(valueOf(stats?.[pointSide], "composure"), matchPoint) : 0;
+const combine = ({ leftTired, rightTired, moodGap, pointSide, matchPoint, wasted = 0, stats }) => {
+    const nerves = pointSide ? nervesPushOf(valueOf(stats?.[pointSide], "composure"), matchPoint, wasted) : 0;
     return {
-        add: moodGap - tiredPushOf(leftTired) + tiredPushOf(rightTired) + (pointSide === "left" ? -nerves : nerves),
+        add: clamp(moodGap - tiredPushOf(leftTired) + tiredPushOf(rightTired) + (pointSide === "left" ? -nerves : nerves), -PUSH_CAP, PUSH_CAP),
         keep: 1 - TIRED_EDGE_FADE * tiredShareOf(Math.min(leftTired, rightTired)),
     };
 };
@@ -107,121 +127,155 @@ const combine = ({ leftTired, rightTired, moodGap, pointSide, matchPoint, stats 
 export const conditionEdgeOf = (ctx) => {
     if (!ctx?.condition) return null;
     const { state, pointSide, matchPoint } = ctx.condition;
+    if (!state.tilt) return legacy.conditionEdgeOf(ctx);
     return combine({
         leftTired: state.tired.left,
         rightTired: state.tired.right,
-        moodGap: moodPushOf(state.mood.left) - moodPushOf(state.mood.right),
+        moodGap: moodPushOf(state, "left") - moodPushOf(state, "right"),
         pointSide,
         matchPoint,
+        wasted: pointSide ? state.wasted[pointSide] : 0,
         stats: ctx.liveStats,
     });
 };
 
-const LIFE_COST = {
-    tilted: { won: 3, lost: 1 },
-    fired: { won: 1, lost: 2.5 },
-    relaxed: { won: 1, lost: 4 },
-};
+const calmFactorOf = (antiTilt) => clamp(1.35 - (0.7 * antiTilt) / 100, 0.3, 1.35);
 
-const stepMood = (mood, won) => {
-    if (!mood) return null;
-    const life = mood.life - LIFE_COST[mood.kind][won ? "won" : "lost"];
-    return life > 0 ? { ...mood, life } : null;
+const tiltAfterRound = (tilt, run, won, antiTilt) => {
+    if (!tilt) return 0;
+    const calm = calmFactorOf(antiTilt);
+    if (won) return Math.max(0, tilt - ((4 + 0.08 * tilt) * (1 + 0.15 * (run - 1))) / calm);
+    if (-run >= TILT_GROWS_FROM && tilt >= STAGES[0]) return Math.min(100, tilt + TILT_GROWTH * calm);
+    return Math.max(0, tilt - 1.5);
 };
 
 export const conditionAfterRound = (s, { winnerSide, leftScore, rightScore }) => {
     const state = conditionOf(s);
     if (!state) return null;
     const setup = s.matchCtx.condition;
-    const point = pointScoreOf(s);
+    if (!isStaged(setup)) return legacy.conditionAfterRound(s, { winnerSide, leftScore, rightScore });
     const cost = s.isOvertime ? TIRED_OT_FACTOR : 1;
-    const bySide = (read) => ({ left: read("left"), right: read("right") });
+    const pointSide = pointSideOf(s);
     const scoreOf = (side) => (side === "left" ? leftScore : rightScore);
+    const run = bySide((side) => (winnerSide === side ? Math.max(0, state.run[side]) + 1 : Math.min(0, state.run[side]) - 1));
     return {
         tired: bySide((side) => round3(Math.min(100, state.tired[side] + setup[side].rate * cost))),
-        mood: bySide((side) => stepMood(state.mood[side], winnerSide === side)),
+        tilt: bySide((side) => round3(tiltAfterRound(state.tilt[side], run[side], winnerSide === side, valueOf(s.liveStats?.[side], "antiTilt")))),
+        fire: bySide((side) => round3(Math.max(0, state.fire[side] - (winnerSide === side ? 3 : 7)))),
+        ease: bySide((side) => round3(Math.max(0, state.ease[side] - (winnerSide === side ? 2 : 9)))),
         lead: bySide((side) => Math.max(state.lead[side], scoreOf(side) - scoreOf(foeOf(side)))),
-        point: bySide((side) => state.point[side] || (scoreOf(side) === point && scoreOf(foeOf(side)) < point)),
+        wasted: bySide((side) => state.wasted[side] + (pointSide === side && winnerSide !== side ? 1 : 0)),
+        run,
     };
 };
 
-const tiltChanceOf = (antiTilt, severity) => clamp((0.15 + 0.5 * severity) * (1.65 - (1.3 * antiTilt) / 100), 0.03, 0.85);
-const tiltPowerOf = (antiTilt, severity) => (0.06 + 0.05 * severity) * (1.25 - (0.5 * antiTilt) / 100);
-const firedChanceOf = (bounceBack) => clamp(0.16 * (0.4 + (1.2 * bounceBack) / 100), 0, 0.35);
-const relaxedChanceOf = (composure, margin) => clamp((0.15 + 0.07 * (margin - RELAXED_MARGIN)) * (1.5 - composure / 100), 0, 0.6);
+const painOf = ({ margin, lead, wasted, late }) =>
+    90 * Math.pow(clamp((margin - 2) / 11, 0, 1), 1.5) +
+    62 * clamp((lead - 2) / 7, 0, 1) +
+    Math.min(30, wasted ? 6 + 6 * wasted : 0) +
+    (late ? 6 : 0);
 
-const moodOf = (kind, power, total) => ({ kind, power: round3(power), life: round3(total), total: round3(total) });
+const joyOf = ({ foeLead, foeWasted, late }) =>
+    56 * clamp((foeLead - 3) / 6, 0, 1) + Math.min(30, foeWasted ? 12 + 6 * foeWasted : 0) + (late ? 18 : 0);
 
-const setLossSeverity = ({ lead, hadPoint, margin, late }) =>
-    clamp(0.25 + 0.35 * clamp((lead - 3) / 6, 0, 1) + (hadPoint ? 0.25 : 0) + 0.25 * clamp((margin - 6) / 6, 0, 1) + (late ? 0.1 : 0), 0, 1);
+const easeOf = ({ margin, setLead }) => (75 * clamp((margin - 5) / 8, 0, 1) + 14 * Math.max(0, setLead - 1)) * (setLead > 0 ? 1 : 0.6);
+
+const fireFactorOf = (bounceBack) => clamp(0.65 + (0.7 * bounceBack) / 100, 0.65, 1.5);
+const easeFactorOf = (composure) => clamp(1.4 - (0.8 * composure) / 100, 0.3, 1.4);
+const wakeChanceOf = (bounceBack, pain) => clamp(0.2 * (0.4 + (1.2 * bounceBack) / 100), 0, 0.4) * (pain >= STAGES[2] ? 0.35 : 1);
+const wakeOf = (pain) => 34 + 0.35 * pain;
+
+const meter = (value) => round3(clamp(value, 0, 100));
 
 export const conditionAfterSet = (s, state, { winnerSide, leftScore, rightScore, late = false, seriesOver = false, liveStats }) => {
     if (!state) return null;
-    const settled = {
-        tired: state.tired,
-        mood: { left: null, right: null },
-        lead: { left: 0, right: 0 },
-        point: { left: false, right: false },
-    };
-    if (seriesOver) return settled;
+    const setup = s.matchCtx?.condition;
+    if (!isStaged(setup)) return legacy.conditionAfterSet(s, state, { winnerSide, leftScore, rightScore, late, seriesOver, liveStats });
+    if (seriesOver) return { ...freshCondition(setup), tired: state.tired };
 
     const loserSide = foeOf(winnerSide);
     const margin = Math.abs((leftScore ?? 0) - (rightScore ?? 0));
     const seed = [s.leftTeam?.id, s.rightTeam?.id, s.setNumber, leftScore, rightScore, s.lastMultiplierLeft, s.lastMultiplierRight, state.tired.left, state.tired.right].join("|");
+    const luck = (name, spread) => 1 - spread + 2 * spread * rollOf(`${seed}|${name}`);
+    const setsOf = (side) => (side === "left" ? s.playerWonSets : s.playerLostSets) ?? 0;
+    const setLead = setsOf(winnerSide) + 1 - setsOf(loserSide);
+    const stat = (side, key) => valueOf(liveStats?.[side], key);
 
-    const antiTilt = valueOf(liveStats?.[loserSide], "antiTilt");
-    const severity = setLossSeverity({ lead: state.lead[loserSide], hadPoint: state.point[loserSide], margin, late });
-    const tiltChance = tiltChanceOf(antiTilt, severity);
-    const reaction = rollOf(`${seed}|loser`);
-    if (reaction < tiltChance) {
-        settled.mood[loserSide] = moodOf("tilted", tiltPowerOf(antiTilt, severity), TILT_LIFE * (1.25 - (0.5 * antiTilt) / 100));
-    } else if (reaction > 1 - Math.min(1 - tiltChance, firedChanceOf(valueOf(liveStats?.[loserSide], "bounceBack")))) {
-        settled.mood[loserSide] = moodOf("fired", FIRED_POWER, FIRED_LIFE);
-    }
+    const pain = painOf({ margin, lead: state.lead[loserSide], wasted: state.wasted[loserSide], late }) * luck("pain", 0.15);
+    const awake = pain >= STAGES[0] && rollOf(`${seed}|awake`) < wakeChanceOf(stat(loserSide, "bounceBack"), pain);
+    const joy = joyOf({ foeLead: state.lead[loserSide], foeWasted: state.wasted[loserSide], late }) * luck("joy", 0.15) * fireFactorOf(stat(winnerSide, "bounceBack"));
+    const ease = late ? 0 : easeOf({ margin, setLead }) * luck("ease", 0.2) * easeFactorOf(stat(winnerSide, "composure"));
+    const lostMatchPoint = setsOf(loserSide) >= (s.setsToWin ?? 2) - 1;
 
-    if (!late && margin >= RELAXED_MARGIN && rollOf(`${seed}|winner`) < relaxedChanceOf(valueOf(liveStats?.[winnerSide], "composure"), margin)) {
-        settled.mood[winnerSide] = moodOf("relaxed", RELAXED_POWER, RELAXED_LIFE);
-    }
-
-    settled.tired = {
-        left: Math.max(0, round3(state.tired.left - TIRED_SET_BREAK)),
-        right: Math.max(0, round3(state.tired.right - TIRED_SET_BREAK)),
+    const read = (winner, loser) => bySide((side) => (side === winnerSide ? winner : loser));
+    const winnerFire = meter(state.fire[winnerSide] * MOOD_KEEP.fire + joy);
+    return {
+        tired: bySide((side) => Math.max(0, round3(state.tired[side] - TIRED_SET_BREAK))),
+        tilt: read(
+            winnerFire >= STAGES[0] ? 0 : meter(state.tilt[winnerSide] * TILT_KEEP_AFTER_WIN),
+            awake ? 0 : meter(state.tilt[loserSide] * MOOD_KEEP.tilt + pain * calmFactorOf(stat(loserSide, "antiTilt"))),
+        ),
+        fire: read(winnerFire, awake ? meter(wakeOf(pain) * fireFactorOf(stat(loserSide, "bounceBack"))) : 0),
+        ease: read(winnerFire >= STAGES[0] ? 0 : meter(ease), 0),
+        lead: { left: 0, right: 0 },
+        wasted: read(0, lostMatchPoint ? Math.ceil(state.wasted[loserSide] / 2) : 0),
+        run: { left: 0, right: 0 },
     };
-    return settled;
 };
 
-const BADGE_CODES = { nervy: "n", tilted: "t", fired: "f", relaxed: "r", exhausted: "e", tired: "h" };
-const BADGE_OF_CODE = Object.fromEntries(Object.entries(BADGE_CODES).map(([kind, code]) => [code, kind]));
 const BADGES_MAX = 2;
+const LEGACY_CODES = { n: "n1", t: "t2", f: "f2", r: "r1", h: "h2", e: "h3" };
 
 export const conditionBadgesOf = (s, side) => {
     const context = conditionContextOf(s);
     if (!context) return [];
+    if (!isStaged(s.matchCtx.condition)) return legacy.conditionBadgesOf(s, side);
     const { state, pointSide, matchPoint } = context;
     const badges = [];
-    if (pointSide === side && nervesPushOf(valueOf(s.liveStats?.[side], "composure"), matchPoint) >= NERVES_SHOWN_AT) badges.push("nervy");
-    if (state.mood[side]) badges.push(state.mood[side].kind);
-    const tired = state.tired[side];
-    if (tired >= TIRED_AT) badges.push(tired >= EXHAUSTED_AT ? "exhausted" : "tired");
+    const add = (code, stage) => stage && badges.push(`${code}${stage}`);
+    if (pointSide === side) add("n", stageOf(nervesPushOf(valueOf(s.liveStats?.[side], "composure"), matchPoint, state.wasted[side]), NERVES_STAGES));
+    add("t", stageOf(state.tilt[side], STAGES));
+    add("f", stageOf(state.fire[side], STAGES));
+    add("r", stageOf(state.ease[side], STAGES));
+    add("h", stageOf(state.tired[side], TIRED_STAGES));
     return badges.slice(0, BADGES_MAX);
 };
 
-export const encodeConditionBadges = (s) => SIDES.map((side) => conditionBadgesOf(s, side).map((kind) => BADGE_CODES[kind]).join("")).join("/");
+export const encodeConditionBadges = (s) => SIDES.map((side) => conditionBadgesOf(s, side).join("")).join("/");
 
 export const decodeConditionBadges = (code, side) => {
     if (typeof code !== "string") return [];
-    return [...(code.split("/")[side === "left" ? 0 : 1] ?? "")].map((char) => BADGE_OF_CODE[char]).filter(Boolean);
+    const own = code.split("/")[side === "left" ? 0 : 1] ?? "";
+    return (own.match(/[ntfrhe][1-3]?/g) ?? []).map((badge) => (badge.length > 1 ? badge : LEGACY_CODES[badge]));
 };
 
-const expectedMoodPush = (stats, lostSet) => {
-    if (!lostSet) return -EXPECTED_BLOWOUT * relaxedChanceOf(valueOf(stats, "composure"), RELAXED_MARGIN + 1) * RELAXED_POWER;
-    const antiTilt = valueOf(stats, "antiTilt");
-    return firedChanceOf(valueOf(stats, "bounceBack")) * FIRED_POWER - tiltChanceOf(antiTilt, EXPECTED_SEVERITY) * tiltPowerOf(antiTilt, EXPECTED_SEVERITY);
-};
+const expectedMoodPush = (stats, lostSet) =>
+    EXPECTED_MARGINS.reduce((sum, [margin, share]) => {
+        if (!lostSet) {
+            const joy = joyOf({ foeLead: EXPECTED_THROWN, foeWasted: 0, late: margin === 2 }) * fireFactorOf(valueOf(stats, "bounceBack"));
+            const ease = easeOf({ margin, setLead: 1 }) * easeFactorOf(valueOf(stats, "composure"));
+            return sum + share * (partPushOf("fire", joy) + partPushOf("ease", ease));
+        }
+        const pain = painOf({ margin, lead: EXPECTED_THROWN, wasted: 0, late: margin === 2 });
+        const chance = pain >= STAGES[0] ? wakeChanceOf(valueOf(stats, "bounceBack"), pain) : 0;
+        return (
+            sum +
+            share *
+                ((1 - chance) * partPushOf("tilt", pain * calmFactorOf(valueOf(stats, "antiTilt"))) +
+                    chance * partPushOf("fire", wakeOf(pain) * fireFactorOf(valueOf(stats, "bounceBack"))))
+        );
+    }, 0);
 
-export const createConditionForecast = ({ matchCtx, stats, setsToWin, state = null, startSets = 0 }) => {
+const FADE_PER_ROUND = { tilt: 4, fire: 5, ease: 5.5 };
+
+const laterMood = (state, rounds) =>
+    Object.fromEntries(Object.entries(FADE_PER_ROUND).map(([part, fade]) => [part, bySide((side) => Math.max(0, state[part][side] - fade * rounds))]));
+
+export const createConditionForecast = (options) => {
+    const { matchCtx, stats, setsToWin, state = null, startSets = 0 } = options;
     const setup = matchCtx?.condition;
     if (!setup) return null;
+    if (!isStaged(setup)) return legacy.createConditionForecast(options);
     const base = state ?? freshCondition(setup);
     const tiredAt = (side, setsLater, rounds) =>
         clamp(base.tired[side] + setsLater * (setup[side].rate * EXPECTED_SET_ROUNDS - TIRED_SET_BREAK) + setup[side].rate * rounds, 0, 100);
@@ -229,16 +283,17 @@ export const createConditionForecast = ({ matchCtx, stats, setsToWin, state = nu
     return ({ leftSets, rightSets, prevLoser }) => {
         const setsLater = leftSets + rightSets - startSets;
         const known = state && setsLater === 0;
-        const moodAtStart = known
-            ? moodPushOf(base.mood.left) - moodPushOf(base.mood.right)
-            : prevLoser
-                ? expectedMoodPush(stats.left, prevLoser === "left") - expectedMoodPush(stats.right, prevLoser === "right")
-                : 0;
+        const expected = !known && prevLoser ? expectedMoodPush(stats.left, prevLoser === "left") - expectedMoodPush(stats.right, prevLoser === "right") : 0;
+        const moodGapAt = (rounds) => {
+            if (!known) return expected * Math.max(0, 1 - rounds / EXPECTED_FADE_ROUNDS);
+            const mood = laterMood(base, rounds);
+            return moodPushOf(mood, "left") - moodPushOf(mood, "right");
+        };
         return (rounds, pointSide = null) =>
             combine({
                 leftTired: tiredAt("left", setsLater, rounds),
                 rightTired: tiredAt("right", setsLater, rounds),
-                moodGap: moodAtStart * Math.max(0, 1 - rounds / 10),
+                moodGap: moodGapAt(rounds),
                 pointSide,
                 matchPoint: !!pointSide && (pointSide === "left" ? leftSets : rightSets) >= setsToWin - 1,
                 stats,

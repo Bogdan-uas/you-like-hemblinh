@@ -691,7 +691,7 @@ const statExplanations = () => [
                 when: <>Any round right after the team loses a round, no matter the score. It happens a lot, unlike Bounce-Back, which only cares about lost sets.</>,
                 up: <>+0.25 for winning that round.</>,
                 down: <>-0.25 for losing that round too.</>,
-                effect: <>Only during those rounds and kept small on purpose, because it comes up so often (up to ±0.03). Its bigger job comes between the sets: a high Anti-Tilt makes the team tilt less often after a lost set, and also softer and shorter (see Reaction to a lost set below).</>,
+                effect: <>Only during those rounds and kept small on purpose, because it comes up so often (up to ±0.03). Its bigger job comes between the sets: a high Anti-Tilt makes the tilt after a lost set weaker and shorter (see Reaction to a lost set below).</>,
             },
         ],
     },
@@ -845,21 +845,27 @@ const statExplanations = () => [
         stats: [
             {
                 name: "Reaction to a lost set",
-                meta: ["Bo3 or longer", "Only for the next set"],
-                when: <>Right after a set ends, the team which lost it reacts to it. Most of the time it stays calm, but sometimes it gets <ConditionSample kind="tilted" /> or <ConditionSample kind="fired" />.</>,
+                meta: ["Bo3 or longer", "Fades with every won round"],
+                when: <>Right after a set ends, the team which lost it reacts to it. The more painful the loss, the worse it gets: <ConditionSample kind="t1" />, <ConditionSample kind="t2" /> or <ConditionSample kind="t3" />.</>,
                 effect: (
                     <>
-                        A <b>tilted</b> team starts the next set weaker (usually by 0.06 to 0.11). The more painful the loss, the more likely the tilt: throwing a big lead, wasting a set point, getting crushed or losing after a very long Overtime. It fades out during the set, and every won round calms the team down faster.
-                        <br />A <b>fired up</b> team starts the next set stronger (by 0.05), and that fades out as well.
-                        <br />Anti-Tilt protects from the tilt, while Bounce-Back brings the fire.
+                        A close loss like 13-9 rarely matters, while a 13-0 makes most teams furious. Throwing a big lead, wasting set points and losing in Overtime hurt as well. An annoyed team plays a bit weaker (by about 0.04), a tilted one clearly weaker (by about 0.08) and a fuming one a lot weaker (up to 0.13).
+                        <br />Every won round calms the team down, and several in a row do it even faster. But if an upset team loses 4 or more rounds in a row, it gets worse again, and a part of the tilt carries over to the next set.
+                        <br />A high Anti-Tilt makes the tilt weaker and shorter.
                     </>
                 ),
             },
             {
+                name: "Getting fired up",
+                meta: ["Bo3 or longer", "Fades out in the next set"],
+                when: <>The team wins a set after a comeback, after saving set points or in Overtime. Sometimes, a painful loss wakes a team up as well, instead of tilting it. Then it&apos;s <ConditionSample kind="f1" />, <ConditionSample kind="f2" /> or <ConditionSample kind="f3" />.</>,
+                effect: <>It starts the next set stronger (up to 0.09), and that fades out round by round. The bigger the comeback, the bigger the boost, and a high Bounce-Back makes it even stronger.</>,
+            },
+            {
                 name: "Relaxing after an easy set",
                 meta: ["Bo3 or longer", "Only for the next set"],
-                when: <>The team wins a set by 7 or more rounds, so it can get too <ConditionSample kind="relaxed" />.</>,
-                effect: <>It starts the next set a bit weaker (by 0.045), until a few lost rounds wake it up. The easier the set was, the more likely it is, and a high Composure makes it rarer.</>,
+                when: <>The team wins a set by 7 or more rounds, so it can get <ConditionSample kind="r1" />, <ConditionSample kind="r2" /> or even fall <ConditionSample kind="r3" />.</>,
+                effect: <>It starts the next set weaker (up to 0.07), until a few lost rounds wake it up. The easier the set was and the bigger the lead in sets, the more it relaxes, while a high Composure keeps it focused.</>,
             },
             {
                 name: "Tiredness during a series",
@@ -867,7 +873,7 @@ const statExplanations = () => [
                 when: <>Every played round tires both teams out, and Overtime rounds even more. The break between two sets gives a little bit of energy back. That&apos;s why a Bo1 or a Bo3 is rarely a problem, while the late sets of a Bo5 or a Bo7 are.</>,
                 effect: (
                     <>
-                        First, the team gets <ConditionSample kind="tired" /> and later <ConditionSample kind="exhausted" />. The more tired it is, the weaker it plays (up to -0.04). If both teams are tired, their usual difference gets smaller, so a surprise is more likely.
+                        First, the team gets <ConditionSample kind="h1" />, then <ConditionSample kind="h2" /> and finally <ConditionSample kind="h3" />. The more tired it is, the weaker it plays (up to -0.04). If both teams are tired, their usual difference gets smaller, so a surprise is more likely.
                         <br />A high Marathon Grit and Endurance slow it down, while a team that comes to the match with a lot of fatigue from its tournaments starts it already a bit tired and gets tired faster.
                     </>
                 ),
@@ -875,14 +881,14 @@ const statExplanations = () => [
             {
                 name: "Closing nerves",
                 meta: ["Every series", "Only at a point"],
-                when: <>The team is one round away from winning the set, the match or the series, and its Composure is below 60. If its hands really shake, it&apos;s marked as <ConditionSample kind="nervy" />.</>,
-                effect: <>The lower the Composure, the harder it is to win that last round (up to -0.07, and up to -0.09, if it would win the whole match). From a Composure of 60 on, there are no nerves at all.</>,
+                when: <>The team is one round away from winning the set, the match or the series, and it has a low Composure or has already wasted such points. Then it gets <ConditionSample kind="n1" />, <ConditionSample kind="n2" /> or even starts <ConditionSample kind="n3" />.</>,
+                effect: <>The lower the Composure, the harder it is to win that last round (up to -0.07, and up to -0.09, if it would win the whole match). Every wasted set or match point makes it even harder (up to -0.13 in total). From a Composure of 60 on, only wasted points make a team nervous.</>,
             },
             {
                 name: "Where to see it",
                 meta: ["Series screen", "Detailed Match Results"],
-                when: <>The little badges show up next to the team&apos;s name or above its scoreboard, as long as they matter, with at most two of them per team. In the Detailed Match Results, every round shows the badges it was played with.</>,
-                effect: <>These four things come on top of the difference of the stats and they&apos;re already included in the winning chances of both teams, before the match as well as between the sets. Matches played before this update don&apos;t have them.</>,
+                when: <>The little badges show up next to the team&apos;s name or above its scoreboard, as long as they matter, with at most two of them per team. The three little steps in a badge show its stage. In the Detailed Match Results, every round shows the badges it was played with.</>,
+                effect: <>All of this comes on top of the difference of the stats and it&apos;s already included in the winning chances of both teams, before the match as well as between the sets. Older matches may not have any badges.</>,
             },
         ],
     },
@@ -1548,7 +1554,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 <br />• <b>Language</b>: the whole website in English, German, French, Ukrainian or Russian. All of them except English are still marked as <b>Beta</b>, so they can have mistakes here and there. Tournaments and trophies keep their English names, and so do the pictures in this guide
                 <br />• <b>Close windows with Esc</b>: Esc closes the match window, the Detailed Match Breakdown and the "Restart" / "Terminate" pop-ups
                 <br />• <b>Smooth scrolling</b>: turn it off, if you prefer the instant, normal mouse wheel scrolling
-                <br />• <b>All XP sources at once</b>: after a series, every XP source on the XP card flies into the level bar at the same time, instead of one after another (more on the XP card in{" "}
+                <br />• <b>All XP sources at once</b>: after a series, the XP sources on the XP card fly into the level bar together (up to six of them at once), instead of one after another (more on the XP card in{" "}
                 <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("levels-explained")} href='#levels-explained'>Levels, XP, Tasks and Achievements</a>)
                 <br />• <b>Daily streak badge</b>: where the daily streak badge of the level button sits: on the level ring, hanging below the button on a little string (so the ring and its progress stay fully visible), or hidden
                 <br />• <b>Seasonal and holiday look</b> and <b>Holiday events</b>: the colors and decorations of the current season or holiday, and the twists and quests of the holiday events. <b>Keep the piles</b> decides whether the piles at the bottom of the screen and everyone built from them are still there after a reload (more on them in <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("holidays-explained")} href='#holidays-explained'>Holidays and seasons</a>)
@@ -2245,7 +2251,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 ).
             </p>
             <p className={css.info_text}>
-                Right after every series, a small card slides in below the level button: the level circle, the XP bar and every source of the XP as its own chip, one after another (or all of them at once with the "All XP sources at once" setting), like "Series played", "Pick&apos;em points", "Grand Final", "Overtime" or the "Daily warm-up" for the first series of the day (more on it and on the daily streak below).
+                Right after every series, a small card slides in below the level button: the level circle, the XP bar and every source of the XP as its own chip, one after another (or all of them at once with the "All XP sources at once" setting), like "Series played", "Pick&apos;em points", "Grand Final", "Overtime" or the "Daily warm-up" for the first series of the day (more on it and on the daily streak below). If a series gives XP from more than six sources, the card shows the first six and then the next ones.
                 And when the bar is full, the circle pops with a golden wave and a rising "LEVEL UP!":
             </p>
             <LevelShot n={3} alt="The XP card after the Grand Final with its XP chips and the LEVEL UP! effect on the level circle" />
@@ -4397,10 +4403,10 @@ const SwcSubPage = ({ scrollToAnchor }) => (
             <SwcShot n={13} alt="SET POINT for Team Lime at 12-3 with the lightning outline" />
             <p className={css.info_text}>
                 The end of a set gets the same banner, but it says "WINS SET 1" (or "WINS THE DECIDER"). Then, until the next set starts, the <b>Live odds</b> show up: the decimal odds of both teams to win the whole series from that point on, the lower, the more likely.
-                After Set 1, Team Lime had 1.13 and Team Rose 5.65. Overtimes and Extended Rounds get their own announcement in the same panel:
+                After Set 1, Team Lime had 1.14 and Team Rose 5.42. Overtimes and Extended Rounds get their own announcement in the same panel:
             </p>
             <SwcShot n={14} alt="WINS SET 1 banner of Team Lime" />
-            <SwcShot n={15} alt="Live odds between the sets: Team Lime 1.13, Team Rose 5.65" />
+            <SwcShot n={15} alt="Live odds between the sets: Team Lime 1.14, Team Rose 5.42" />
             <p className={css.info_text}>
                 And when the series is over, lightning strikes across the whole scorebug, the panel of the winner fills up with its color, the outline crackles around it and bolts fly out of its logo, while the panel of the loser shakes and goes dark.
                 The middle of the box says "GG" in the color of the winner and the bar says, who wins the series:

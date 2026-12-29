@@ -431,6 +431,10 @@
     align-items: center;
     justify-content: center;
     opacity: 0;
+    transition: none;
+}
+
+.wing[data-swap="true"] .pane {
     transition: opacity 0ms linear 200ms;
 }
 
@@ -521,16 +525,17 @@
     position: absolute;
     inset: 0;
     z-index: 2;
-    display: none;
+    visibility: hidden;
     overflow: hidden;
     background: var(--team);
     color: var(--team-text);
-    will-change: transform;
 }
 
 .wing[data-roll="out"] .roll,
+.wing[data-roll="fold"] .roll,
 .wing[data-roll="back"] .roll {
-    display: block;
+    visibility: visible;
+    will-change: transform;
 }
 
 .roll_inner {
@@ -588,6 +593,43 @@
 
 .wing[data-side="right"] {
     --b-roll-shift: -58px;
+}
+
+.wing[data-roll="fold"] .roll {
+    animation: pbs-roll-fold 600ms cubic-bezier(0.65, 0, 0.25, 1) both, pbs-roll-gone 1ms linear 600ms both;
+}
+
+.wing[data-roll="fold"] .roll_inner {
+    animation: pbs-roll-fold-inner 600ms cubic-bezier(0.65, 0, 0.25, 1) both;
+}
+
+.wing[data-side="right"][data-roll="fold"] .roll {
+    animation-name: pbs-roll-fold-r, pbs-roll-gone;
+}
+
+.wing[data-side="right"][data-roll="fold"] .roll_inner {
+    animation-name: pbs-roll-fold-inner-r;
+}
+
+.wing[data-roll="fold"] .roll_text {
+    animation: pbs-roll-text-fold 600ms cubic-bezier(0.65, 0, 0.25, 1) both;
+}
+
+.wing[data-roll="fold"] .roll .pane_shine {
+    animation: pbs-roll-gone 480ms linear both;
+}
+
+.wing[data-roll="fold"] .point_block svg {
+    animation: pbs-fold-icon 320ms cubic-bezier(0.22, 1, 0.36, 1) 600ms both;
+}
+
+.wing[data-pane="won"] .point_pulse {
+    animation: none;
+    opacity: 0;
+}
+
+.wing[data-roll="fold"] .point_pulse {
+    animation-delay: 900ms;
 }
 
 .wing[data-roll="out"] .pane[data-kind="point"] {
@@ -654,6 +696,82 @@
 
     to {
         transform: translateX(0);
+    }
+}
+
+@keyframes pbs-roll-fold {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(calc(100% - var(--b-block)));
+    }
+}
+
+@keyframes pbs-roll-fold-inner {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(calc(var(--b-block) - 100%));
+    }
+}
+
+@keyframes pbs-roll-fold-r {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(calc(var(--b-block) - 100%));
+    }
+}
+
+@keyframes pbs-roll-fold-inner-r {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(calc(100% - var(--b-block)));
+    }
+}
+
+@keyframes pbs-roll-text-fold {
+    0% {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    55% {
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateX(var(--b-roll-shift));
+    }
+}
+
+@keyframes pbs-roll-gone {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes pbs-fold-icon {
+    from {
+        transform: scale(0);
+    }
+
+    to {
+        transform: scale(1);
     }
 }
 

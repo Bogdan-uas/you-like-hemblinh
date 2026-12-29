@@ -89,6 +89,8 @@ const SOURCE_LABELS = {
 };
 
 const LEVEL_UP_DELAY_MS = 1100;
+const CHIPS_AT_ONCE = 6;
+const CHIPS_LEAVE_MS = 340;
 const OVERLOAD_OPEN_DELAY_MS = 700;
 
 
@@ -294,28 +296,36 @@ function useQueueRunner({ xpMV, barRef, setWidget, setChips, setAchievement, set
             xpMV.set(item.fromXp);
             if (item.type === "xp") {
                 await openWidget();
-                const chips = aggregateGains(item.gains).slice(-6);
-                setChips(chips.map((chip) => ({ ...chip, state: "wait" })));
-                await wait(260 / speed);
-                if (allAtOnce && chips.length > 1) {
-                    setChips((list) => list.map((c) => ({ ...c, state: "fly" })));
-                    const to = barTargetOf(barRef.current, item.fromXp);
-                    await Promise.all(chips.map((chip, i) => flyToken({ from: centerOf(chipRefs.current[i]), to, text: `+${formatXp(chip.xp)} XP`, duration: 0.55 / speed })));
-                    await tweenXp(xpMV, item.fromXp, item.toXp, { speed });
-                    setChips((list) => list.map((c) => ({ ...c, state: "done" })));
-                }
+                const all = aggregateGains(item.gains);
                 let cursor = item.fromXp;
-                for (let i = 0; i < chips.length && !(allAtOnce && chips.length > 1); i++) {
-                    setChips((list) => list.map((c, j) => (j === i ? { ...c, state: "fly" } : c)));
-                    const from = centerOf(chipRefs.current[i]);
-                    await flyToken({ from, to: barTargetOf(barRef.current, cursor), text: `+${formatXp(chips[i].xp)} XP`, duration: 0.55 / speed });
-                    const next = i === chips.length - 1 ? item.toXp : cursor + chips[i].xp;
-                    await tweenXp(xpMV, cursor, next, { speed });
-                    cursor = next;
-                    setChips((list) => list.map((c, j) => (j === i ? { ...c, state: "done" } : c)));
+                for (let start = 0; start < all.length; start += CHIPS_AT_ONCE) {
+                    const chips = all.slice(start, start + CHIPS_AT_ONCE);
+                    const isLastPage = start + CHIPS_AT_ONCE >= all.length;
+                    const pageXp = isLastPage ? item.toXp : cursor + chips.reduce((sum, chip) => sum + chip.xp, 0);
+                    setChips(chips.map((chip) => ({ ...chip, state: "wait" })));
+                    await wait(260 / speed);
+                    if (allAtOnce && chips.length > 1) {
+                        setChips((list) => list.map((c) => ({ ...c, state: "fly" })));
+                        const to = barTargetOf(barRef.current, cursor);
+                        await Promise.all(chips.map((chip, i) => flyToken({ from: centerOf(chipRefs.current[i]), to, text: `+${formatXp(chip.xp)} XP`, duration: 0.55 / speed })));
+                        await tweenXp(xpMV, cursor, pageXp, { speed });
+                        cursor = pageXp;
+                        setChips((list) => list.map((c) => ({ ...c, state: "done" })));
+                    } else {
+                        for (let i = 0; i < chips.length; i++) {
+                            setChips((list) => list.map((c, j) => (j === i ? { ...c, state: "fly" } : c)));
+                            const from = centerOf(chipRefs.current[i]);
+                            await flyToken({ from, to: barTargetOf(barRef.current, cursor), text: `+${formatXp(chips[i].xp)} XP`, duration: 0.55 / speed });
+                            const next = i === chips.length - 1 ? pageXp : cursor + chips[i].xp;
+                            await tweenXp(xpMV, cursor, next, { speed });
+                            cursor = next;
+                            setChips((list) => list.map((c, j) => (j === i ? { ...c, state: "done" } : c)));
+                        }
+                    }
+                    await wait(380 / speed);
+                    setChips([]);
+                    if (!isLastPage) await wait(CHIPS_LEAVE_MS);
                 }
-                await wait(380 / speed);
-                setChips([]);
             } else if (item.type === "task") {
                 setTask(item.gain);
                 await wait(taskPopHoldMs(item.gain.task) / speed);
