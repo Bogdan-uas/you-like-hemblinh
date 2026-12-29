@@ -27,7 +27,7 @@ import {
 import { achievementEarnedXp, achievementValue } from "./progressEngine.js";
 import { openProgressScreen, progressMarkSeen, progressOpenLastSummary, unseenAchievementIds, unseenTaskIds, useProgress } from "./progressStore.js";
 import { AchievementMedal, DifficultyChip, LevelBar, LevelCircle, LevelNumber, XpNumbers } from "./ProgressParts.jsx";
-import { formatXp, useScreenLenis } from "./progressUi.js";
+import { formatXp, levelFx, useLevelOf, useScreenLenis } from "./progressUi.js";
 import { bridge } from "./progressMotion.js";
 import { GamblingTreeSection, ShowmanSection, SkillTreeSection } from "./SkillTree.jsx";
 import { GAMES, GAME_KEYS, useActiveGame } from "../../../components/GameShell/activeGame.js";
@@ -37,7 +37,7 @@ import { GamblingStatsTab } from "./GamblingStatsTab.jsx";
 import { FlameLook, TitleRibbon } from "./Cosmetics.jsx";
 import { SceneDecor } from "./Showcase.jsx";
 import { FestiveShelf } from "../../../festive/FestiveShelf.jsx";
-import { backdropClassOf, badgeClassOf, streakClassOf, tabsClassOf } from "./cosmeticLooks.js";
+import { backdropClassOf, badgeClassOf, ribbonTint, streakClassOf, tabsClassOf } from "./cosmeticLooks.js";
 import sk from "./SkillTree.module.css";
 import { FitText } from "../series/hud/FitText.jsx";
 import { QualifierGroupNav } from "../components/QualifierGroupNav.jsx";
@@ -61,6 +61,8 @@ const DIFFICULTY_ORDER = Object.keys(DIFFICULTIES);
 const secretFound = (progress) => SECRET_ACHIEVEMENTS.some((a) => (progress.achievements[a.id]?.tier ?? 0) > 0);
 const difficultyKeysOf = (progress) => (secretFound(progress) ? DIFFICULTY_ORDER : PUBLIC_DIFFICULTIES);
 const CATEGORY_LABELS = Object.fromEntries(ACHIEVEMENT_CATEGORIES.map((category) => [category.key, category.label]));
+
+const LevelTitle = ({ xpMV, name }) => <TitleRibbon name={name} tint={ribbonTint(levelFx(useLevelOf(xpMV)))} shine />;
 
 function LevelHead({ progress, displayXp, game }) {
     const xpMV = useMotionValue(displayXp);
@@ -119,7 +121,7 @@ function LevelHead({ progress, displayXp, game }) {
         <div className={css.level_head}>
             <span className={sk.circle_wrap}>
                 <LevelCircle xpMV={xpMV} size="lg" />
-                <TitleRibbon name={titleNameOf(progress)} />
+                <LevelTitle xpMV={xpMV} name={titleNameOf(progress)} />
             </span>
             <div className={css.level_side}>
                 <span className={sk.drain_wrap}>

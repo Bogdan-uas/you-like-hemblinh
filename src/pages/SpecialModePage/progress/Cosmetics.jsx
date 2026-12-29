@@ -666,9 +666,30 @@ export function FlameLook({ kind, streak = 0, sparks = true, children }) {
     return kind ? <FlameSkin.Provider value={kind}>{body}</FlameSkin.Provider> : body;
 }
 
-export function TitleRibbon({ name }) {
+const RibbonTail = ({ side }) => (
+    <svg viewBox="0 0 24 26" className={cos.ribbon_tail} data-side={side} aria-hidden="true">
+        <path d="M1 5.5 H21 V25 H1 L7.5 15.2 Z" fill={`var(--rb-tail-${side})`} stroke="var(--rb-edge)" strokeWidth="1.2" strokeLinejoin="round" />
+        <path d="M4.6 8.4 H21 M4.6 22.2 H21" fill="none" stroke="var(--rb-trim)" strokeOpacity="0.5" strokeWidth="1" />
+        <path d="M13 20 H21 V25 Z" fill="var(--rb-fold)" stroke="var(--rb-edge)" strokeWidth="1.2" strokeLinejoin="round" />
+    </svg>
+);
+
+export function TitleRibbon({ name, tint, className = "", shine = false }) {
     if (!name) return null;
-    return <span className={cos.title_ribbon}>{name}</span>;
+    return (
+        <span className={`${cos.title_ribbon} ${className}`} style={tint}>
+            <RibbonTail side="a" />
+            <RibbonTail side="b" />
+            <span className={cos.ribbon_band}>
+                {shine ? (
+                    <span className={cos.ribbon_shine} aria-hidden="true">
+                        <span />
+                    </span>
+                ) : null}
+                <span className={cos.ribbon_text}>{name}</span>
+            </span>
+        </span>
+    );
 }
 
 const MiniBar = ({ kind }) => (
@@ -743,6 +764,6 @@ export function CosmeticPreview({ category, kind, still = false }) {
         );
     else if (category === "confetti") body = <ShowStill type="confetti" kind={kind} />;
     else if (SHOWCASE.has(category)) body = <ShowcasePreview category={category} kind={kind} />;
-    else if (category === "title") body = <span className={`${cos.title_ribbon} ${cos.pv_ribbon}`}>{cosmeticById[`title:${kind}`]?.name ?? <FaSignature />}</span>;
+    else if (category === "title") body = <TitleRibbon name={cosmeticById[`title:${kind}`]?.name ?? <FaSignature />} className={cos.pv_ribbon} />;
     return <span className={`${cos.pv} ${still ? cos.still : ""}`}>{body}</span>;
 }

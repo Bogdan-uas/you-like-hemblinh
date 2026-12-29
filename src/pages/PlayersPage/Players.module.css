@@ -402,7 +402,7 @@
     bottom: auto;
     left: auto;
     z-index: auto;
-    margin: 0 7px;
+    margin: 0 13px 5px;
     transform: none;
     isolation: isolate;
 }

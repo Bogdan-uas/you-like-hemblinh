@@ -51,7 +51,7 @@ function PlayerRow({ player, rank, sort, isMine, state }) {
                         {isMine ? <span className={css.you}>You</span> : null}
                         {team ? <span className={`${page.team_circle} ${css.team_dot}`} style={{ background: team.color }} title={`Team ${team.name}`} /> : null}
                     </span>
-                    {title ? <TitleRibbon name={title} /> : null}
+                    {title ? <TitleRibbon name={title} level={level} /> : null}
                 </span>
                 <span className={css.row_facts}>
                     {facts.map(([key, label, value, share]) => (

@@ -928,42 +928,103 @@
 }
 
 .title_ribbon {
+    --rb-face: linear-gradient(180deg, #fff3bd, #ffd34d 58%, #eeb127);
+    --rb-tail-a: #cf9116;
+    --rb-tail-b: #cf9116;
+    --rb-fold: #6d4300;
+    --rb-edge: #7d5000;
+    --rb-trim: #fffbe6;
+    --rb-ink: #462d00;
     position: absolute;
     left: 50%;
-    bottom: -12px;
+    bottom: -14px;
     z-index: 3;
-    padding: 3px 14px;
-    border-radius: 4px;
-    background: linear-gradient(180deg, #ffe58a, #e8a317);
-    color: #4a3200;
-    font-size: 12px;
+    display: inline-flex;
+    font-size: 13px;
     font-weight: 900;
+    line-height: 1.15;
     letter-spacing: 0.04em;
     white-space: nowrap;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
     transform: translateX(-50%);
     pointer-events: none;
 }
 
-.title_ribbon::before,
-.title_ribbon::after {
+.ribbon_tail {
+    position: absolute;
+    bottom: -5px;
+    width: 24px;
+    height: 26px;
+    overflow: visible;
+    transition: none;
+}
+
+.ribbon_tail[data-side="a"] {
+    left: -13px;
+}
+
+.ribbon_tail[data-side="b"] {
+    right: -13px;
+    transform: scaleX(-1);
+}
+
+.ribbon_band {
+    position: relative;
+    display: block;
+    flex: 1 1 auto;
+    min-width: 46px;
+    padding: 4px 13px;
+    border: 1px solid var(--rb-edge);
+    border-radius: 3px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 46%, rgba(0, 0, 0, 0.1)), var(--rb-face);
+    box-shadow: 0 3px 7px rgba(10, 8, 24, 0.3);
+    color: var(--rb-ink);
+    text-align: center;
+    transition: none;
+}
+
+.ribbon_band::before {
     content: "";
     position: absolute;
-    top: 4px;
-    width: 10px;
-    height: 100%;
-    background: #c48a10;
-    z-index: -1;
+    inset: 2px 0;
+    border: solid var(--rb-trim);
+    border-width: 1px 0;
+    opacity: 0.75;
+    transition: none;
 }
 
-.title_ribbon::before {
-    left: -7px;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 40% 50%);
+.ribbon_text {
+    position: relative;
+    display: block;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
-.title_ribbon::after {
-    right: -7px;
-    clip-path: polygon(0 0, 100% 0, 60% 50%, 100% 100%, 0 100%);
+.ribbon_shine {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 2px;
+}
+
+.ribbon_shine > span {
+    position: absolute;
+    top: -30%;
+    bottom: -30%;
+    left: 0;
+    width: 36%;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0));
+    transform: translateX(-180%) rotate(18deg);
+    transition: none;
+    animation: ribbonShine 4.2s cubic-bezier(0.4, 0, 0.4, 1) 0.5s infinite both;
+}
+
+@keyframes ribbonShine {
+    from {
+        transform: translateX(-180%) rotate(18deg);
+    }
+    30%,
+    to {
+        transform: translateX(380%) rotate(18deg);
+    }
 }
 
 .pv {
@@ -1135,15 +1196,16 @@
     position: relative;
     left: auto;
     bottom: auto;
-    display: block;
-    width: 84px;
-    padding: 3px 6px;
+    width: 78px;
     font-size: 12px;
     line-height: 1.05;
     letter-spacing: 0;
-    text-align: center;
     white-space: normal;
     transform: none;
+}
+
+.pv_ribbon .ribbon_band {
+    padding: 5px 4px;
 }
 
 .flame_sparks {

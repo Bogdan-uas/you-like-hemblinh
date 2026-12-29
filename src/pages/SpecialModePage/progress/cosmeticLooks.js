@@ -4,6 +4,7 @@ import cos from "./Cosmetics.module.css";
 import { useProgress } from "./progressStore.js";
 import { wornHatsOf, wornOf } from "./skillTree.js";
 import { useFestive } from "../../../festive/festiveState.js";
+import { mix } from "./shows/paint.js";
 
 export const useWorn = () => {
     const { progress } = useProgress();
@@ -56,6 +57,31 @@ export const annivTint = (fx) => {
         "--an-ring": fx.ring,
         "--an-lcd": `color-mix(in srgb, ${dark} 22%, #050608)`,
         "--an-ink": `color-mix(in srgb, ${dark} 55%, #161616)`,
+    };
+};
+
+const paler = (color) => {
+    let out = color;
+    while (luminance(out) < 128) out = mix(out, "#ffffff", 0.1);
+    return out;
+};
+
+export const ribbonTint = (fx) => {
+    if (!fx || fx.strength < 2) return undefined;
+    const { colors } = fx.palette;
+    const mixed = colors.length > 4;
+    const [top, mid] = mixed ? ["#ffffff", "#ffffff"] : [mix(colors[0], "#ffffff", 0.3), paler(colors[1])];
+    const band = mixed ? colors.map(paler) : [mid, mid];
+    const dark = [...colors].sort((a, b) => luminance(a) - luminance(b))[0];
+    const tails = [band[0], band.at(-1)].map((color) => mix(color, dark, mixed ? 0.3 : 0.42));
+    return {
+        "--rb-face": mixed ? `linear-gradient(90deg, ${band.join(", ")})` : `linear-gradient(180deg, ${top}, ${mid} 58%, ${mix(mid, paler(colors[2]), 0.7)})`,
+        "--rb-tail-a": tails[0],
+        "--rb-tail-b": tails[1],
+        "--rb-fold": mix(dark, "#08060c", 0.35),
+        "--rb-edge": mix(dark, "#08060c", 0.2),
+        "--rb-trim": mix(top, "#ffffff", 0.5),
+        "--rb-ink": mix(dark, "#08060c", 0.62),
     };
 };
 
