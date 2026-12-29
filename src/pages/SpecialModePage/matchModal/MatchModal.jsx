@@ -7,6 +7,7 @@ import { MdOutlineKeyboardDoubleArrowUp, MdOutlineKeyboardDoubleArrowDown } from
 import { FaCircle, FaCheck, FaXmark, FaCircleInfo, FaCircleCheck, FaCircleHalfStroke } from "react-icons/fa6";
 import { ReactFitty } from "react-fitty";
 import { PenaltyCircles } from "../components/PenaltyCircles.jsx";
+import PrematchBadges from "../components/PrematchBadges.jsx";
 import { SetBreakdownOverlay } from "../components/SetBreakdownOverlay.jsx";
 import { setBreakdownSet, useBreakdownSet, useIsBreakdownOpen } from "../logic/breakdownSet.js";
 import { MatchStatsOverlay } from "../components/StatsPanels.jsx";
@@ -469,8 +470,6 @@ export function MatchModal({ modal, teams, actions, labels }) {
                             teams: allTeams,
                             matchContext: modalContext,
                             bestOf: modalBestOf,
-                            leftForm: getTeamForm?.(modalLeftTeam?.id, isPlayedModal ? currentModalMatch : null)?.stats ?? null,
-                            rightForm: getTeamForm?.(modalRightTeam?.id, isPlayedModal ? currentModalMatch : null)?.stats ?? null,
                         });
 
                         const leftPct = toDisplayedPercent(prediction.leftWinProbability);
@@ -966,6 +965,7 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                         {predictionLabel}
                                     </ReactFitty>
                                 </div>
+                                <PrematchBadges left={prediction.prematch?.factors.left} right={prediction.prematch?.factors.right} />
                                 <div style={{ textAlign: "center" }}>
                                     <button
                                         className={`${css.gamble_button} ${!hasChosen ? css.locked : ""}`}
@@ -1478,6 +1478,11 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                     </div>
 
                                     <>
+                                        <PrematchBadges
+                                            played
+                                            left={currentModalMatch?.statsMeta?.prematch?.[modalPlayedLeft?.id]}
+                                            right={currentModalMatch?.statsMeta?.prematch?.[modalPlayedRight?.id]}
+                                        />
                                         {(() => {
                                             const history = modalPlayedSets;
                                             if (!history.length) {

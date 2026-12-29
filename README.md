@@ -31,6 +31,7 @@ Every match is played with the same multiplier duels as the [Gambling Page](#the
 - **Overtime**: a tied set goes into Overtime blocks. If it is still tied after Quadruple Overtime, every Extended Round is compared, and if even that is level, the set goes to penalties.
 - **Team stats**: every team has stats such as Clutch Factor, Composure, Big-Stage Pedigree, Overtime Stamina, Upset Pedigree, Bounce-Back and Anti-Tilt. They grow and shrink with results and quietly affect the multipliers in the right moments.
 - **Momentum**: a team on a run of rounds gets a visible streak in the HUD.
+- **What a team brings into a match**: its rhythm in the tournament, tired legs from the last matches, its form, the home crowd, an old score to settle or a new roster. Small badges in the match window show it, the stats of the team make it stronger or weaker, and the winning chances already include it.
 - **Condition during a series**: teams feel what happens to them. They can tilt or get fired up after a lost set, relax after an easy one, get tired in a long series and shake when they are one round away from winning. Small badges show it in every HUD and in the Detailed Match Results.
 
 You can play every round yourself, simulate a whole series, or quick-simulate entire stages. A series you've just opened can be recalled before its first mini-round, and every match that is already drawn can be opened to look at its odds and stats, while only the current one can be started.

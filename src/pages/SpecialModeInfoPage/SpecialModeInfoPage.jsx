@@ -83,6 +83,7 @@ import { useGlobalTips } from "../SpecialModePage/logic/useGlobalTips.js";
 import { PlaceMedal } from "../SpecialModePage/components/Trophies.jsx";
 import { MomentumStreakBadge } from "../SpecialModePage/components/StreakBadges.jsx";
 import { ConditionSample } from "../SpecialModePage/components/ConditionBadges.jsx";
+import { PrematchSample } from "../SpecialModePage/components/PrematchBadges.jsx";
 import { RainbowClue } from "../SpecialModePage/phantom/RainbowClue.jsx";
 
 const hexToRgb = (hex) => {
@@ -841,6 +842,58 @@ const statExplanations = () => [
         ],
     },
     {
+        group: "Before a match",
+        stats: [
+            {
+                name: "Rhythm",
+                meta: ["Every tournament", "Fades in the first two sets"],
+                when: <>Every set that a team plays in a tournament gets it deeper into its rhythm: <PrematchSample factor={["rhythm", 0]} />, <PrematchSample factor={["rhythm", 1]} />, <PrematchSample factor={["rhythm", 2]} /> and finally <PrematchSample factor={["rhythm", 3]} />. The sets of a Qualifier or a Challenger count for the main event as well, just a bit less, and a team that sits out a few rounds loses some of its rhythm again.</>,
+                effect: (
+                    <>
+                        Only the difference between both teams counts. A team in full flow starts against a rusty one with an edge of up to 0.06, which is gone after about a set and a half. So it matters a lot in a Bo1 and hardly at all in a Bo5.
+                        <br />A high Battle-Tested gets a team into its rhythm sooner, and a high Early Form makes a rusty team catch up faster.
+                    </>
+                ),
+            },
+            {
+                name: "Tired legs",
+                meta: ["Every tournament", "Fades between the matches"],
+                when: <>The rounds of the last matches in this tournament are still in the team&apos;s legs, above all right after a long match: <PrematchSample factor={["legs", 1]} />, <PrematchSample factor={["legs", 2]} /> or <PrematchSample factor={["legs", 3]} />. With every other match that is played in the meantime, the team recovers a bit.</>,
+                effect: <>The team starts the series already a bit tired (see &quot;Tiredness during a series&quot; below). That&apos;s hardly a problem in a short series, but in a long one, it gets tired much sooner. A high Endurance and Marathon Grit help.</>,
+            },
+            {
+                name: "Home crowd",
+                meta: ["Tournaments with a host city"],
+                when: <>The tournament takes place in the team&apos;s country (<PrematchSample factor={["home", 1]} />) or even in its own city (<PrematchSample factor={["home", 2]} />).</>,
+                effect: <>The crowd makes the team stronger for the whole series: by about 0.01 in its country and by about 0.02 in its city. A high Big-Stage Pedigree makes more of it, while a high Composure of the opponent takes some of it away.</>,
+            },
+            {
+                name: "Form",
+                meta: ["From 4 played matches on"],
+                when: <>The last 10 matches count, the latest ones the most, and mainly compared to what was expected. A favourite that just does its job stays neutral, while a team with a few surprise wins gets <PrematchSample factor={["hot", 1]} />, <PrematchSample factor={["hot", 2]} /> or even <PrematchSample factor={["hot", 3]} />. A team that disappoints is <PrematchSample factor={["cold", 1]} />, <PrematchSample factor={["cold", 2]} /> or <PrematchSample factor={["cold", 3]} />.</>,
+                effect: <>It makes the team stronger or weaker for the whole series (up to ±0.03). A high Unbeaten Nerve makes more of a good form, and a high Anti-Tilt softens a bad one.</>,
+            },
+            {
+                name: "Revenge and fear",
+                meta: ["Teams that have met before"],
+                when: <>A team that lost its last match against this opponent is <PrematchSample factor={["revenge", 1]} />. After two or three losses in a row, or if it lost in the same tournament or late in the Playoffs, it is <PrematchSample factor={["revenge", 2]} />. But after four losses in a row, it turns into fear: <PrematchSample factor={["fear", 1]} />, <PrematchSample factor={["fear", 2]} /> and finally <PrematchSample factor={["fear", 3]} />.</>,
+                effect: <>Revenge makes the team a bit stronger (up to 0.02), and a high Bounce-Back makes more of it. Fear makes it a bit weaker (up to -0.02), and a high Clutch Factor softens it.</>,
+            },
+            {
+                name: "New roster",
+                meta: ["After the off-season", "Fades with every played set"],
+                when: <>The team changed players in the off-season (<PrematchSample factor={["roster", 1]} />) or was rebuilt completely (<PrematchSample factor={["roster", 2]} />).</>,
+                effect: <>The team is weaker (by up to 0.03) and gets better with every set, until the new roster clicks after about 14 sets. A high Composure makes it click sooner.</>,
+            },
+            {
+                name: "Where to see it",
+                meta: ["Match modal", "Series screen"],
+                when: <>The little badges are right below the winning chances in the match modal, and a finished match keeps them. A rusty team also has the badge <ConditionSample kind="c1" /> during the series, until it has played itself in.</>,
+                effect: <>All of them together can add up to 0.06 at most, so they can tip a close match, but never decide a one-sided one. They&apos;re already included in the winning chances. Older matches don&apos;t have these badges.</>,
+            },
+        ],
+    },
+    {
         group: "During a series",
         stats: [
             {
@@ -922,7 +975,7 @@ const StatExplanations = () => (
             Before going through them, a few simple rules:
             <br />• For stats starting at <b>50</b>, 50 is neutral: above 50 the stat helps the team, below 50 it hurts it. Stats starting at <b>0</b> can only help.
             <br />• A stat only works in the situations it's made for. When it doesn't apply to the current match, the stats panel shows it as <span style={{ color: "#8a8d99", fontStyle: "italic", fontWeight: 600, lineHeight: "9px", whiteSpace: "nowrap" }}>Not activated</span>.
-            <br />• The numbers in &quot;What it does&quot; are added to the team&apos;s multiplier on every roll. They look tiny, but a match is decided by dozens of mini-rounds in a row, so even a small difference makes a team a clear favourite. What counts is only the <b>difference</b> between both teams: all pushes of each team are added up, and the bigger that difference gets, the less every extra push adds: it can never go past <b>0.11</b> (only the things from &quot;During a series&quot; at the very end come on top of it). So two strong teams still keep their real difference, and even the most one-sided match is never a sure thing.
+            <br />• The numbers in &quot;What it does&quot; are added to the team&apos;s multiplier on every roll. They look tiny, but a match is decided by dozens of mini-rounds in a row, so even a small difference makes a team a clear favourite. What counts is only the <b>difference</b> between both teams: all pushes of each team are added up, and the bigger that difference gets, the less every extra push adds: it can never go past <b>0.11</b> (only the things from &quot;Before a match&quot; and &quot;During a series&quot; at the very end come on top of it). So two strong teams still keep their real difference, and even the most one-sided match is never a sure thing.
             <br />• The Leaderboard points count as well: 100 points ahead is worth about +0.04 against the opponent, roughly a 59/41 Bo1.
             <br />• The stats that are mostly earned by winning (Big-Stage Pedigree, Battle-Tested, Elimination Nerve, Finisher, Unbeaten Nerve and Grand-Final Pedigree) move <b>15% of the way back</b> to their starting value every time a new tournament is started, so a team can&apos;t stay on top forever just because it once collected a lot. All the other stats only change through matches.
             <br />• All the changes a team collects during a match are added to its stats once the match is over. The finished match modal shows them as green and red numbers:
@@ -1785,7 +1838,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 >
                     stats
                 </a> and already one little stat difference may put one team into total outsiders (in most cases, this may indeed be true). But still, huge upsets can happen, even if the prediction may say that upset is purely impossible. <br />
-                On top of that, the match statistics of both teams from their Recent form (see below) nudge the percentages a little: the win rate, the round difference per match and how the average multiplier of a team compares to the one of its opponents. A team in good form gets a small push up, a team in bad form a small push down, and the push is only at its full size after 10 played matches, so it can tip a close match, but it never turns a big favourite into an outsider. <br />
+                On top of that comes everything the teams bring into the match: their rhythm in this tournament, their form, tired legs, the home crowd, an old score to settle or a new roster (see &quot;Before a match&quot; at the end of the stats). The little badges below the percentages show it. It can tip a close match, but it never turns a big favourite into an outsider. <br />
                 And of course, on both sides of the modal, there are three full tabs with all the stats of each team and their average value.
                 You can close them, open them and their closed/opened state will be persisted for each modal, so e.g. one modal has both opened and another modal could have only one opened: you can do with that information, whatever you want. <br />
                 <i>P.s.: Some stats have the <span style={{ color: "#8a8d99", fontStyle: "italic", fontWeight: 600, lineHeight: "9px", whiteSpace: "nowrap" }}>Not activated</span> badge near them: this means, they don't influence the performance of a team in this match and they will not increment or decrement after this match, no matter the performance of the team. </i> <br />
@@ -2895,7 +2948,7 @@ const PemSmallSubPage = ({ scrollToAnchor }) => (
                 <InfoLink onClick={scrollToAnchor("leaderboard-explained", "official")} href="?page=official#leaderboard-explained">Leaderboard format and points system</InfoLink>
                 ).
             </p>
-            <PemShot n={14} alt="Match modal of the 15-15 tie" width="35vw" height="27vh" caption="(Team Ivory and Team Azure were exactly as strong as each other, a 50/50, so nobody was the favourite and no points moved)" />
+            <PemShot n={14} alt="Match modal of the 15-15 tie" width="35vw" height="27vh" caption="(Team Ivory and Team Azure both had exactly 1,050 points, so the tie didn't move any points)" />
             <p className={css.info_text}>
                 The tables are sorted by points: <b>a win gives 3 points, a tie 1 point</b>. If teams have the same points, the round difference (RD, won minus lost rounds) decides, then the rounds won and then the match between those two teams.
                 Columns: M = matches played, W = wins, T = ties, L = losses, P = points. Once all 40 matches are played, the <b>top 2 of every Group</b> (with a green check mark) go to the Playoffs:
@@ -3495,7 +3548,7 @@ const GplSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 Team Blue didn&apos;t lose a single set: 3:0 against Team Cyan and 4:0 against Team Black, which had beaten Team Mint 3:2.
                 On the other side, Team Indigo beat Team Lime 3:1 and then Team Yellow 4:3, in the seventh set.
-                So, the Grand Final was Team Blue against Team Indigo, for the third tournament in a row. The prediction gave Team Indigo only <b>8%</b>:
+                So, the Grand Final was Team Blue against Team Indigo, for the third tournament in a row. The prediction gave Team Indigo only <b>31.6%</b>:
             </p>
             <GplShot n={18} alt="Match modal of the Grand Final of Global Pro League Season I" width="35vw" />
             <GplShot n={19} alt="Series screen of the Bo9 Grand Final with the Global Pro League HUD" width="34vw" caption="(The Global Pro League trophy sits in the middle of the strip)" />
@@ -3682,7 +3735,7 @@ const PbsSubPage = ({ scrollToAnchor }) => (
             <PbsShot n={10} alt="The Round of 32 after the draft, match #1 is the current one" />
             <p className={css.info_text}>
                 All the matches of the Round of 32 are <b>Best of 3</b>. Since the seeds and the bounties are everything here, the match modal shows them above both circles.
-                And the very first match was a clear one on paper: Team Gray had 100 points more than Team Orange (1,273 against 1,173) and was the favourite with 57.6%:
+                In the very first match, Team Gray had 100 points more than Team Orange (1,273 against 1,173) and was a slight favourite with 54.5%:
             </p>
             <PbsShot n={11} alt="Match modal of Round of 32 #1 with the seeds and bounties of Team Orange and Team Gray" width="35vw" />
             <p className={css.info_text}>
@@ -3775,7 +3828,7 @@ const PbsSubPage = ({ scrollToAnchor }) => (
             </p>
             <PbsShot n={24} alt="The Finals after the Semifinals, the Grand Final is next" />
             <p className={css.info_text}>
-                The Grand Final was Team Salmon (Seed #1, 124 Bounty Gems) against Team Green (Seed #2, 118 Bounty Gems), two teams, which started the whole Premier Bounty Series in the Low-Seed Pot. The prediction gave Team Green <b>46.6%</b>:
+                The Grand Final was Team Salmon (Seed #1, 124 Bounty Gems) against Team Green (Seed #2, 118 Bounty Gems), two teams, which started the whole Premier Bounty Series in the Low-Seed Pot. The prediction gave Team Green <b>48.7%</b>:
             </p>
             <PbsShot n={25} alt="Match modal of the Grand Final of Premier Bounty Series Season 1" width="35vw" />
             <PbsShot n={26} alt="Series screen of the Bo9 Grand Final with the Premier Bounty Series HUD" width="34vw" />
@@ -4403,10 +4456,10 @@ const SwcSubPage = ({ scrollToAnchor }) => (
             <SwcShot n={13} alt="SET POINT for Team Lime at 12-3 with the lightning outline" />
             <p className={css.info_text}>
                 The end of a set gets the same banner, but it says "WINS SET 1" (or "WINS THE DECIDER"). Then, until the next set starts, the <b>Live odds</b> show up: the decimal odds of both teams to win the whole series from that point on, the lower, the more likely.
-                After Set 1, Team Lime had 1.14 and Team Rose 5.42. Overtimes and Extended Rounds get their own announcement in the same panel:
+                After Set 1, Team Lime had 1.17 and Team Rose 4.83. Overtimes and Extended Rounds get their own announcement in the same panel:
             </p>
             <SwcShot n={14} alt="WINS SET 1 banner of Team Lime" />
-            <SwcShot n={15} alt="Live odds between the sets: Team Lime 1.14, Team Rose 5.42" />
+            <SwcShot n={15} alt="Live odds between the sets: Team Lime 1.17, Team Rose 4.83" />
             <p className={css.info_text}>
                 And when the series is over, lightning strikes across the whole scorebug, the panel of the winner fills up with its color, the outline crackles around it and bolts fly out of its logo, while the panel of the loser shakes and goes dark.
                 The middle of the box says "GG" in the color of the winner and the bar says, who wins the series:

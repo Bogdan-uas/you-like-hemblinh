@@ -1,4 +1,5 @@
 import * as legacy from "./conditionLegacy.js";
+import { isStillRusty, prematchGapAt, roundsPlayedIn } from "./prematchEdge.js";
 
 const SIDES = ["left", "right"];
 const RULES = 2;
@@ -10,6 +11,7 @@ const NERVES_STAGES = [0.02, 0.05, 0.08];
 const TIRED_PER_ROUND = 0.75;
 const TIRED_OT_FACTOR = 1.25;
 const TIRED_SET_BREAK = 4;
+const TIRED_START_MAX = 45;
 const TIRED_PUSH_FROM = 40;
 const TIRED_PUSH_MAX = 0.04;
 const TIRED_EDGE_FADE = 0.25;
@@ -56,13 +58,13 @@ const rollOf = (text) => {
 
 const isStaged = (setup) => setup?.rules === RULES;
 
-export const buildConditionSetup = (seededStats, fatigue) => {
+export const buildConditionSetup = (seededStats, fatigue, legs = null) => {
     const sideOf = (side) => {
         const stamina = clamp((valueOf(seededStats?.[side], "marathon") + valueOf(seededStats?.[side], "endurance")) / 2, 0, 100);
         const before = clamp(Number(fatigue?.[side]) || 0, 0, 100);
         return {
             rate: round3(TIRED_PER_ROUND * (1.35 - (0.7 * stamina) / 100) * (1 + (0.4 * before) / 100)),
-            start: Math.round(before * 0.3),
+            start: Math.min(TIRED_START_MAX, Math.round(before * 0.3 + (legs?.[side] ?? 0))),
         };
     };
     return { rules: RULES, left: sideOf("left"), right: sideOf("right") };
@@ -100,7 +102,7 @@ export const conditionContextOf = (s) => {
     if (!state) return null;
     const pointSide = pointSideOf(s);
     const sets = pointSide === "left" ? s.playerWonSets : s.playerLostSets;
-    return { state, pointSide, matchPoint: !!pointSide && (sets ?? 0) >= (s.setsToWin ?? 2) - 1 };
+    return { state, pointSide, matchPoint: !!pointSide && (sets ?? 0) >= (s.setsToWin ?? 2) - 1, before: prematchGapAt(s.matchCtx.prematch, roundsPlayedIn(s)) };
 };
 
 const tiredShareOf = (value) => clamp((value - TIRED_PUSH_FROM) / (100 - TIRED_PUSH_FROM), 0, 1);
@@ -116,17 +118,17 @@ const nervesPushOf = (composure, matchPoint, wasted = 0) =>
             wasted * NERVES_WASTED * clamp(1.4 - composure / 100, 0.2, 1.4),
     );
 
-const combine = ({ leftTired, rightTired, moodGap, pointSide, matchPoint, wasted = 0, stats }) => {
+const combine = ({ leftTired, rightTired, moodGap, pointSide, matchPoint, wasted = 0, stats, before = 0 }) => {
     const nerves = pointSide ? nervesPushOf(valueOf(stats?.[pointSide], "composure"), matchPoint, wasted) : 0;
     return {
-        add: clamp(moodGap - tiredPushOf(leftTired) + tiredPushOf(rightTired) + (pointSide === "left" ? -nerves : nerves), -PUSH_CAP, PUSH_CAP),
+        add: clamp(moodGap - tiredPushOf(leftTired) + tiredPushOf(rightTired) + (pointSide === "left" ? -nerves : nerves), -PUSH_CAP, PUSH_CAP) + before,
         keep: 1 - TIRED_EDGE_FADE * tiredShareOf(Math.min(leftTired, rightTired)),
     };
 };
 
 export const conditionEdgeOf = (ctx) => {
     if (!ctx?.condition) return null;
-    const { state, pointSide, matchPoint } = ctx.condition;
+    const { state, pointSide, matchPoint, before } = ctx.condition;
     if (!state.tilt) return legacy.conditionEdgeOf(ctx);
     return combine({
         leftTired: state.tired.left,
@@ -136,6 +138,7 @@ export const conditionEdgeOf = (ctx) => {
         matchPoint,
         wasted: pointSide ? state.wasted[pointSide] : 0,
         stats: ctx.liveStats,
+        before,
     });
 };
 
@@ -238,6 +241,7 @@ export const conditionBadgesOf = (s, side) => {
     add("f", stageOf(state.fire[side], STAGES));
     add("r", stageOf(state.ease[side], STAGES));
     add("h", stageOf(state.tired[side], TIRED_STAGES));
+    if (isStillRusty(s, side)) badges.push("c1");
     return badges.slice(0, BADGES_MAX);
 };
 
@@ -246,7 +250,7 @@ export const encodeConditionBadges = (s) => SIDES.map((side) => conditionBadgesO
 export const decodeConditionBadges = (code, side) => {
     if (typeof code !== "string") return [];
     const own = code.split("/")[side === "left" ? 0 : 1] ?? "";
-    return (own.match(/[ntfrhe][1-3]?/g) ?? []).map((badge) => (badge.length > 1 ? badge : LEGACY_CODES[badge]));
+    return (own.match(/[ntfrhec][1-3]?/g) ?? []).map((badge) => (badge.length > 1 ? badge : LEGACY_CODES[badge]));
 };
 
 const expectedMoodPush = (stats, lostSet) =>
@@ -297,6 +301,7 @@ export const createConditionForecast = (options) => {
                 pointSide,
                 matchPoint: !!pointSide && (pointSide === "left" ? leftSets : rightSets) >= setsToWin - 1,
                 stats,
+                before: prematchGapAt(matchCtx.prematch, (leftSets + rightSets) * EXPECTED_SET_ROUNDS + rounds),
             });
     };
 };

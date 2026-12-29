@@ -1,5 +1,6 @@
 import { fatigueOf } from "./fatigue.js";
 import { buildConditionSetup } from "./condition.js";
+import { buildPrematch } from "./prematch.js";
 import { isPremierEventType, premierOpsOf } from "./premier.jsx";
 import { PMS_GROUPS_BATTLE_STAKES, PMS_GROUPS_UPPER_STAGES, PMS_GROUPS_ELIMINATION_STAGES, PMS_GROUPS_BIG_STAGE_GAINS, PMS_SHOWDOWN_STAGES, PMS_SHOWDOWN_BATTLE_STAKES, PMS_SHOWDOWN_BIG_STAGE_GAINS, PMS_FINALS_UPPER_STAGES, PMS_FINALS_ELIMINATION_STAGES, PMS_FINALS_BIG_STAGE_GAINS, PMS_FINALS_BATTLE_STAKES } from "./premier.jsx";
 import { ECL_UNBEATEN_STAGES, ECL_ELIMINATION_STAGES, ECL_BIG_STAGE_GAINS, ECL_BATTLE_STAKES } from "./ecl.jsx";
@@ -498,6 +499,8 @@ export const buildMatchStatContext = ({
             stakes,
         });
 
+    const prematch = buildPrematch(leftTeam, rightTeam, seededStats);
+
     const baseCtx = {
         kind: engineKind,
         isBo1: bestOf === 1,
@@ -522,7 +525,8 @@ export const buildMatchStatContext = ({
             right: ratingRollEdge(ratingOf(rightTeam), ratingOf(leftTeam)),
         },
         fatigue: { left: fatigueOf(leftTeam?.id), right: fatigueOf(rightTeam?.id) },
-        condition: buildConditionSetup(seededStats, { left: fatigueOf(leftTeam?.id), right: fatigueOf(rightTeam?.id) }),
+        condition: buildConditionSetup(seededStats, { left: fatigueOf(leftTeam?.id), right: fatigueOf(rightTeam?.id) }, prematch?.legs),
+        prematch,
         upsetUnderdogSide: null,
         upsetValue: {
             left: Number(seededStats?.left?.upsetPedigree) || 0,
@@ -734,30 +738,6 @@ export const resolveSeriesTieStats = ({ liveStats, ctx }) => {
     return stats;
 };
 
-const FORM_SHIFT_SCALE = 0.18;
-const FORM_SHIFT_MAX = 0.25;
-const FORM_FULL_AT = 10;
-
-const clampUnit = (value, limit) => Math.max(-limit, Math.min(limit, value));
-
-const formScoreOf = (form) => {
-    const played = Number(form?.played) || 0;
-    if (!played) return 0;
-    const reliability = Math.min(played, FORM_FULL_AT) / FORM_FULL_AT;
-    const winPart = (Number(form.winRate) || 0) - 0.5;
-    const roundPart = clampUnit((Number(form.roundDiff) || 0) / played / 10, 0.5) * 0.5;
-    const multPart = form.avgMultiplier != null && form.opponentAvgMultiplier != null ? clampUnit(form.avgMultiplier - form.opponentAvgMultiplier, 0.5) * 0.5 : 0;
-    return (winPart + roundPart + multPart) * reliability;
-};
-
-export const applyFormToPrediction = (probability, leftForm, rightForm) => {
-    if (!Number.isFinite(probability) || (!leftForm && !rightForm)) return probability;
-    const p = Math.min(0.999, Math.max(0.001, probability));
-    const shift = clampUnit((formScoreOf(leftForm) - formScoreOf(rightForm)) * FORM_SHIFT_SCALE, FORM_SHIFT_MAX);
-    const logit = Math.log(p / (1 - p)) + shift;
-    return 1 / (1 + Math.exp(-logit));
-};
-
 export const getMatchWinPrediction = ({
     leftTeam,
     rightTeam,
@@ -767,8 +747,6 @@ export const getMatchWinPrediction = ({
     teams,
     matchContext,
     bestOf,
-    leftForm = null,
-    rightForm = null,
 }) => {
     const seeded = {
         left: capStatsToLimits({ ...DEFAULT_TEAM_STAT_VALUES, ...(leftStats ?? {}), momentum: 0 }, overloadCapsOf(leftTeam?.id)),
@@ -792,8 +770,9 @@ export const getMatchWinPrediction = ({
     const setsToWin = calcSetsToWin(bestOf);
 
     return {
-        leftWinProbability: applyFormToPrediction(predictLeftSeriesWin({ seeded, matchCtx, setsToWin }), leftForm, rightForm),
+        leftWinProbability: predictLeftSeriesWin({ seeded, matchCtx, setsToWin }),
         upset: matchCtx.upset,
+        prematch: matchCtx.prematch,
     };
 };
 

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion } from "framer-motion";
-import { FaBolt, FaFaceAngry, FaFaceGrinBeamSweat, FaFaceTired, FaMugHot } from "react-icons/fa6";
+import { FaBolt, FaFaceAngry, FaFaceGrinBeamSweat, FaFaceTired, FaGaugeHigh, FaMugHot } from "react-icons/fa6";
 import { conditionBadgesOf, decodeConditionBadges } from "../logic/condition.js";
 import css from "./ConditionBadges.module.css";
 
@@ -21,6 +21,7 @@ const BADGES = {
     h1: { kind: "tired", Icon: FaFaceTired, label: "Winded", title: "Winded: this team starts to feel the long series" },
     h2: { kind: "tired", Icon: FaFaceTired, label: "Tired", title: "Tired: the long series slows this team down" },
     h3: { kind: "exhausted", Icon: FaFaceTired, label: "Exhausted", title: "Exhausted: the long series slows this team down a lot" },
+    c1: { kind: "rusty", Icon: FaGaugeHigh, label: "Rusty", title: "Rusty: this team has hardly played in this tournament yet, so it's weaker until it plays itself in" },
 };
 
 const STAGES = [3, 2, 1];
@@ -33,11 +34,13 @@ const Badge = ({ kind }) => {
     return (
         <>
             <Icon className={css.icon} aria-hidden="true" />
-            <span className={css.steps} aria-hidden="true">
-                {STAGES.map((stage) => (
-                    <span key={stage} className={css.step} data-lit={stage <= stageOf(kind) || undefined} />
-                ))}
-            </span>
+            {BADGES[kind].kind === "rusty" ? null : (
+                <span className={css.steps} aria-hidden="true">
+                    {STAGES.map((stage) => (
+                        <span key={stage} className={css.step} data-lit={stage <= stageOf(kind) || undefined} />
+                    ))}
+                </span>
+            )}
             <span className={css.label}>{label}</span>
         </>
     );

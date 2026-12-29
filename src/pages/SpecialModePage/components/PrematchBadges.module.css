@@ -1,0 +1,56 @@
+.row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    max-width: min(436px, calc(100% - 44px));
+    margin: 0 auto 10px;
+}
+
+.row[data-played] {
+    margin: 8px auto 12px;
+}
+
+.side {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+}
+
+.chip[data-factor="rhythm"] {
+    --cb-tone: #2f7fe0;
+}
+
+.chip[data-factor="rhythm"][data-stage="0"] {
+    --cb-tone: #a8683a;
+    --cb-tint: color-mix(in srgb, #a8683a 16%, transparent);
+}
+
+.chip[data-factor="legs"] {
+    --cb-tone: #5b6ee0;
+}
+
+.chip[data-factor="home"] {
+    --cb-tone: #1f9c86;
+}
+
+.chip[data-factor="hot"] {
+    --cb-tone: #2e9e44;
+}
+
+.chip[data-factor="cold"] {
+    --cb-tone: #6b7a90;
+}
+
+.chip[data-factor="revenge"] {
+    --cb-tone: #e0402f;
+}
+
+.chip[data-factor="fear"] {
+    --cb-tone: #9a4fd0;
+}
+
+.chip[data-factor="roster"] {
+    --cb-tone: #c98a00;
+}
