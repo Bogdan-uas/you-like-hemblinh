@@ -7,7 +7,7 @@ import page from "../SpecialModePage/SpecialModePage.module.css";
 import { levelInfo } from "../SpecialModePage/progress/progressConfig.js";
 import { pageScrollTo } from "../../components/PageScrollbar/scrollLock.js";
 import { ADMIN_PAGE } from "../../cloud/ownPage.js";
-import { noteReports } from "../../cloud/account.js";
+import { noteAdmin } from "../../cloud/account.js";
 import { Picture } from "../PlayersPage/pictures.jsx";
 import { useAdminAction, useAdminData } from "./adminApi.js";
 import { AdminLink, BanRow, LogRow, Nothing, PlayerLink, ReportList, ShownTag, Trouble, Waiting } from "./AdminParts.jsx";
@@ -45,7 +45,7 @@ export function Inbox() {
     const count = data?.groups.length;
 
     useEffect(() => {
-        if (count !== undefined) noteReports(count);
+        if (count !== undefined) noteAdmin({ reports: count });
     }, [count]);
 
     if (error) return <Trouble error={error} onRetry={reload} />;

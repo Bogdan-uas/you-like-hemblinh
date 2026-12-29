@@ -221,6 +221,7 @@ Every account has a profile with a name, a picture, a banner, a favourite team a
 
 - **Own picture and banner**: you can upload a JPG, PNG, WebP or GIF with up to 8 MB for each (best 384 x 384 px or bigger for the picture and 1536 x 320 px or bigger for the banner) and choose the part to show. GIFs and animated WebPs (up to 4 MB, 15 seconds and 300 frames) keep moving on the profile, and the Players page shows their first frame. The server redraws it as a small WebP, which also removes everything hidden in the file, like the place it was taken.
 - **Reports**: every public profile has a Report button for impossible numbers, bad names and pictures or banners that don't belong there. The reported player isn't told who sent it.
+- **Bug reports**: "Report a bug" in the menu of the round button works for everyone, also without an account. A screenshot can be chosen or pasted; it is redrawn smaller and only the owner sees it. The page, the language, the browser, the size of its window, the version of the website and the last error messages are sent with it. Reports are limited per account and per internet connection. Whoever was logged in sees the status and can chat with the owner under "My bug reports", with a red number on the round button.
 
 ---
 
@@ -239,7 +240,7 @@ Every account has a profile with a name, a picture, a banner, a favourite team a
 
 ```
 api/                   the entry point of the back-end on Vercel
-server/                the back-end: logins, cloud saves, profiles, pictures, reports, bans, limits
+server/                the back-end: logins, cloud saves, profiles, pictures, reports, bug reports, bans, limits
 shared/                what the website and the back-end both use, like the password check
 src/
   cloud/               the account button and tab, cloud saves, automatic saving, save files, backups and loading
@@ -266,7 +267,7 @@ src/
     GamblingPage/      the classic game: logic (game hook, config, Hall of Fame), screens and components
     GetOutPage/        the exit
     PlayersPage/       public profiles, the profile editor and the Players page
-    AdminPage/         reports, players, bans and one-time links for lost passwords, only for the owner of the website
+    AdminPage/         reports, bug reports, players, bans and one-time links for lost passwords, only for the owner of the website
     PrivacyPage/       what is stored for an account
     ResetPasswordPage/ a new password through a one-time link
 assets/images/         screenshots used by the Info Page

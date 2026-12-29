@@ -1,15 +1,19 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
+import { readAccount } from "../cloud/account.js";
 import toast from "../pages/SpecialModePage/logic/renderSafeToast.js";
 import { BILINGUAL_ID } from "../pages/SpecialModePage/progress/progressConfig.js";
 import { progressUnlockSecret } from "../pages/SpecialModePage/progress/progressStore.js";
 import own from "./Language.module.css";
-import { changeLanguage, isPrank, takeLanguageNote } from "./language.js";
+import { changeLanguage, isPrank, isPrankWaiting, startPrank, takeLanguageNote } from "./language.js";
 import { PrankNote } from "./PrankNote.jsx";
-import { JOKE } from "./prank.js";
+import { JOKE, isPlainPage, notePrankDue } from "./prank.js";
 
 const NOTE_MS = 12000;
 const PRANK_MS = 60000;
 const PRANK_DELAY_MS = 2500;
+const LOOK_MS = 5000;
+const LOOKS = 36;
 
 const NOTES = {
     1: () =>
@@ -39,6 +43,26 @@ const NOTES = {
 };
 
 export function LanguageNote() {
+    const { pathname, search } = useLocation();
+    const isDue = useRef(false);
+
+    useEffect(() => {
+        if (!isPrankWaiting) return undefined;
+        let looks = 0;
+        const timer = setInterval(() => {
+            if (!document.hidden) looks += 1;
+            if (looks < LOOKS) return;
+            clearInterval(timer);
+            isDue.current = notePrankDue();
+        }, LOOK_MS);
+        return () => clearInterval(timer);
+    }, []);
+
+    useEffect(() => {
+        if (!isDue.current || search || isPlainPage() || readAccount().job || document.documentElement.hasAttribute("data-series-on")) return;
+        startPrank();
+    }, [pathname, search]);
+
     useEffect(() => {
         NOTES[takeLanguageNote()]?.();
         if (!isPrank) return undefined;

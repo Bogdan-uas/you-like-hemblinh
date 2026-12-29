@@ -47,7 +47,7 @@ export function LanguagePicker() {
             <div className={css.settings_row}>
                 <div className={css.settings_option}>
                     <p className={css.settings_info_text}>Language of the website</p>
-                    <p className={css.settings_hint}>Tournaments keep their names in every language. The page reloads once to switch. The languages marked as Beta can still have mistakes, and the pictures of the Info Page are only in English.</p>
+                    <p className={css.settings_hint}>Tournaments keep their names in every language. The page reloads once to switch. A language marked as Beta can still have mistakes, and the pictures of the Info Page are only in English.</p>
                     <div className={own.grid} role="radiogroup" aria-label="Language of the website">
                         {languages.map(({ id, name, beta }) => (
                             <button

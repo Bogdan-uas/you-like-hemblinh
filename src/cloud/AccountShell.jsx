@@ -9,6 +9,7 @@ import { AUTO_TROUBLE, RESTORED, errorText, loginErrorText } from "./messages.js
 import { startAutoSave } from "./autoSave.js";
 import { refreshAccount } from "./account.js";
 import { OWN_PAGE, isAdminPage, isOwnPage } from "./ownPage.js";
+import { NewsNote } from "./NewsNote.jsx";
 import { RecoveryCode } from "./RecoveryCode.jsx";
 import { readIsAdmin } from "./sync.js";
 
@@ -90,6 +91,7 @@ export default function AccountShell({ children }) {
         <SettingsContext.Provider value={settings}>
             <SettingsOpenContext.Provider value={openValue}>
                 <SettingsChangeContext.Provider value={updateSettings}>{children}</SettingsChangeContext.Provider>
+                <NewsNote />
                 <RecoveryCode />
                 {pathname.startsWith("/get-out") ? null : (
                     <SettingsPanel tab={tab} setTab={setTab} settings={settings} onChange={updateSettings} open={open} setOpen={openValue.setOpen} />

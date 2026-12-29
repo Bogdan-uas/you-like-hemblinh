@@ -164,7 +164,7 @@ import { formatXp } from "./progressUi.js";
 import { edgeChance } from "../../GamblingPage/logic/series.js";
 import { CosmeticPreview } from "./Cosmetics.jsx";
 import { contentSizeOf } from "../logic/rowWatch.js";
-import { tr, trNumbers } from "../../../i18n/translate.js";
+import { tr, trAs, trNumbers } from "../../../i18n/translate.js";
 
 const SKILL_ICONS = {
     insurance: FaShieldHalved,
@@ -1331,7 +1331,7 @@ export function GamblingTreeSection({ progress }) {
                                 <Icon aria-hidden="true" />
                             </span>
                             <span className={sk.branch_text}>
-                                <b>{entry.label}</b>
+                                <b>{trAs(entry.label, "branch")}</b>
                                 <span>
                                     {entry.tagline} · {plural(gBranchSpent(progress, entry.key), "point")}
                                 </span>

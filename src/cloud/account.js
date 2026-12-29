@@ -13,7 +13,7 @@ import { readPageState } from "../pages/SpecialModePage/logic/pageStateStore.js"
 const FLUSH_EVENT = "special-mode-save-flush";
 const MOVED_TRIES = 4;
 
-let state = { phase: "idle", user: null, name: readAccountName(), current: null, history: [], usage: null, ban: null, admin: null, backup: null, job: null, ask: null, discord: false, mail: false, recovery: null, waysRound: 0, auto: { on: readAutoSave(), trouble: null } };
+let state = { phase: "idle", user: null, name: readAccountName(), current: null, history: [], usage: null, ban: null, admin: null, news: null, backup: null, job: null, ask: null, discord: false, mail: false, recovery: null, waysRound: 0, auto: { on: readAutoSave(), trouble: null } };
 let worker = null;
 let stopJob = null;
 let cancelled = false;
@@ -68,20 +68,32 @@ export const askServer = async (path, options = {}) => {
     return data;
 };
 
-const takeOverview = ({ user, current, history, usage, ban = null, admin = null }) => {
+const takeOverview = ({ user, current, history, usage, ban = null, admin = null, news = null }) => {
     writeAccountName(user.name || user.email);
     takeOwnSave(user.id, current);
     if (readIsAdmin() !== !!admin) writeIsAdmin(!!admin);
-    setState({ phase: "signed-in", user, name: user.name || user.email, current, history, usage, ban, admin });
+    setState({ phase: "signed-in", user, name: user.name || user.email, current, history, usage, ban, admin, news });
 };
 
 const showBanned = ({ user, ban }) => {
     writeAccountName(user.name || user.email);
-    setState({ phase: "banned", user, name: user.name || user.email, current: null, history: [], usage: null, ban, admin: null });
+    setState({ phase: "banned", user, name: user.name || user.email, current: null, history: [], usage: null, ban, admin: null, news: null });
 };
 
-export const noteReports = (reports) => {
-    if (state.admin) setState({ admin: { reports } });
+export const noteAdmin = (counts) => {
+    if (state.admin) setState({ admin: { ...state.admin, ...counts } });
+};
+
+export const noteNews = (news) => setState({ news });
+
+export const lookForNews = async () => {
+    if (!readAccountName()) return;
+    try {
+        const { news } = await askServer("cloud/news");
+        if (readAccountName()) noteNews(news);
+    } catch {
+        return;
+    }
 };
 
 export const noteAuto = (trouble) => {
@@ -96,7 +108,7 @@ export const setAutoSave = (on) => {
 const showSignedOut = () => {
     writeAccountName(null);
     writeIsAdmin(false);
-    setState({ phase: "signed-out", user: null, name: null, current: null, history: [], usage: null, ban: null, admin: null });
+    setState({ phase: "signed-out", user: null, name: null, current: null, history: [], usage: null, ban: null, admin: null, news: null });
 };
 
 export const refreshBackup = async () => setState({ backup: await backupInfo().catch(() => null) });

@@ -5,9 +5,9 @@ import { ApiError } from "./respond.js";
 
 const ID = /^[a-f0-9]{32}$/;
 const DUPLICATE = 11000;
-const FORMATS = ["jpeg", "png", "webp"];
+export const FORMATS = ["jpeg", "png", "webp"];
 const MOVING_FORMATS = ["gif", "webp"];
-const MOST_PIXELS = 4096 * 4096;
+export const MOST_PIXELS = 4096 * 4096;
 const MOST_MOVING_PIXELS = 300 * 1000 * 1000;
 const MOST_FRAMES = 300;
 const MOST_MS = 15000;
@@ -57,7 +57,7 @@ const isAlike = (a, b) => a.hash === b.hash || looksOf(a).some((one) => looksOf(
 
 const hashOf = (data) => createHash("sha256").update(data).digest("hex");
 
-const loadSharp = async () => {
+export const loadSharp = async () => {
     const { default: sharp } = await import("sharp");
     sharp.cache(false);
     return sharp;

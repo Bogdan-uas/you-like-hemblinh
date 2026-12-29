@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useParams } from "react-router-dom";
-import { FaBan, FaClockRotateLeft, FaGoogle, FaInbox, FaUsers } from "react-icons/fa6";
+import { FaBan, FaBug, FaClockRotateLeft, FaGoogle, FaInbox, FaUsers } from "react-icons/fa6";
 import players from "../PlayersPage/Players.module.css";
 import page from "../SpecialModePage/SpecialModePage.module.css";
 import toast from "../SpecialModePage/logic/renderSafeToast.js";
@@ -10,12 +10,14 @@ import { ADMIN_PAGE } from "../../cloud/ownPage.js";
 import { useScrollRest } from "../PlayersPage/useScrollRest.js";
 import { PageHead } from "../PlayersPage/PageHead.jsx";
 import { AdminLog, AdminPlayers, Bans, Inbox } from "./AdminLists.jsx";
+import { AdminBugs } from "./AdminBugs.jsx";
 import { AdminPlayer } from "./AdminPlayer.jsx";
 import { AdminLink, Trouble, Waiting } from "./AdminParts.jsx";
 import { GateContext, adminError, isGate, readAdmin } from "./adminApi.js";
 
 const TABS = [
     { key: "inbox", label: "Inbox", path: ADMIN_PAGE, icon: <FaInbox aria-hidden="true" /> },
+    { key: "bugs", label: "Bugs", path: `${ADMIN_PAGE}/bugs`, icon: <FaBug aria-hidden="true" /> },
     { key: "players", label: "Players", path: `${ADMIN_PAGE}/players`, icon: <FaUsers aria-hidden="true" /> },
     { key: "bans", label: "Bans", path: `${ADMIN_PAGE}/bans`, icon: <FaBan aria-hidden="true" /> },
     { key: "log", label: "Log", path: `${ADMIN_PAGE}/log`, icon: <FaClockRotateLeft aria-hidden="true" /> },
@@ -29,7 +31,7 @@ function Admin({ gate, setGate, error, onRetry }) {
     useScrollRest(pageRef);
     const { tab = "inbox", id } = useParams();
     const { admin } = useAccount();
-    const reports = admin?.reports ?? 0;
+    const counts = { inbox: admin?.reports, bugs: admin?.bugs };
     const value = useMemo(() => ({ onGate: setGate }), [setGate]);
 
     return (
@@ -49,11 +51,11 @@ function Admin({ gate, setGate, error, onRetry }) {
                         {TABS.map(({ key, label, path, icon }) => (
                             <AdminLink key={key} to={path} className={players.main_tab} aria-current={tab === key ? "page" : undefined}>
                                 {icon}
-                                {label}{key === "inbox" && reports ? ` (${reports})` : ""}
+                                {label}{counts[key] ? ` (${counts[key]})` : ""}
                             </AdminLink>
                         ))}
                     </nav>
-                    {tab === "players" ? id ? <AdminPlayer key={id} id={id} /> : <AdminPlayers /> : tab === "bans" ? <Bans /> : tab === "log" ? <AdminLog /> : <Inbox />}
+                    {tab === "players" ? id ? <AdminPlayer key={id} id={id} /> : <AdminPlayers /> : tab === "bugs" ? <AdminBugs /> : tab === "bans" ? <Bans /> : tab === "log" ? <AdminLog /> : <Inbox />}
                 </GateContext.Provider>
             )}
         </article>

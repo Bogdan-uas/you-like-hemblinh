@@ -9,6 +9,9 @@ import { securityHeaders } from "./vite.headers.js";
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react(), rubberJsx(), translatedTexts(), plainTexts(), earlyStart(), securityHeaders(), apiServer()],
+  define: {
+    "import.meta.env.SITE_VERSION": JSON.stringify(process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || "local"),
+  },
   css: {
     modules: {
       generateScopedName: scopedNames(),

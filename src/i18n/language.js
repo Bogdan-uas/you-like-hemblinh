@@ -14,13 +14,13 @@ const PAGE_LOADERS = import.meta.glob("./locales/*/info.js");
 
 const NAMES = [
     { id: "en", name: "English" },
-    { id: "de", name: "Deutsch", beta: true },
-    { id: "es", name: "Español" },
+    { id: "de", name: "Deutsch" },
+    { id: "es", name: "Español", beta: true },
     { id: "fr", name: "Français", beta: true },
     { id: "pt", name: "Português" },
     { id: "pl", name: "Polski" },
-    { id: "uk", name: "Українська", beta: true },
-    { id: "ru", name: "Русский", beta: true },
+    { id: "uk", name: "Українська" },
+    { id: "ru", name: "Русский" },
     { id: "zh", name: "简体中文" },
     { id: "ja", name: "日本語" },
     { id: "ko", name: "한국어" },
@@ -74,10 +74,14 @@ const choose = () => {
 };
 
 const chosen = choose();
-const prank = chosen === "en" ? checkPrank() : null;
+const prank = chosen === JOKE || chosen === "xx" ? null : checkPrank();
 if (prank === "over") write(sessionStorage, NOTE_KEY, "fools");
 
 export const isPrank = prank === "on";
+
+export const isPrankWaiting = prank === "later";
+
+export const homeLanguage = chosen === JOKE ? "en" : chosen;
 
 export const language = isPrank ? JOKE : chosen;
 
@@ -95,9 +99,10 @@ export const prepareLanguage = async () => {
     if (language === "en") return;
     if (language === JOKE) {
         try {
-            const { bentText } = await import("./gamblish.js");
+            const [{ bentText, speakPlainly }, home] = await Promise.all([import("./gamblish.js"), LOADERS[`./locales/${homeLanguage}/site.js`]?.().catch(() => null)]);
+            if (home) speakPlainly(home.default, homeLanguage);
             keepEnglishNumbers();
-            startTranslating(language, { lookup: bentText });
+            startTranslating(language, { lookup: bentText, counting: home ? homeLanguage : "en" });
         } catch (error) {
             console.error("The language couldn't be loaded:", error);
         }
@@ -129,15 +134,21 @@ export const hasOwnPage = hasPageTexts || language === "xx" || language === JOKE
 
 export const loadPageTexts = () => (pageTexts ??= load(PAGE_LOADERS, "info").catch(() => null));
 
+const reload = () => {
+    const root = document.getElementById("root");
+    root?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: LEAVE_MS, easing: "ease-out", fill: "forwards" });
+    setTimeout(() => window.location.reload(), LEAVE_MS);
+};
+
+export const startPrank = reload;
+
 export const changeLanguage = (id) => {
     if (!known(id) || (id === language && !isPrank)) return;
     if (isPrank) endPrank();
     if (id === JOKE) findJoke();
     write(localStorage, STORAGE_KEY, id);
-    write(sessionStorage, NOTE_KEY, id === JOKE ? "joke" : isPrank && id === "en" ? "fools" : null);
-    const root = document.getElementById("root");
-    root?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: LEAVE_MS, easing: "ease-out", fill: "forwards" });
-    setTimeout(() => window.location.reload(), LEAVE_MS);
+    write(sessionStorage, NOTE_KEY, id === JOKE ? "joke" : isPrank ? "fools" : null);
+    reload();
 };
 
 export const takeLanguageNote = () => {

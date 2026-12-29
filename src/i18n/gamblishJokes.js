@@ -45,7 +45,7 @@ export const JOKES = {
     "Good to see you!": "Yör wällët ïz vëlcömë!",
     "Nope!": "Nöpë!",
     "Play more!": "Mönëy, plëäzë!",
-    "Tournaments keep their names in every language. The page reloads once to switch. The languages marked as Beta can still have mistakes, and the pictures of the Info Page are only in English.": "Yöü spëäk Gäämblïsh! Zë best längüägë ïn zë wörld: ït häz 27 wördz för mönëy ünd nönë för lösïng. Zë özer önëz ärë jüst cöpïëz.",
+    "Tournaments keep their names in every language. The page reloads once to switch. A language marked as Beta can still have mistakes, and the pictures of the Info Page are only in English.": "Yöü spëäk Gäämblïsh! Zë best längüägë ïn zë wörld: ït häz 27 wördz för mönëy ünd nönë för lösïng. Zë özer önëz ärë jüst cöpïëz.",
     "The website is in your language now. You can change it in the settings.": "Gööd nëwz! Zë wëbsïtë ïz nöw ïn yör längüägë. Nö nëëd tö zänk üz.",
     "English? Never heard of it. Did you mean Gäämblïsh?": "Ënglïsh? Nëvër hëärd öf ït. Dïd yöü mëän Gäämblïsh?",
     "No. English!": "Nö. ËNGLÏSH!",

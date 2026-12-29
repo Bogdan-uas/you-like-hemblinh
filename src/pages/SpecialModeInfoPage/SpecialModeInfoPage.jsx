@@ -1604,7 +1604,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 These are the options, which make playing the Special Mode more comfortable: <br />
                 <br /><b>General</b>:
-                <br />• <b>Language</b>: the whole website in English, German, French, Ukrainian or Russian. All of them except English are still marked as <b>Beta</b>, so they can have mistakes here and there. Tournaments and trophies keep their English names, and so do the pictures in this guide
+                <br />• <b>Language</b>: the whole website in English, German, Spanish, French, Ukrainian or Russian. On your first visit, it starts in the language of your browser. A language marked as <b>Beta</b> has to be chosen here: it can have mistakes here and there, and this guide may still be in English. Tournaments and trophies keep their English names, and so do the pictures in this guide
                 <br />• <b>Close windows with Esc</b>: Esc closes the match window, the Detailed Match Breakdown and the "Restart" / "Terminate" pop-ups
                 <br />• <b>Smooth scrolling</b>: turn it off, if you prefer the instant, normal mouse wheel scrolling
                 <br />• <b>All XP sources at once</b>: after a series, the XP sources on the XP card fly into the level bar together (up to six of them at once), instead of one after another (more on the XP card in{" "}
@@ -1660,6 +1660,12 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             <SettingsShot n={5} alt="The Account tab after logging in: the save in the cloud, the Save and Load buttons and Save automatically" width="30vw" />
             <p className={css.info_text}>
                 An account also comes with a profile of your own, which other players can see if you want them to (more on it in <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("player-profiles")} href='#player-profiles'>Profiles and other players</a>).
+            </p>
+            <p className={css.info_text}>
+                Have you found a bug? The same round button also has <b>Report a bug</b>: choose what's wrong, describe it in a few words, add a screenshot if you like and send it. It works without an account too. The page you are on, your browser and the last error messages of the website are sent with it, so the bug is easier to find.
+            </p>
+            <p className={css.info_text}>
+                If you are logged in when you send it, you can also get an answer. A red number on the round button tells you that there is news, and <b>My bug reports</b> in its menu shows whether your report was reviewed, fixed or closed. Every report has its own chat there, so you can read the answers and write back as long as it is open.
             </p>
             <p className={css.info_text}>
                 Now, let's go back to the Intro Page and click on that addition on the "Start Game" button with an arrow. It opens the <b>Tournaments and Seasons</b> modal:

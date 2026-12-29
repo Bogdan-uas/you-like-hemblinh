@@ -11,13 +11,13 @@ const HIDE_AFTER = 3;
 const MOST_TEXT = 300;
 const MOST_OPEN = 500;
 
-const cleanText = (value) =>
+export const cleanText = (value, most = MOST_TEXT) =>
     typeof value === "string"
         ? value
               .replace(/[^\P{C}\n]/gu, "")
               .replace(/\n{3,}/g, "\n\n")
               .trim()
-              .slice(0, MOST_TEXT)
+              .slice(0, most)
         : "";
 
 export const ensureReportIndexes = (db) => {

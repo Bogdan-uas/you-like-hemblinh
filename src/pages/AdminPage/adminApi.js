@@ -4,6 +4,10 @@ import { askServer } from "../../cloud/account.js";
 import { errorText } from "../../cloud/messages.js";
 
 const TEXTS = {
+    "no-bug": "This bug report isn't there anymore. Reload the page.",
+    "no-answer": "Write an answer first.",
+    "no-reader": "This report has no account behind it anymore, so nobody would get the answer.",
+    "many-answers": "This report has 50 messages of yours already.",
     "bad-reason": "Write a reason with 3 to 200 letters. The player sees it.",
     "bad-ban": "This ban doesn't work. Reload the page and try again.",
     "own-account": "That's your own account, so this isn't possible here.",
@@ -47,7 +51,7 @@ export const useAdminData = (path) => {
     }, [path, tries, onGate]);
 
     const reload = useCallback(() => setTries((count) => count + 1), []);
-    const setData = useCallback((data) => setResult((now) => ({ ...now, data })), []);
+    const setData = useCallback((data) => setResult((now) => ({ ...now, data: typeof data === "function" ? data(now.data) : data })), []);
     return { data: result.data, error: result.error, waiting: result.path !== path, reload, setData };
 };
 

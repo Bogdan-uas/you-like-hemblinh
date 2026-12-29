@@ -5,6 +5,7 @@ export const DEV_DB_NAME = "you_like_gambling_dev";
 export const MAX_PIECE_BYTES = 4 * 1024 * 1024;
 export const MAX_UPLOAD_BYTES = MAX_PIECE_BYTES + 16 * 1024;
 export const MAX_PROFILE_BYTES = 128 * 1024;
+export const MAX_BUG_BYTES = 3 * 1024 * 1024;
 export const MAX_ITEMS = 20000;
 export const HISTORY_SIZE = 3;
 export const AUTO_KEEP_MS = 12 * 60 * 60 * 1000;

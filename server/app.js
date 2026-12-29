@@ -1,9 +1,10 @@
 import { MongoClient } from "mongodb";
-import { DB_NAME, MAX_ANIMATION_BYTES, MAX_PHOTO_BYTES, MAX_PROFILE_BYTES, MAX_UPLOAD_BYTES, hasDiscord, hasMail, isOwner, missingSettings, saveLimits, siteUrl } from "./config.js";
+import { DB_NAME, MAX_ANIMATION_BYTES, MAX_BUG_BYTES, MAX_PHOTO_BYTES, MAX_PROFILE_BYTES, MAX_UPLOAD_BYTES, hasDiscord, hasMail, isOwner, missingSettings, saveLimits, siteUrl } from "./config.js";
 import { createAccounts } from "./accounts.js";
 import { createAdmin } from "./admin.js";
 import { createAuth, isOpenPath } from "./auth.js";
 import { banText, createBans, ensureBanIndexes, networkOfRequest } from "./bans.js";
+import { createBugs, ensureBugIndexes } from "./bugs.js";
 import { createLimits, ensureLimitIndexes } from "./limits.js";
 import { createLog, ensureLogIndexes } from "./log.js";
 import { realEmail } from "./loginRules.js";
@@ -75,7 +76,7 @@ export const createApi = ({ env = process.env, baseURL, authOptions, dbName = DB
         try {
             await client.connect();
             const db = client.db(dbName);
-            const extras = [ensureProfileIndexes, ensurePhotoIndexes, ensureReportIndexes, ensureBanIndexes, ensureLogIndexes, ensureLimitIndexes, ensureLoginIndexes, ensureMailIndexes].map((ensure) => ensure(db).catch((error) => console.error("Couldn't prepare the profiles:", error)));
+            const extras = [ensureProfileIndexes, ensurePhotoIndexes, ensureReportIndexes, ensureBugIndexes, ensureBanIndexes, ensureLogIndexes, ensureLimitIndexes, ensureLoginIndexes, ensureMailIndexes].map((ensure) => ensure(db).catch((error) => console.error("Couldn't prepare the profiles:", error)));
             await Promise.all([ensureIndexes(db), ...extras]);
             const saves = createSaves({ db, ...saveLimits(env) });
             const profiles = createProfiles({ db });
@@ -89,9 +90,10 @@ export const createApi = ({ env = process.env, baseURL, authOptions, dbName = DB
             const auth = createAuth({ client, db, env, baseURL: site, logins, mailCodes, bans, options: authOptions });
             const photos = createPhotos({ db, limits, visible });
             const reports = createReports({ db, photos, log, visible });
-            const accounts = createAccounts({ client, db, stores: [saves, profiles, photos, reports, bans, log], logins });
-            const admin = createAdmin({ db, saves, profiles, photos, reports, bans, log, accounts, logins });
-            return { client, auth, saves, profiles, photos, reports, bans, limits, logins, accounts, admin };
+            const bugs = createBugs({ db, limits });
+            const accounts = createAccounts({ client, db, stores: [saves, profiles, photos, reports, bugs, bans, log], logins });
+            const admin = createAdmin({ db, saves, profiles, photos, reports, bugs, bans, log, accounts, logins });
+            return { client, auth, saves, profiles, photos, reports, bugs, bans, limits, logins, accounts, admin };
         } catch (error) {
             await client.close().catch(() => null);
             throw error;
@@ -113,7 +115,7 @@ export const createApi = ({ env = process.env, baseURL, authOptions, dbName = DB
         if (missingSettings(env).length) throw new ApiError(503, "not-set-up");
         if (request.method !== "GET" && request.headers.get("x-cloud-save") !== "1") throw new ApiError(403, "forbidden");
 
-        const { auth, saves, profiles, photos, reports, bans, logins, accounts } = await context();
+        const { auth, saves, profiles, photos, reports, bugs, bans, logins, accounts } = await context();
         const session = await auth.api.getSession({ headers: request.headers });
         const userId = session?.user?.id;
         if (!userId) {
@@ -136,7 +138,15 @@ export const createApi = ({ env = process.env, baseURL, authOptions, dbName = DB
 
         switch (route) {
             case "GET overview":
-                return json({ user, ...(await saves.overview(userId, isAdmin)), ban: banText(ban), ...(isAdmin ? { admin: { reports: await reports.countPlayers() } } : {}) });
+                return json({ user, ...(await saves.overview(userId, isAdmin)), ban: banText(ban), news: await bugs.newsOf(userId), ...(isAdmin ? { admin: { reports: await reports.countPlayers(), bugs: await bugs.countOpen(), fresh: await bugs.countFresh() } } : {}) });
+            case "GET news":
+                return json({ news: await bugs.newsOf(userId) });
+            case "GET bugs":
+                return json(await bugs.own(userId));
+            case "POST bugs":
+                return json(await bugs.seen(userId, (await readJson(request, MAX_PROFILE_BYTES)) ?? {}));
+            case "POST bug-reply":
+                return written(await bugs.reply(userId, (await readJson(request, MAX_PROFILE_BYTES)) ?? {}));
             case "GET manifest":
                 return json(await saves.manifest(userId, Number(last)));
             case "GET piece":
@@ -206,6 +216,21 @@ export const createApi = ({ env = process.env, baseURL, authOptions, dbName = DB
         return picture(await photos.readPublic(url.pathname.slice("/api/photos/".length), url.searchParams.has("still")), "public, max-age=300, s-maxage=60");
     };
 
+    const takeBug = async (request, url) => {
+        if (request.method !== "POST" || !/^\/api\/bugs\/?$/.test(url.pathname)) throw new ApiError(404, "not-found");
+        if (missingSettings(env).length) throw new ApiError(503, "not-set-up");
+        if (request.headers.get("x-cloud-save") !== "1") throw new ApiError(403, "forbidden");
+        const { auth, bugs, bans, accounts } = await context();
+        const network = networkOfRequest(request);
+        const session = await auth.api.getSession({ headers: request.headers });
+        const userId = session?.user?.id ?? null;
+        const ban = (await bans.ofNetwork(network)) ?? (userId && !isOwner(env, session.user) ? await bans.of({ userId, email: session.user.email }) : null);
+        if (["network", "account"].includes(ban?.kind)) throw new ApiError(403, "no-bugs");
+        const result = await bugs.add({ userId, network }, await readJson(request, MAX_BUG_BYTES));
+        if (userId) await accounts.keepOnlyIfAlive(userId, result);
+        return json(result);
+    };
+
     const manage = async (request, url) => {
         if (missingSettings(env).length) throw new ApiError(404, "not-found");
         const { auth, admin } = await context();
@@ -250,6 +275,7 @@ export const createApi = ({ env = process.env, baseURL, authOptions, dbName = DB
             if (url.pathname.startsWith("/api/cloud/")) return await cloud(request, url);
             if (/^\/api\/players(\/|$)/.test(url.pathname)) return await players(request, url);
             if (url.pathname.startsWith("/api/photos/")) return await readPhoto(request, url);
+            if (/^\/api\/bugs(\/|$)/.test(url.pathname)) return await takeBug(request, url);
             if (url.pathname.startsWith("/api/admin/")) return await manage(request, url);
             if (url.pathname.startsWith(AUTH)) return await signIn(request, url.pathname.slice(AUTH.length));
             throw new ApiError(404, "not-found");

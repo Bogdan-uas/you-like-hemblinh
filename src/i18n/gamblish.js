@@ -3,6 +3,7 @@ import { JOKES } from "./gamblishJokes.js";
 import { NAMES } from "./gamblishNames.js";
 import { TEAMS } from "./gamblishTeams.js";
 import { KEPT, PROPER } from "./names.js";
+import { byRule } from "./rules.js";
 
 const DOTS = { a: "ä", e: "ë", i: "ï", o: "ö", u: "ü", A: "Ä", E: "Ë", I: "Ï", O: "Ö", U: "Ü" };
 
@@ -42,6 +43,13 @@ const LONG_FROM = 4;
 const LONG_TO = 8;
 
 const plain = new Set(plainTexts);
+let plainOf = (key) => key;
+
+export const speakPlainly = (texts, language) => {
+    const loud = new Map([...plain].filter((key) => texts[key]).map((key) => [key.toUpperCase(), texts[key].toUpperCase()]));
+    plainOf = (key) => texts[key] ?? loud.get(key) ?? byRule(key, language) ?? key;
+};
+
 const loudJokes = new Map(Object.entries(JOKES).map(([key, value]) => [key.toUpperCase(), value.toUpperCase()]));
 
 const isLoud = (word) => word.length > 1 && word === word.toUpperCase();
@@ -116,6 +124,6 @@ export const bentText = (key, template) => {
     const joke = jokeOf(key);
     if (joke) return joke;
     if (teams.has(key)) return teams.get(key);
-    if (plain.has(key)) return key;
+    if (plain.has(key)) return plainOf(key);
     return key.split(BETWEEN).map(bentPart).join("");
 };

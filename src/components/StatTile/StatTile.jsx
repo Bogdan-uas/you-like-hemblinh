@@ -3,6 +3,7 @@ import hall from "../../pages/SpecialModePage/hallOfFame/HallCard.module.css";
 import cos from "../../pages/SpecialModePage/progress/Cosmetics.module.css";
 import gambling from "../../pages/GamblingPage/GamblingPage.module.css";
 import { FaFire } from "react-icons/fa6";
+import { trCounted } from "../../i18n/translate.js";
 import { FlameLook } from "../../pages/SpecialModePage/progress/Cosmetics.jsx";
 import { SunDial } from "../../pages/SpecialModePage/progress/DailyStreak.jsx";
 import { dailyTierOf } from "../../pages/SpecialModePage/progress/dailyTiers.js";
@@ -52,7 +53,7 @@ export function StreakTile({ flame = null, ...props }) {
 
 export function DaysTile({ days, ...props }) {
     const { a, b, c } = dailyTierOf(days);
-    return <Tile sub={days === 1 ? "day" : "days"} {...props} look="days" vars={{ "--dt-a": a, "--dt-b": b, "--dt-c": c, "--tint": b, "--tint-2": c }} icon={<SunDial streak={days} size={22} />} />;
+    return <Tile sub={trCounted(days === 1 ? "day" : "days", days)} {...props} look="days" vars={{ "--dt-a": a, "--dt-b": b, "--dt-c": c, "--tint": b, "--tint-2": c }} icon={<SunDial streak={days} size={22} />} />;
 }
 
 export function DifficultyTile({ label, difficulty }) {

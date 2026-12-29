@@ -1,6 +1,6 @@
 import { askServer, postAuth, problem, refreshAccount, showRecovery } from "./account.js";
 import { deviceName } from "./summary.js";
-import { language } from "../i18n/language.js";
+import { homeLanguage } from "../i18n/language.js";
 
 export const hasPasskeys = () => typeof window.PublicKeyCredential === "function";
 
@@ -42,7 +42,7 @@ export const getResetLink = async ({ username, code }) => {
     return resetPath(token);
 };
 
-export const askMailCode = (email) => postAuth("password/mail", { email, language });
+export const askMailCode = (email) => postAuth("password/mail", { email, language: homeLanguage });
 
 export const getMailLink = async ({ email, code }) => {
     const { token } = await postAuth("password/mail-code", { email, code });
@@ -67,7 +67,7 @@ export const addPassword = async ({ username, password }) => showRecovery(await 
 
 export const changePassword = ({ current, password }) => postAuth("password/change", { current, password });
 
-export const askEmailCode = (email) => postAuth("password/email", { email, language });
+export const askEmailCode = (email) => postAuth("password/email", { email, language: homeLanguage });
 
 export const confirmEmail = ({ code }) => postAuth("password/email-confirm", { code });
 

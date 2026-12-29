@@ -16,7 +16,7 @@ import { TASK_DIFF_COLORS, TASK_LOOKS, formatTaskDate, formatXp } from "./progre
 import { wornOf } from "./skillTree.js";
 import { DaysTile, LevelTile, StreakTile, Tile } from "../../../components/StatTile/StatTile.jsx";
 import { TASK_CATEGORIES, TASK_LOG_LIMIT, taskCategoriesOf, taskEntryInfo } from "./tasks.js";
-import { trAs } from "../../../i18n/translate.js";
+import { trAs, trCounted } from "../../../i18n/translate.js";
 
 const TIER_ORDER = Object.keys(TOURNAMENT_TIERS);
 const BIG_TIERS = ["official", "tier1"];
@@ -666,7 +666,7 @@ export function StatsTab({ progress }) {
                 <Tile label="Bonus points" value={signed(stats.perkPoints ?? 0)} tone={toneOf(stats.perkPoints ?? 0)} />
                 <Tile label="Knockout bonus" value={signed(stats.knockoutBonusPoints ?? 0)} tone={toneOf(stats.knockoutBonusPoints ?? 0)} />
                 <Tile label="Overtime bonus" value={signed(stats.overtimeBonusPoints ?? 0)} tone={toneOf(stats.overtimeBonusPoints ?? 0)} />
-                <Tile label="Streak shield" look="shield" value={stats.shieldSaves ?? 0} sub={shieldWord} />
+                <Tile label="Streak shield" look="shield" value={stats.shieldSaves ?? 0} sub={trCounted(shieldWord, stats.shieldSaves ?? 0)} />
                 <Tile label="Insurance paid" look="insurance" value={stats.insurancePaid ?? 0} />
                 <Tile label="XP from boosts" look="boost" value={formatXp(stats.boostXp ?? 0)} />
             </Strip>

@@ -3,12 +3,14 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from "react-router-dom";
 import App from './components/App/App'
 import { pressMotion, releaseMotion } from './pressMotion.js'
+import { noteErrors } from './errorNotes.js'
 import { keepSaveInBrowser } from './cloud/account.js'
 import { holdTabLock } from './cloud/openTab.js'
 import { hasPendingRestore, runPendingRestore } from './cloud/restore.js'
 import RestoreScreen from './cloud/RestoreScreen.jsx'
 import { installStorageGuard, preloadPageState } from './pages/SpecialModePage/logic/pageStateStore.js'
 
+noteErrors();
 installStorageGuard();
 holdTabLock();
 

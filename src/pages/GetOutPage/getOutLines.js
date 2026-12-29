@@ -25,7 +25,7 @@ const shuffle = (list) => {
 export const buildGuiltLines = ({ facts, nextUp, champion, daily, activeRun }, count = 5) => {
     const personal = [];
     if (facts.streak > 1) personal.push(`Your ${facts.streak}-day streak will miss you…`);
-    if (nextUp) personal.push(`${nextUp.title} ${nextUp.live ? "is live" : "is about to start"} without you…`);
+    if (nextUp) personal.push(nextUp.live ? `${nextUp.title} is live without you…` : `${nextUp.title} is about to start without you…`);
     if (champion) personal.push(`Team ${champion.team} still wants a rematch…`);
     if (facts.level > 1) personal.push(`Level ${facts.level.toLocaleString("en-US")}, and you're just walking away?`);
     if (activeRun) personal.push(`Your ${activeRun.daily ? "Daily" : activeRun.difficulty} run is stuck at ${activeRun.points.toLocaleString("en-US")} points…`);

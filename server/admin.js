@@ -30,7 +30,7 @@ const idOf = (value) => {
 
 const objectId = (value) => new ObjectId(idOf(value));
 
-export const createAdmin = ({ db, saves, profiles, photos, reports, bans, log, accounts, logins, now = () => Date.now() }) => {
+export const createAdmin = ({ db, saves, profiles, photos, reports, bugs, bans, log, accounts, logins, now = () => Date.now() }) => {
     const users = db.collection("user");
     const sessions = db.collection("session");
 
@@ -216,6 +216,27 @@ export const createAdmin = ({ db, saves, profiles, photos, reports, bans, log, a
         switch (route) {
             case "GET inbox":
                 return { groups: await reports.inbox() };
+            case "GET bugs":
+                return bugs.list({ past: query.past === "1", page: query.page });
+            case "GET bugs/:id/picture":
+                return { photo: await bugs.readPicture(id) };
+            case "POST bugs/:id/close":
+                await bugs.close(id, (await readBody()) ?? {});
+                return { ok: true };
+            case "POST bugs/:id/review":
+                await bugs.review(id);
+                return { ok: true };
+            case "POST bugs/:id/answer":
+                await bugs.answer(id, (await readBody())?.text);
+                return { ok: true };
+            case "POST bugs/:id/heard":
+                return bugs.heard(id, (await readBody())?.until);
+            case "POST bugs/:id/reopen":
+                await bugs.reopen(id);
+                return { ok: true };
+            case "POST bugs/:id/delete":
+                await bugs.remove(id);
+                return { ok: true };
             case "GET players":
                 return players(query);
             case "GET players/:id":

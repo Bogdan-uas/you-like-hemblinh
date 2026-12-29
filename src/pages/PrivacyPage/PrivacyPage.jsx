@@ -23,7 +23,7 @@ export default function PrivacyPage() {
                     Go back
                 </Link>
             </header>
-            <p className={css.date}>Last updated: 28 December 2026</p>
+            <p className={css.date}>Last updated: 29 December 2026</p>
 
             <p className={css.lead}>
                 &quot;You like gambling?&quot; is a free hobby website. You can play everything without an account, and no real money is ever involved. An account is only there to keep your progress in the cloud and, if you want, to show it to other players.
@@ -72,6 +72,12 @@ export default function PrivacyPage() {
             </ul>
             <p>A ban never stops anyone from playing. If you think a decision was wrong, write to <MailLink />, and it&apos;s checked again.</p>
 
+            <h2 className={css.heading}>Bug reports</h2>
+            <p>Everyone can report a bug, also without an account. The report is stored with your text, the time, the page you were on, your language, your browser, the size of its window, the version of the website and its last error messages. If you&apos;re logged in, it&apos;s stored with your account too. The owner of this website uses it only to find and fix the bug. Please don&apos;t write any personal data into it.</p>
+            <p>You can add a screenshot to it. It&apos;s made smaller, and hidden data in it, like the place or the time it was taken, is removed before it&apos;s stored. Only the owner of this website can see it. Please make sure it shows nothing private.</p>
+            <p>If you&apos;re logged in, you and the owner of this website can write to each other about your report. These messages, and whether your report was reviewed or closed, are stored with the report. Only you and the owner can see them.</p>
+            <p>So nobody can flood the website with bug reports, it also counts how many came from an account or an IP address, together with a fingerprint of it. That&apos;s deleted after a day at the latest.</p>
+
             <h2 className={css.heading}>Who can see it</h2>
             <p>Other players can&apos;t see anything except a public profile. Only the owner of this website can access the database, for example to fix a problem, to check a report or to delete your data. Nothing is sold, and there are no ads and no tracking.</p>
             <p>These services are needed to run the website and process data for it, possibly outside your country:</p>
@@ -88,6 +94,7 @@ export default function PrivacyPage() {
             <h2 className={css.heading}>How long it&apos;s kept</h2>
             <p>Your account, your profile and your saves are kept until you delete them. The cloud keeps your current save and the three before it. The data of a login is deleted when you log out.</p>
             <p>Reports are deleted 90 days after they were checked, and bans 90 days after they ended. If you delete your account, reports about you and your checked reports are deleted right away, and your open ones stay without your name. A ban that&apos;s still running stays too, but without your name. The owner&apos;s notes about changed profiles and one-time links are deleted after a year, and what they say about you as soon as you delete your account. Fingerprints of removed pictures and banners are kept, but they don&apos;t say whose they were.</p>
+            <p>Bug reports are deleted 90 days after they were closed. If you delete your account, your closed ones and all your screenshots are deleted right away, and your open ones stay without your name and without the messages.</p>
 
             <h2 className={css.heading}>Your data, your choice</h2>
             <p>

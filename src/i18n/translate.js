@@ -51,10 +51,10 @@ export let active = false;
 
 const PLURAL_ORDER = ["zero", "one", "two", "few", "many", "other"];
 
-export const startTranslating = (language, { lookup = null, missed = null } = {}) => {
+export const startTranslating = (language, { lookup = null, missed = null, counting = language } = {}) => {
     active = true;
     spoken = lookup ? "en" : language;
-    plural = new Intl.PluralRules(spoken);
+    plural = new Intl.PluralRules(lookup && counting === language ? "en" : counting);
     forms = PLURAL_ORDER.filter((name) => plural.resolvedOptions().pluralCategories.includes(name));
     if (lookup) find = lookup;
     onMiss = missed;
@@ -295,6 +295,11 @@ export const trAs = (text, use) => {
     const next = keep(find(`${text}@${use}`) ?? tr(text));
     if (next !== text) sources.set(next, text);
     return next;
+};
+
+export const trCounted = (word, count) => {
+    const text = active ? countedWord(word, count) : null;
+    return text ? keep(text) : word;
 };
 
 export const trTeam = (name) => (active ? keep(teamNames.get(name) ?? tr(name)) : name);

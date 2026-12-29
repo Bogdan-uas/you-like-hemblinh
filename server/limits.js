@@ -14,6 +14,10 @@ const LIMITS = {
     link: { most: 60, ms: HOUR },
     passkey: { most: 60, ms: HOUR },
     "photo-try": { most: 40, ms: HOUR },
+    "bug-user": { most: 10, ms: 24 * HOUR },
+    "bug-reply": { most: 60, ms: 24 * HOUR },
+    "bug-network": { most: 15, ms: 24 * HOUR },
+    "bug-all": { most: 300, ms: 24 * HOUR },
     "mail-network": { most: 12, ms: HOUR },
     "mail-address": { most: 4, ms: HOUR },
     "mail-user": { most: 8, ms: 24 * HOUR },
@@ -22,7 +26,7 @@ const LIMITS = {
     "mail-code-address": { most: 15, ms: HOUR },
 };
 
-const ERRORS = { "new-account": "too-many-accounts", "mail-network": "too-many-mails", "mail-address": "too-many-mails", "mail-user": "too-many-mails", "mail-all": "mail-full" };
+const ERRORS = { "new-account": "too-many-accounts", "mail-network": "too-many-mails", "mail-address": "too-many-mails", "mail-user": "too-many-mails", "mail-all": "mail-full", "bug-user": "too-many-bugs", "bug-network": "too-many-bugs", "bug-all": "bugs-full" };
 
 export const ensureLimitIndexes = (db) => db.collection("tries").createIndex({ until: 1 }, { expireAfterSeconds: 0 });
 

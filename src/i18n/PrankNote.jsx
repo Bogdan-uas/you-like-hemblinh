@@ -1,8 +1,13 @@
 import { useState } from "react";
 import own from "./Language.module.css";
-import { changeLanguage } from "./language.js";
+import { changeLanguage, homeLanguage } from "./language.js";
+import { PRANK_TEXTS } from "./prankTexts.js";
 
 const SEARCH_MS = 3000;
+
+const home = PRANK_TEXTS[homeLanguage] ? homeLanguage : "en";
+const texts = PRANK_TEXTS[home];
+const spoken = home === "en" ? {} : { lang: home, translate: "no" };
 
 export function PrankNote() {
     const [step, setStep] = useState(0);
@@ -10,21 +15,21 @@ export function PrankNote() {
     const goTo = (next) => (event) => {
         event.stopPropagation();
         setStep(next);
-        if (next === 2) setTimeout(() => changeLanguage("en"), SEARCH_MS);
+        if (next === 2) setTimeout(() => changeLanguage(homeLanguage), SEARCH_MS);
     };
 
     return (
         <span className={own.steps} onClick={step === 2 ? (event) => event.stopPropagation() : undefined}>
             <span className={own.step} data-on={step === 0 || undefined} inert={step !== 0}>
-                The website is in your language now. You can change it in the settings.
-                <button type="button" className={own.back} onClick={goTo(1)}>Back to English</button>
+                <span {...spoken}>{texts.now}</span>
+                <button type="button" className={own.back} onClick={goTo(1)} {...spoken}>{texts.back}</button>
             </span>
             <span className={own.step} data-on={step === 1 || undefined} inert={step !== 1}>
-                English? Never heard of it. Did you mean Gäämblïsh?
-                <button type="button" className={own.back} onClick={goTo(2)}>No. English!</button>
+                <span {...spoken}>{texts.never}</span>
+                <button type="button" className={own.back} onClick={goTo(2)} {...spoken}>{texts.no}</button>
             </span>
             <span className={own.step} data-on={step === 2 || undefined} inert={step !== 2}>
-                Looking for your English...
+                <span {...spoken}>{texts.search}</span>
                 <span className={own.search}>
                     <span className={own.search_bar} style={{ animationDuration: `${SEARCH_MS}ms` }} />
                 </span>
