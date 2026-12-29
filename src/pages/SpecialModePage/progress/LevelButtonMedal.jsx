@@ -11,6 +11,7 @@ import { levelFx, useLevelOf, useLevelUpPulse } from "./progressUi.js";
 import { mix } from "./shows/paint.js";
 
 const CHARGE_MS = 260;
+const FLOW_MS = 1000;
 const SPARKS = 10;
 const LEAVES = [0.62, 0.32, 0.02, -0.28, -0.58];
 const FEATHERS = [-34, -8, 18];
@@ -95,6 +96,7 @@ export function LevelButtonMedal({ xpMV, theme, framed = false, pantheon = false
     const medalRef = useRef(null);
     const lastRef = useRef(xpMV.get());
     const timerRef = useRef(null);
+    const flowRef = useRef(null);
     const angle = useTransform(xpMV, (x) => clamp01(levelInfo(x).progress) * 360);
     const right = useTransform(angle, (a) => Math.min(a, 180));
     const left = useTransform(angle, (a) => Math.max(0, a - 180));
@@ -107,10 +109,19 @@ export function LevelButtonMedal({ xpMV, theme, framed = false, pantheon = false
         const medal = medalRef.current;
         if (!grew || !medal) return;
         if (medal.dataset.charging === undefined) medal.dataset.charging = "";
+        if (medal.dataset.flowing === undefined) medal.dataset.flowing = "";
         clearTimeout(timerRef.current);
+        clearTimeout(flowRef.current);
         timerRef.current = setTimeout(() => delete medal.dataset.charging, CHARGE_MS);
+        flowRef.current = setTimeout(() => delete medal.dataset.flowing, CHARGE_MS + FLOW_MS);
     });
-    useEffect(() => () => clearTimeout(timerRef.current), []);
+    useEffect(
+        () => () => {
+            clearTimeout(timerRef.current);
+            clearTimeout(flowRef.current);
+        },
+        [],
+    );
 
     const { rank } = fx;
     const decor = useMemo(
@@ -167,6 +178,7 @@ export function LevelButtonMedal({ xpMV, theme, framed = false, pantheon = false
             {decor}
             {rim}
             <span className={lb.groove} />
+            <span className={lb.charge} />
             <span className={lb.half_r}>
                 <motion.span className={lb.cover} style={{ rotate: right, opacity: rightShown }} />
             </span>
@@ -175,7 +187,6 @@ export function LevelButtonMedal({ xpMV, theme, framed = false, pantheon = false
             </span>
             <span className={lb.plate} />
             <motion.span className={lb.head} style={{ rotate: angle }} />
-            <span className={lb.charge} />
             <span className={lb.sweep} />
             {top}
             <span key={`c${pulse}`} className={`${lb.center} ${pulse ? lb.hit : ""}`}>

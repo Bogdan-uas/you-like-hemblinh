@@ -107,12 +107,49 @@
     box-shadow: 0 0 0 0.7px rgba(4, 5, 14, 0.75), 0 0 5px 1px var(--fill-glow);
 }
 
-.charge.charge {
-    inset: 1px;
-    border: 4px solid #ffffff;
-    box-shadow: 0 0 9px 2px var(--glow), inset 0 0 7px 1px var(--glow);
+.head::after {
+    content: "";
+    position: absolute;
+    top: -1.1px;
+    left: 50%;
+    width: 12px;
+    height: 12px;
+    margin-left: -6px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 22%, var(--fill-glow) 42%, transparent 70%);
     opacity: 0;
     transition: opacity 0.7s ease-out;
+}
+
+.medal[data-charging] .head::after {
+    opacity: 1;
+    transition: opacity 0.12s ease-out;
+}
+
+.charge.charge {
+    inset: 3px;
+    background: rgba(255, 255, 255, 0.16);
+    opacity: 0;
+    transition: opacity 0.7s ease-out;
+}
+
+.charge::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(rgba(255, 255, 255, 0) 8%, #ffffff 46%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0) 58%, #ffffff 96%, rgba(255, 255, 255, 0));
+    transition: none;
+}
+
+.medal[data-flowing] .charge::before {
+    animation: flow 1.1s linear infinite;
+}
+
+@keyframes flow {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 .medal[data-charging] .charge.charge {
