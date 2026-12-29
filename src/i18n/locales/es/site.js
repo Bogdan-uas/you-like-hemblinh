@@ -7030,4 +7030,8 @@ export default {
     "Nobody speaks Gäämblïsh. If you miss it anyway, it's in the language settings now.": "Nadie habla gäämblïsh. Si aun así lo echas de menos, ahora está en los ajustes de idioma.",
     "April Fools!": "¡Broma del 1 de abril!",
     "I miss it": "Lo echo de menos",
+    "Winner@round": "ganada",
+    "Winner@set": "ganado",
+    "Extended@banner": "Rondas",
+    "Rounds@banner": "extendidas",
 };

@@ -4399,7 +4399,7 @@ export default {
     "Completed": "Выполнено",
     "+60 XP": "+60 XP",
     "Group stage": "Групповой этап",
-    "Last {0}": "Последнее: {0}",
+    "Last {0}": "Последние {0}",
     "Kind": "Тип",
     "Task": "Задание",
     "Show more ({0} left)": "Показать ещё (осталось {0})",
@@ -6951,4 +6951,8 @@ export default {
     "Nobody speaks Gäämblïsh. If you miss it anyway, it's in the language settings now.": "Никто не говорит на Gäämblïsh. Если всё-таки соскучишься, этот язык теперь есть в настройках.",
     "April Fools!": "С 1 апреля!",
     "I miss it": "Уже скучаю",
+    "Winner@round": "выигран",
+    "Winner@set": "выигран",
+    "Extended@banner": "Расширенные",
+    "Rounds@banner": "Раунды",
 };

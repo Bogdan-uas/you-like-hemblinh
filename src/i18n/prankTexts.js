@@ -41,4 +41,18 @@ export const PRANK_TEXTS = {
         no: "No. ¡Español!",
         search: "Buscando tu español...",
     },
+    pt: {
+        now: "Agora o site está no seu idioma. Você pode mudá-lo nas configurações.",
+        back: "Voltar ao português",
+        never: "Português? Nunca ouvi falar. Você quis dizer Gäämblïsh?",
+        no: "Não. Português!",
+        search: "Procurando seu português...",
+    },
+    pl: {
+        now: "Strona jest teraz w twoim języku. Możesz go zmienić w ustawieniach.",
+        back: "Wróć do polskiego",
+        never: "Polski? Nigdy nie słyszałem. Chodzi ci o Gäämblïsh?",
+        no: "Nie. Polski!",
+        search: "Szukam twojego polskiego...",
+    },
 };

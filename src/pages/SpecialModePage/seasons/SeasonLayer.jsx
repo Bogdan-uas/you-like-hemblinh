@@ -785,7 +785,7 @@ function SeasonSummary({ summary }) {
 
                 <div className={css.stats}>
                     <SummaryStat label="Events" value={eventCount} sub={slots.some((slot) => slot.typeId === EWC_TYPE_ID) ? "with the Esports World Cup" : slots.some((slot) => slot.typeId === PREMIER_WORLD_TYPE_ID) ? "with the Premier World Final" : null} />
-                    <SummaryStat label="Pick'em challenges" value={`${won}/${challenges.length}`} sub="won" tone={won * 2 >= challenges.length ? "good" : "bad"} look={challenges.length && won === challenges.length ? "perfect" : null} />
+                    <SummaryStat label="Pick'em challenges" value={`${won}/${challenges.length}`} sub={trAs("won", "count")} tone={won * 2 >= challenges.length ? "good" : "bad"} look={challenges.length && won === challenges.length ? "perfect" : null} />
                     <SummaryStat label="Pick'em balance" value={`${margin >= 0 ? "+" : ""}${margin}`} sub="points over all challenges" tone={margin >= 0 ? "good" : "bad"} />
                     {mostTitles.length ? (
                         <SummaryStat

@@ -30,7 +30,7 @@ import {
     pemTextOn,
     useOtMorphPreview,
 } from "./pemHud.js";
-import { tr, trShort, trTeam } from "../../../../i18n/translate.js";
+import { tr, trAs, trShort, trTeam } from "../../../../i18n/translate.js";
 
 const REGULATION_ROUNDS = 24;
 const OT_ROUNDS = 6;
@@ -392,7 +392,7 @@ const RoundBanners = ({ s, disabled }) => {
             <span key={side} ref={side === "left" ? leftRef : rightRef} data-state="off" className={css.bn} style={{ ...teamVars(team), "--ink": team?.color }} aria-hidden="true">
                 <span className={css.bn_flood} />
                 <span className={css.bn_bg} />
-                <BannerFace left="Round" right="Winner" team={team} />
+                <BannerFace left="Round" right={trAs("Winner", "round")} team={team} />
             </span>
         );
     });
@@ -406,7 +406,7 @@ const eclCue = (s, setsToWin) => {
     const block = s.isOvertime ? Math.max(0, s.overtimeBlock ?? 0) : 0;
 
     if (s.tiebreakerPhase === "extended" || s.pendingAction?.type === "START_EXTENDED") {
-        return { key: `er-${set}`, ink: ER_FILL, left: "Extended", right: "Rounds", icon: <FaStar aria-hidden="true" />, sub: `Still ${rw}-${rl} · First to 4` };
+        return { key: `er-${set}`, ink: ER_FILL, left: trAs("Extended", "banner"), right: trAs("Rounds", "banner"), icon: <FaStar aria-hidden="true" />, sub: `Still ${rw}-${rl} · First to 4` };
     }
     const action = s.pendingAction;
     if (!action) return null;
@@ -415,7 +415,7 @@ const eclCue = (s, setsToWin) => {
         const leftWon = pens ? (s.penaltyLeftScore ?? 0) > (s.penaltyRightScore ?? 0) : rw >= rl;
         const winner = leftWon ? s.leftTeam : s.rightTeam;
         const score = pens ? `${s.penaltyLeftScore ?? 0}-${s.penaltyRightScore ?? 0} pens` : `${rw}-${rl}`;
-        return { key: action.executeAt, team: winner, ink: winner?.color, left: pemSetLabel(set, total), right: "Winner", sub: `${score} · Next: ${pemSetLabel(set + 1, total)}` };
+        return { key: action.executeAt, team: winner, ink: winner?.color, left: pemSetLabel(set, total), right: trAs("Winner", "set"), sub: `${score} · Next: ${pemSetLabel(set + 1, total)}` };
     }
     if (action.type === "NEXT_OT") {
         return {
@@ -586,7 +586,7 @@ const FinaleBanner = ({ s, winnerTeam, winnerSide, celebrate }) => {
 const liveMid = ({ s, displayedRound, point, penaltyAttempt, suddenDeath }) => {
     if (s.banner) return s.banner.tie ? { tone: "final", big: "Draw" } : { tone: "gg", big: "GG" };
     if (s.tiebreakerPhase === "penalties") return { tone: suddenDeath ? "alert" : "tiebreak", big: `Attempt ${penaltyAttempt}`, small: suddenDeath ? "Sudden death" : "Penalties" };
-    if (s.tiebreakerPhase === "extended") return { tone: "tiebreak", big: "Extended", small: "Rounds" };
+    if (s.tiebreakerPhase === "extended") return { tone: "tiebreak", big: trAs("Extended", "banner"), small: trAs("Rounds", "banner") };
     if (point) return { tone: "alert", big: `Round ${displayedRound}`, bigKey: `r${displayedRound}`, small: point.label };
     const extended = isPemExtendedRoundNow(s);
     return { tone: extended ? "extended" : "normal", big: `Round ${displayedRound}`, bigKey: `r${displayedRound}`, small: extended ? "Extended round" : `of ${roundTotal(s)}` };

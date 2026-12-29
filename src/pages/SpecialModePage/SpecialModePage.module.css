@@ -2177,6 +2177,11 @@
     text-align: center;
 }
 
+:root[lang="pl"] :is(.firstPlaceName, .runnerUpName, .thirdPlaceName, .fourthPlaceName) b {
+    display: block;
+    letter-spacing: 0;
+}
+
 .thirdPodium {
     width: 121px;
     height: 1500px;
@@ -8372,6 +8377,23 @@ button.breakdown_er_tag:not(:disabled):hover {
     white-space: nowrap;
     font-size: 14px;
     font-weight: 700;
+}
+
+:root[lang="pl"] .skyline_window {
+    gap: 7px;
+    padding-inline: 8px 6px;
+}
+
+:root[lang="pl"] .skyline_window_name {
+    white-space: normal;
+    font-size: 12.5px !important;
+    line-height: 1.2;
+}
+
+@media (max-width: 599.98px) {
+    :root[lang="pl"] .skyline_window_name {
+        font-size: 11px !important;
+    }
 }
 
 .skyline_move_badge {

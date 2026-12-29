@@ -1604,7 +1604,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 These are the options, which make playing the Special Mode more comfortable: <br />
                 <br /><b>General</b>:
-                <br />• <b>Language</b>: the whole website in English, German, Spanish, French, Ukrainian or Russian. On your first visit, it starts in the language of your browser. A language marked as <b>Beta</b> has to be chosen here: it can have mistakes here and there, and this guide may still be in English. Tournaments and trophies keep their English names, and so do the pictures in this guide
+                <br />• <b>Language</b>: the whole website in English, German, Spanish, French, Portuguese, Polish, Ukrainian or Russian. On your first visit, it starts in the language of your browser. A language marked as <b>Beta</b> has to be chosen here: it can have mistakes here and there, and this guide may still be in English. Tournaments and trophies keep their English names, and so do the pictures in this guide
                 <br />• <b>Close windows with Esc</b>: Esc closes the match window, the Detailed Match Breakdown and the "Restart" / "Terminate" pop-ups
                 <br />• <b>Smooth scrolling</b>: turn it off, if you prefer the instant, normal mouse wheel scrolling
                 <br />• <b>All XP sources at once</b>: after a series, the XP sources on the XP card fly into the level bar together (up to six of them at once), instead of one after another (more on the XP card in{" "}

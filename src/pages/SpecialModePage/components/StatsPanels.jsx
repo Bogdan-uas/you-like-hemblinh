@@ -507,6 +507,7 @@ const MatchStatsSidePanel = ({ side, outset, team, opponent = null, open, statsN
                     fontWeight: 800,
                     fontSize: "13px",
                     textAlign: "center",
+                    paddingInline: "38px",
                     opacity: 0.85,
                     color: team?.color ?? "#2e2f42",
                 }}

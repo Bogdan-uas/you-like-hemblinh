@@ -10,6 +10,7 @@ import { TeamPill } from "./TeamPill.jsx";
 import { achievementOf, awardsOf, itemsOf, pinOf, sized } from "./awards.jsx";
 import { dayText, numberText, shareText, teamOf } from "./format.js";
 import { looksOf, safeWorn } from "./worn.js";
+import { trAs } from "../../i18n/translate.js";
 
 const TOTAL = ACHIEVEMENTS.length;
 const ALL_DIFFICULTIES = GAMBLING_DIFFICULTY_ORDER.length;
@@ -59,7 +60,7 @@ function GamblingPart({ gambling, flame }) {
             <StreakTile label="Best run streak" value={numberText(gambling.bestRunStreak)} flame={flame} />
             <Tile label="Jackpots" look="jackpot" value={numberText(gambling.jackpots)} />
             <Tile label="Superjackpots" look="superJackpot" value={numberText(gambling.superJackpots)} />
-            <Tile label="Daily Challenges" look="daily" value={numberText(gambling.dailyWins)} sub="won" />
+            <Tile label="Daily Challenges" look="daily" value={numberText(gambling.dailyWins)} sub={trAs("won", "count")} />
             <Tile label="Series won" tone="good" value={numberText(gambling.seriesWon)} sub={shareText(gambling.seriesWon, gambling.series)} />
         </div>
     );

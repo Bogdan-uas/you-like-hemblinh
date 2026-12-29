@@ -39,7 +39,7 @@ import { useHiddenBehind } from "../logic/coveredPage.js";
 import { hasTrophyRoom, trophyRoomCounts } from "../logic/trophyCase.js";
 import rcss from "../trophyRoom/TrophyRoom.module.css";
 import { capFromInfo, overloadInfoOf, useOverload } from "../progress/overload.js";
-import { trAs } from "../../../i18n/translate.js";
+import { tr, trAs } from "../../../i18n/translate.js";
 
 const RESULT_WORD = { W: "Win", L: "Loss", T: "Tie" };
 const PROFILE_PAGE = 20;
@@ -71,7 +71,7 @@ const SeriesScore = ({ view, className }) => (
 
 const eventLabelOf = (entry) => entry.eventName ?? "Current tournament";
 
-const stageLabelOf = (entry) => [entry.stageCaption, entry.stageTitle].filter(Boolean).join(" | ");
+const stageLabelOf = (entry) => [entry.stageCaption, entry.stageTitle].filter(Boolean).map((part) => tr(part)).join(" | ");
 
 const DATE_FORMAT = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
 const TIME_FORMAT = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });

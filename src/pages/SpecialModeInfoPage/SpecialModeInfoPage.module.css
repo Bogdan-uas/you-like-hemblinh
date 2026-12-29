@@ -760,6 +760,10 @@ section {
     .lb_name:not(:lang(en)) {
         font-size: 0.84em;
     }
+
+    .lb_name:lang(pl) {
+        letter-spacing: -0.03em;
+    }
 }
 
 @media (max-width: 1023.98px) {

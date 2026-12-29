@@ -1372,3 +1372,15 @@
 .unsettled {
     height: 1600px;
 }
+
+@media (max-width: 599.98px) {
+    :root[lang="pl"] .versus {
+        flex-wrap: wrap;
+        row-gap: 2px;
+    }
+
+    :root[lang="pl"] .versus_name {
+        max-width: calc(100% - 28px);
+        letter-spacing: -0.02em;
+    }
+}

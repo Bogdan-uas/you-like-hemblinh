@@ -101,6 +101,66 @@ const TEXTS = {
             ignore: "Ce n'était pas toi ? Alors ignore simplement cet e-mail, rien ne change.",
         },
     },
+    es: {
+        hello: (name) => `¡Hola, ${name}!`,
+        lasts: "El código sirve una sola vez, durante 15 minutos.",
+        foot: "Este correo lo ha enviado automáticamente",
+        reset: {
+            subject: "Tu código para una contraseña nueva",
+            text: "Alguien ha pedido una contraseña nueva para tu cuenta. Si has sido tú, escribe este código en la web:",
+            ignore: "¿No has sido tú? Entonces ignora este correo: sin el código no cambia nada. No le des el código a nadie.",
+        },
+        confirm: {
+            subject: "Confirma tu dirección de correo",
+            text: "Este código confirma que puedes leer los correos que llegan a esta dirección. Escríbelo en la web:",
+            ignore: "¿No has sido tú? Entonces ignora este correo y tu dirección no se usará.",
+        },
+        none: {
+            subject: "Tu cuenta no tiene contraseña",
+            text: "Alguien ha pedido una contraseña nueva para esta dirección de correo. Tu cuenta no tiene contraseña, porque inicias sesión con Google. Elige «Continuar con Google» en la web y ya está.",
+            ignore: "¿No has sido tú? Entonces ignora este correo, no cambia nada.",
+        },
+    },
+    pt: {
+        hello: (name) => `Oi, ${name}!`,
+        lasts: "O código funciona uma única vez, por 15 minutos.",
+        foot: "Este e-mail foi enviado automaticamente por",
+        reset: {
+            subject: "Seu código para uma senha nova",
+            text: "Alguém pediu uma senha nova para a sua conta. Se foi você, digite este código no site:",
+            ignore: "Não foi você? Então ignore este e-mail: sem o código, nada muda. Nunca passe o código a ninguém.",
+        },
+        confirm: {
+            subject: "Confirme seu endereço de e-mail",
+            text: "Este código confirma que você consegue ler os e-mails enviados a este endereço. Digite-o no site:",
+            ignore: "Não foi você? Então ignore este e-mail, e seu endereço não será usado.",
+        },
+        none: {
+            subject: "Sua conta não tem senha",
+            text: "Alguém pediu uma senha nova para este endereço de e-mail. Sua conta não tem senha, porque você entra com o Google. Escolha \"Entrar com o Google\" no site e pronto.",
+            ignore: "Não foi você? Então ignore este e-mail, nada muda.",
+        },
+    },
+    pl: {
+        hello: (name) => `Cześć, ${name}!`,
+        lasts: "Kod działa tylko raz, przez 15 minut.",
+        foot: "Tę wiadomość wysłała automatycznie strona",
+        reset: {
+            subject: "Twój kod do nowego hasła",
+            text: "Ktoś poprosił o nowe hasło do twojego konta. Jeśli to ty, wpisz ten kod na stronie:",
+            ignore: "To nie ty? W takim razie zignoruj tę wiadomość: bez kodu nic się nie zmieni. Nikomu nie podawaj kodu.",
+        },
+        confirm: {
+            subject: "Potwierdź swój adres e-mail",
+            text: "Ten kod potwierdza, że możesz czytać wiadomości wysyłane na ten adres. Wpisz go na stronie:",
+            ignore: "To nie ty? W takim razie zignoruj tę wiadomość, a twój adres nie zostanie użyty.",
+        },
+        none: {
+            subject: "Twoje konto nie ma hasła",
+            text: "Ktoś poprosił o nowe hasło dla tego adresu e-mail. Twoje konto nie ma hasła, bo logujesz się przez Google. Wybierz na stronie „Kontynuuj z Google” i gotowe.",
+            ignore: "To nie ty? W takim razie zignoruj tę wiadomość, nic się nie zmieni.",
+        },
+    },
 };
 
 const ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };

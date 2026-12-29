@@ -172,7 +172,7 @@ export const PemBoard = ({
         ? { tone: "gg", top: "GG", bottom: `Team ${ggTeam?.name}` }
         : roundsPlayed != null
             ? { tone: "normal", top: `${roundsPlayed} ${roundsLabel}`, bottom: caption ?? trAs("Played", "rounds") }
-            : { tone: "tiebreak", top: "Extended", bottom: "Rounds" };
+            : { tone: "tiebreak", top: trAs("Extended", "banner"), bottom: trAs("Rounds", "banner") };
 
     return (
         <div className={`${css.hud} ${css.bd_board}`}>

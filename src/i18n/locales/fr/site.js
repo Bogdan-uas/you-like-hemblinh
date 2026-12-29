@@ -7028,4 +7028,8 @@ export default {
     "Nobody speaks Gäämblïsh. If you miss it anyway, it's in the language settings now.": "Personne ne parle gäämblïsh. S'il te manque quand même, il est maintenant dans les paramètres de langue.",
     "April Fools!": "Poisson d'avril !",
     "I miss it": "Il me manque",
+    "Winner@round": "gagné",
+    "Winner@set": "gagné",
+    "Extended@banner": "Rounds",
+    "Rounds@banner": "étendus",
 };

@@ -4399,7 +4399,7 @@ export default {
     "Completed": "Geschafft",
     "+60 XP": "+60 XP",
     "Group stage": "Gruppenphase",
-    "Last {0}": "Letzte: {0}",
+    "Last {0}": "Letzte {0}",
     "Kind": "Art",
     "Task": "Aufgabe",
     "Show more ({0} left)": "Mehr zeigen (noch {0})",
@@ -7010,4 +7010,8 @@ export default {
     "Nobody speaks Gäämblïsh. If you miss it anyway, it's in the language settings now.": "Niemand spricht Gäämblïsh. Falls du es trotzdem vermisst: Du findest es jetzt in den Spracheinstellungen.",
     "April Fools!": "April, April!",
     "I miss it": "Ich vermisse es",
+    "Winner@round": "gewonnen",
+    "Winner@set": "gewonnen",
+    "Extended@banner": "Erweiterte",
+    "Rounds@banner": "Runden",
 };

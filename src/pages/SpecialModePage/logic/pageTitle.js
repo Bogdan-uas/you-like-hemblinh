@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { fitTitle, setTabTitle } from "../../../components/TabTitle/tabTitle.js";
-import { trTeam } from "../../../i18n/translate.js";
+import { tr } from "../../../i18n/translate.js";
 import { officialHostOf } from "./officialHosts.js";
 import { formatTournamentNumber } from "./tournamentNames.js";
 import {
@@ -94,8 +94,8 @@ const tournamentTitle = (name, qualifier) => {
 const viewTitle = (name, view) => fitTitle(`${name} · ${view}`, `${name.replace(/^.+ (?=Official #)/, "")} · ${view}`, name);
 
 const seriesTitle = ({ leftTeam, rightTeam, setsToWin, playerWonSets, playerLostSets, roundWins, roundLosses }) => {
-    const left = trTeam(leftTeam?.name ?? "?");
-    const right = trTeam(rightTeam?.name ?? "?");
+    const left = tr(leftTeam?.name ?? "?");
+    const right = tr(rightTeam?.name ?? "?");
     if (setsToWin === 1) {
         const over = playerWonSets || playerLostSets;
         return `${left} ${over ? playerWonSets : roundWins}:${over ? playerLostSets : roundLosses} ${right}`;

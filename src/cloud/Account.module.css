@@ -19,7 +19,7 @@
     min-height: 656px;
 }
 
-:root:is([lang="de"], [lang="es"], [lang="fr"]) .cloud[data-open] {
+:root:is([lang="de"], [lang="es"], [lang="fr"], [lang="pt-BR"]) .cloud[data-open] {
     min-height: 660px;
 }
 

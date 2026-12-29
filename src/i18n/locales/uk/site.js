@@ -4399,7 +4399,7 @@ export default {
     "Completed": "Виконано",
     "+60 XP": "+60 XP",
     "Group stage": "Груповий етап",
-    "Last {0}": "Востаннє: {0}",
+    "Last {0}": "Останні {0}",
     "Kind": "Тип",
     "Task": "Завдання",
     "Show more ({0} left)": "Показати ще (лишилося {0})",
@@ -6951,4 +6951,8 @@ export default {
     "Nobody speaks Gäämblïsh. If you miss it anyway, it's in the language settings now.": "Ніхто не говорить Gäämblïsh. Якщо все-таки скучиш, ця мова тепер є в налаштуваннях.",
     "April Fools!": "З 1 квітня!",
     "I miss it": "Уже сумую",
+    "Winner@round": "виграно",
+    "Winner@set": "виграно",
+    "Extended@banner": "Розширені",
+    "Rounds@banner": "Раунди",
 };

@@ -21,6 +21,8 @@ const ORDINALS = {
     de: { one: (n) => `${n}.`, sharesRange: false },
     es: { one: (n) => `${n}.º`, onPlace: (n) => (n === 1 || n === 3 ? `${n}.er` : `${n}.º`), sharesRange: false, place: "puesto" },
     fr: { one: (n) => (n === 1 ? "1re" : `${n}e`), sharesRange: false },
+    pt: { one: (n) => `${n}º`, sharesRange: false, place: "lugar" },
+    pl: { one: (n) => `${n}.`, sharesRange: false, place: "miejsce" },
     uk: { one: ukrainian, sharesRange: true, place: "місце", hasSign: true },
     ru: { one: (n) => `${n}-е`, sharesRange: true, place: "место", hasSign: true },
 };
@@ -41,6 +43,8 @@ const TIME_UNITS = {
     ru: { d: "д", h: "ч", m: "м", s: "с" },
     es: { d: "d", h: "h", m: "min", s: "s" },
     fr: { d: "j", h: "h", m: "min", s: "s" },
+    pt: { d: "d", h: "h", m: "min", s: "s" },
+    pl: { d: "d", h: "h", m: "min", s: "s" },
 };
 
 export const localTime = (text, language) => {
@@ -54,7 +58,8 @@ const localOrdinals = (text, language) => {
     const rule = ORDINALS[language];
     const [, places] = (rule?.place && PLACE.exec(text)) || [];
     if (!rule || !ONLY_ORDINALS.test(places ?? text)) return null;
-    const from = rule.sharesRange ? (places ?? text).replace(RANGE, "$1$2") : text;
+    const shown = places ?? text;
+    const from = rule.sharesRange ? shown.replace(RANGE, "$1$2") : shown;
     if (places) return `${from.replace(ORDINAL, (_, n) => (rule.onPlace ?? rule.one)(Number(n)))} ${rule.place}`;
     return rule.hasSign ? from.replace(ORDINAL, "$1").replace(/\d+(?:\s?[–-]\s?\d+)?/g, "№$&") : from.replace(ORDINAL, (_, n) => rule.one(Number(n)));
 };
