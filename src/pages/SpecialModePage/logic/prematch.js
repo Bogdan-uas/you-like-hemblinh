@@ -168,6 +168,62 @@ const legsOf = (own, stats) => {
     return { start: Math.round(start * 10) / 10, stage: stageOf(start, LEGS_STAGES) };
 };
 
+const formFactorOf = (form, stats) => {
+    const stage = stageOf(Math.abs(form), FORM_STAGES);
+    if (!stage) return null;
+    const nerve = form > 0 ? between(0.75, 1.25, statOf(stats, "unbeatenNerve")) : between(1.25, 0.75, statOf(stats, "antiTilt"));
+    return { key: form > 0 ? "hot" : "cold", stage, push: FORM_PUSH * form * nerve };
+};
+
+const factsWith = (own, view, time) => {
+    const views = [view, ...own.views];
+    const sets = setsOf(view);
+    return {
+        ...own,
+        views,
+        liveSets: own.liveSets + sets,
+        lastLive: time,
+        liveAt: [time, ...own.liveAt],
+        load: own.load * LEGS_REST + view.roundsFor + view.roundsAgainst,
+        form: formOf(views),
+        move: own.move && { ...own.move, sets: own.move.sets + sets },
+    };
+};
+
+const SHIFT_SLOTS = [["rhythm"], ["hot", "cold"], ["revenge", "fear"], ["roster"], ["legs"]];
+
+export const buildPrematchShift = ({ prematch, leftTeam, rightTeam, stats, viewOf }) => {
+    const teams = { left: leftTeam, right: rightTeam };
+    const own = { left: factsOf(leftTeam), right: factsOf(rightTeam) };
+    if (!prematch?.factors || !own.left || !own.right) return null;
+    const time = Date.now();
+    const next = {};
+    SIDES.forEach((side) => {
+        next[side] = factsWith(own[side], viewOf(teams[side].id), time);
+    });
+    const shift = {};
+    SIDES.forEach((side) => {
+        const foe = foeOf(side);
+        const mine = stats?.[side];
+        const legs = legsOf(next[side], mine).stage;
+        const after = [
+            { key: "rhythm", stage: stageOf(rhythmOf(next[side], next[foe], mine), RHYTHM_STAGES) },
+            formFactorOf(next[side].form, mine),
+            revengeOf(next[side], next[foe], teams[foe].id, mine),
+            rosterOf(next[side], mine),
+            legs ? { key: "legs", stage: legs } : null,
+        ];
+        const rhythmBefore = stageOf(rhythmOf(own[side], own[foe], mine), RHYTHM_STAGES);
+        shift[teams[side].id] = SHIFT_SLOTS.flatMap((keys, i) => {
+            const was = prematch.factors[side].find(([key]) => keys.includes(key));
+            const now = after[i];
+            if (was ? was[0] === now?.key && was[1] === now.stage : !now || (now.key === "rhythm" && now.stage <= rhythmBefore)) return [];
+            return [[was?.[0] ?? "", was?.[1] ?? 0, now?.key ?? "", now?.stage ?? 0]];
+        });
+    });
+    return shift;
+};
+
 export const buildPrematch = (leftTeam, rightTeam, stats) => {
     const own = { left: factsOf(leftTeam), right: factsOf(rightTeam) };
     if (!own.left || !own.right) return null;
@@ -191,12 +247,8 @@ export const buildPrematch = (leftTeam, rightTeam, stats) => {
             const crowd = between(0.8, 1.2, statOf(mine, "bigStage", 0)) * between(1.25, 0.75, statOf(stats?.[foe], "composure"));
             add("home", homes[side], HOME_PUSH[homes[side] - 1] * crowd);
         }
-        const form = own[side].form;
-        const formStage = stageOf(Math.abs(form), FORM_STAGES);
-        if (formStage) {
-            const nerve = form > 0 ? between(0.75, 1.25, statOf(mine, "unbeatenNerve")) : between(1.25, 0.75, statOf(mine, "antiTilt"));
-            add(form > 0 ? "hot" : "cold", formStage, FORM_PUSH * form * nerve);
-        }
+        const form = formFactorOf(own[side].form, mine);
+        if (form) add(form.key, form.stage, form.push);
         const revenge = revengeOf(own[side], own[foe], teams[foe].id, mine);
         if (revenge) add(revenge.key, revenge.stage, revenge.push);
         const roster = rosterOf(own[side], mine);

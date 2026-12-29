@@ -1,4 +1,5 @@
-import { FaArrowTrendDown, FaArrowTrendUp, FaGaugeHigh, FaGhost, FaHandFist, FaHouse, FaPuzzlePiece, FaShoePrints } from "react-icons/fa6";
+import { FaArrowTrendDown, FaArrowTrendUp, FaCaretDown, FaCaretUp, FaCheck, FaGaugeHigh, FaGhost, FaHandFist, FaHouse, FaPuzzlePiece, FaShoePrints } from "react-icons/fa6";
+import { keep, tr } from "../../../i18n/translate.js";
 import condition from "./ConditionBadges.module.css";
 import css from "./PrematchBadges.module.css";
 
@@ -82,11 +83,30 @@ const FACTORS = {
     },
 };
 
-const Chip = ({ factor: [key, stage], small = false }) => {
+const WEAKENING = new Set(["cold", "fear", "roster", "legs"]);
+const TURN_ICONS = { up: FaCaretUp, down: FaCaretDown, over: FaCheck };
+
+const levelOf = (key, stage) => (WEAKENING.has(key) ? -stage : stage);
+
+const turnOf = ([key, stage, nextKey, nextStage]) => {
+    if (key === "revenge" && !nextKey) return "over";
+    return levelOf(nextKey, nextStage) > levelOf(key, stage) ? "up" : "down";
+};
+
+const turnTitleOf = ([key, stage, nextKey, nextStage]) => {
+    const next = FACTORS[nextKey]?.stages[nextStage];
+    const now = FACTORS[key]?.stages[stage];
+    if (!now) return keep([tr("New after this match"), tr(next.title)].join(". "));
+    return keep([tr(now.title), next ? tr("After this match: {0}").replace("{0}", tr(next.label)) : tr("After this match, that's over")].join(". "));
+};
+
+const Chip = ({ factor: [key, stage], turn = null, small = false }) => {
     const { Icon, steps, stages } = FACTORS[key];
     const { label, title } = stages[stage];
+    const way = turn && turnOf(turn);
+    const TurnIcon = TURN_ICONS[way];
     return (
-        <span className={`${condition.badge} ${css.chip} ${small ? css.small : ""}`} data-factor={key} data-stage={stage} title={title} role={small ? "img" : undefined} aria-label={small ? label : undefined}>
+        <span className={`${condition.badge} ${css.chip} ${small ? css.small : ""}`} data-factor={key} data-stage={stage} title={turn ? turnTitleOf(turn) : title} role={small ? "img" : undefined} aria-label={small ? label : undefined}>
             <Icon className={condition.icon} aria-hidden="true" />
             <span className={condition.steps} aria-hidden="true">
                 {Array.from({ length: steps }, (_, i) => (
@@ -94,20 +114,33 @@ const Chip = ({ factor: [key, stage], small = false }) => {
                 ))}
             </span>
             {small ? null : <span className={condition.label}>{label}</span>}
+            {TurnIcon ? (
+                <span className={css.turn} data-way={way} aria-hidden="true">
+                    <TurnIcon />
+                </span>
+            ) : null}
         </span>
     );
 };
 
 const shownOf = (factors) => (factors ?? []).filter(([key, stage]) => FACTORS[key]?.stages[stage]);
 
-export default function PrematchBadges({ left, right, played = false, children }) {
-    const sides = [shownOf(left), shownOf(right)];
+const withTurns = (factors, shift) => {
+    const turns = (shift ?? []).filter(([key, stage, nextKey, nextStage]) => (key || nextKey) && (!key || FACTORS[key]?.stages[stage]) && (!nextKey || FACTORS[nextKey]?.stages[nextStage]));
+    return [
+        ...shownOf(factors).map((factor) => ({ factor, turn: turns.find(([key]) => key === factor[0]) ?? null })),
+        ...turns.filter(([key]) => !key).map((turn) => ({ factor: turn.slice(2), turn })),
+    ];
+};
+
+export default function PrematchBadges({ left, right, leftShift, rightShift, played = false, children }) {
+    const sides = [withTurns(left, leftShift), withTurns(right, rightShift)];
     const most = Math.max(sides[0].length, sides[1].length);
     if (!most) return children;
     const [first, second] = sides.map((list, i) => (
         <div key={i} className={css.side} data-side={i ? "right" : "left"} style={{ "--pm-count": most }}>
-            {list.map((factor) => (
-                <Chip key={factor[0]} factor={factor} small />
+            {list.map(({ factor, turn }) => (
+                <Chip key={factor[0]} factor={factor} turn={turn} small />
             ))}
         </div>
     ));

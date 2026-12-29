@@ -517,7 +517,7 @@ import { buildTrophyCases } from "./logic/trophyCase.js";
 import { OFFICIAL_TYPE_ID, hostOfLink, hostOfRecord, isHostRevealed, markHostRevealed, presetHostCity } from "./logic/hostCities.js";
 import { officialHostOf, officialNameOf, lockOfficialHosts, officialHostField } from "./logic/officialHosts.js";
 import { planOffseason, applyOffseason } from "./logic/offseason.js";
-import { setPrematchSource } from "./logic/prematch.js";
+import { buildPrematchShift, setPrematchSource } from "./logic/prematch.js";
 import { prematchMetaOf } from "./logic/prematchEdge.js";
 import { HALL_FOCUS_EVENT, setSeasonHallRecords, ensureSeasonState, getSeason, resetSeasons, upgradeSeasonHistory, reconcileSeasonWithRecords, loadSeasonHistory, seasonCancelLive, seasonOpenSummaryThen, seasonRecordSaved, seasonSlotRanking, seasonStartExhibition, seasonEndExhibition, seasonStartSlot, seasonOffseasonDue, seasonMarkOffseason, seasonSlotResting, seasonTagRecord } from "./logic/seasons.js";
 import { getFestive } from "../../festive/festiveState.js";
@@ -7471,6 +7471,7 @@ function SpecialModeContent() {
             upset: buildStoredUpsetMeta(seriesState.matchCtx?.upset, leftTeam, rightTeam),
             fatigue: seriesState.matchCtx?.fatigue ? { [leftTeam.id]: seriesState.matchCtx.fatigue.left ?? 0, [rightTeam.id]: seriesState.matchCtx.fatigue.right ?? 0 } : null,
             prematch: prematchMetaOf(seriesState.matchCtx, leftTeam.id, rightTeam.id),
+            prematchShift: prematchShiftOf(m, leftTeam, rightTeam, liveStatsAfter),
         };
 
         const nextTeamStats = {
@@ -7615,6 +7616,7 @@ function SpecialModeContent() {
             upset: buildStoredUpsetMeta(seriesState.matchCtx?.upset, leftTeam, rightTeam),
             fatigue: seriesState.matchCtx?.fatigue ? { [leftTeam.id]: seriesState.matchCtx.fatigue.left ?? 0, [rightTeam.id]: seriesState.matchCtx.fatigue.right ?? 0 } : null,
             prematch: prematchMetaOf(seriesState.matchCtx, leftTeam.id, rightTeam.id),
+            prematchShift: prematchShiftOf(m, leftTeam, rightTeam, liveStatsAfter),
         };
 
         const nextTeamStats = {
@@ -7799,6 +7801,7 @@ function SpecialModeContent() {
             upset: buildStoredUpsetMeta(seriesState.matchCtx?.upset, leftTeam, rightTeam),
             fatigue: seriesState.matchCtx?.fatigue ? { [leftTeam.id]: seriesState.matchCtx.fatigue.left ?? 0, [rightTeam.id]: seriesState.matchCtx.fatigue.right ?? 0 } : null,
             prematch: prematchMetaOf(seriesState.matchCtx, leftTeam.id, rightTeam.id),
+            prematchShift: prematchShiftOf(m, leftTeam, rightTeam, liveStatsAfter),
         };
 
         const nextTeamStats = {
@@ -7938,6 +7941,7 @@ function SpecialModeContent() {
             upset: buildStoredUpsetMeta(seriesState.matchCtx?.upset, leftTeam, rightTeam),
             fatigue: seriesState.matchCtx?.fatigue ? { [leftTeam.id]: seriesState.matchCtx.fatigue.left ?? 0, [rightTeam.id]: seriesState.matchCtx.fatigue.right ?? 0 } : null,
             prematch: prematchMetaOf(seriesState.matchCtx, leftTeam.id, rightTeam.id),
+            prematchShift: prematchShiftOf(m, leftTeam, rightTeam, liveStatsAfter),
         };
 
         const nextTeamStats = {
@@ -7949,6 +7953,15 @@ function SpecialModeContent() {
         teamStatsRef.current = nextTeamStats;
         saveTeamStats(nextTeamStats);
     };
+
+    const prematchShiftOf = (match, leftTeam, rightTeam, stats) =>
+        buildPrematchShift({
+            prematch: seriesState.matchCtx?.prematch,
+            leftTeam,
+            rightTeam,
+            stats,
+            viewOf: (teamId) => teamView({ match: { ...match }, source: "live", time: Date.now(), ctx: null }, teamId),
+        });
 
     const placingsSnapshotOf = (...ids) => Object.fromEntries(ids.map((id) => [id, compactPlacings(teamPlacingsRef.current?.[id])]));
 
@@ -9371,6 +9384,7 @@ function SpecialModeContent() {
                         upset: buildStoredUpsetMeta(seriesState.matchCtx?.upset, leftTeam, rightTeam),
             fatigue: seriesState.matchCtx?.fatigue ? { [leftTeam.id]: seriesState.matchCtx.fatigue.left ?? 0, [rightTeam.id]: seriesState.matchCtx.fatigue.right ?? 0 } : null,
             prematch: prematchMetaOf(seriesState.matchCtx, leftTeam.id, rightTeam.id),
+            prematchShift: prematchShiftOf(m, leftTeam, rightTeam, liveStatsAfterBigStage),
                     };
 
                     const nextTeamStatsPlayoffs = {
@@ -9647,6 +9661,7 @@ function SpecialModeContent() {
                     upset: buildStoredUpsetMeta(seriesState.matchCtx?.upset, leftTeam, rightTeam),
             fatigue: seriesState.matchCtx?.fatigue ? { [leftTeam.id]: seriesState.matchCtx.fatigue.left ?? 0, [rightTeam.id]: seriesState.matchCtx.fatigue.right ?? 0 } : null,
             prematch: prematchMetaOf(seriesState.matchCtx, leftTeam.id, rightTeam.id),
+            prematchShift: prematchShiftOf(match, leftTeam, rightTeam, liveStatsAfterBigStage),
                 };
 
                 const nextTeamStatsSwiss = {

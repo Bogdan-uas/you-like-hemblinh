@@ -37,6 +37,7 @@
     justify-content: flex-end;
     justify-self: end;
     min-width: 0;
+    row-gap: 6px;
     margin: 2px 0 10px;
 }
 
@@ -55,6 +56,34 @@
 
 .small > :last-child {
     margin-left: 0;
+}
+
+.row[data-played] .small {
+    position: relative;
+}
+
+.turn {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    display: grid;
+    place-items: center;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #2e9e44;
+    box-shadow: 0 0 0 1.5px #ffffff;
+    color: #ffffff;
+    font-size: 9px;
+}
+
+.turn[data-way="down"] {
+    background: #dd3b32;
+}
+
+.turn[data-way="over"] {
+    background: #6b7a90;
+    font-size: 7px;
 }
 
 @media (max-width: 599.98px) {

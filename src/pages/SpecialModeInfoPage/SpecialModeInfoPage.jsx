@@ -888,8 +888,8 @@ const statExplanations = () => [
             {
                 name: "Where to see it",
                 meta: ["Match modal", "Series screen"],
-                when: <>The little icons are right below the winning chances in the match modal, on the side of their team, and a finished match keeps them next to the average multipliers. Hover over an icon or tap it to see what it means. A rusty team also has the badge <ConditionSample kind="c1" /> during the series, until it has played itself in.</>,
-                effect: <>All of them together can add up to 0.06 at most, so they can tip a close match, but never decide a one-sided one. They&apos;re already included in the winning chances. Older matches don&apos;t have these badges.</>,
+                when: <>The little icons are right below the winning chances in the match modal, on the side of their team, and a finished match keeps them next to the average multipliers. Hover over an icon or tap it to see what it means. In a finished match, a small arrow shows what the match itself changed: green if the team is better off for its next one, red if it&apos;s worse off, and a check mark if its revenge is over. A rusty team also has the badge <ConditionSample kind="c1" /> during the series, until it has played itself in.</>,
+                effect: <>All of them together can add up to 0.06 at most, so they can tip a close match, but never decide a one-sided one. They&apos;re already included in the winning chances. Older matches don&apos;t have these badges and arrows.</>,
             },
         ],
     },

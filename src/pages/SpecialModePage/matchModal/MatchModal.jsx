@@ -1489,6 +1489,8 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                             played
                                             left={currentModalMatch?.statsMeta?.prematch?.[modalPlayedLeft?.id]}
                                             right={currentModalMatch?.statsMeta?.prematch?.[modalPlayedRight?.id]}
+                                            leftShift={currentModalMatch?.statsMeta?.prematchShift?.[modalPlayedLeft?.id]}
+                                            rightShift={currentModalMatch?.statsMeta?.prematchShift?.[modalPlayedRight?.id]}
                                         >
                                             <MatchMultiplierStrip match={currentModalMatch} leftTeam={modalPlayedLeft} rightTeam={modalPlayedRight} />
                                         </PrematchBadges>
