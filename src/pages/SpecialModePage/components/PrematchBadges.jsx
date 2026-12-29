@@ -82,36 +82,40 @@ const FACTORS = {
     },
 };
 
-const Chip = ({ factor: [key, stage] }) => {
+const Chip = ({ factor: [key, stage], small = false }) => {
     const { Icon, steps, stages } = FACTORS[key];
     const { label, title } = stages[stage];
     return (
-        <span className={`${condition.badge} ${css.chip}`} data-factor={key} data-stage={stage} title={title}>
+        <span className={`${condition.badge} ${css.chip} ${small ? css.small : ""}`} data-factor={key} data-stage={stage} title={title} role={small ? "img" : undefined} aria-label={small ? label : undefined}>
             <Icon className={condition.icon} aria-hidden="true" />
             <span className={condition.steps} aria-hidden="true">
                 {Array.from({ length: steps }, (_, i) => (
                     <span key={i} className={condition.step} data-lit={steps - i <= stage || undefined} />
                 ))}
             </span>
-            <span className={condition.label}>{label}</span>
+            {small ? null : <span className={condition.label}>{label}</span>}
         </span>
     );
 };
 
 const shownOf = (factors) => (factors ?? []).filter(([key, stage]) => FACTORS[key]?.stages[stage]);
 
-export default function PrematchBadges({ left, right, played = false }) {
+export default function PrematchBadges({ left, right, played = false, children }) {
     const sides = [shownOf(left), shownOf(right)];
-    if (!sides.some((list) => list.length)) return null;
+    const most = Math.max(sides[0].length, sides[1].length);
+    if (!most) return children;
+    const [first, second] = sides.map((list, i) => (
+        <div key={i} className={css.side} data-side={i ? "right" : "left"} style={{ "--pm-count": most }}>
+            {list.map((factor) => (
+                <Chip key={factor[0]} factor={factor} small />
+            ))}
+        </div>
+    ));
     return (
         <div className={`${condition.sample} ${css.row}`} data-played={played || undefined}>
-            {sides.map((list, i) => (
-                <div key={i} className={css.side}>
-                    {list.map((factor) => (
-                        <Chip key={factor[0]} factor={factor} />
-                    ))}
-                </div>
-            ))}
+            {first}
+            <div className={css.middle}>{children}</div>
+            {second}
         </div>
     );
 }

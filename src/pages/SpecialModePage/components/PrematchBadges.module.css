@@ -1,21 +1,78 @@
 .row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-    gap: 12px;
-    max-width: min(436px, calc(100% - 44px));
-    margin: 0 auto 10px;
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    align-items: center;
+    gap: 7px;
+    max-width: min(440px, calc(100% - 44px));
+    margin: 0 auto 8px;
 }
 
 .row[data-played] {
-    margin: 8px auto 12px;
+    position: relative;
+    z-index: 2;
+    grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+    max-width: none;
+    margin: 0;
+}
+
+.middle {
+    min-width: 0;
+    line-height: 1.2;
+    text-align: start;
 }
 
 .side {
     display: flex;
     flex-wrap: wrap;
+    gap: 2px;
+    min-width: calc(min(var(--pm-count), 3) * 28px - 2px);
+    max-width: 84px;
+}
+
+.side[data-side="right"] {
+    justify-content: flex-end;
+}
+
+.row[data-played] .side {
+    justify-content: flex-end;
+    justify-self: end;
+    min-width: 0;
+    margin: 2px 0 10px;
+}
+
+.row[data-played] .side[data-side="right"] {
+    justify-content: flex-start;
+    justify-self: start;
+}
+
+.small {
+    --cb-h: 19px;
+    --cb-pad: 0 3px;
     justify-content: center;
-    gap: 5px;
+    gap: 2px;
+    min-width: 22px;
+}
+
+.small > :last-child {
+    margin-left: 0;
+}
+
+@media (max-width: 599.98px) {
+    .row:not([data-played]) {
+        grid-template-columns: 1fr 1fr;
+        gap: 6px 12px;
+    }
+
+    .row:not([data-played]) .middle {
+        grid-row: 1;
+        grid-column: 1 / -1;
+    }
+
+    .row:not([data-played]) .side {
+        grid-row: 2;
+        justify-content: center;
+        max-width: none;
+    }
 }
 
 .chip[data-factor="rhythm"] {

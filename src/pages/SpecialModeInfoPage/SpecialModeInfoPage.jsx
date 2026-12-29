@@ -888,7 +888,7 @@ const statExplanations = () => [
             {
                 name: "Where to see it",
                 meta: ["Match modal", "Series screen"],
-                when: <>The little badges are right below the winning chances in the match modal, and a finished match keeps them. A rusty team also has the badge <ConditionSample kind="c1" /> during the series, until it has played itself in.</>,
+                when: <>The little icons are right below the winning chances in the match modal, on the side of their team, and a finished match keeps them next to the average multipliers. Hover over an icon or tap it to see what it means. A rusty team also has the badge <ConditionSample kind="c1" /> during the series, until it has played itself in.</>,
                 effect: <>All of them together can add up to 0.06 at most, so they can tip a close match, but never decide a one-sided one. They&apos;re already included in the winning chances. Older matches don&apos;t have these badges.</>,
             },
         ],
@@ -1838,7 +1838,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 >
                     stats
                 </a> and already one little stat difference may put one team into total outsiders (in most cases, this may indeed be true). But still, huge upsets can happen, even if the prediction may say that upset is purely impossible. <br />
-                On top of that comes everything the teams bring into the match: their rhythm in this tournament, their form, tired legs, the home crowd, an old score to settle or a new roster (see &quot;Before a match&quot; at the end of the stats). The little badges below the percentages show it. It can tip a close match, but it never turns a big favourite into an outsider. <br />
+                On top of that comes everything the teams bring into the match: their rhythm in this tournament, their form, tired legs, the home crowd, an old score to settle or a new roster (see &quot;Before a match&quot; at the end of the stats). The little icons below the percentages show it. It can tip a close match, but it never turns a big favourite into an outsider. <br />
                 And of course, on both sides of the modal, there are three full tabs with all the stats of each team and their average value.
                 You can close them, open them and their closed/opened state will be persisted for each modal, so e.g. one modal has both opened and another modal could have only one opened: you can do with that information, whatever you want. <br />
                 <i>P.s.: Some stats have the <span style={{ color: "#8a8d99", fontStyle: "italic", fontWeight: 600, lineHeight: "9px", whiteSpace: "nowrap" }}>Not activated</span> badge near them: this means, they don't influence the performance of a team in this match and they will not increment or decrement after this match, no matter the performance of the team. </i> <br />

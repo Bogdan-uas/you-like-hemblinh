@@ -46,6 +46,7 @@ import { isPemMainPlayoffsKind } from "../logic/pemSeries.jsx";
 import { EMPTY_TEAM_PLACINGS, buildPlacingItems } from "../logic/placings.jsx";
 import { pickPredictionText } from "../logic/predictions.js";
 import { getRsPrediction } from "../logic/ratings.js";
+import { hasPrematchFactors } from "../logic/prematchEdge.js";
 import { getMatchWinPrediction, getFinishedMatchStatActivation, getPreMatchStatActivation, buildStatRowNotes } from "../logic/statActivation.js";
 import { toDisplayedPercent } from "../logic/statEffects.js";
 import { readUnbeatenStreak, STREAK_FIRE_MODAL_SIZE } from "../logic/statsUi.js";
@@ -503,6 +504,9 @@ export function MatchModal({ modal, teams, actions, labels }) {
                         predictionPositionPct = Math.max(padding, Math.min(100 - padding, predictionPositionPct));
 
                         const predictionPosition = `${predictionPositionPct}%`;
+                        const prematchFactors = prediction.prematch?.factors;
+                        const flanked = hasPrematchFactors(prematchFactors);
+                        const lean = ((predictionPositionPct - padding) / (100 - 2 * padding)) * 100;
 
                         const blend = 10;
 
@@ -952,20 +956,27 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                         %
                                     </span>
                                 </div>
-                                <div className={css.prediction_slot}>
-                                    <ReactFitty
-                                        maxSize={16}
-                                        minSize={12}
-                                        className={css.prediction_label}
-                                        style={{
-                                            left: predictionPosition,
-                                            transform: "translateX(-50%)",
-                                        }}
-                                    >
-                                        {predictionLabel}
-                                    </ReactFitty>
-                                </div>
-                                <PrematchBadges left={prediction.prematch?.factors.left} right={prediction.prematch?.factors.right} />
+                                {flanked ? (
+                                    <PrematchBadges left={prematchFactors.left} right={prematchFactors.right}>
+                                        <ReactFitty wrapText maxSize={16} minSize={11} className={css.prediction_label} style={{ left: `${lean}%`, transform: `translateX(-${lean}%)`, margin: 0 }}>
+                                            {predictionLabel}
+                                        </ReactFitty>
+                                    </PrematchBadges>
+                                ) : (
+                                    <div className={css.prediction_slot}>
+                                        <ReactFitty
+                                            maxSize={16}
+                                            minSize={12}
+                                            className={css.prediction_label}
+                                            style={{
+                                                left: predictionPosition,
+                                                transform: "translateX(-50%)",
+                                            }}
+                                        >
+                                            {predictionLabel}
+                                        </ReactFitty>
+                                    </div>
+                                )}
                                 <div style={{ textAlign: "center" }}>
                                     <button
                                         className={`${css.gamble_button} ${!hasChosen ? css.locked : ""}`}
@@ -1474,15 +1485,16 @@ export function MatchModal({ modal, teams, actions, labels }) {
                                             </div>
                                         ) : null}
                                         <span className={css.match_stage} data-win={winSide} aria-hidden="true" />
-                                        <MatchMultiplierStrip match={currentModalMatch} leftTeam={modalPlayedLeft} rightTeam={modalPlayedRight} />
-                                    </div>
-
-                                    <>
                                         <PrematchBadges
                                             played
                                             left={currentModalMatch?.statsMeta?.prematch?.[modalPlayedLeft?.id]}
                                             right={currentModalMatch?.statsMeta?.prematch?.[modalPlayedRight?.id]}
-                                        />
+                                        >
+                                            <MatchMultiplierStrip match={currentModalMatch} leftTeam={modalPlayedLeft} rightTeam={modalPlayedRight} />
+                                        </PrematchBadges>
+                                    </div>
+
+                                    <>
                                         {(() => {
                                             const history = modalPlayedSets;
                                             if (!history.length) {

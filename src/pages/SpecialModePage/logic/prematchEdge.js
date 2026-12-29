@@ -20,3 +20,5 @@ export const prematchMetaOf = (ctx, leftId, rightId) => {
     const factors = ctx?.prematch?.factors;
     return factors ? { [leftId]: factors.left, [rightId]: factors.right } : null;
 };
+
+export const hasPrematchFactors = (factors) => Boolean(factors?.left.length || factors?.right.length);
