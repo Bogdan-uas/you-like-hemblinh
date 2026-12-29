@@ -102,10 +102,10 @@ export const FivefoldTop = ({ p }) => (
         <Metal d={step(344, 10, 74, 80)} fill={p.goldBar} />
         <rect x="76" y="305" width="88" height="33" rx="2" fill={p.plaque} stroke="#4a3208" strokeWidth="0.9" />
         <rect x="77" y="306" width="86" height="2" rx="1" fill="#fff" fillOpacity="0.6" />
-        <text x="120" y="320" textAnchor="middle" fontSize="12.5" fontWeight="700" textLength="76" lengthAdjust="spacingAndGlyphs" fill="#2d1f05" fontFamily="Oswald, 'Arial Narrow', Arial, sans-serif">
+        <text translate="no" x="120" y="320" textAnchor="middle" fontSize="12.5" fontWeight="700" textLength="76" lengthAdjust="spacingAndGlyphs" fill="#2d1f05" fontFamily="Oswald, 'Arial Narrow', Arial, sans-serif">
             FIVEFOLD
         </text>
-        <text x="120" y="333" textAnchor="middle" fontSize="10" fontWeight="600" textLength="56" lengthAdjust="spacing" fill="#3d2a08" fontFamily="Oswald, 'Arial Narrow', Arial, sans-serif">
+        <text translate="no" x="120" y="333" textAnchor="middle" fontSize="10" fontWeight="600" textLength="56" lengthAdjust="spacing" fill="#3d2a08" fontFamily="Oswald, 'Arial Narrow', Arial, sans-serif">
             MASTERS
         </text>
         {[[65, 322], [175, 322]].map(([x, y]) => (

@@ -2076,6 +2076,7 @@
 }
 
 .runnerUpLabel {
+    text-align: center;
     line-height: 1.5;
     letter-spacing: 0.04em;
     color: #e7e7e7;
@@ -2128,6 +2129,7 @@
 }
 
 .firstPlaceLabel {
+    text-align: center;
     line-height: 1.5;
     letter-spacing: 0.04em;
     color: #fff4b5;
@@ -2190,6 +2192,7 @@
 }
 
 .thirdPlaceLabel {
+    text-align: center;
     line-height: 1.5;
     letter-spacing: 0.04em;
     color: #ffac5a;
@@ -2242,6 +2245,7 @@
 }
 
 .fourthPlaceLabel {
+    text-align: center;
     line-height: 1.5;
     letter-spacing: 0.04em;
     color: #63b9ff;

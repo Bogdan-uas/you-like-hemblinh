@@ -1,5 +1,5 @@
 import { Suspense, lazy } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Navigate, Routes, Route } from "react-router-dom";
 import HomePage from "../../pages/HomePage/HomePage";
 import Loader from '../Loader/Loader';
 import Layout from '../Layout/Layout'
@@ -12,6 +12,7 @@ import PrivacyPage from '../../pages/PrivacyPage/PrivacyPage.jsx'
 import GameShell from "../GameShell/GameShell.jsx";
 import AccountShell from "../../cloud/AccountShell.jsx";
 
+import AdminGate from "./AdminGate.jsx";
 import AppToaster from "./AppToaster.jsx";
 import SmoothPage from "../PageScrollbar/SmoothPage.jsx";
 import { TabTitle } from "../TabTitle/tabTitle.js";
@@ -28,7 +29,6 @@ const EnglishInfoPage = () => (
   </div>
 );
 const ResetPasswordPage = lazy(() => import("../../pages/ResetPasswordPage/ResetPasswordPage.jsx"));
-const AdminPage = lazy(() => import("../../pages/AdminPage/AdminPage.jsx"));
 
 function App() {
   return (
@@ -52,7 +52,8 @@ function App() {
               </Route>
               <Route path="/special-mode-info" element={hasPageTexts ? <TranslatedInfoPage /> : language === "en" ? <SpecialModeInfoPage /> : <EnglishInfoPage />} />
               <Route path="/players/*" element={<PlayersRoutes />} />
-              <Route path="/admin/:tab?/:id?" element={<AdminPage />} />
+              <Route path="/admin/:tab?/:id?" element={<AdminGate />} />
+              <Route path="/admin/*" element={<Navigate to="/" replace />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/privacy" element={<PrivacyPage />} />
               <Route path="*" element={<HomePage />} />

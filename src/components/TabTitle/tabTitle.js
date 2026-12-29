@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { ADMIN_PAGE, OWN_PAGE } from "../../cloud/ownPage.js";
+import { useAccount } from "../../cloud/account.js";
+import { OWN_PAGE, isAdminPage } from "../../cloud/ownPage.js";
 import { tr } from "../../i18n/translate.js";
 
 const HOME_TITLE = "Gambling is everything";
@@ -15,7 +16,6 @@ const PAGE_TITLES = [
     [`${OWN_PAGE}/settings`, "Account & Settings"],
     [OWN_PAGE, "My Profile"],
     ["/players", "All Players"],
-    [ADMIN_PAGE, "Admin Page"],
     ["/privacy", "Privacy"],
     ["/reset-password", "New Password"],
 ];
@@ -42,6 +42,8 @@ export const useTabTitle = (title) => {
 
 export const TabTitle = () => {
     const { pathname } = useLocation();
-    useEffect(() => setTabTitle(titleOfPath(pathname)), [pathname]);
+    const { admin } = useAccount();
+    const title = admin && isAdminPage(pathname) ? "Admin Page" : titleOfPath(pathname);
+    useEffect(() => setTabTitle(title), [pathname, title]);
     return null;
 };

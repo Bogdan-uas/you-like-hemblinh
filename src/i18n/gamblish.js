@@ -1,7 +1,8 @@
 import plainTexts from "virtual:plain-texts";
 import { JOKES } from "./gamblishJokes.js";
 import { NAMES } from "./gamblishNames.js";
-import { KEPT, PROPER, isTeamName } from "./names.js";
+import { TEAMS } from "./gamblishTeams.js";
+import { KEPT, PROPER } from "./names.js";
 
 const DOTS = { a: "ä", e: "ë", i: "ï", o: "ö", u: "ü", A: "Ä", E: "Ë", I: "Ï", O: "Ö", U: "Ü" };
 
@@ -19,8 +20,6 @@ const WORDS = {
     win: "WÏN",
     wins: "WÏNZ",
     winning: "WÏNNÏNG",
-    winner: "WÏNNËR",
-    winners: "WÏNNËRZ",
     won: "WÖN",
     lose: "älmöst wïn",
     loses: "älmöst wïnz",
@@ -28,8 +27,6 @@ const WORDS = {
     lost: "älmöst wön",
     loss: "älmöst-wïn",
     losses: "älmöst-wïnz",
-    loser: "älmöst-wïnnër",
-    losers: "älmöst-wïnnërz",
     luck: "LÜCK",
     lucky: "LÜCKY",
     jackpot: "JÄCKPÖT",
@@ -58,6 +55,8 @@ const spellingsOf = ([name, joke]) => {
 };
 
 const names = new Map(Object.entries(NAMES).flatMap(spellingsOf));
+const unbroken = (joke) => joke.replaceAll(" ", "\u00a0");
+const teams = new Map(Object.entries(TEAMS).flatMap(([name, joke]) => [[name, unbroken(joke)], [name.toUpperCase(), unbroken(joke).toUpperCase()]]));
 const NAMED = [...names.keys()].sort((a, b) => b.length - a.length).map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
 
 const KEPT_PIECES = [
@@ -67,7 +66,7 @@ const KEPT_PIECES = [
     `(?:${PROPER.source})(?: (?:${NAME_TAILS})\\b)*`,
     CITY_NAME_TAILS,
     "Pick'em",
-    "Team \\p{Lu}\\p{L}+",
+    `(?:Team|TEAM) (?:${[...teams.keys()].join("|")})(?!\\p{L})`,
     "\\b[IVX]{2,}\\b",
     "(?<=(?:Stage|Season|STAGE|SEASON) )I\\b",
     "(?<=(?:Group|Bracket|Ladder|Ladders|GROUP|BRACKET) )[A-Z]\\b",
@@ -76,7 +75,7 @@ const KEPT_PIECES = [
 const PIECES = new RegExp(`(${KEPT_PIECES})|(?<!\\p{L})(${NAMED})(?!\\p{L})|\\p{L}[\\p{L}'’]*`, "gu");
 const BETWEEN = /( · | \| )/;
 const WRONG_AN = /(?<!\p{L})([Ää])n (?=[^aeiouäëïöü\P{L}])/giu;
-const WRONG_A = /(?<!\p{L})([Ää]) (?=älmöst|ööps|övërdrämä|ëndlëss)/giu;
+const WRONG_A = /(?<!\p{L})([Ää]) (?=älmöst|ünlücky|ööps|övërdrämä|ëndlëss)/giu;
 
 const likeWord = (text, word) => (isLoud(word) ? text.toUpperCase() : /^\p{Lu}/u.test(word) ? capital(text) : text);
 
@@ -98,8 +97,11 @@ const bend = (word) => {
         });
 };
 
+const teamPiece = (text) => text.replace(/(?<=^team )\p{L}+$/iu, (name) => teams.get(name));
+
 const bentPiece = (part, kept, name) => {
-    if (kept || KEPT.has(part)) return part;
+    if (kept) return teamPiece(part);
+    if (KEPT.has(part)) return part;
     if (name) return names.get(name);
     return /[äëïöü]/i.test(part) ? part : bend(part);
 };
@@ -108,9 +110,12 @@ const jokeOf = (text) => JOKES[text] ?? loudJokes.get(text);
 const bentPart = (text) => jokeOf(text) ?? text.replace(PIECES, bentPiece).replace(WRONG_AN, "$1 ").replace(WRONG_A, "$1n ");
 
 export const bentText = (key, template) => {
+    const [word, use] = key.split("@");
+    if (use && teams.has(word)) return bend(word);
     if (template || /@\w+$/.test(key)) return null;
     const joke = jokeOf(key);
     if (joke) return joke;
-    if (plain.has(key) || isTeamName(key)) return key;
+    if (teams.has(key)) return teams.get(key);
+    if (plain.has(key)) return key;
     return key.split(BETWEEN).map(bentPart).join("");
 };

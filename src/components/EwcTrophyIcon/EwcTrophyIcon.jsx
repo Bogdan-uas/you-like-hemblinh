@@ -78,12 +78,12 @@ const MottoEngraving = ({ id, text }) => {
                 <path id={id} d={MOTTO_PATH} />
             </defs>
             <text {...common} fill="#ffffff" fillOpacity={0.85} transform="translate(0 0.7)">
-                <textPath href={`#${id}`} startOffset="50%">
+                <textPath translate="no" href={`#${id}`} startOffset="50%">
                     {upper}
                 </textPath>
             </text>
             <text {...common} fill="#7d8089">
-                <textPath href={`#${id}`} startOffset="50%">
+                <textPath translate="no" href={`#${id}`} startOffset="50%">
                     {upper}
                 </textPath>
             </text>
@@ -206,6 +206,7 @@ const EwcTrophySvg = ({ uid, size = "1em", keyColor, shardColors, highlightShard
 
             {caption && (
                 <text
+                    translate="no"
                     x={C.x}
                     y={C.y + 58}
                     textAnchor="middle"

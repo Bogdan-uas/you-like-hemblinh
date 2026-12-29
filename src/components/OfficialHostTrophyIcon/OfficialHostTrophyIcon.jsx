@@ -322,10 +322,10 @@ const OfficialHostTrophySvg = ({ uid, host = "pem", size = "1em", title, style, 
             ))}
             <rect x="77" y="306" width="86" height="34" rx="2" fill={url("plaque")} stroke="#7a5a10" strokeOpacity="0.55" strokeWidth="0.8" />
             <rect x="77" y="306" width="86" height="2" rx="1" fill="#fff" fillOpacity="0.55" />
-            <text x="120" y="321" textAnchor="middle" fontSize="12.5" fontWeight="700" textLength={nameLength} lengthAdjust="spacingAndGlyphs" fill="#3a2a08" fontFamily="Oswald, 'Arial Narrow', Arial, sans-serif">
+            <text translate="no" x="120" y="321" textAnchor="middle" fontSize="12.5" fontWeight="700" textLength={nameLength} lengthAdjust="spacingAndGlyphs" fill="#3a2a08" fontFamily="Oswald, 'Arial Narrow', Arial, sans-serif">
                 {look.name}
             </text>
-            <text x="120" y="334.5" textAnchor="middle" fontSize="10" fontWeight="600" textLength="58" lengthAdjust="spacing" fill="#4a3410" fontFamily="Oswald, 'Arial Narrow', Arial, sans-serif">
+            <text translate="no" x="120" y="334.5" textAnchor="middle" fontSize="10" fontWeight="600" textLength="58" lengthAdjust="spacing" fill="#4a3410" fontFamily="Oswald, 'Arial Narrow', Arial, sans-serif">
                 OFFICIAL
             </text>
         </svg>

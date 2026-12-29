@@ -533,7 +533,7 @@ const letters = (word, from) =>
         .split("")
         .map((ch, i) => (
             <span key={i} className={css.fn_char} style={{ animationDelay: `${from + i * 45}ms` }}>
-                {ch}
+                {ch === " " ? "\u00a0" : ch}
             </span>
         ));
 

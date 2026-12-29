@@ -137,7 +137,7 @@ const OriginalTrophySvg = ({ uid, size = "1em", color = "currentColor", gold = f
             <rect x="80" y="242" width="80" height="27" rx="3" fill={p.plaque} stroke="#4a3208" strokeWidth="1.2" />
             <rect x="83" y="244.6" width="74" height="21.8" rx="1.6" fill="none" stroke="#7a5a10" strokeOpacity="0.6" strokeWidth="0.8" />
             <path d="M83 243.6H157" stroke="#fff" strokeOpacity="0.8" strokeWidth="1.4" />
-            <text x="120" y="260.6" textAnchor="middle" fontSize="14" fontWeight="900" textLength="64" lengthAdjust="spacingAndGlyphs" fill="#3a2a08" fontFamily="Arial, sans-serif">
+            <text translate="no" x="120" y="260.6" textAnchor="middle" fontSize="14" fontWeight="900" textLength="64" lengthAdjust="spacingAndGlyphs" fill="#3a2a08" fontFamily="Arial, sans-serif">
                 OFFICIAL
             </text>
             {[67, 173].map((x) => (

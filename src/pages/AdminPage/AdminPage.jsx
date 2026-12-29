@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
 import { FaBan, FaClockRotateLeft, FaGoogle, FaInbox, FaUsers } from "react-icons/fa6";
 import players from "../PlayersPage/Players.module.css";
 import page from "../SpecialModePage/SpecialModePage.module.css";
 import toast from "../SpecialModePage/logic/renderSafeToast.js";
 import { useGlobalTips } from "../SpecialModePage/logic/useGlobalTips.js";
-import HomePage from "../HomePage/HomePage.jsx";
 import { readAccount, refreshAccount, signIn, useAccount } from "../../cloud/account.js";
 import { ADMIN_PAGE } from "../../cloud/ownPage.js";
 import { useScrollRest } from "../PlayersPage/useScrollRest.js";
@@ -89,7 +88,7 @@ export default function AdminPage() {
 
     const onRetry = useCallback(() => setTries((count) => count + 1), []);
 
-    if (["not-found", "not-set-up", "signed-out"].includes(gate)) return <HomePage />;
+    if (["not-found", "not-set-up", "signed-out"].includes(gate)) return <Navigate to="/" replace />;
     if (gate === "asking" && !error) return null;
     return <Admin gate={gate} setGate={setGate} error={error} onRetry={onRetry} />;
 }
