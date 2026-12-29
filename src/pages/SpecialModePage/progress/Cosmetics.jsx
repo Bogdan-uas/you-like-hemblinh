@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef } from "react";
+import { useId, useMemo } from "react";
 import { FaCheck, FaSignature } from "react-icons/fa6";
 import css from "./Progress.module.css";
 import cos from "./Cosmetics.module.css";
@@ -8,6 +8,7 @@ import { PANTHEON_SPECTRUM } from "./skillTreeData.js";
 import { UnbeatenStreakFire } from "../components/StreakBadges.jsx";
 import { FlameSkin } from "../components/flameSkin.js";
 import { ShowcasePreview } from "./Showcase.jsx";
+import { ShowStill } from "./shows/ShowStill.jsx";
 
 const rand = (i) => {
     const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
@@ -665,218 +666,6 @@ export function FlameLook({ kind, streak = 0, sparks = true, children }) {
     return kind ? <FlameSkin.Provider value={kind}>{body}</FlameSkin.Provider> : body;
 }
 
-export function LevelUpTheme({ kind }) {
-    const streaks = useMemo(
-        () =>
-            Array.from({ length: 46 }, (_, i) => ({
-                angle: rand(i + 3) * 360,
-                delay: rand(i + 9) * 1.4,
-                length: 120 + rand(i + 5) * 220,
-                duration: 0.7 + rand(i + 1) * 0.6,
-            })),
-        [],
-    );
-    if (kind === "aurora")
-        return (
-            <span className={cos.lu_layer} aria-hidden="true">
-                <span className={`${cos.aurora_band} ${cos.aurora_a}`} />
-                <span className={`${cos.aurora_band} ${cos.aurora_b}`} />
-                <span className={`${cos.aurora_band} ${cos.aurora_c}`} />
-            </span>
-        );
-    if (kind === "arcade")
-        return (
-            <span className={`${cos.lu_layer} ${cos.arcade}`} aria-hidden="true">
-                <span className={cos.arcade_grid} />
-                <span className={cos.arcade_scan} />
-            </span>
-        );
-    if (kind === "comic")
-        return (
-            <span className={`${cos.lu_layer} ${cos.comic}`} aria-hidden="true">
-                <span className={cos.comic_burst} />
-                <span className={cos.comic_pow}>POW!</span>
-            </span>
-        );
-    if (kind === "warp")
-        return (
-            <span className={`${cos.lu_layer} ${cos.warp}`} aria-hidden="true">
-                {streaks.map((s, i) => (
-                    <span key={i} className={cos.warp_arm} style={{ transform: `rotate(${s.angle}deg)` }}>
-                        <span className={cos.warp_streak} style={{ width: s.length, animationDelay: `${s.delay}s`, animationDuration: `${s.duration}s` }} />
-                    </span>
-                ))}
-            </span>
-        );
-    if (kind === "stadium")
-        return (
-            <span className={`${cos.lu_layer} ${cos.stadium}`} aria-hidden="true">
-                <span className={`${cos.beam} ${cos.beam_l}`} />
-                <span className={`${cos.beam} ${cos.beam_r}`} />
-                <span className={`${cos.beam} ${cos.beam_l2}`} />
-                <span className={`${cos.beam} ${cos.beam_r2}`} />
-                <span className={cos.crowd}>
-                    {Array.from({ length: 40 }, (_, i) => (
-                        <span key={i} className={cos.flash} style={{ left: `${rand(i + 40) * 100}%`, top: `${rand(i + 70) * 100}%`, animationDelay: `${rand(i + 90) * 2}s` }} />
-                    ))}
-                </span>
-            </span>
-        );
-    if (kind === "ink")
-        return (
-            <span className={`${cos.lu_layer} ${cos.ink}`} aria-hidden="true">
-                <span className={`${cos.ink_stroke} ${cos.ink_a}`} />
-                <span className={`${cos.ink_stroke} ${cos.ink_b}`} />
-                <span className={`${cos.ink_stroke} ${cos.ink_c}`} />
-                <span className={cos.ink_stamp}>UP</span>
-            </span>
-        );
-    if (kind === "sunrise")
-        return (
-            <span className={`${cos.lu_layer} ${cos.sunrise}`} aria-hidden="true">
-                <span className={cos.sunrise_rays} />
-                <span className={cos.sunrise_sun} />
-                <span className={cos.sunrise_haze} />
-            </span>
-        );
-    if (kind === "disco")
-        return (
-            <span className={`${cos.lu_layer} ${cos.disco}`} aria-hidden="true">
-                <span className={cos.disco_spots}>
-                    {DISCO_SPOTS.map((spot, i) => (
-                        <span key={i} className={cos.disco_spot} style={{ left: `${spot.left}%`, top: `${spot.top}%`, color: spot.color, animationDelay: `${spot.delay}s` }} />
-                    ))}
-                </span>
-                <span className={cos.disco_floor} />
-                <span className={cos.disco_ball}>
-                    <span className={cos.disco_glint} />
-                </span>
-            </span>
-        );
-    if (kind === "vortex")
-        return (
-            <span className={`${cos.lu_layer} ${cos.vortex}`} aria-hidden="true">
-                {VORTEX_RINGS.map((ring, i) => (
-                    <span key={i} className={cos.vortex_ring} style={{ width: `${ring.size}%`, "--ring": ring.color, animationDuration: `${ring.time}s`, animationDirection: i % 2 ? "reverse" : "normal" }} />
-                ))}
-                <span className={cos.vortex_core} />
-            </span>
-        );
-    return null;
-}
-
-const DISCO_COLORS = ["#ff4d6d", "#ffd23f", "#3bceac", "#5b8cff", "#c77dff", "#ffffff"];
-
-const DISCO_SPOTS = Array.from({ length: 90 }, (_, i) => {
-    const angle = rand(i + 101) * Math.PI * 2;
-    const radius = 4 + Math.sqrt(rand(i + 131)) * 27;
-    return { left: 50 + Math.cos(angle) * radius, top: 50 + Math.sin(angle) * radius, color: DISCO_COLORS[i % DISCO_COLORS.length], delay: rand(i + 161) * 1.6 };
-});
-
-const VORTEX_RINGS = [
-    { size: 16, color: "#ff5ccf", time: 2.2 },
-    { size: 28, color: "#8a5cff", time: 3.1 },
-    { size: 42, color: "#00e1ff", time: 4 },
-    { size: 58, color: "#8a5cff", time: 5.2 },
-    { size: 76, color: "#ff5ccf", time: 6.6 },
-    { size: 96, color: "#00e1ff", time: 8.4 },
-];
-
-const CONFETTI_SETS = {
-    ribbons: { className: cos.cf_ribbon, colors: ["#ff4d6d", "#ffd23f", "#3bceac", "#5b8cff", "#c77dff"], count: 70 },
-    stars: { className: cos.cf_star, colors: ["#ffd23f", "#fff3b0", "#ffb000", "#ffffff"], count: 60 },
-    coinRain: { className: cos.cf_coin, colors: ["#ffd23f"], count: 60 },
-    planes: { className: cos.cf_plane, colors: ["#ffffff", "#e8f1ff", "#fff4e0"], count: 26 },
-    hearts: { className: cos.cf_heart, colors: ["#ff3b5c", "#ff7aa2", "#ffb3c8", "#e0115f"], count: 56, spin: 240 },
-    balloons: { className: cos.cf_balloon, colors: ["#ff4d6d", "#ffd23f", "#3bceac", "#5b8cff", "#c77dff", "#ff8c42"], count: 30, paint: (color) => `radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.75) 0 10%, rgba(255, 255, 255, 0) 32%), ${color}` },
-    snow: { className: cos.cf_flake, colors: ["#ffffff", "#e6f6ff", "#cdeeff"], count: 70, spin: 360 },
-    gems: { className: cos.cf_gem, colors: ["#4cc9f0", "#ff4d8d", "#3bceac", "#c77dff", "#ffd23f"], count: 54, paint: (color) => `linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0 22%, ${color} 23% 62%, rgba(0, 0, 0, 0.25) 63%)` },
-};
-
-const confettiPaint = (kind, i) => {
-    const set = CONFETTI_SETS[kind];
-    if (!set || kind === "coinRain" || kind === "planes") return undefined;
-    const color = set.colors[i % set.colors.length];
-    return set.paint ? set.paint(color) : color;
-};
-
-export function WinConfetti({ kind }) {
-    const ref = useRef(null);
-    useEffect(() => {
-        const host = ref.current;
-        const set = CONFETTI_SETS[kind];
-        if (!host || !set) return undefined;
-        const w = window.innerWidth;
-        const h = window.innerHeight;
-        const animations = [];
-        for (let i = 0; i < set.count; i++) {
-            const el = document.createElement("span");
-            el.className = `${cos.cf} ${set.className}`;
-            el.style.background = confettiPaint(kind, i) ?? "";
-            host.appendChild(el);
-            const delay = rand(i + 2) * 1400;
-            if (kind === "planes") {
-                const y0 = h * (0.2 + rand(i + 7) * 0.7);
-                const fromLeft = i % 2 === 0;
-                const x0 = fromLeft ? -60 : w + 60;
-                const x1 = fromLeft ? w + 60 : -60;
-                const lift = 120 + rand(i + 4) * 200;
-                const flip = fromLeft ? 1 : -1;
-                animations.push(
-                    el.animate(
-                        [
-                            { transform: `translate(${x0}px, ${y0}px) scaleX(${flip}) rotate(-8deg)`, opacity: 0 },
-                            { transform: `translate(${(x0 + x1) / 2}px, ${y0 - lift}px) scaleX(${flip}) rotate(4deg)`, opacity: 1, offset: 0.5 },
-                            { transform: `translate(${x1}px, ${y0 - lift * 0.4}px) scaleX(${flip}) rotate(-6deg)`, opacity: 0.9 },
-                        ],
-                        { duration: 2600 + rand(i + 8) * 1400, delay, easing: "ease-in-out", fill: "both" },
-                    ),
-                );
-            } else if (kind === "balloons") {
-                const x = rand(i + 11) * w;
-                const sway = 30 + rand(i + 13) * 40;
-                const rise = h + 160;
-                animations.push(
-                    el.animate(
-                        [
-                            { transform: `translate(${x}px, ${h + 60}px) rotate(-6deg)`, opacity: 1 },
-                            { transform: `translate(${x + sway}px, ${h + 60 - rise * 0.35}px) rotate(6deg)`, opacity: 1, offset: 0.35 },
-                            { transform: `translate(${x - sway * 0.6}px, ${h + 60 - rise * 0.7}px) rotate(-5deg)`, opacity: 1, offset: 0.7 },
-                            { transform: `translate(${x + sway * 0.4}px, ${h + 60 - rise}px) rotate(4deg)`, opacity: 0.9 },
-                        ],
-                        { duration: 3600 + rand(i + 9) * 1800, delay: delay * 1.3, easing: "cubic-bezier(.4,0,.7,1)", fill: "both" },
-                    ),
-                );
-            } else {
-                const x = rand(i + 11) * w;
-                const drift = (rand(i + 13) - 0.5) * 220;
-                const spin = (rand(i + 17) - 0.5) * (kind === "coinRain" ? 0 : set.spin ?? 1080);
-                const fall = h + 80;
-                const frames =
-                    kind === "coinRain"
-                        ? [
-                              { transform: `translate(${x}px, -40px) scaleX(1)`, opacity: 1 },
-                              { transform: `translate(${x + drift * 0.3}px, ${fall * 0.33}px) scaleX(0.15)`, opacity: 1, offset: 0.33 },
-                              { transform: `translate(${x + drift * 0.6}px, ${fall * 0.66}px) scaleX(1)`, opacity: 1, offset: 0.66 },
-                              { transform: `translate(${x + drift}px, ${fall}px) scaleX(0.15)`, opacity: 0.8 },
-                          ]
-                        : [
-                              { transform: `translate(${x}px, -40px) rotate(0deg)`, opacity: 1 },
-                              { transform: `translate(${x + drift * 0.6}px, ${fall * 0.6}px) rotate(${spin * 0.6}deg)`, opacity: 1, offset: 0.6 },
-                              { transform: `translate(${x + drift}px, ${fall}px) rotate(${spin}deg)`, opacity: 0 },
-                          ];
-                animations.push(el.animate(frames, { duration: (2400 + rand(i + 9) * 1600) * (kind === "snow" ? 1.9 : 1), delay, easing: kind === "snow" ? "linear" : "cubic-bezier(.3,.1,.6,1)", fill: "both" }));
-            }
-        }
-        return () => {
-            animations.forEach((animation) => animation.cancel());
-            host.replaceChildren();
-        };
-    }, [kind]);
-    if (!CONFETTI_SETS[kind]) return null;
-    return <div ref={ref} className={cos.cf_layer} aria-hidden="true" />;
-}
-
 export function TitleRibbon({ name }) {
     if (!name) return null;
     return <span className={cos.title_ribbon}>{name}</span>;
@@ -925,9 +714,9 @@ export function CosmeticPreview({ category, kind, still = false }) {
         );
     } else if (category === "levelUp")
         body = (
-            <span className={`${cos.pv_lu} ${kind === "ink" ? cos.pv_lu_ink : ""}`}>
-                <LevelUpTheme kind={kind} />
-                <span className={cos.pv_lu_text}>UP</span>
+            <span className={cos.pv_lu}>
+                <ShowStill type="level" kind={kind} />
+                <span className={cos.pv_lu_text} data-dark={kind === "ink" ? "" : undefined}>UP</span>
             </span>
         );
     else if (category === "seal")
@@ -952,21 +741,7 @@ export function CosmeticPreview({ category, kind, still = false }) {
                 ))}
             </span>
         );
-    else if (category === "confetti")
-        body = (
-            <span className={cos.pv_confetti}>
-                {[0, 1, 2, 3, 4].map((i) => (
-                    <span
-                        key={i}
-                        className={`${cos.cf} ${CONFETTI_SETS[kind]?.className ?? ""}`}
-                        style={{
-                            transform: `translate(${8 + ((i * 11) % 40)}px, ${6 + ((i * 17) % 34)}px) rotate(${kind === "balloons" ? (i % 2 ? 8 : -8) : i * 50}deg)${kind === "planes" || kind === "balloons" ? " scale(0.7)" : ""}`,
-                            background: confettiPaint(kind, i),
-                        }}
-                    />
-                ))}
-            </span>
-        );
+    else if (category === "confetti") body = <ShowStill type="confetti" kind={kind} />;
     else if (SHOWCASE.has(category)) body = <ShowcasePreview category={category} kind={kind} />;
     else if (category === "title") body = <span className={`${cos.title_ribbon} ${cos.pv_ribbon}`}>{cosmeticById[`title:${kind}`]?.name ?? <FaSignature />}</span>;
     return <span className={`${cos.pv} ${still ? cos.still : ""}`}>{body}</span>;

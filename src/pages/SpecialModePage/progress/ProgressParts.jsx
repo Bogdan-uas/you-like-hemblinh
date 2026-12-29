@@ -1,16 +1,18 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 // eslint-disable-next-line no-unused-vars
-import { motion, useTransform } from "framer-motion";
+import { motion, useMotionValueEvent, useTransform } from "framer-motion";
 import { FaTrophy } from "react-icons/fa6";
 import css from "./Progress.module.css";
+import cos from "./Cosmetics.module.css";
+import lv from "./LevelUp.module.css";
 import { DIFFICULTIES, levelInfo } from "./progressConfig.js";
 import IconImage from "../../../components/EpicTrophyIcon/IconImage.jsx";
 import { MEDAL_SHADOW, medalIconOf } from "./medalIcon.js";
 import { tr, trAs, trNumbers } from "../../../i18n/translate.js";
 import { BarDecor, LookNumber } from "./Cosmetics.jsx";
-import { annivTint, emblemTint, useHats, useWorn } from "./cosmeticLooks.js";
-import { HolidayHat } from "./HolidayHat.jsx";
-import { EmblemDecor } from "./Showcase.jsx";
+import { annivTint, useHats, usePantheon, useWorn } from "./cosmeticLooks.js";
+import { MEDAL_TICKS, MedalArt } from "./LevelMedal.jsx";
+import { levelLook, medalMetal } from "./levelLooks.js";
 import { ACHIEVEMENT_ICONS, achievementLook, formatXp, levelFx, useLevelOf, useLevelUpPulse } from "./progressUi.js";
 
 const clamp01 = (p) => Math.max(0, Math.min(1, p || 0));
@@ -105,41 +107,24 @@ const LevelUpBurst = ({ pulse, variant }) =>
     pulse ? (
         <>
             <span key={`w${pulse}`} className={`${css.lvup_wave} ${css[`lvup_wave_${variant}`] ?? ""}`} aria-hidden="true" />
-            <span key={`t${pulse}`} className={`${css.lvup_text} ${css[`lvup_text_${variant}`] ?? ""}`} aria-hidden="true">
-                LEVEL UP!
-            </span>
+            {variant === "lg" ? (
+                <span key={`t${pulse}`} className={css.lvup_text} aria-hidden="true">
+                    LEVEL UP!
+                </span>
+            ) : null}
         </>
     ) : null;
 
-export const LevelRing = ({ xpMV, size = 40, children }) => {
-    const level = useLevelOf(xpMV);
-    const fx = levelFx(level);
-    const pulse = useLevelUpPulse(level);
-    const angle = useTransform(xpMV, (x) => clamp01(levelInfo(x).progress) * 360);
-    const right = useTransform(angle, (a) => Math.min(a, 180));
-    const left = useTransform(angle, (a) => Math.max(0, a - 180));
-    const rightShown = useTransform(angle, (a) => (a >= 179.5 ? 0 : 1));
-    const leftShown = useTransform(angle, (a) => (a >= 359.5 ? 0 : 1));
-    const fill = fx.ring ? { background: fx.ring } : undefined;
+const litTicks = (xp) => Math.floor(clamp01(levelInfo(xp).progress) * MEDAL_TICKS + 1e-6);
+
+const CircleMedal = ({ xpMV, level, theme, emblem, hat, pantheon }) => {
+    const [lit, setLit] = useState(() => litTicks(xpMV.get()));
+    useMotionValueEvent(xpMV, "change", (x) => setLit(litTicks(x)));
+    const fx = useMemo(() => levelFx(level), [level]);
+    const metal = useMemo(() => medalMetal(fx, levelLook(theme, fx).metal), [fx, theme]);
     return (
-        <span className={`${css.ring} ${fx.strength ? css[`ring_s${fx.strength}`] : ""}`} style={{ width: size, height: size, "--fx-glow": fx.glow }}>
-            {fx.strength ? <span className={css.ring_glow} style={fill} /> : null}
-            <span className={css.ring_fill} style={fill} />
-            <span className={css.ring_half_r}>
-                <motion.span className={css.ring_cover} style={{ rotate: right, opacity: rightShown }} />
-            </span>
-            <span className={css.ring_half_l}>
-                <motion.span className={css.ring_cover} style={{ rotate: left, opacity: leftShown }} />
-            </span>
-            <span className={css.ring_hole} />
-            {fx.strength >= 2 ? (
-                <span className={css.ring_orbit} style={{ color: fx.spark }}>
-                    <span className={css.ring_orbit_spark} />
-                    {fx.strength === 3 ? <span className={`${css.ring_orbit_spark} ${css.ring_orbit_spark_b}`} /> : null}
-                </span>
-            ) : null}
-            <span key={`c${pulse}`} className={`${css.ring_center} ${pulse ? css.lvup_pop : ""}`}>{children}</span>
-            <LevelUpBurst pulse={pulse} variant="ring" />
+        <span className={lv.badge} style={{ "--glow": metal.glow }} aria-hidden="true">
+            <MedalArt fx={fx} metal={metal} rank={fx.rank} emblem={emblem} hat={hat} pantheon={pantheon} tickOf={(i) => ({ "data-on": i < lit ? "" : undefined })} />
         </span>
     );
 };
@@ -148,6 +133,7 @@ export const LevelCircle = ({ xpMV, size = "lg" }) => {
     const level = useLevelOf(xpMV);
     const worn = useWorn();
     const hats = useHats();
+    const pantheon = usePantheon();
     const fx = levelFx(level);
     const pulse = useLevelUpPulse(level);
     const remaining = useTransform(xpMV, (x) => {
@@ -156,32 +142,45 @@ export const LevelCircle = ({ xpMV, size = "lg" }) => {
     });
     return (
         <span
-            className={`${css.circle} ${size === "lg" ? css.circle_lg : css.circle_md} ${fx.strength ? `${css.circle_fx} ${css[`circle_s${fx.strength}`]}` : ""}`}
+            className={`${css.circle} ${cos.dark_plate} ${size === "lg" ? css.circle_lg : css.circle_md} ${fx.strength ? css[`circle_s${fx.strength}`] ?? "" : ""}`}
             style={{ "--fx-glow": fx.glow }}
+            data-digits={String(level).length}
+            data-crowned={pantheon || fx.rank >= 5 ? "" : undefined}
         >
-            {fx.strength ? (
-                <>
-                    <span className={css.circle_aura} style={{ background: fx.ring }} aria-hidden="true" />
-                    <span className={css.circle_face} aria-hidden="true" />
-                    <span className={css.circle_ring} style={{ background: fx.ring }} aria-hidden="true" />
-                    {fx.strength === 3 ? <span className={css.circle_ring2} style={{ background: fx.ring }} aria-hidden="true" /> : null}
-                    {fx.strength >= 2 ? <Sparkles count={fx.strength === 3 ? 8 : 5} color={fx.spark} spread={1.02} size={0.5} /> : null}
-                </>
-            ) : null}
-            {size === "lg" && worn.emblem ? <EmblemDecor kind={worn.emblem} tint={emblemTint(fx)} /> : null}
-            {size === "lg" && hats.hatEmblem ? <HolidayHat place="emblem" look={worn.emblem} tint={annivTint(fx)} /> : null}
+            {fx.strength ? <span className={css.circle_aura} style={{ background: fx.ring }} aria-hidden="true" /> : null}
+            <CircleMedal xpMV={xpMV} level={level} theme={worn.levelUp} emblem={worn.emblem} hat={!!hats.hatEmblem} pantheon={pantheon} />
+            {fx.strength >= 2 ? <Sparkles count={fx.strength === 3 ? 8 : 5} color={fx.spark} spread={1.02} size={0.5} /> : null}
             <LevelUpBurst pulse={pulse} variant={size} />
             <span className={css.circle_label}>LEVEL</span>
             <span key={`n${pulse}`} className={`${css.circle_number_slot} ${pulse ? css.lvup_pop : ""}`}>
                 {worn.number ? <LookNumber level={level} look={worn.number} tint={annivTint(fx)} className={css.circle_number} /> : <LevelNumber level={level} className={css.circle_number} sparkles={false} />}
             </span>
-            <span className={css.circle_need}>
-                <motion.span>{remaining}</motion.span>
-                <br />
-                to Level {level + 1}
-            </span>
+            {size === "lg" ? (
+                <span className={css.circle_need}>
+                    <motion.span>{remaining}</motion.span>
+                    <br />
+                    to Level {level + 1}
+                </span>
+            ) : null}
         </span>
     );
+};
+
+export const LevelUpWords = ({ xpMV }) => {
+    const pulse = useLevelUpPulse(useLevelOf(xpMV));
+    return pulse ? (
+        <span key={pulse} className={`${css.lvup_text} ${css.lvup_text_card}`} aria-hidden="true">
+            LEVEL UP!
+        </span>
+    ) : null;
+};
+
+export const XpLeft = ({ xpMV }) => {
+    const text = useTransform(xpMV, (x) => {
+        const info = levelInfo(x);
+        return tr(`${formatXp(info.need - info.into)} XP to Level ${info.level + 1}`);
+    });
+    return <motion.span className={css.widget_xp}>{text}</motion.span>;
 };
 
 const TICKS = [10, 20, 30, 40, 50, 60, 70, 80, 90];

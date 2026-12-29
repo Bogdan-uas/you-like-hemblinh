@@ -4,6 +4,8 @@ import { FaCheck, FaHeart, FaShieldHalved, FaStar } from "react-icons/fa6";
 import css from "../SpecialModePage.module.css";
 import s from "./PickemSummary.module.css";
 import { useProgress } from "../progress/progressStore.js";
+import { useWorn } from "../progress/cosmeticLooks.js";
+import { WinConfetti } from "../progress/WinConfetti.jsx";
 import { NeededPerkTag } from "../progress/HudPerks.jsx";
 import { BONUS_OPTIONS, isSixSevenPoints, SIX_SEVEN_POINTS } from "../progress/progressConfig.js";
 // eslint-disable-next-line no-unused-vars
@@ -92,6 +94,9 @@ export function PickemSummary({ pickem, phase, actions }) {
     const settled = seen || pickemCountSettled;
     const showResult = seen || showPickemResult;
     const showButtons = seen || showPickemButtons;
+    const { confetti } = useWorn();
+    const [party, setParty] = useState(false);
+    if (settled && !seen && isPickemWin && confetti && !party) setParty(true);
     const sixLanded = sixSeven && (seen || sixStep >= 3);
 
     useEffect(() => {
@@ -122,6 +127,7 @@ export function PickemSummary({ pickem, phase, actions }) {
 
     return (
         <div className={css.page_wrapper}>
+            {party ? createPortal(<WinConfetti kind={confetti} />, document.body) : null}
             <div className={css.game_container}>
                 <div className={s.summary}>
                     <motion.header className={s.head} {...rise(seen, seen || pickemSentenceStep > 0)}>

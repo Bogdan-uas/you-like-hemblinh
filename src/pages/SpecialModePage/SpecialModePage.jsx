@@ -599,6 +599,7 @@ import { useGlobalTips } from "./logic/useGlobalTips.js";
 import { PAGE_SCROLL_LOCK_EVENT, isPageScrollLocked, registerPageScroller } from "../../components/PageScrollbar/scrollLock.js";
 import { useMatchSpotlight, playSpotlight } from "./logic/useMatchSpotlight.js";
 import { matchDomKey } from "./logic/matchDomKey.js";
+import { holdModalStill } from "./logic/modalSwap.js";
 import { buildHallEntries, buildLiveEntries, indexByTeam, matchSignature, teamEntries, teamStatsOf, teamView } from "./logic/teamHistory.js";
 import { PickemSummary } from "./screens/PickemSummary.jsx";
 import { QualifierWinnersScreen } from "./screens/QualifierWinnersScreen.jsx";
@@ -608,6 +609,7 @@ import { SwissTournamentView } from "./screens/SwissTournamentView.jsx";
 import { TournamentIntros } from "./screens/TournamentIntros.jsx";
 import { GameControlModals } from "./screens/GameControlModals.jsx";
 import { useSettingsOpen } from "../../components/GameShell/activeGame.js";
+import { useNewYearShowing } from "../../festive/newYear/midnight.js";
 import { useGambleKey, useSecretKeys, useSimulateKey, isSecretUnlocked, useSpecialModeSettings, SECRET_EVENT } from "./logic/settings.js";
 import { DEFAULT_CHEAT_DRAFT, CHEAT_SCRIPTS, TIE_SCORE, buildCheatAnchor, getCheatMiniWinner, isCheatFinished, describeCheat, getMiniRoundOdds, getRoundOdds, normalizeCheatDraft, loadCheatDraft, saveCheatDraft } from "./logic/secretCheats.js";
 import { trAs } from "../../i18n/translate.js";
@@ -981,6 +983,7 @@ function SpecialModeContent() {
     const [modalRightTeam, setModalRightTeam] = useState(null);
     const [hasChosen, setHasChosen] = useState(false);
     const [simulation, setSimulation] = useState(null);
+    const isNewYearShowing = useNewYearShowing();
     const simulationRequestRef = useRef(false);
     const simulationPaceRef = useRef(1);
     const [hasPlayedWinnerAnimation, setHasPlayedWinnerAnimation] = useState(false);
@@ -4222,9 +4225,6 @@ function SpecialModeContent() {
         const { ctx, match, idx, record } = entry;
         setBreakdownSet(null);
         if (entry.source === "hall") {
-            if (!isHallOfFameOpen) setIsHallOfFameOpen(true);
-            if (selectedHallTournament?.id !== record.id) hall.openLinkedHallRecord(record);
-            selectHallTabsFor(ctx);
             if (ctx.type === "swiss") openArchivedSwissMatchModal(record, ctx.stageKey, ctx.net, idx, match);
             else if (ctx.type === "playoffs") openArchivedHallMatchModal(record, ctx.stage, idx, match);
             else if (ctx.type === "cstGroup") openArchivedCstGroupMatchModal(record, ctx.group, idx, match);
@@ -4237,10 +4237,6 @@ function SpecialModeContent() {
             else if (ctx.type === "pgxCm" || ctx.type === "pgxIm") openArchivedPgxMatchModal(ctx.type, record, match, ctx.section);
             else openArchivedEssMatchModal(ctx.type, record, match, ctx.section);
             return;
-        }
-        if (isHallOfFameOpen) {
-            setIsHallOfFameOpen(false);
-            setSelectedHallTournament(null);
         }
         setSelectedHallMatch(null);
         if (ctx.type === "swiss") openSwissMatchModal(ctx.stageKey, ctx.net, match.id, true);
@@ -4257,6 +4253,7 @@ function SpecialModeContent() {
     };
 
     const openHistoryEntry = (entry, profileView = null) => {
+        holdModalStill();
         const { ui: progressUi } = getProgress();
         historyStackRef.current.push(
             profileView && teamProfile
@@ -4281,6 +4278,7 @@ function SpecialModeContent() {
     };
 
     const restoreHistory = (snap) => {
+        holdModalStill();
         setBreakdownSet(null);
         if (snap.kind === "profile") {
             setIsMatchModalOpen(false);
@@ -7349,7 +7347,7 @@ function SpecialModeContent() {
             setSimulation(null);
             return undefined;
         }
-        if (seriesState.banner || seriesState.pendingAction || isButtonLocked || isSeriesIntroPlaying) return undefined;
+        if (seriesState.banner || seriesState.pendingAction || isButtonLocked || isSeriesIntroPlaying || isNewYearShowing) return undefined;
 
         const regulationPoint = !seriesState.isOvertime && (seriesState.roundWins >= BASE_ROUNDS_TO_WIN - 1 || seriesState.roundLosses >= BASE_ROUNDS_TO_WIN - 1);
         const overtimePoint = seriesState.isOvertime && (seriesState.otWins >= OT_ROUNDS_TO_WIN - 1 || seriesState.otLosses >= OT_ROUNDS_TO_WIN - 1);
@@ -7365,7 +7363,7 @@ function SpecialModeContent() {
             for (let i = 0; i < SIMULATE_INSTANT_BATCH; i++) seriesGambleRef.current({ batch: true });
         }, delay);
         return () => clearTimeout(timer);
-    }, [simulation, seriesState, isButtonLocked, isSeriesIntroPlaying]);
+    }, [simulation, seriesState, isButtonLocked, isSeriesIntroPlaying, isNewYearShowing]);
 
     const commitQualifierSeries = ({
         group,

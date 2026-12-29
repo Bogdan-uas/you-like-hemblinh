@@ -18,6 +18,7 @@ import SmoothPage from "../PageScrollbar/SmoothPage.jsx";
 import { TabTitle } from "../TabTitle/tabTitle.js";
 import PageScrollbar from "../PageScrollbar/PageScrollbar.jsx";
 import FestiveLayer from "../../festive/FestiveLayer.jsx";
+import NewYear from "../../festive/newYear/NewYear.jsx";
 import { LanguageNote } from "../../i18n/LanguageNote.jsx";
 import ReturnWatch from "../../pages/GetOutPage/ReturnWatch.jsx";
 
@@ -39,6 +40,7 @@ function App() {
       <LanguageNote />
       <ReturnWatch />
       <FestiveLayer />
+      <NewYear />
       <Suspense fallback={<Loader />}>
         <AccountShell>
           <SmoothPage />

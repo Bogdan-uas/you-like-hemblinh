@@ -417,14 +417,14 @@ const Scaled = ({ scale, width, height, children }) => (
 const TIER = { "--tier": "#f5b700", "--tier-dark": "#a87400", "--tier-light": "#fff1a0" };
 
 const MiniCircle = ({ md = false }) => (
-    <span className={`${css.circle} ${md ? css.circle_md : css.circle_lg}`}>
+    <span className={`${css.circle} ${md ? css.circle_md : css.circle_lg} ${sc.mini_circle}`}>
         <span className={css.circle_label}>LEVEL</span>
         <span className={`${css.lvnum} ${css.circle_number}`}>42</span>
     </span>
 );
 
 const MiniRows = () => (
-    <span className={css.rows} style={{ width: "100%" }}>
+    <span className={`${css.rows} ${css.mini_rows}`} style={{ width: "100%" }}>
         {[0, 1, 2].map((i) => (
             <span key={i} className={`${css.row} ${i === 1 ? css.row_active : i === 0 ? css.row_done : ""}`}>
                 <span className={css.row_main}>
@@ -448,7 +448,7 @@ export function ShowcasePreview({ category, kind }) {
         );
     if (category === "widget")
         return (
-            <Scaled scale={0.15} width={400} height={112}>
+            <Scaled scale={0.15} width={390} height={116}>
                 <span className={`${css.widget} ${widgetClassOf(kind)}`} style={{ position: "relative", top: 0, right: 0 }}>
                     <MiniCircle md />
                     <span className={sc.pv_bar}>

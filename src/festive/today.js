@@ -15,6 +15,7 @@ export const festiveToday = () => {
         const forced = localStorage.getItem(DATE_KEY);
         if (forced) {
             const [day, hour] = forced.split("T");
+            if (hour?.includes(":")) return new Date(new Date(forced).getTime() + performance.now());
             const [y, m, d] = day.split("-").map(Number);
             if (y && m && d) return new Date(y, m - 1, d, hour ? Number(hour) : 12);
         }

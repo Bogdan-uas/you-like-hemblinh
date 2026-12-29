@@ -16,6 +16,8 @@ export const useHats = () => {
     return useMemo(() => wornHatsOf(progress, holiday), [progress, holiday]);
 };
 
+export const usePantheon = () => !!useProgress().progress.pantheon;
+
 export const chipClassOf = (kind) => (kind ? `${css.chip_cos} ${css[`chip_${kind}`] ?? ""}` : "");
 
 export const trailClassesOf = (kind) => {
@@ -24,10 +26,6 @@ export const trailClassesOf = (kind) => {
 };
 
 export const calendarClassOf = (kind) => (kind ? `${css.cal_cos} ${css[`cal_${kind}`] ?? ""}` : "");
-
-export const levelUpTitleClassOf = (kind) => (kind ? cos[`lu_title_${kind}`] ?? "" : "");
-
-export const levelUpTextClassOf = (kind) => (kind === "comic" || kind === "ink" ? cos.lu_text_dark : "");
 
 const themed = (prefix) => (kind) => (kind ? `${css[prefix]} ${css[`${prefix}_${kind}`] ?? ""}` : "");
 

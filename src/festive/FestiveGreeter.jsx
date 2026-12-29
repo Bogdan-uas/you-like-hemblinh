@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useFestive } from "./festiveState.js";
 import { themeOf } from "./themes.js";
 import { eventOf } from "./quests.js";
+import { useNewYearShowing } from "./newYear/midnight.js";
 import { progressFestiveVisit } from "../pages/SpecialModePage/progress/progressStore.js";
 import { isPrank } from "../i18n/language.js";
 import { useActiveGame } from "../components/GameShell/activeGame.js";
@@ -16,8 +17,10 @@ const ToastIcon = ({ id, sad }) => {
 export function FestiveGreeter() {
     const festive = useFestive();
     const gambling = useActiveGame() === "gambling";
+    const celebrating = useNewYearShowing();
 
     useEffect(() => {
+        if (celebrating) return;
         const visit = progressFestiveVisit(festive, isPrank);
         if (!visit) return;
         if (visit.missed) {
@@ -39,7 +42,7 @@ export function FestiveGreeter() {
                 { icon: <ToastIcon id={visit.greet.id} />, accent: theme.accent, duration: 10000 },
             );
         }
-    }, [festive, gambling]);
+    }, [festive, gambling, celebrating]);
 
     return null;
 }

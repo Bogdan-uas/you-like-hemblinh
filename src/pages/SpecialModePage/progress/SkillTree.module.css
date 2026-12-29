@@ -302,6 +302,12 @@
     transition: none;
 }
 
+.cnode *,
+.cnode *::before,
+.cnode *::after {
+    transition: none;
+}
+
 .face {
     position: relative;
     display: grid;
@@ -905,6 +911,7 @@
 .cnode .face {
     width: 48px;
     height: 48px;
+    transition: translate 500ms ease-in-out;
 }
 
 .cnode .icon {
@@ -1116,6 +1123,7 @@
     width: 64px;
     height: 64px;
     transform: scale(0.62);
+    transition: opacity 500ms ease-in-out;
     pointer-events: none;
 }
 
@@ -1190,5 +1198,13 @@
 
     .cos_panel {
         flex-wrap: wrap;
+    }
+
+    .cos_panel .card_buttons {
+        gap: 6px;
+    }
+
+    .cos_panel .card_buttons button {
+        padding-inline: 9px;
     }
 }

@@ -1100,6 +1100,12 @@
     z-index: 1000;
 }
 
+.match_modal_overlay[data-swap] *,
+.match_modal_overlay[data-swap] *::before,
+.match_modal_overlay[data-swap] *::after {
+    transition: none !important;
+}
+
 .match_modal {
     position: relative;
     isolation: isolate;

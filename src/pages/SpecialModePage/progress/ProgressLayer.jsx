@@ -33,7 +33,8 @@ import {
     unseenTaskIds,
     useProgress,
 } from "./progressStore.js";
-import { AchievementMedal, DifficultyChip, LevelBar, LevelCircle, LevelNumber, LevelRing, WaapiParticles } from "./ProgressParts.jsx";
+import { LevelButtonMedal } from "./LevelButtonMedal.jsx";
+import { AchievementMedal, DifficultyChip, LevelBar, LevelCircle, LevelNumber, LevelUpWords, XpLeft, WaapiParticles } from "./ProgressParts.jsx";
 import { achievementLook, formatXp, levelFx, taskPopHoldMs, useDailyStreakTitle, useLevelOf } from "./progressUi.js";
 import { LevelUpOverlay } from "./LevelUpOverlay.jsx";
 import { TaskPop } from "./TaskPop.jsx";
@@ -471,14 +472,14 @@ export function ProgressLayer({ autoHide = false } = {}) {
 ${dailyTitle}` : ""}`}
                 onClick={() => (ui.screen ? closeProgressScreen() : openProgressScreen(unseenAch ? "achievements" : unseenTasks ? "tasks" : "level"))}
             >
-                <LevelRing xpMV={xpMV} size={40}>
+                <LevelButtonMedal xpMV={xpMV} theme={worn.levelUp} framed={!!worn.frame} pantheon={!!progress.pantheon} quiet={!!widget}>
                     <span className={css.button_lv}>LVL</span>
                     {worn.number ? (
                         <LookNumber level={level} look={worn.number} tint={levelTint} className={`${css.button_level} ${level >= 10000 ? css.button_level_d5 : level >= 1000 ? css.button_level_d4 : level >= 100 ? css.button_level_d3 : ""}`} />
                     ) : (
                         <LevelNumber level={level} className={`${css.button_level} ${level >= 10000 ? css.button_level_d5 : level >= 1000 ? css.button_level_d4 : level >= 100 ? css.button_level_d3 : ""}`} sparkles={false} />
                     )}
-                </LevelRing>
+                </LevelButtonMedal>
                 <FrameDecor kind={worn.frame} tint={levelTint} />
                 {progress.pantheon ? <PantheonCrown /> : null}
                 {hats.hatButton ? <HolidayHat place="button" look={progress.pantheon ? "crown" : null} tint={levelTint} /> : null}
@@ -501,6 +502,8 @@ ${dailyTitle}` : ""}`}
                         <LevelCircle xpMV={xpMV} size="md" />
                         <span className={css.widget_side}>
                             <LevelBar xpMV={xpMV} small barRef={barRef} />
+                            <XpLeft xpMV={xpMV} />
+                            <LevelUpWords xpMV={xpMV} />
                         </span>
                     </motion.div>
                 ) : null}

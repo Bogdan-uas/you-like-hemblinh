@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 // eslint-disable-next-line no-unused-vars
-import { AnimatePresence, animate, motion, useMotionValue } from "framer-motion";
+import { AnimatePresence, animate, motion, useIsPresent, useMotionValue } from "framer-motion";
+import { useCoveredPageRest } from "../logic/coveredPage.js";
 import css from "./Progress.module.css";
 import page from "../SpecialModePage.module.css";
 import {
@@ -646,6 +647,7 @@ export function ProgressScreen({ tab, onTab }) {
     const { progress, ui } = useProgress();
     const { smoothScroll } = useSpecialModeSettings();
     const { wrapperRef, contentRef, lenisRef } = useScreenLenis(smoothScroll);
+    useCoveredPageRest(wrapperRef, useIsPresent(), true, true);
     const game = useActiveGame();
     const special = game === "special";
     const unseen = unseenAchievementIds(progress, game).length;

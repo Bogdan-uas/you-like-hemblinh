@@ -1,120 +1,14 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { FitBox } from "../../../components/FitBox/FitBox.jsx";
 import { usePhone } from "../../../components/FitBox/compact.js";
-import { SIX_SEVEN_TITLE, hasSixSeven } from "./progressConfig.js";
+import { SIX_SEVEN_TITLE, hasSixSeven, levelInfo } from "./progressConfig.js";
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "framer-motion";
 import {
-    FaAnchor,
-    FaRainbow,
-    FaTemperatureArrowUp,
-    FaParachuteBox,
-    FaHammer,
-    FaSeedling,
-    FaHelmetSafety,
-    FaSkull,
-    FaSnowflake,
-    FaMoneyBillWave,
-    FaCouch,
-    FaHouse,
-    FaMicrophone,
-    FaHeartPulse,
-    FaShieldHeart,
-    FaAnglesUp,
-    FaSkullCrossbones,
-    FaArrowRotateRight,
-    FaArrowTrendUp,
-    FaArrowUpRightDots,
-    FaArrowUpWideShort,
-    FaBarsProgress,
-    FaBed,
-    FaBrain,
-    FaBroom,
-    FaBullseye,
-    FaCalendarDay,
-    FaCalendarDays,
-    FaCalendarPlus,
-    FaChartColumn,
-    FaCheck,
-    FaChessKnight,
-    FaClock,
-    FaCloudSun,
-    FaCoins,
-    FaCrosshairs,
-    FaCrown,
-    FaDiceD6,
-    FaDiceFive,
-    FaDragon,
-    FaEye,
-    FaFire,
-    FaFireFlameCurved,
-    FaGears,
-    FaGem,
-    FaGift,
-    FaGraduationCap,
-    FaHandFist,
-    FaHandHoldingHeart,
-    FaHandSparkles,
-    FaHashtag,
-    FaHourglassHalf,
-    FaLayerGroup,
-    FaListCheck,
-    FaLock,
-    FaMedal,
-    FaMeteor,
-    FaMicrochip,
-    FaMugHot,
-    FaNetworkWired,
-    FaPercent,
-    FaPersonRunning,
-    FaRankingStar,
-    FaRegCircle,
-    FaRocket,
-    FaScaleBalanced,
-    FaShield,
-    FaShieldHalved,
-    FaShuffle,
-    FaSignature,
-    FaStamp,
-    FaStar,
-    FaSun,
-    FaTicket,
-    FaTrophy,
-    FaUsers,
-    FaWandMagicSparkles,
-    FaXmark,
-    FaGaugeHigh,
-    FaAward,
-    FaBell,
-    FaFolderOpen,
-    FaNoteSticky,
-    FaPanorama,
-    FaReceipt,
-    FaWindowMaximize,
-    FaSackDollar,
-    FaFlagCheckered,
-    FaLifeRing,
-    FaHandHoldingDollar,
-    FaLandmark,
-    FaRoute,
-    FaRotateLeft,
-    FaMoneyBillTransfer,
-    FaClover,
-    FaBolt,
-    FaFeather,
-    FaDice,
-    FaTags,
-    FaStopwatch,
-    FaWandSparkles,
-    FaSquarePlus,
-    FaToolbox,
-    FaFilm,
-    FaBookOpen,
-    FaCalendarCheck,
-    FaIndustry,
-    FaPiggyBank,
-    FaChessRook,
-    FaBook,
+    FaSkullCrossbones, FaBarsProgress, FaCalendarDays, FaCheck, FaChessKnight, FaFire, FaFireFlameCurved, FaGears, FaGift, FaGraduationCap,
+    FaHandFist, FaHashtag, FaLock, FaMeteor, FaRegCircle, FaRocket, FaSignature, FaStamp, FaStar, FaSun, FaTicket, FaTrophy, FaWandMagicSparkles,
+    FaXmark, FaAward, FaBell, FaFolderOpen, FaNoteSticky, FaPanorama, FaReceipt, FaWindowMaximize, FaSackDollar, FaClover, FaChessRook, FaBook,
 } from "react-icons/fa6";
 import css from "./Progress.module.css";
 import sk from "./SkillTree.module.css";
@@ -163,111 +57,11 @@ import { barTargetOf, bridge, centerOf, playXpDrain } from "./progressMotion.js"
 import { formatXp } from "./progressUi.js";
 import { edgeChance } from "../../GamblingPage/logic/series.js";
 import { CosmeticPreview } from "./Cosmetics.jsx";
+import { LevelUpOverlay } from "./LevelUpOverlay.jsx";
+import { WinConfetti } from "./WinConfetti.jsx";
+import { SKILL_ICONS } from "./skillIcons.js";
 import { contentSizeOf } from "../logic/rowWatch.js";
 import { tr, trAs, trNumbers } from "../../../i18n/translate.js";
-
-const SKILL_ICONS = {
-    insurance: FaShieldHalved,
-    insurePct: FaPercent,
-    needed: FaBullseye,
-    bonusCap: FaCoins,
-    bonusPicks: FaLayerGroup,
-    overtimeBonus: FaClock,
-    streakBonus: FaFire,
-    closeSetBonus: FaScaleBalanced,
-    comebackBonus: FaArrowTrendUp,
-    knockoutBonus: FaHandFist,
-    deciderBonus: FaDiceD6,
-    sweepBonus: FaBroom,
-    longShotBonus: FaCrosshairs,
-    gfBonus: FaTrophy,
-    longSeriesBonus: FaHourglassHalf,
-    bagelBonus: FaRegCircle,
-    dominationBonus: FaCrown,
-    upsetBonus: FaArrowUpRightDots,
-    allIn: FaDiceFive,
-    safeHands: FaHandHoldingHeart,
-    streakShield: FaShield,
-    restDays: FaBed,
-    momentum: FaGaugeHigh,
-    bounceBack: FaArrowRotateRight,
-    warmUpPct: FaMugHot,
-    busyDay: FaCalendarDay,
-    freshPct: FaSun,
-    freshSeries: FaCloudSun,
-    ironStreak: FaAnchor,
-    hotHand: FaHandSparkles,
-    xpBoost: FaStar,
-    giantSlayer: FaDragon,
-    marathon: FaPersonRunning,
-    achievementBoost: FaMedal,
-    sharpEye: FaEye,
-    podium: FaRankingStar,
-    taskBoost: FaListCheck,
-    taskRerolls: FaShuffle,
-    extraDaily: FaCalendarPlus,
-    focus: FaBrain,
-    collector: FaGem,
-    overloadTeams: FaUsers,
-    overloadStats: FaChartColumn,
-    overloadPct: FaArrowUpWideShort,
-    specialist: FaMicrochip,
-    wideNet: FaNetworkWired,
-    gStart: FaSackDollar,
-    gInterest: FaPercent,
-    gSuperLuck: FaRainbow,
-    gStreakStep: FaTemperatureArrowUp,
-    gWildWin: FaMeteor,
-    gWildLoss: FaParachuteBox,
-    gBigBet: FaHammer,
-    gAllInEdge: FaDiceFive,
-    gSafeWin: FaSeedling,
-    gSafeLoss: FaHelmetSafety,
-    gDaredevil: FaSkull,
-    gIceCold: FaSnowflake,
-    gSeriesPay: FaMoneyBillWave,
-    gSweepPay: FaBroom,
-    gSeriesCushion: FaCouch,
-    gDecider: FaScaleBalanced,
-    gHomeEdge: FaHouse,
-    gOvertimeEdge: FaClock,
-    gHeadliner: FaMicrophone,
-    gSurvivor: FaHeartPulse,
-    gShieldPower: FaShieldHeart,
-    gDoublePower: FaAnglesUp,
-    gRunXp: FaBell,
-    gThrillXp: FaTicket,
-    gSeriesXp: FaTrophy,
-    gGoal: FaFlagCheckered,
-    gLifeline: FaLifeRing,
-    gHouseMoney: FaHandHoldingDollar,
-    gOldMoney: FaLandmark,
-    gShortcut: FaRoute,
-    gRefund: FaRotateLeft,
-    gRefundMax: FaReceipt,
-    gRefundAll: FaMoneyBillTransfer,
-    gJackpot: FaClover,
-    gStreakCap: FaFire,
-    gStreakStart: FaBolt,
-    gStreakShield: FaShield,
-    gSoftLanding: FaFeather,
-    gLuckySeven: FaDice,
-    gBigSpender: FaGem,
-    gBoosterCost: FaTags,
-    gCooldown: FaStopwatch,
-    gTwistEvery: FaWandSparkles,
-    gTwistChoice: FaLayerGroup,
-    gTwistSlot: FaSquarePlus,
-    gArmory: FaToolbox,
-    gDirector: FaFilm,
-    gXpBoost: FaBookOpen,
-    gDailyXp: FaCalendarCheck,
-    gTaskBoost: FaListCheck,
-    gTaskRerolls: FaShuffle,
-    gExtraDaily: FaCalendarPlus,
-    gGrinder: FaIndustry,
-    gBanker: FaPiggyBank,
-};
 
 const BRANCH_ICONS = {
     strategist: FaChessKnight,
@@ -928,7 +722,10 @@ function BranchTree({ branch, progress, layerRef, api = SPECIAL_TREE }) {
     return phone ? <FitBox min={0.8}>{map}</FitBox> : map;
 }
 
+const PLAYABLE = new Set(["levelUp", "confetti"]);
+
 function CosmeticPanel({ category, item, progress, onEquip, onUnequip }) {
+    const [show, setShow] = useState(0);
     const status = cosmeticStatus(progress, category.key, item.key);
     const refund = cosmeticRefundStatus(progress, category.key, item.key);
     const reason = status.reason === "level" ? `Opens at Level ${item.level.toLocaleString("en-US")}.` : status.reason === "points" ? "Needs 1 skill point." : null;
@@ -946,6 +743,11 @@ function CosmeticPanel({ category, item, progress, onEquip, onUnequip }) {
                 {status.owned && refund.reason === "xp" ? <span className={sk.card_reason}>{refundReasonText(refund)}</span> : null}
             </div>
             <div className={sk.card_buttons}>
+                {PLAYABLE.has(category.key) ? (
+                    <button type="button" className={page.cancel_button} onClick={() => setShow((now) => now + 1)}>
+                        Preview
+                    </button>
+                ) : null}
                 {status.owned ? (
                     <>
                         <button type="button" className={page.cancel_button} onClick={() => progressWearCosmetic(category.key, status.worn ? null : item.key)}>
@@ -961,6 +763,16 @@ function CosmeticPanel({ category, item, progress, onEquip, onUnequip }) {
                     </button>
                 )}
             </div>
+            {PLAYABLE.has(category.key)
+                ? createPortal(
+                      category.key === "confetti" ? (
+                          show ? <WinConfetti key={show} kind={item.key} onDone={() => setShow(0)} /> : null
+                      ) : (
+                          <AnimatePresence>{show ? <LevelUpOverlay key={show} level={levelInfo(progress.xp).level} preview={item.key} onDone={() => setShow(0)} /> : null}</AnimatePresence>
+                      ),
+                      document.body,
+                  )
+                : null}
         </motion.div>
     );
 }
@@ -971,6 +783,7 @@ const titleKey = (skill) => `${skill.game === "gambling" ? "gks" : "ks"}:${skill
 const ROWS_FIRST = 4;
 const ROWS_PER_FRAME = 3;
 const WAKE_PARTS = 3;
+const WARM_AFTER = 260;
 
 const CosmeticRow = memo(function CosmeticRow({ category, level, progress, wornKey, chosenKey, nodeRefs, onSelect, onEquip, onUnequip, ready }) {
     const items = COSMETICS.filter((item) => item.category === category.key);
@@ -1118,42 +931,100 @@ function ShowmanTree({ branch, progress, layerRef }) {
         let root = treeRef.current.parentElement;
         while (root && !/auto|scroll/.test(getComputedStyle(root).overflowY)) root = root.parentElement;
         const waking = [];
+        const warm = new WeakSet();
+        const cold = new Set();
+        const leaving = new Set();
+        let settled = false;
         let frame = null;
+        let warming = null;
+        let warmTimer = null;
         const wakePart = () => {
             const row = waking[0];
             const part = Number(row?.dataset.part) || 0;
             if (part > 1) row.dataset.part = part - 1;
             else if (row) {
                 delete row.dataset.part;
+                warm.add(row);
+                cold.delete(row);
                 waking.shift();
             }
             frame = waking.length ? requestAnimationFrame(wakePart) : null;
         };
+        const rest = (list) => {
+            const asleep = list.filter((row) => !row.hasAttribute("data-off"));
+            const sizes = asleep.map(contentSizeOf);
+            asleep.forEach((row, i) => {
+                row.style.containIntrinsicSize = sizes[i];
+                row.toggleAttribute("data-off", true);
+            });
+        };
+        const restLeft = () => {
+            rest([...leaving]);
+            leaving.clear();
+        };
+        const warmPart = () => {
+            warming = null;
+            const row = cold.values().next().value;
+            if (!row) return;
+            const part = Number(row.dataset.part) || 0;
+            if (!part) {
+                row.dataset.part = WAKE_PARTS;
+                row.removeAttribute("data-off");
+            } else if (part > 1) row.dataset.part = part - 1;
+            else {
+                delete row.dataset.part;
+                rest([row]);
+                warm.add(row);
+                cold.delete(row);
+            }
+            if (cold.size) warming = requestAnimationFrame(warmPart);
+        };
+        const warmLater = () => {
+            clearTimeout(warmTimer);
+            cancelAnimationFrame(warming);
+            warming = null;
+            if (!cold.size && !leaving.size) return;
+            warmTimer = setTimeout(() => {
+                restLeft();
+                warmPart();
+            }, WARM_AFTER);
+        };
         const observer = new IntersectionObserver(
             (entries) => {
-                const leaving = entries.filter((entry) => !entry.isIntersecting && !entry.target.hasAttribute("data-off"));
-                const sizes = leaving.map((entry) => contentSizeOf(entry.target));
-                leaving.forEach((entry, i) => {
-                    entry.target.style.containIntrinsicSize = sizes[i];
-                });
                 entries.forEach(({ target, isIntersecting }) => {
                     const at = waking.indexOf(target);
                     if (!isIntersecting) {
                         if (at >= 0) waking.splice(at, 1);
                         delete target.dataset.part;
-                    } else if (target.hasAttribute("data-off") && at < 0) {
-                        target.dataset.part = WAKE_PARTS;
-                        waking.push(target);
+                        leaving.add(target);
+                        if (!warm.has(target)) cold.add(target);
+                    } else {
+                        cold.delete(target);
+                        leaving.delete(target);
+                        const sleeping = target.hasAttribute("data-off");
+                        const parted = Number(target.dataset.part) || 0;
+                        if (at < 0 && !warm.has(target) && (parted || sleeping)) {
+                            target.dataset.part = parted || WAKE_PARTS;
+                            waking.push(target);
+                        } else if (at < 0 && !parted) warm.add(target);
                     }
-                    target.toggleAttribute("data-off", !isIntersecting);
+                    if (isIntersecting) target.toggleAttribute("data-off", false);
                 });
+                if (!settled) restLeft();
+                settled = true;
+                warmLater();
                 if (waking.length && frame === null) frame = requestAnimationFrame(wakePart);
             },
             { root: root === document.documentElement ? null : root, rootMargin: "400px 0px" }
         );
         rows.forEach((row) => observer.observe(row));
+        const scroller = root === document.documentElement ? window : root;
+        scroller?.addEventListener("scroll", warmLater, { passive: true });
         return () => {
             observer.disconnect();
+            scroller?.removeEventListener("scroll", warmLater);
+            clearTimeout(warmTimer);
+            cancelAnimationFrame(warming);
             cancelAnimationFrame(frame);
         };
     }, []);

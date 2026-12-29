@@ -11,7 +11,7 @@ import { TASK_LOOKS, formatXp, useScreenLenis } from "./progressUi.js";
 import { FaCheck } from "react-icons/fa6";
 import { useSpecialModeSettings } from "../logic/settings.js";
 import { barTargetOf, centerOf, flyToken, playLevelUp, tweenXp } from "./progressMotion.js";
-import { WinConfetti } from "./Cosmetics.jsx";
+import { WinConfetti } from "./WinConfetti.jsx";
 import { summaryClassOf, useWorn } from "./cosmeticLooks.js";
 import { SceneDecor } from "./Showcase.jsx";
 import { trNumbers } from "../../../i18n/translate.js";

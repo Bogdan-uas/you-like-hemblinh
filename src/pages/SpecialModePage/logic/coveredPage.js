@@ -10,13 +10,28 @@ const coveredAnimations = (cover, whole) =>
         return !cover.contains(target) && !target.contains(cover) && (whole || !target.closest("header"));
     });
 
-export const useCoveredPageRest = (coverRef, covering, whole = false) => {
+const layerOf = (node) => Number(getComputedStyle(node).zIndex) || 0;
+
+const lowerAnimations = (cover) => {
+    const stage = cover.parentElement;
+    const level = layerOf(cover);
+    const lower = new Map();
+    return coveredAnimations(cover, true).filter((animation) => {
+        let node = animation.effect.target;
+        while (node && node.parentElement !== stage) node = node.parentElement;
+        if (!node) return false;
+        if (!lower.has(node)) lower.set(node, layerOf(node) < level);
+        return lower.get(node);
+    });
+};
+
+export const useCoveredPageRest = (coverRef, covering, whole = false, layered = false) => {
     useEffect(() => {
         if (!covering) return undefined;
         let resting = [];
         const timer = setTimeout(() => {
             if (!coverRef.current) return;
-            resting = coveredAnimations(coverRef.current, whole);
+            resting = layered ? lowerAnimations(coverRef.current) : coveredAnimations(coverRef.current, whole);
             resting.forEach((animation) => animation.pause());
         }, COVER_MS);
         return () => {
@@ -25,7 +40,7 @@ export const useCoveredPageRest = (coverRef, covering, whole = false) => {
                 if (animation.playState === "paused" && animation.effect?.target?.isConnected) animation.play();
             });
         };
-    }, [coverRef, covering, whole]);
+    }, [coverRef, covering, whole, layered]);
 };
 
 export const useHiddenBehind = (pageRef, hidden) => {

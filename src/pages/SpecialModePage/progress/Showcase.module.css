@@ -760,3 +760,9 @@
         opacity: 1;
     }
 }
+
+.mini_circle {
+    border: 14px solid #7f87e0;
+    background: radial-gradient(circle at 50% 28%, #3c4288, #14152c 60%, #05060d 100%);
+    box-shadow: 0 0 0 4px #1b1d42, inset 0 0 0 4px #1b1d42;
+}
