@@ -1,0 +1,125 @@
+.scene {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: #fff;
+    text-transform: uppercase;
+    line-height: 1.1;
+}
+
+.scene,
+.scene * {
+    box-sizing: border-box;
+    transition: none;
+}
+
+.scene[data-roomy="true"] > :last-child {
+    zoom: 1.2;
+}
+
+.scene.frame {
+    position: relative;
+    inset: auto;
+    z-index: 0;
+    width: 940px;
+    max-width: calc(100% - 24px);
+    margin: 10px auto 0;
+    padding: 24px 0;
+    border-radius: 16px;
+    text-align: left;
+}
+
+.frame > :last-child {
+    zoom: 0.735;
+}
+
+.frame *:not([data-flash]),
+.frame *::before,
+.frame *::after {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    transition: none !important;
+}
+
+.frame [aria-hidden="true"] {
+    pointer-events: none;
+}
+
+.frame [data-jump] {
+    cursor: pointer;
+    outline: none;
+}
+
+.frame [data-jump]:hover,
+.frame [data-jump]:focus-visible {
+    filter: brightness(1.16) drop-shadow(0 0 8px rgba(255, 255, 255, 0.5));
+}
+
+.frame [data-flash] {
+    animation: er_flash 1.8s ease-out 1 !important;
+    animation-delay: 0s !important;
+}
+
+@keyframes er_flash {
+    0%, 35% { filter: brightness(1.3) drop-shadow(0 0 10px #ffd700) drop-shadow(0 0 3px #ffd700); }
+    100% { filter: brightness(1) drop-shadow(0 0 0 rgba(255, 215, 0, 0)) drop-shadow(0 0 0 rgba(255, 215, 0, 0)); }
+}
+
+.circle {
+    display: block;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px #fff;
+}
+
+.pick_spot {
+    display: inline-flex;
+    flex: 0 0 auto;
+}
+
+.pick_spot [data-look][data-look] {
+    --pick-size: 34px;
+    --pick-x: -8px;
+    --pick-y: -6px;
+}
+
+.line {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    white-space: nowrap;
+}
+
+.score {
+    display: block;
+    font-variant-numeric: tabular-nums;
+}
+
+.score > span {
+    display: grid;
+    justify-items: center;
+    overflow: hidden;
+}
+
+.trophy {
+    display: inline-flex;
+    flex: 0 0 auto;
+}
+
+.status {
+    display: grid;
+    align-items: center;
+}
+
+.status_item {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    text-align: center;
+}

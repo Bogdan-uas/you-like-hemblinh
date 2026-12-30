@@ -3,6 +3,7 @@ import toastLib from "react-hot-toast";
 let commentaryMuted = false;
 let seriesToastMode = false;
 let seriesHud = null;
+let seriesSpot = null;
 const LOWER_THIRD_HUDS = new Set(["pem", "gpl", "pbs", "pgx", "cst", "ess", "gcc", "swc", "ewc", "faceoff", "lotus", "bloom", "nightfall", "fortune", "compass", "island"]);
 
 const HUD_TOAST_POSITION = {
@@ -114,32 +115,47 @@ export const setSeriesToastMode = (active) => {
     }
 };
 
-export const setSeriesHud = (hud) => {
-    if (seriesHud === hud) return;
-    seriesHud = hud;
+const isSeriesItemAlive = () => !!seriesFeed.id && !!seriesShownItem && Date.now() < seriesFeed.until - 120;
 
-    const alive = seriesFeed.id && Date.now() < seriesFeed.until - 120;
-    if (!hud || !alive || !seriesShownItem) return;
+const reshowSeriesItem = () => {
     toastLib.remove(seriesFeed.id);
     seriesFeed = { ...seriesFeed, id: null, current: null };
     showSeriesItem(seriesShownItem);
 };
 
+export const setSeriesHud = (hud) => {
+    if (seriesHud === hud) return;
+    seriesHud = hud;
+
+    if (!hud || !isSeriesItemAlive()) return;
+    reshowSeriesItem();
+};
+
+export const setSeriesSpot = (spot) => {
+    if (seriesSpot === spot) return;
+    seriesSpot = spot;
+    if (spot && isSeriesItemAlive()) reshowSeriesItem();
+};
+
 const seriesOptions = (options) => {
     const now = Date.now();
     const duration = options?.duration ?? SERIES_DEFAULT_DURATION;
-    const alive = seriesFeed.id && now < seriesFeed.until - 120;
+    const spot = LOWER_THIRD_HUDS.has(seriesHud) ? seriesSpot ?? HUD_TOAST_POSITION[seriesHud] ?? "bottom-left" : null;
+    const visible = seriesFeed.id && now < seriesFeed.until - 120;
+    const alive = visible && spot === seriesFeed.spot;
+    if (visible && !alive) toastLib.dismiss(seriesFeed.id);
     const previous = seriesFeed.current ?? null;
 
     seriesFeed = {
         id: alive ? seriesFeed.id : `series-feed-${now}`,
+        spot,
         until: now + duration,
         seq: seriesFeed.seq + 1,
         trail: previous ? [previous, ...seriesFeed.trail].slice(0, SERIES_TRAIL_LENGTH) : seriesFeed.trail,
         current: { icon: options?.icon ?? null, accent: options?.accent ?? null },
     };
 
-    const position = LOWER_THIRD_HUDS.has(seriesHud) ? { position: HUD_TOAST_POSITION[seriesHud] ?? "bottom-left" } : {};
+    const position = spot ? { position: spot } : {};
 
     return { ...options, ...position, duration, variant: "series", hud: seriesHud, id: seriesFeed.id, seq: seriesFeed.seq, trail: seriesFeed.trail };
 };

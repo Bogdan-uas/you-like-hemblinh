@@ -28,7 +28,7 @@ Special Mode is the heart of the site. There are no points to gamble and no goal
 Every match is played with the same multiplier duels as the [Gambling Page](#the-gambling-page)'s Extended mode, shown in a TV-style broadcast HUD:
 
 - **Mini-rounds, rounds, sets**: both teams roll a multiplier, and the higher one takes the mini-round. Mini-rounds decide rounds, rounds decide sets, sets decide the series. Series run from Best of 1 up to Best of 9.
-- **Overtime**: a tied set goes into Overtime blocks. If it is still tied after Quadruple Overtime, every Extended Round is compared, and if even that is level, the set goes to penalties.
+- **Overtime**: a tied set goes into Overtime blocks. If it is still tied after Quadruple Overtime, every Extended Round is compared on a screen in the style of the tournament, and if even that is level, the set goes to penalties.
 - **Team stats**: every team has stats such as Clutch Factor, Composure, Big-Stage Pedigree, Overtime Stamina, Upset Pedigree, Bounce-Back and Anti-Tilt. They grow and shrink with results and quietly affect the multipliers in the right moments.
 - **Momentum**: a team on a run of rounds gets a visible streak in the HUD.
 - **What a team brings into a match**: its rhythm in the tournament, tired legs from the last matches, its form, the home crowd, an old score to settle or a new roster. Small badges in the match modal show it (and in a finished one, arrows show what the match changed), the stats of the team make it stronger or weaker, and the winning chances already include it.

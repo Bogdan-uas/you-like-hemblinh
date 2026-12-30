@@ -17,7 +17,6 @@ import { HudTrophy } from "./HudTrophies.jsx";
 import {
     STINGER_MIN_MS,
     buildPemSetChips,
-    getErStatus,
     getPemExtendedCue,
     getPemPenaltyWindow,
     isFreshPemSeries,
@@ -37,7 +36,6 @@ const FLASH_MS = 2600;
 const SET_BANNER_MS = 2300;
 const INTRO_MS = 3400;
 const ODDS_MARGIN = 1.06;
-const ER_TO_WIN = 4;
 const EASE = [0.22, 1, 0.36, 1];
 const FRAME_W = 386;
 const FRAME_H = 84;
@@ -1112,156 +1110,6 @@ export const SwcBoard = ({
                 <Panel side="right" team={rightTeam} volt={seriesSide === "right" ? 4 : 0} finale={finaleFor("right")} result={resultFor("right")} />
             </div>
         </div>
-    );
-};
-
-const ErCard = ({ round, index, revealed, next, faded, clinch, leftTeam, rightTeam }) => {
-    const team = round.winner === "left" ? leftTeam : rightTeam;
-    return (
-        <div className={css.er_slot}>
-            <span className={css.er_label}>{round.label}</span>
-            <div className={`${css.er_card} ${next ? css.er_next : ""}`}>
-                <AnimatePresence initial={false}>
-                    {revealed ? (
-                        <motion.span
-                            key="face"
-                            className={`${css.er_face} ${clinch ? css.er_clinch : ""}`}
-                            style={teamVars(team)}
-                            initial={{ rotateY: -90, opacity: 0 }}
-                            animate={{ rotateY: 0, opacity: faded ? 0.4 : 1 }}
-                            transition={{ rotateY: { duration: 0.36, ease: EASE }, opacity: { duration: faded ? 0.6 : 0.2, delay: faded ? 0.4 : 0 } }}
-                        >
-                            <span className={css.er_side}>{round.winner === "left" ? <FaCaretLeft aria-hidden="true" /> : <FaCaretRight aria-hidden="true" />}</span>
-                            <Logo team={team} className={css.er_mark} />
-                            <span className={css.er_name}>
-                                <Fit>{team?.name}</Fit>
-                            </span>
-                            {round.miniLeft != null && round.miniRight != null ? (
-                                <span className={css.er_minis}>
-                                    {round.miniLeft}:{round.miniRight}
-                                </span>
-                            ) : null}
-                            {clinch ? <span className={css.er_clinch_tag}>Clinched</span> : null}
-                        </motion.span>
-                    ) : (
-                        <motion.span key="back" className={css.er_back} exit={{ opacity: 0, transition: { duration: 0.24 } }}>
-                            <span className={css.er_q}>{index + 1}</span>
-                        </motion.span>
-                    )}
-                </AnimatePresence>
-            </div>
-            <motion.span className={css.er_tally} initial={false} animate={{ opacity: revealed ? 1 : 0.25 }}>
-                <span style={{ color: leftTeam?.color }}>{revealed ? round.tallyLeft : "-"}</span>
-                <span className={css.er_tally_sep}>:</span>
-                <span style={{ color: rightTeam?.color }}>{revealed ? round.tallyRight : "-"}</span>
-            </motion.span>
-        </div>
-    );
-};
-
-export const SwcExtendedRoundsOverlay = ({ seriesState, details, setsToWin, eventName, eventNumber, pemType = "swc", official = false }) => {
-    const {
-        leftTeam,
-        rightTeam,
-        roundWins,
-        roundLosses,
-        extRoundLeftScore: leftScore,
-        extRoundRightScore: rightScore,
-        extRoundRevealIndex: revealIndex,
-        extRoundCommentaryShown: introShown,
-        banner,
-    } = seriesState;
-    const total = details.rounds.length;
-    const allRevealed = revealIndex >= total;
-    const decided = allRevealed && leftScore !== rightScore ? (leftScore > rightScore ? "left" : "right") : null;
-    const revealedCount = introShown ? revealIndex : 0;
-    const status = getErStatus({
-        rounds: details.rounds,
-        revealIndex,
-        introShown,
-        resolved: seriesState.tiebreakerBigSymbol === "=" || !!banner || seriesState.playerWonSets + seriesState.playerLostSets >= seriesState.setNumber,
-        leftScore,
-        rightScore,
-        leftTeam,
-        rightTeam,
-        setNumber: seriesState.setNumber,
-        setsToWin,
-        seriesOver: !!banner,
-    });
-    const finale = (side) => (decided ? (decided === side ? "won" : "lost") : null);
-
-    return (
-        <motion.div className={`${css.hud} ${css.er_overlay} ${official ? css.off : ""}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
-            <motion.div className={css.er_panel} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }}>
-                <div className={css.er_head}>
-                    <span className={css.strip}>
-                        <span className={css.strip_bo}>Still {roundWins}-{roundLosses}</span>
-                        <span className={css.strip_set}>After Quadruple Overtime</span>
-                    </span>
-                    <span className={css.badge}>
-                        <span className={css.badge_text}>
-                            <span className={css.badge_line}>Extended Rounds</span>
-                            <span className={`${css.badge_line} ${css.er_head_sub}`}>
-                                <Fit>{shortEvent(eventName)} {eventNumber} · First to {ER_TO_WIN}</Fit>
-                            </span>
-                        </span>
-                        <span className={css.badge_mark}>
-                            <HudTrophy type={pemType} size={40} />
-                        </span>
-                    </span>
-                </div>
-                <div className={css.bar}>
-                    <Panel side="left" team={leftTeam} volt={decided === "left" ? 4 : 0} finale={finale("left")} />
-                    <Centre
-                        leftTeam={leftTeam}
-                        rightTeam={rightTeam}
-                        leftScore={leftScore ?? 0}
-                        rightScore={rightScore ?? 0}
-                        clock={{ tone: "tiebreak", text: `${revealedCount}/${total}` }}
-                        line="Compared"
-                        setsTotal={ER_TO_WIN}
-                        leftSets={Math.min(leftScore ?? 0, ER_TO_WIN)}
-                        rightSets={Math.min(rightScore ?? 0, ER_TO_WIN)}
-                    />
-                    <Panel side="right" team={rightTeam} volt={decided === "right" ? 4 : 0} finale={finale("right")} />
-                </div>
-                <div className={css.er_track}>
-                    {details.rounds.map((round, i) => {
-                        const revealed = i < revealedCount && !!round.winner;
-                        return (
-                            <ErCard
-                                key={round.label}
-                                round={round}
-                                index={i}
-                                revealed={revealed}
-                                next={!revealed && i === revealedCount && introShown}
-                                faded={revealed && !!decided && round.winner !== decided}
-                                clinch={revealed && details.clinchIndex === i}
-                                leftTeam={leftTeam}
-                                rightTeam={rightTeam}
-                            />
-                        );
-                    })}
-                </div>
-                <div className={css.er_status_slot} aria-live="polite">
-                    <AnimatePresence mode="wait" initial={false}>
-                        <motion.div
-                            key={status.key}
-                            className={css.er_status}
-                            data-team={status.team ? "true" : "false"}
-                            style={status.team ? teamVars(status.team) : undefined}
-                            initial={{ opacity: 0, x: -24 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: 24 }}
-                            transition={{ duration: 0.28, ease: EASE }}
-                        >
-                            <span className={css.er_status_label}>{status.label}</span>
-                            <span className={css.er_status_text}>{status.text}</span>
-                        </motion.div>
-                    </AnimatePresence>
-                </div>
-            </motion.div>
-        </motion.div>
     );
 };
 

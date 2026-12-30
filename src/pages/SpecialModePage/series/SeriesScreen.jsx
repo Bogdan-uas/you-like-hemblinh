@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import CountUp from "react-countup";
 import css from "../SpecialModePage.module.css";
 import { FestiveTwistTag } from "../../../festive/FestiveTwistTag.jsx";
-import { setSeriesToastMode, setSeriesHud } from "../logic/renderSafeToast.js";
+import { setSeriesToastMode, setSeriesHud, setSeriesSpot } from "../logic/renderSafeToast.js";
 import Header from "../../../components/Header/Header.jsx";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
@@ -38,6 +38,7 @@ import { GameControlModals } from "../screens/GameControlModals.jsx";
 import { BestOfBadge } from "../components/BestOfBadge.jsx";
 import { HudInsurance } from "../progress/HudPerks.jsx";
 import { SetBadge, OvertimeBadge, SetHistory, PenaltyBadge, RoundBadge } from "../components/SeriesBadges.jsx";
+import { ErSeriesEnd } from "./hud/er/end/ErSeriesEnd.jsx";
 import { useSpecialModeSettings, shortKeyCode } from "../logic/settings.js";
 import { SimulateAttachment } from "../components/SimulateAttachment.jsx";
 import { SecretPanel } from "../components/SecretPanel.jsx";
@@ -46,10 +47,11 @@ import { PickSideContext, pickLookOf } from "../logic/pickSide.js";
 import { HudPick } from "../components/HudPick.jsx";
 import { mirrorDeep } from "../logic/matchSides.js";
 import { PemScorebug, PemIntro } from "./hud/PemHud.jsx";
-import { PemExtendedRoundsOverlay } from "./hud/PemExtendedRounds.jsx";
-import { PbsScorebug, PbsIntro, PbsExtendedRoundsOverlay } from "./hud/PbsHud.jsx";
-import { SwcScorebug, SwcIntro, SwcExtendedRoundsOverlay } from "./hud/SwcHud.jsx";
-import { EwcScorebug, EwcIntro, EwcExtendedRoundsOverlay } from "./hud/EwcHud.jsx";
+import { ER_SCREENS } from "./hud/er/erScreens.js";
+import { erKeyOf } from "./hud/er/erKeys.js";
+import { PbsScorebug, PbsIntro } from "./hud/PbsHud.jsx";
+import { SwcScorebug, SwcIntro } from "./hud/SwcHud.jsx";
+import { EwcScorebug, EwcIntro } from "./hud/EwcHud.jsx";
 import { PgxScorebug, PgxIntro } from "./hud/PgxHud.jsx";
 import { CstScorebug, CstIntro } from "./hud/CstHud.jsx";
 import { FaceoffScorebug, FaceoffIntro } from "./hud/FaceoffHud.jsx";
@@ -57,7 +59,7 @@ import { kitHudOf } from "./hud/kitHuds.js";
 import { LotusScorebug, LotusIntro, LotusExtendedRoundsOverlay, LotusDuel } from "./hud/LotusHud.jsx";
 import { NightfallScorebug, NightfallIntro, NightfallExtendedRoundsOverlay, NightfallDuel } from "./hud/NightfallHud.jsx";
 import { NorthlightScorebug, NorthlightIntro, NorthlightExtendedRoundsOverlay, NorthlightDuel } from "./hud/NorthlightHud.jsx";
-import { EssScorebug, EssIntro, EssExtendedRoundsOverlay } from "./hud/EssHud.jsx";
+import { EssScorebug, EssIntro } from "./hud/EssHud.jsx";
 import { HudTrophy } from "./hud/HudTrophies.jsx";
 import { RollDuel } from "./hud/RollDuel.jsx";
 import { essRungLabel, essFinalStageLabel, isSingleEssFinalStage, ESS_CH_STAGE_LABELS, ESS_TOP_RUNG } from "../logic/ess.jsx";
@@ -109,7 +111,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
         navigate,
         pageLink,
     } = header;
-    const { gambleKey, showGambleKey, broadcastIntro } = useSpecialModeSettings();
+    const { gambleKey, showGambleKey, broadcastIntro, skipSeriesEnd } = useSpecialModeSettings();
     const {
         seriesState,
         activePhase,
@@ -196,6 +198,7 @@ export function SeriesScreen({ header, series, labels, actions }) {
         ? seriesState.phase === "pgxCm" ? "pgxCm" : seriesState.phase === "pgxIm" ? "pgxIm" : "pgx"
         : seriesHud === "ess" ? "ecl" : seriesHud === "gpl" || seriesHud === "pbs" || seriesHud === "cst" || seriesHud === "gcc" || seriesHud === "swc" || seriesHud === "ewc" ? seriesHud : pemType;
     const officialStyle = officialHost?.id ?? null;
+    const ErScreen = kitHud ? null : ER_SCREENS[erKeyOf(seriesHud, officialStyle)] ?? null;
     const pemTheme = officialStyle === "pem" ? "pem_official" : seriesHud;
     const isEssEventSeries = seriesState.phase === "essLq" || seriesState.phase === "essCh" || seriesState.phase === "essFin";
     const essHudProps = {
@@ -670,6 +673,14 @@ export function SeriesScreen({ header, series, labels, actions }) {
         setSeriesHud(toastHud);
         return () => setSeriesHud(null);
     }, [toastHud]);
+
+    const isEwcComparison = seriesHud === "ewc" && seriesState.tiebreakerPhase === "extended";
+
+    useEffect(() => {
+        if (!isEwcComparison) return undefined;
+        setSeriesSpot("bottom-right");
+        return () => setSeriesSpot(null);
+    }, [isEwcComparison]);
 
     const [openingMode] = useState(() => (quick || !isFreshPemSeries(seriesState) ? "none" : broadcastIntro ? "intro" : isBroadcastHud ? "entrance" : "none"));
     const [isIntroPlaying, setIsIntroPlaying] = useState(openingMode !== "none");
@@ -1147,14 +1158,8 @@ export function SeriesScreen({ header, series, labels, actions }) {
                 </div>
                 <FitScene width={isBroadcastHud || kitHud ? 1240 : 480}>
                 {seriesState.tiebreakerPhase === "extended" && extendedRoundDetails && (
-                    seriesHud === "ess" ? (
-                        <EssExtendedRoundsOverlay mark={essHudProps.mark} seriesState={seriesState} details={extendedRoundDetails} setsToWin={setsToWin} eventName={hudEventName} eventNumber={hudEventNumber} />
-                    ) : seriesHud === "ewc" ? (
-                        <EwcExtendedRoundsOverlay seriesState={seriesState} details={extendedRoundDetails} setsToWin={setsToWin} eventName={hudEventName} eventNumber={hudEventNumber} />
-                    ) : seriesHud === "swc" ? (
-                        <SwcExtendedRoundsOverlay seriesState={seriesState} details={extendedRoundDetails} setsToWin={setsToWin} eventName={hudEventName} eventNumber={hudEventNumber} pemType={hudTrophyType} official={officialStyle === "stormdraft"} />
-                    ) : seriesHud === "pbs" ? (
-                        <PbsExtendedRoundsOverlay seriesState={seriesState} details={extendedRoundDetails} setsToWin={setsToWin} eventName={hudEventName} eventNumber={hudEventNumber} pemType={hudTrophyType} />
+                    ErScreen ? (
+                        <ErScreen seriesState={seriesState} details={extendedRoundDetails} setsToWin={setsToWin} eventName={hudEventName} eventNumber={hudEventNumber} pemType={hudTrophyType} mark={essHudProps.mark} official={!!officialStyle} />
                     ) : seriesHud === "nightfall" ? (
                         <NightfallExtendedRoundsOverlay seriesState={seriesState} details={extendedRoundDetails} setsToWin={setsToWin} eventName={hudEventName} eventNumber={hudEventNumber} pemType={hudTrophyType} />
                     ) : kitHud ? (
@@ -1163,13 +1168,20 @@ export function SeriesScreen({ header, series, labels, actions }) {
                         <NorthlightExtendedRoundsOverlay seriesState={seriesState} details={extendedRoundDetails} setsToWin={setsToWin} eventName={hudEventName} eventNumber={hudEventNumber} pemType={hudTrophyType} />
                     ) : seriesHud === "lotus" ? (
                         <LotusExtendedRoundsOverlay seriesState={seriesState} details={extendedRoundDetails} setsToWin={setsToWin} eventName={hudEventName} eventNumber={hudEventNumber} pemType={hudTrophyType} />
-                    ) : isBroadcastHud ? (
-                        <PemExtendedRoundsOverlay seriesState={seriesState} details={extendedRoundDetails} setsToWin={setsToWin} pemType={hudTrophyType} theme={pemTheme} />
                     ) : (
                         <ExtendedRoundsOverlay seriesState={seriesState} details={extendedRoundDetails} setsToWin={setsToWin} />
                     )
                 )}
                 </FitScene>
+                {seriesState.tiebreakerPhase === "extended" && banner && !banner.tie && !quick && !skipSeriesEnd ? (
+                    <ErSeriesEnd
+                        endKey={kitHud && officialStyle === "lotus" ? "bloom" : erKeyOf(seriesHud, officialStyle)}
+                        seriesState={seriesState}
+                        celebrate={!bannerAtMountRef.current}
+                        coins={seriesHud === "pbs" && hudTrophyType === "pbs"}
+                        official={!!officialStyle}
+                    />
+                ) : null}
                 <div className={css.turn_slot_floating}>
                         <AnimatePresence mode="wait" initial={false}>
                             {!isBroadcastHud && seriesState.tiebreakerPhase === "penalties" && !seriesState.penaltyResolved ? (

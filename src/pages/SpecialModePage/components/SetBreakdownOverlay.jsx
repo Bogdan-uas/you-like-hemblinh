@@ -25,7 +25,7 @@ import { ExtendedRoundsTrack } from "./ExtendedRounds.jsx";
 import { BREAKDOWN_HIDDEN_LS_KEY, BREAKDOWN_FULL_HEIGHT_LS_KEY } from "../logic/storageKeys.js";
 import { useSpecialModeSettings } from "../logic/settings.js";
 import { PemRoundRow, PemBoard } from "../series/hud/PemBreakdown.jsx";
-import { PbsRow, PbsBoard, PbsSets, PbsErTrack } from "../series/hud/PbsHud.jsx";
+import { PbsRow, PbsBoard, PbsSets } from "../series/hud/PbsHud.jsx";
 import { SwcRow, SwcBoard, SwcSets } from "../series/hud/SwcHud.jsx";
 import { EwcRow, EwcBoard, EwcSets } from "../series/hud/EwcHud.jsx";
 import { PgxRow, PgxBoard, PgxSets } from "../series/hud/PgxHud.jsx";
@@ -36,7 +36,7 @@ import { kitHudOf } from "../series/hud/kitHuds.js";
 import { NightfallRow, NightfallBoard, NightfallSets, NightfallErTrack } from "../series/hud/NightfallHud.jsx";
 import { NorthlightRow, NorthlightBoard, NorthlightSets, NorthlightErTrack } from "../series/hud/NorthlightHud.jsx";
 import { EssRow, EssBoard, EssSets } from "../series/hud/EssHud.jsx";
-import { PemErTrack } from "../series/hud/PemExtendedRounds.jsx";
+import { ErTrack as HudErTrack } from "../series/hud/er/ErTrack.jsx";
 import { PemSetChips, PemDivider } from "../series/hud/PemParts.jsx";
 import hudCss from "../series/hud/PemHud.module.css";
 import { SkylinePlate, SkylineFloorFrame } from "../series/hud/SkylinesHud.jsx";
@@ -176,7 +176,7 @@ export const SetBreakdownOverlay = ({
     const ModalBoard = kitHud ? kitHud.Board : hud === "ess" ? EssBoard : hud === "faceoff" ? FaceoffBoard : hud === "lotus" ? LotusBoard : hud === "nightfall" ? NightfallBoard : hud === "northlight" ? NorthlightBoard : hud === "cst" ? CstBoard : hud === "pgx" ? PgxBoard : hud === "pbs" ? PbsBoard : hud === "swc" ? SwcBoard : hud === "ewc" ? EwcBoard : isBroadcast ? PemBoard : BreakdownModalScoreboard;
     const conditionHud = hud === "lotus" && official === "lotus" ? "bloom" : hud === "swc" && official === "stormdraft" ? "swc_off" : hud === "faceoff" && official === "faceoff" ? "faceoff_off" : hud === "pgx" && official === "pgx" ? "pgx_off" : hud;
     const Divider = isBroadcast ? PemDivider : BreakdownDivider;
-    const ErTrack = kitHud ? kitHud.ErTrack : hud === "pbs" ? PbsErTrack : hud === "nightfall" ? NightfallErTrack : hud === "northlight" ? NorthlightErTrack : hud === "lotus" ? LotusErTrack : isBroadcast ? PemErTrack : ExtendedRoundsTrack;
+    const ErTrack = kitHud ? kitHud.ErTrack : hud === "nightfall" ? NightfallErTrack : hud === "northlight" ? NorthlightErTrack : hud === "lotus" ? LotusErTrack : isBroadcast ? HudErTrack : ExtendedRoundsTrack;
     const BroadcastSets = kitHud ? kitHud.Sets : hud === "ess" ? EssSets : hud === "faceoff" ? FaceoffSets : hud === "lotus" ? LotusSets : hud === "nightfall" ? NightfallSets : hud === "northlight" ? NorthlightSets : hud === "cst" ? CstSets : hud === "pgx" ? PgxSets : hud === "pbs" ? PbsSets : hud === "swc" ? SwcSets : hud === "ewc" ? EwcSets : PemSetChips;
     const isBo1 = bestOf === 1;
     const isSkylines = hud === "skylines" && !!skyline;
@@ -537,7 +537,11 @@ export const SetBreakdownOverlay = ({
         }
         );
         node.classList.remove(css.ert_card_flash);
-        setTimeout(() => node.classList.add(css.ert_card_flash), 1500);
+        node.removeAttribute("data-flash");
+        setTimeout(() => {
+            node.classList.add(css.ert_card_flash);
+            node.setAttribute("data-flash", "");
+        }, 1500);
     };
 
     if (!entry || !plan) return null;
@@ -928,6 +932,7 @@ export const SetBreakdownOverlay = ({
                                                 </p>
 
                                                 <ErTrack
+                                                    {...(ErTrack === HudErTrack ? { hud, official, setNumber: entry.set ?? index + 1, matchOver: isMatchDecidingExtendedRound } : null)}
                                                     rounds={rounds}
                                                     clinchIndex={clinchIndex}
                                                     decidedWinner={extDecisive ? (left > right ? "left" : "right") : null}

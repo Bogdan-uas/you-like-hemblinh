@@ -1,0 +1,327 @@
+.scene {
+    --accent: #27a9e1;
+    --muted: #9aa3b2;
+    --octagon: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%);
+    font-family: "Barlow Condensed", "Oswald", "Bahnschrift SemiBold Condensed", "Arial Narrow", sans-serif;
+    background: #121419;
+}
+
+.grid {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(50% 60% at 50% 50%, rgba(39, 169, 225, 0.2) 0%, transparent 100%),
+        repeating-linear-gradient(106deg, transparent 0 118px, rgba(255, 255, 255, 0.028) 118px 236px),
+        linear-gradient(180deg, #1f2228 0%, #121419 100%);
+}
+
+.stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 1210px;
+}
+
+.head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 27px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.rule {
+    padding: 5px 18px 6px;
+    background: var(--accent);
+    font-size: 19px;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+
+.still {
+    margin-top: 10px;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+}
+
+.race {
+    display: grid;
+    grid-template-columns: 496px 200px 496px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin-top: 30px;
+}
+
+.lane {
+    display: flex;
+    flex-direction: column;
+}
+
+.who {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    height: 104px;
+    padding-right: 40px;
+}
+
+.lane[data-side-of="right"] .who {
+    flex-direction: row-reverse;
+    padding: 0 0 0 40px;
+}
+
+.who_circle {
+    width: 74px;
+    height: 74px;
+}
+
+.who_name {
+    flex: 1 1 0;
+    font-size: 42px;
+    font-weight: 700;
+}
+
+.lane[data-side-of="right"] .who_name {
+    text-align: right;
+}
+
+.who_score {
+    font-size: 112px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.slots {
+    position: relative;
+    height: 262px;
+    margin-top: 12px;
+}
+
+.wire {
+    position: absolute;
+    top: 39px;
+    left: 0;
+    width: 480px;
+    height: 184px;
+    overflow: visible;
+}
+
+.wire path {
+    fill: none;
+    stroke: #363b45;
+    stroke-width: 4;
+}
+
+.lane[data-side-of="right"] .wire {
+    right: 0;
+    left: auto;
+    transform: scaleX(-1);
+}
+
+.slot {
+    position: absolute;
+    top: 39px;
+    left: calc(var(--n) * 76px);
+    width: 100px;
+}
+
+.slot[data-low="true"] {
+    top: 123px;
+}
+
+.lane[data-side-of="right"] .slot {
+    right: calc(var(--n) * 76px);
+    left: auto;
+}
+
+.octagon {
+    position: relative;
+    display: block;
+    width: 100px;
+    height: 100px;
+    background: #4a505c;
+    clip-path: var(--octagon);
+}
+
+.octagon > span {
+    position: absolute;
+    inset: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    clip-path: var(--octagon);
+}
+
+.octagon_core {
+    background: #1d2026;
+    font-size: 40px;
+    font-weight: 700;
+    color: #565d6b;
+}
+
+.octagon > .octagon_fill {
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, transparent 60%), var(--team-gradient);
+    color: var(--team-text);
+    font-size: 36px;
+    font-weight: 700;
+    opacity: 0;
+    transform: scale(0.2) rotate(-45deg);
+    transition: transform 560ms cubic-bezier(0.25, 1.3, 0.45, 1) var(--late), opacity 100ms linear var(--late);
+}
+
+.slot[data-on="true"] .octagon_fill {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+}
+
+.slot_label {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 0;
+    height: 30px;
+    font-size: 19px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.slot[data-low="true"] .slot_label {
+    top: calc(100% + 6px);
+    bottom: auto;
+    align-items: flex-start;
+}
+
+.slot_word {
+    flex: 0 0 auto;
+    max-width: 144px;
+    text-align: center;
+    animation: word_in 420ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--late) + 160ms) backwards;
+}
+
+@keyframes word_in {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.lane[data-state="lost"] {
+    opacity: 0.42;
+    transition: opacity 500ms ease 300ms;
+}
+
+.goal {
+    position: relative;
+    align-self: start;
+    width: 200px;
+    height: 200px;
+    margin-top: 147px;
+    z-index: 1;
+}
+
+.goal_glow {
+    position: absolute;
+    inset: -90px;
+    background: radial-gradient(closest-side, var(--team, var(--accent)) 0%, transparent 100%);
+    opacity: 0.22;
+    transition: opacity 700ms ease;
+}
+
+.goal[data-won="true"] .goal_glow {
+    opacity: 0.75;
+}
+
+.goal_ring {
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    clip-path: var(--octagon);
+}
+
+.goal_core,
+.goal_fill {
+    position: absolute;
+    inset: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    clip-path: var(--octagon);
+}
+
+.goal_core {
+    background: linear-gradient(180deg, #262a32 0%, #14161b 100%);
+}
+
+.goal_top {
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.goal_big {
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 1.05;
+}
+
+.goal_next {
+    height: 24px;
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+}
+
+.goal_fill {
+    inset: 0;
+    gap: 12px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, transparent 60%), var(--team-gradient);
+    color: var(--team-text);
+    opacity: 0;
+    transform: scale(0.2) rotate(45deg);
+}
+
+.goal[data-won="true"] .goal_fill {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+    transition: transform 700ms cubic-bezier(0.25, 1.2, 0.45, 1) 320ms, opacity 100ms linear 320ms;
+}
+
+.goal_circle {
+    width: 78px;
+    height: 78px;
+    box-shadow: 0 0 0 5px var(--team-text);
+}
+
+.goal_word {
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.status {
+    width: 900px;
+    height: 72px;
+    margin-top: 22px;
+}
+
+.status_label {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.status_text {
+    font-size: 36px;
+    font-weight: 700;
+}
+
+.small .race {
+    margin-top: 0;
+}

@@ -1,0 +1,363 @@
+.scene {
+    --gold: #f3c34a;
+    --blue: #1fb0ef;
+    font-family: "Saira Semi Condensed", "Saira Condensed", "Oswald", "Bahnschrift SemiBold", "Arial Narrow", sans-serif;
+    background: #0a0e16;
+}
+
+.night {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background:
+        radial-gradient(56% 50% at 50% 12%, rgba(31, 176, 239, 0.3) 0%, transparent 100%),
+        radial-gradient(70% 34% at 50% 104%, rgba(243, 195, 74, 0.2) 0%, transparent 100%),
+        url("../stormBars.svg") 50% 50% / cover no-repeat,
+        #0a0e16;
+}
+
+.stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 1240px;
+}
+
+.head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    height: 56px;
+    font-size: 26px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.event {
+    background: linear-gradient(180deg, #fff6d6 0%, #f3c34a 60%, #c8901a 100%);
+    background-clip: text;
+    color: transparent;
+}
+
+.rule {
+    padding: 5px 18px 6px;
+    background: linear-gradient(180deg, #f3c34a 0%, #c8901a 100%);
+    color: #12161e;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.storm {
+    position: relative;
+    width: 1240px;
+    height: 452px;
+}
+
+.source {
+    position: absolute;
+    top: 4px;
+    left: 480px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    width: 280px;
+    height: 56px;
+    background: linear-gradient(0deg, var(--gold) 0 5px, transparent 5px), linear-gradient(180deg, #3b4557 0%, #171c26 100%);
+    clip-path: polygon(18px 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
+    white-space: nowrap;
+    animation: source_in 620ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.source_word {
+    position: relative;
+    font-size: 18px;
+    font-weight: 600;
+    color: #aeb9ca;
+}
+
+.source_count {
+    position: relative;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--gold);
+}
+
+@keyframes source_in {
+    from { opacity: 0; transform: translateY(-40px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.source_flash {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #ffffff 0%, var(--gold) 100%);
+    opacity: 0;
+    animation: source_flash_a 620ms linear;
+}
+
+.source_flash[data-n="1"] {
+    animation-name: source_flash_b;
+}
+
+@keyframes source_flash_a {
+    0% { opacity: 0; }
+    10% { opacity: 0.85; }
+    24% { opacity: 0.2; }
+    36% { opacity: 0.7; }
+    100% { opacity: 0; }
+}
+
+@keyframes source_flash_b {
+    0% { opacity: 0; }
+    10% { opacity: 0.85; }
+    24% { opacity: 0.2; }
+    36% { opacity: 0.7; }
+    100% { opacity: 0; }
+}
+
+.rock {
+    position: absolute;
+    top: 122px;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 310px;
+    height: 330px;
+    padding: 26px 30px 0;
+    animation: rock_in 620ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.rock[data-side-of="right"] {
+    right: 0;
+    left: auto;
+}
+
+@keyframes rock_in {
+    from { opacity: 0; transform: translateY(70px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.rock_slab,
+.rock_win {
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(0 0, 88% 0, 100% 12%, 100% 100%, 0 100%);
+}
+
+.rock[data-side-of="right"] :is(.rock_slab, .rock_win) {
+    clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%, 0 12%);
+}
+
+.rock_slab {
+    background: linear-gradient(180deg, var(--gold) 0 4px, transparent 4px), linear-gradient(180deg, #2b323e 0%, #14181f 100%);
+}
+
+.rock_win {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, transparent 56%), var(--team-gradient);
+    opacity: 0;
+    transition: opacity 500ms ease 700ms;
+}
+
+.rock[data-state="won"] .rock_win {
+    opacity: 1;
+}
+
+.rock[data-state="won"] {
+    color: var(--team-text);
+    transition: color 300ms ease 700ms;
+}
+
+.rock[data-state="lost"] > * {
+    opacity: 0.45;
+    transition: opacity 500ms ease 300ms;
+}
+
+.rock[data-state="lost"] > .rock_win {
+    opacity: 0;
+}
+
+.rock_circle {
+    width: 76px;
+    height: 76px;
+}
+
+.rock[data-state="won"] .rock_circle {
+    box-shadow: 0 0 0 3px var(--team-text);
+}
+
+.rock_name {
+    position: relative;
+    width: 100%;
+    margin-top: 14px;
+    font-size: 32px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.rock_score {
+    position: relative;
+    font-size: 98px;
+    font-weight: 700;
+    line-height: 1.12;
+}
+
+.rock_charge {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+.rock_charge > svg {
+    width: 24px;
+    height: 34px;
+    fill: rgba(255, 255, 255, 0.16);
+}
+
+.rock_charge > svg[data-lit="true"] {
+    fill: var(--gold);
+}
+
+.rock[data-state="won"] .rock_charge > svg[data-lit] {
+    fill: var(--team-text);
+}
+
+.rock[data-state="won"] .rock_charge > svg[data-lit="false"] {
+    opacity: 0.25;
+}
+
+.sky_map {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.segment {
+    animation: segment_in 640ms linear var(--late) backwards;
+}
+
+@keyframes segment_in {
+    0% { opacity: 0; }
+    10% { opacity: 1; }
+    24% { opacity: 0.2; }
+    38% { opacity: 1; }
+    52% { opacity: 0.55; }
+    100% { opacity: 1; }
+}
+
+.segment[data-faded="true"] {
+    opacity: 0.5;
+    transition: opacity 500ms ease;
+}
+
+.strike {
+    animation: segment_in 640ms linear 420ms backwards;
+}
+
+.sky_map :is(.glow, .colour, .core) {
+    fill: none;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.glow path,
+.colour path {
+    stroke: var(--team);
+}
+
+.glow {
+    stroke-width: 34;
+    stroke-opacity: 0.28;
+}
+
+.colour {
+    stroke-width: 17;
+}
+
+.core {
+    stroke: #fff;
+    stroke-width: 5;
+}
+
+.sign {
+    position: absolute;
+    left: 50%;
+    width: 0;
+    height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1) var(--late);
+}
+
+.sign_plate {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 34px;
+    padding: 0 12px;
+    background: #1b212c;
+    box-shadow: inset 0 0 0 1px rgba(243, 195, 74, 0.32);
+    font-weight: 700;
+    white-space: nowrap;
+    color: #a9b2c2;
+}
+
+.sign[data-next="true"] .sign_plate {
+    background: var(--gold);
+    color: #12161e;
+}
+
+.sign[data-on="true"] .sign_plate {
+    color: #fff;
+}
+
+.sign[data-faded="true"] .sign_plate {
+    opacity: 0.6;
+    transition: opacity 500ms ease;
+}
+
+.sign_circle {
+    width: 18px;
+    height: 18px;
+    box-shadow: 0 0 0 2px #fff;
+}
+
+.sign_label {
+    max-width: 104px;
+    font-size: 16px;
+}
+
+.sign_minis {
+    font-size: 21px;
+}
+
+.still {
+    margin-top: 16px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #9fb6cc;
+}
+
+.status {
+    width: 1000px;
+    height: 66px;
+}
+
+.status_label {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--gold);
+}
+
+.status_text {
+    font-size: 32px;
+    font-weight: 700;
+}

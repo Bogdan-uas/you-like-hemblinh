@@ -9028,7 +9028,7 @@ function SpecialModeContent() {
         const playedAtMs = Date.now();
 
         const deckDelay = SERIES_COMMIT_DELAY_PGX_DECK + (seriesState.tiebreakerPhase === "penalties" ? SERIES_COMMIT_PENS_WAIT : 0);
-        seriesCommitExecuteAtRef.current = Date.now() + (quickSimActiveRef.current ? 60 : skipSeriesEnd ? SERIES_COMMIT_DELAY_SKIPPED : pgxDeckHudRef.current ? deckDelay : SERIES_COMMIT_DELAY);
+        seriesCommitExecuteAtRef.current = Date.now() + (quickSimActiveRef.current ? 60 : skipSeriesEnd ? SERIES_COMMIT_DELAY_SKIPPED : pgxDeckHudRef.current && seriesState.tiebreakerPhase !== "extended" ? deckDelay : SERIES_COMMIT_DELAY);
 
         const remaining = Math.max(
             0,

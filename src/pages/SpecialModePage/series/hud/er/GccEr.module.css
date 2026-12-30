@@ -1,0 +1,311 @@
+.scene {
+    --green: #43f04a;
+    --deep: #18a523;
+    font-family: "Barlow Condensed", "Oswald", "Bahnschrift SemiBold Condensed", "Arial Narrow", sans-serif;
+    background: #050606;
+}
+
+.floor {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(46% 60% at 50% 104%, rgba(67, 240, 74, 0.3) 0%, transparent 100%),
+        radial-gradient(60% 70% at 50% 40%, #17191b 0%, transparent 100%);
+}
+
+.stage {
+    position: relative;
+    display: grid;
+    grid-template: 48px 470px 84px / 226px 780px 226px;
+    align-items: center;
+}
+
+.head {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.rule {
+    color: var(--green);
+    font-size: 21px;
+}
+
+.ladder {
+    position: relative;
+    width: 550px;
+    height: 460px;
+    margin: 0 auto;
+}
+
+.step {
+    --rise: 128px;
+    position: absolute;
+    top: calc(var(--n) * 58px);
+    left: 0;
+    right: 0;
+    height: 170px;
+    animation: step_in 560ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--n) * 55ms) backwards;
+}
+
+@keyframes step_in {
+    from { opacity: 0; transform: translateY(-46px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.arm {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50%;
+    height: 100%;
+}
+
+.arm[data-arm="right"] {
+    left: 50%;
+    scale: -1 1;
+}
+
+.arm > span {
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(0 0, 18% 0, 100% 73.5%, 100% 100%, 0 12%);
+}
+
+.arm > .arm_base {
+    background: linear-gradient(90deg, #25282b 0%, #17191b 100%);
+}
+
+.arm > .arm_wait {
+    background: var(--green);
+    opacity: 0;
+}
+
+.step[data-next="true"] .arm_wait {
+    animation: arm_wait 900ms ease-in-out infinite alternate;
+}
+
+@keyframes arm_wait {
+    from { opacity: 0.05; }
+    to { opacity: 0.4; }
+}
+
+.arm > .arm_fill {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0%, transparent 60%), var(--team, #333);
+    opacity: 0;
+    transform: translate(100%, 73.5%);
+    transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1) var(--late), opacity 90ms linear var(--late);
+}
+
+.arm {
+    overflow: hidden;
+}
+
+.arm[data-won="true"] > .arm_fill {
+    opacity: 1;
+    transform: translate(0, 0);
+}
+
+.step[data-faded="true"] .arm_fill {
+    opacity: 0.38;
+    transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1) var(--late), opacity 500ms ease calc(var(--late) + 200ms);
+}
+
+.mark {
+    position: absolute;
+    top: -8px;
+    left: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 36px;
+    opacity: 0;
+    transform: translateX(0);
+}
+
+.mark[data-at="left"] {
+    left: auto;
+    right: calc(100% + 8px);
+    flex-direction: row-reverse;
+}
+
+.mark[data-at="right"] {
+    left: calc(100% + 8px);
+}
+
+.mark[data-at="left"],
+.mark[data-at="right"] {
+    opacity: 1;
+    animation: mark_in 420ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--late) + 260ms) backwards;
+}
+
+@keyframes mark_in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.mark_circle {
+    width: 30px;
+    height: 30px;
+    box-shadow: 0 0 0 2px #fff;
+}
+
+.mark_minis {
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.step[data-faded="true"] .mark {
+    opacity: 0.5;
+}
+
+.tag {
+    flex: 0 0 auto;
+    max-width: 176px;
+    text-align: center;
+    position: absolute;
+    left: 50%;
+    top: 128px;
+    z-index: 1;
+    min-width: 128px;
+    padding: 4px 12px 5px;
+    background: #050606;
+    box-shadow: inset 0 0 0 2px #34383b;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 10px 100%);
+    font-size: 19px;
+    font-weight: 700;
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+
+.step[data-next="true"] .tag,
+.step[data-on="left"] .tag,
+.step[data-on="right"] .tag {
+    background: var(--green);
+    color: #061007;
+    box-shadow: none;
+}
+
+.step[data-faded="true"] .tag {
+    background: #3b4a3c;
+    color: #d5e2d6;
+}
+
+.flank {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    align-self: end;
+    padding-bottom: 6px;
+}
+
+.flank_who {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 214px;
+}
+
+.flank_circle {
+    width: 88px;
+    height: 88px;
+}
+
+.flank_name {
+    width: 100%;
+    font-size: 36px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.flank_score {
+    font-size: 136px;
+    font-weight: 700;
+    line-height: 1.02;
+    color: var(--green);
+}
+
+.flank_pips {
+    display: flex;
+    gap: 6px;
+}
+
+.flank_pips > span {
+    position: relative;
+    width: 30px;
+    height: 22px;
+    background: #2a2d30;
+    clip-path: polygon(0 0, 28% 0, 50% 40%, 72% 0, 100% 0, 50% 100%);
+}
+
+.flank_pips > span::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--green);
+    opacity: 0;
+    transform: translateY(-100%);
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 120ms linear;
+}
+
+.flank_pips > span[data-lit="true"]::after {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.flank[data-state="lost"] > * {
+    opacity: 0.42;
+    transition: opacity 500ms ease;
+}
+
+.foot {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.still {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: #9a9ea6;
+}
+
+.status {
+    width: 860px;
+    height: 60px;
+}
+
+.status_label {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--green);
+}
+
+.status_text {
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.stage.small {
+    grid-template: 466px / 226px 780px 226px;
+}
+
+.step[data-jump] {
+    pointer-events: none;
+}
+
+.step[data-jump] :is(.arm_fill, .mark, .tag) {
+    pointer-events: auto;
+}

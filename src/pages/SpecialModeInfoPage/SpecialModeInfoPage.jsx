@@ -1406,6 +1406,22 @@ const OfficialHostsExplained = ({ scrollToAnchor }) => (
             When a series ends there, the hexagon fills with the color of the winner, a light runs over its wing, a flash and two shockwaves burst out of the hexagon together with glowing shards, and the tag below turns into the colors of the winner:
         </p>
         <HostShot n={6} alt="The end of a series in the Sovereign HUD of Faceoff London Official #3, Team Wine wins the series" />
+        <p className={css.info_text}>
+            PEM, PGX, Stormdraft and Faceoff also have a special comparison screen for the Extended Rounds, which only their Officials use. In the Official of PEM, they fill the six panes of a golden cup:
+        </p>
+        <HostShot n={12} alt="The Extended Rounds comparison in PEM Stockholm Official #3" />
+        <p className={css.info_text}>
+            PGX compares them on a shield, where the bands of both teams flip over from the bottom to the top:
+        </p>
+        <HostShot n={13} alt="The Extended Rounds comparison in PGX Copenhagen Official #3" />
+        <p className={css.info_text}>
+            In the Official of Stormdraft, a lightning bolt grows down with every Extended Round and strikes the winner at the end:
+        </p>
+        <HostShot n={14} alt="The Extended Rounds comparison in Stormdraft Malta Official #3" />
+        <p className={css.info_text}>
+            And in the Official of Faceoff, every won Extended Round lights up one more feather on the wing of the team:
+        </p>
+        <HostShot n={15} alt="The Extended Rounds comparison in Faceoff London Official #3" />
     </>
 );
 
@@ -2148,6 +2164,14 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             <div className={css.image_container}>
                 <img src={extRoundsScreenTwo} alt="Extended Rounds: 4 of 6 compared, Team Silver leads 3:1 and takes the Double Overtime" className={css.image} style={{ width: '30vw', height: 'auto' }} />
             </div>
+            <p className={css.info_text}>
+                This is the comparison screen of Fivefold. Every other HUD has its own one, and you&apos;ll find their pictures in the tabs of the tournaments. The rules are the same everywhere: all 6 Extended Rounds get compared, even if a team already has 4 of them, so a team can also win 6:0.
+            </p>
+            <p className={css.info_text}>
+                And when the comparison decides not only the set, but the whole series, a short animation follows, which shows the winner and the final score. Every HUD has its own one, like here in the Global Pro League and in the Stormdraft World Championship:
+            </p>
+            <GplShot n={62} alt="The end of a series after the Extended Rounds in Global Pro League" width="30vw" />
+            <SwcShot n={45} alt="The end of a series after the Extended Rounds in Stormdraft World Championship" width="30vw" />
             <p className={css.info_text}>If the Extended Rounds score is tied 3-3, penalty series will start, which will decide everything:</p>
             <div className={css.image_container}>
                 <img src={extRoundsScreenThree} alt="Extended Rounds: all 6 compared and tied 3:3, so the penalties are coming" className={css.image} style={{ width: '30vw', height: 'auto' }} />
@@ -2208,6 +2232,10 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             <div className={css.image_container}>
                 <img src={extendedRoundsAndPensInDetailedMatchResults} alt="Look of 'Extended Rounds' and 'Penalties' parts in Detailed Match Results" className={css.image} style={{ width: '28vw', height: 'auto' }} />
             </div>
+            <p className={css.info_text}>
+                In the tournaments with another HUD, the comparison looks there just like on its own screen, and a click on one of the Extended Rounds jumps right to it. Here is an example from the Global Pro League:
+            </p>
+            <GplShot n={63} alt="The Extended Rounds of a Global Pro League match in Detailed Match Results" width="28vw" />
         </section>
         <section>
             <div id="pickem-system" style={{ marginTop: '24px' }} className={css.divider_container}>
@@ -2895,6 +2923,10 @@ const PemSmallSubPage = ({ scrollToAnchor }) => (
                 The main event and the PEM Big Tournament use this HUD as well, only with their own trophies in the middle of the strip. And the Detailed Match Breakdown of a PEM match shows every round in this HUD too.
             </p>
             <p className={css.info_text}>
+                The Extended Rounds are compared on a crystal with six sides, and every one of them takes on the color of the team, which won that Extended Round:
+            </p>
+            <PemShot n={50} alt="The Extended Rounds comparison in PEM Berlin Small" />
+            <p className={css.info_text}>
                 In my Qualifier, Team Green and Team Lavender won their Upper Finals (Team Green only 3:2 against Team Beige, Team Lavender 3:0 against Team Pink), while Team Khaki and Team Red went the long way and won the Consolidation Finals. Team Khaki lost its Upper Quarterfinal against Team Beige and then won five Lower Bracket matches in a row, the last one 3:1 against that same Team Beige.
                 And Team Seafoam, which was too low in the Leaderboard to even play in Official #1, didn&apos;t make it through the Qualifier either: 0:2 against Team Ruby and 0:2 against Team Black.
                 Once the last match is played, instead of a podium, there&apos;s a screen with the 4 qualifiers and the round they qualified through:
@@ -2947,6 +2979,10 @@ const PemSmallSubPage = ({ scrollToAnchor }) => (
             </p>
             <PemShot n={48} alt="The Overtime card at 12-12" />
             <PemShot n={49} alt="The Champions Series Tour HUD in the Overtime with the OVERTIME · FIRST TO 16 tab" />
+            <p className={css.info_text}>
+                In the Playoffs, somebody has to win, so a set can go all the way to the Extended Rounds there. Every won one fills an octagon on the way of the team to the big one in the middle:
+            </p>
+            <PemShot n={51} alt="The Extended Rounds comparison in Champions Series Tour" />
             <p className={css.info_text}>
                 And here is the one thing that only exists in the Champions Series Tour: a match <b>can end in a tie</b>.
                 If the score is 12-12 after the regulation and the first Overtime ends 3-3 as well, so 15-15, nobody wins and the match is over.
@@ -3186,7 +3222,11 @@ const PemBigSubPage = ({ scrollToAnchor }) => (
             <BigShot n={46} alt="The Elite Competition League HUD in the Overtime with the orange tag below the bar" />
             <BigShot n={47} alt="MATCH WINNER: Team Rose wins 16-14" />
             <p className={css.info_text}>
-                Even the Extended Rounds comparison has its own look here, on a dark floor with a grid, and the Detailed Match Breakdown of an Elite Competition League match shows every round in this HUD.
+                The Extended Rounds are compared on a stage with six spotlights. Every Extended Round points one of them at its winner, who also gets a star for it:
+            </p>
+            <BigShot n={48} alt="The Extended Rounds comparison in Elite Competition League" />
+            <p className={css.info_text}>
+                The Detailed Match Breakdown of an Elite Competition League match shows every round in this HUD too.
             </p>
             <p className={css.info_text}>
                 Since a Bo1 has only one set, its match rect shows the rounds of that set, e.g. 13-10, instead of 1-0. If a Bo1 is decided via Extended Rounds or Penalties,
@@ -3468,6 +3508,10 @@ const GplSubPage = ({ scrollToAnchor }) => (
             </p>
             <GplShot n={53} alt="GG: Team Royal wins the series 2-1" />
             <p className={css.info_text}>
+                The Extended Rounds are compared on a ladder of arrows. Every step lights up on the side of its winner, in the color of the team:
+            </p>
+            <GplShot n={60} alt="The Extended Rounds comparison in Global Challenger Cup" />
+            <p className={css.info_text}>
                 And the table was really tight in my Global Challenger Cup #1: five teams won 3 of their 4 matches. Team Magenta from Pot 1 finished first thanks to the best Sets and Rounds Difference,
                 and Team Amber from Pot 3 made it into the top 4 as well, while Team Coral, also with 3 wins, had the worst Rounds Difference of them and had to go through the Knockout Play-offs.
                 Team Charcoal, the best seeded team of the whole Cup, only finished 12th, and Team Periwinkle lost all four of its matches.
@@ -3530,6 +3574,10 @@ const GplSubPage = ({ scrollToAnchor }) => (
             <GplShot n={57} alt="The Overtime band at 12-12" />
             <GplShot n={58} alt="The band between the sets: Set 1 to Team Teal 16-13, Set 2 next" />
             <GplShot n={59} alt="GG: Team Teal wins the series 2-0" />
+            <p className={css.info_text}>
+                The Extended Rounds are strips of torn paper between the posters of both teams. Every strip slides to the side of its winner, and a pen stroke on the poster counts it:
+            </p>
+            <GplShot n={61} alt="The Extended Rounds comparison in Global Pro League" />
             <p className={css.info_text}>
                 Team Khaki and Team Mint, which came through the{" "}
                 <InfoLink onClick={scrollToAnchor("pem-qualifier", "pem-small")} href="?page=pem-small#pem-qualifier">PEM Small Tournament Qualifier</InfoLink>{" "}
@@ -3778,7 +3826,10 @@ const PbsSubPage = ({ scrollToAnchor }) => (
             <PbsShot n={53} alt="Next up Overtime at 12-12, after the ROUND WIN of Team Orange" width="46vw" />
             <PbsShot n={54} alt="The Premier Bounty Series HUD at the start of the Overtime of the Decider, with the team names rolled out" width="46vw" />
             <p className={css.info_text}>
-                If a set goes all the way to the Extended Rounds, their comparison screen has the same liquid background too.
+                If a set goes all the way to the Extended Rounds, they are compared on six blinds, which close one by one in the color of the winner. The big coins behind them are only there in the Premier Bounty Series:
+            </p>
+            <PbsShot n={57} alt="The Extended Rounds comparison in Premier Bounty Series" width="46vw" />
+            <p className={css.info_text}>
                 And at the end, the middle turns into the "GG" in the color of the winner with the series score above it, the winner&apos;s side fills up with its color, the loser&apos;s side goes dark and the bigger "Series winner" panel slides in below the bar:
             </p>
             <PbsShot n={55} alt="GG: Team Gray wins the Decider 14-16 and the series 1-2" width="46vw" />
@@ -3993,6 +4044,10 @@ const PgxSubPage = ({ scrollToAnchor }) => (
                 Then the bar comes back with the "GG" and the series score in the middle. The half of the winner keeps its color and its name gets a crown, while the half of the loser turns gray:
             </p>
             <PgxShot n={43} alt="GG: Team Copper wins the series 2-1" />
+            <p className={css.info_text}>
+                The Extended Rounds come up one by one on a big screen, which flips over for the next one. Every won one charges the battery of the team by one more cell:
+            </p>
+            <PgxShot n={45} alt="The Extended Rounds comparison in PGX Grandmasters Jönköping" />
             <p className={css.info_text}>
                 The trophy in the tab above the bar tells which step of the ladder it is: the Candidate Masters, a Qualifier, has none at all, the International Masters has a medal and only the Grandmasters has the PGX trophy.
             </p>
@@ -4255,6 +4310,10 @@ const EssSubPage = ({ scrollToAnchor }) => (
             <EssShot n={20} alt="A round of Team Plum in the Double Overtime, with the orange FIRST TO 19 tag" />
             <EssShot n={21} alt="MATCH WINNER: Team Red wins 2-0" />
             <p className={css.info_text}>
+                The Extended Rounds are compared on a stage with six spotlights. Every Extended Round points one of them at its winner, who also gets a star for it:
+            </p>
+            <EssShot n={46} alt="The Extended Rounds comparison in Elite Star Series" />
+            <p className={css.info_text}>
                 Team Red then beat Team Chartreuse 2:0 in the Winners&apos; Match. Team Crimson lost its Opening Round 0:2 against that same Team Chartreuse, but beat Team Plum in the Elimination Match and took its revenge 2:1 in the Decider Match.
                 In the other Groups, Team Honey and Team Pink went through Group B, Team Black and Team Lime Group C, and Team Jade, the winner of Ladder C, beat Team Silver, the best seed of the whole Challenger, 2:1 (16-14 in the last set) and Team Gray 2:0 in Group D:
             </p>
@@ -4481,6 +4540,10 @@ const SwcSubPage = ({ scrollToAnchor }) => (
                 The commentary toasts, the Extended Rounds and the set breakdown of the match modal use the same style. The board of the set, which decided the series, gets the "GG" with the lightning outline, and the winners of the other sets get a lighter glow:
             </p>
             <SwcShot n={18} alt="Set breakdown of the Decider of Lime against Rose with the GG board" />
+            <p className={css.info_text}>
+                The comparison of the Extended Rounds works like a draft: every card goes to the list of the team, which won that Extended Round:
+            </p>
+            <SwcShot n={44} alt="The Extended Rounds comparison in Stormdraft World Championship" />
         </section>
         <section>
             <div id="swc-main" style={{ marginTop: '24px' }} className={css.divider_container}>
@@ -4695,6 +4758,10 @@ const EwcSubPage = ({ scrollToAnchor }) => (
             </p>
             <EwcShot n={18} alt="Set breakdown of Set 2 of Slate against Forest" />
             <EwcShot n={19} alt="The last rounds of the set breakdown with the GG board" />
+            <p className={css.info_text}>
+                The Extended Rounds are compared on a split screen. The leading team slowly pushes the slanted border in the middle towards its opponent:
+            </p>
+            <EwcShot n={60} alt="The Extended Rounds comparison in Esports World Cup" />
         </section>
         <section>
             <div id="ewc-main" style={{ marginTop: '24px' }} className={css.divider_container}>
@@ -5286,6 +5353,10 @@ const LowsSubPage = ({ scrollToAnchor }) => (
                 All matches are played in the own HUD of Faceoff, which looks like a match room. It isn&apos;t the same as the one in Faceoff&apos;s Official:
             </p>
             <LowsShot n={4} alt="A match of Faceoff Dublin Elo Clash #1 in the Faceoff HUD" />
+            <p className={css.info_text}>
+                The comparison of the Extended Rounds is an Elo graph. The line goes up with every Extended Round of the left team and down with every one of the right team:
+            </p>
+            <LowsShot n={15} alt="The Extended Rounds comparison in Faceoff Dublin Elo Clash #1" />
             <p className={css.info_text}>
                 The "Stage dividers" select of the Leaderboard has a "Faceoff Elo Clash" option, with a divider under the 16 teams, which play it.
             </p>

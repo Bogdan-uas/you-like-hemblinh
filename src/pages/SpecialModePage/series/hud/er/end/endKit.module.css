@@ -1,0 +1,92 @@
+.end {
+    z-index: 9999;
+}
+
+:where(.end *) {
+    --fx: 0;
+    --fy: 0;
+    --fs: 1;
+    --fr: 0deg;
+}
+
+.end[data-roomy="true"] > :last-child {
+    zoom: 1;
+}
+
+.end[data-roomy="true"] > [data-stage] {
+    zoom: 1.2;
+}
+
+.end[data-still="true"] *,
+.end[data-still="true"] *::before,
+.end[data-still="true"] *::after {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .end *,
+    .end *::before,
+    .end *::after {
+        animation-duration: 0s !important;
+        animation-delay: 0s !important;
+    }
+}
+
+.team {
+    --size: 120px;
+    position: relative;
+    display: block;
+    flex: 0 0 auto;
+    width: var(--size);
+    height: var(--size);
+}
+
+.team > .team_circle {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.team_crown {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 6px);
+    width: calc(var(--size) * 0.46);
+    height: calc(var(--size) * 0.46);
+    margin-left: calc(var(--size) * -0.23);
+    color: #ffd23f;
+    filter: drop-shadow(0 0 1px rgba(60, 32, 0, 0.9)) drop-shadow(0 2px 0 rgba(60, 32, 0, 0.7));
+    animation: crown 620ms cubic-bezier(0.3, 1.5, 0.5, 1) 1050ms backwards;
+}
+
+@keyframes crown {
+    from { opacity: 0; transform: translateY(-70px) rotate(-24deg); }
+    to { opacity: 1; transform: translateY(0) rotate(0deg); }
+}
+
+.sets {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.22em;
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.sets > i {
+    font-style: normal;
+    opacity: 0.55;
+}
+
+.sets > [data-won="false"] {
+    opacity: 0.55;
+}
+
+.line {
+    display: block;
+    min-width: 0;
+    text-align: center;
+    white-space: nowrap;
+}

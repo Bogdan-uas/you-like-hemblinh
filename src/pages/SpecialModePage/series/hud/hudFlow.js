@@ -4,6 +4,7 @@ import { STINGER_MIN_MS, getErStatus, getPemHalfIndex, isPemExtendedRoundNow, pe
 export const REGULATION_ROUNDS = 24;
 export const OT_ROUNDS = 6;
 export const ER_TO_WIN = 4;
+export const ER_ROUNDS = 6;
 
 export const roundTotalOf = (s) => REGULATION_ROUNDS + (s.isOvertime ? Math.max(1, s.overtimeBlock ?? 1) * OT_ROUNDS : 0);
 
