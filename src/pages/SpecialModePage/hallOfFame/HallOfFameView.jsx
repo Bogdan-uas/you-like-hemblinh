@@ -1446,7 +1446,6 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                         style={{ ...cardVarsOf(leftTeam, rightTeam, getBestOfForPlayoffs(stage, bracketKind), displayScoreLeft, displayScoreRight), cursor: "pointer", borderColor: isUserWin ? "#2e7d32" : "#7d2e2e" }}
                     >
                         <div
-                            style={{ padding: "4.2px 4px" }}
                             className={`${stage === "thirdPlace" ? css.bo_thirdPlaceDecider_label : css.bo_playoffs_label} ${isUserWin ? css.playoffs_match_win_label : css.playoffs_match_loss_label}`}
                         >
                             BO{getBestOfForPlayoffs(stage, bracketKind)}
@@ -1454,7 +1453,6 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
 
                         {stage !== "thirdPlace" && stage !== "gf" ? (
                             <div
-                                style={{ padding: "4.2px 12px 4.2px 4px" }}
                                 className={`${css.no_playoffs_label} ${isUserWin ? css.playoffs_match_win_no_label : css.playoffs_match_loss_no_label}`}
                             >
                                 #{index + 1}

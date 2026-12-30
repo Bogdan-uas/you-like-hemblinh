@@ -2861,6 +2861,7 @@
     color: #fff;
     font-size: 14px;
     font-weight: 700;
+    line-height: 1.5;
     padding: 2px 6px;
     border-top-left-radius: 10px;
     border-bottom-right-radius: 14px;
@@ -2876,6 +2877,7 @@
     color: #fff;
     font-size: 14px;
     font-weight: 700;
+    line-height: 1.5;
     padding: 2px 6px;
     border-top-left-radius: 10px;
     border-bottom-right-radius: 14px;
@@ -2891,6 +2893,7 @@
     color: #fff;
     font-size: 14px;
     font-weight: 700;
+    line-height: 1.5;
     padding: 2px 12px 2px 5px;
     border-top-left-radius: 10px;
     border-bottom-left-radius: 10px;
@@ -11027,6 +11030,18 @@ button.breakdown_er_tag:not(:disabled):hover {
     border-bottom-right-radius: 10px;
 }
 
+[data-skin]:not([data-skin="gpl"]) .bo_label {
+    padding-right: 0;
+}
+
+[data-skin]:not([data-skin="gpl"]) .no_label {
+    padding-left: 0;
+}
+
+[data-skin="ewc"] :is(.bo_label, .no_label) {
+    line-height: 12px;
+}
+
 [data-skin] .match_bye {
     border-color: var(--sk-bye-line) !important;
     background: var(--sk-bye) !important;
@@ -11651,9 +11666,19 @@ button.breakdown_er_tag:not(:disabled):hover {
 
 [data-skin="gpl"] .bo_playoffs_label,
 [data-skin="gpl"] .bo_thirdPlaceDecider_label {
-    right: 1px;
-    bottom: 1px;
-    border-bottom-right-radius: 12px;
+    right: -2px;
+    bottom: -2px;
+    border-bottom-right-radius: 14px;
+    padding: 3px 8px 4px 7px;
+}
+
+[data-skin="gpl"] .match_current :is(.bo_playoffs_label, .bo_thirdPlaceDecider_label) {
+    right: -1px;
+    bottom: -1px;
+}
+
+[data-skin="gpl"] :is(.match_rect, .quarters_rect, .semis_rect, .thirdPlace_rect, .grandFinal_rect)::after {
+    z-index: 3;
 }
 
 [data-match-skin="gpl"] .match_modal_top {
@@ -14917,6 +14942,108 @@ button.breakdown_er_tag:not(:disabled):hover {
 [data-skin="cst"] .bo_playoffs_label,
 [data-skin="cst"] .bo_thirdPlaceDecider_label {
     border-bottom-right-radius: 7px;
+}
+
+:is([data-skin="gpl"], [data-skin="gcc"], [data-skin="pbs"], [data-skin="pgx"], [data-skin="ess"], [data-skin="swc"]) :is(.match_rect, .quarters_rect, .semis_rect, .thirdPlace_rect, .grandFinal_rect):not(.playoffs_match_win, .playoffs_match_loss) :is(.bo_playoffs_label, .bo_thirdPlaceDecider_label) {
+    outline-color: transparent !important;
+    box-shadow: inset 1px 1px 0 var(--open-tab-line) !important;
+}
+
+[data-skin="gpl"] :is(.match_rect, .quarters_rect, .semis_rect, .thirdPlace_rect, .grandFinal_rect):not(.playoffs_match_win, .playoffs_match_loss) :is(.bo_playoffs_label, .bo_thirdPlaceDecider_label) {
+    --open-tab-line: #ffffff;
+    background-color: #eef0ee !important;
+    color: #131314;
+}
+
+[data-skin="gpl"] :is(.match_rect, .quarters_rect, .semis_rect, .thirdPlace_rect, .grandFinal_rect).match_next:not(.playoffs_match_win, .playoffs_match_loss) :is(.bo_playoffs_label, .bo_thirdPlaceDecider_label) {
+    --open-tab-line: #a6f57a;
+    background-color: #54e208 !important;
+    color: #0d0d0e;
+}
+
+[data-skin="gpl"] :is(.match_rect, .quarters_rect, .semis_rect, .thirdPlace_rect, .grandFinal_rect).match_current:not(.playoffs_match_win, .playoffs_match_loss) :is(.bo_playoffs_label, .bo_thirdPlaceDecider_label) {
+    --open-tab-line: #ffe08a;
+    background-color: #ffc72e !important;
+    color: #131314;
+}
+
+[data-skin="gcc"] :is(.match_rect, .quarters_rect, .semis_rect, .thirdPlace_rect, .grandFinal_rect):not(.playoffs_match_win, .playoffs_match_loss) :is(.bo_playoffs_label, .bo_thirdPlaceDecider_label) {
+    --open-tab-line: rgba(47, 216, 55, 0.6);
+    background-color: #1b2a1e !important;
+}
+
+[data-skin="gcc"] :is(.match_rect, .quarters_rect, .semis_rect, .thirdPlace_rect, .grandFinal_rect).match_next:not(.playoffs_match_win, .playoffs_match_loss) :is(.bo_playoffs_label, .bo_thirdPlaceDecider_label) {
+    --open-tab-line: #93f597;
+    background-color: #2fd837 !important;
+    color: #0c0d0e;
+}
+
+[data-skin="gcc"] :is(.match_rect, .quarters_rect, .semis_rect, .thirdPlace_rect, .grandFinal_rect).match_current:not(.playoffs_match_win, .playoffs_match_loss) :is(.bo_playoffs_label, .bo_thirdPlaceDecider_label) {
+    --open-tab-line: #ffe98a;
+    background-color: #ffd21f !important;
+    color: #0c0d0e;
+}
+
+[data-skin="pbs"] :is(.match_rect, .quarters_rect, .semis_rect, .thirdPlace_rect, .grandFinal_rect):not(.playoffs_match_win, .playoffs_match_loss) :is(.bo_playoffs_label, .bo_thirdPlaceDecider_label) {
+    --open-tab-line: rgba(25, 230, 218, 0.55);
+    background-color: #15275e !important;
+}
+
+[data-skin="pbs"] :is(.match_rect, .quarters_rect, .semis_rect, .thirdPlace_rect, .grandFinal_rect).match_next:not(.playoffs_match_win, .playoffs_match_loss) :is(.bo_playoffs_label, .bo_thirdPlaceDecider_label) {
+    --open-tab-line: #a4f3fa;
+    background-color: #13d6e8 !important;
+    color: #0a1330;
+}
+
+[data-skin="pbs"] :is(.match_rect, .quarters_rect, .semis_rect, .thirdPlace_rect, .grandFinal_rect).match_current:not(.playoffs_match_win, .playoffs_match_loss) :is(.bo_playoffs_label, .bo_thirdPlaceDecider_label) {
+    --open-tab-line: #ffe98a;
+    background-color: #ffd21f !important;
+    color: #0a1330;
+}
+
+[data-skin="pgx"] :is(.match_rect, .quarters_rect, .semis_rect, .thirdPlace_rect, .grandFinal_rect):not(.playoffs_match_win, .playoffs_match_loss) :is(.bo_playoffs_label, .bo_thirdPlaceDecider_label) {
+    --open-tab-line: rgba(89, 184, 255, 0.55);
+    background-color: #1a2f47 !important;
+}
+
+[data-skin="pgx"] :is(.match_rect, .quarters_rect, .semis_rect, .thirdPlace_rect, .grandFinal_rect).match_next:not(.playoffs_match_win, .playoffs_match_loss) :is(.bo_playoffs_label, .bo_thirdPlaceDecider_label) {
+    --open-tab-line: #9fd4ff;
+    background-color: #1f8fea !important;
+    color: #ffffff;
+}
+
+[data-skin="pgx"] :is(.match_rect, .quarters_rect, .semis_rect, .thirdPlace_rect, .grandFinal_rect).match_current:not(.playoffs_match_win, .playoffs_match_loss) :is(.bo_playoffs_label, .bo_thirdPlaceDecider_label) {
+    --open-tab-line: #ffe98a;
+    background-color: #ffd21f !important;
+    color: #10161f;
+}
+
+[data-skin="ess"] :is(.match_rect, .quarters_rect, .semis_rect, .thirdPlace_rect, .grandFinal_rect):not(.playoffs_match_win, .playoffs_match_loss) :is(.bo_playoffs_label, .bo_thirdPlaceDecider_label) {
+    --open-tab-line: rgba(255, 255, 255, 0.4);
+    background-color: #474a54 !important;
+}
+
+[data-skin="ess"] :is(.match_rect, .quarters_rect, .semis_rect, .thirdPlace_rect, .grandFinal_rect).match_next:not(.playoffs_match_win, .playoffs_match_loss) :is(.bo_playoffs_label, .bo_thirdPlaceDecider_label) {
+    --open-tab-line: #8fdbe8;
+}
+
+[data-skin="ess"] :is(.match_rect, .quarters_rect, .semis_rect, .thirdPlace_rect, .grandFinal_rect).match_current:not(.playoffs_match_win, .playoffs_match_loss) :is(.bo_playoffs_label, .bo_thirdPlaceDecider_label) {
+    --open-tab-line: #ffe98a;
+    background-color: #ffd21f !important;
+    color: #1b1a10;
+}
+
+[data-skin="swc"] :is(.match_rect, .quarters_rect, .semis_rect, .thirdPlace_rect, .grandFinal_rect):not(.playoffs_match_win, .playoffs_match_loss) :is(.bo_playoffs_label, .bo_thirdPlaceDecider_label) {
+    --open-tab-line: rgba(255, 255, 255, 0.4);
+    background-color: #48556a !important;
+}
+
+[data-skin="swc"] :is(.match_rect, .quarters_rect, .semis_rect, .thirdPlace_rect, .grandFinal_rect).match_next:not(.playoffs_match_win, .playoffs_match_loss) :is(.bo_playoffs_label, .bo_thirdPlaceDecider_label) {
+    --open-tab-line: #92cdf8;
+}
+
+[data-skin="swc"] :is(.match_rect, .quarters_rect, .semis_rect, .thirdPlace_rect, .grandFinal_rect).match_current:not(.playoffs_match_win, .playoffs_match_loss) :is(.bo_playoffs_label, .bo_thirdPlaceDecider_label) {
+    --open-tab-line: #ffeb9a;
 }
 
 [data-match-skin="cst"] .breakdown_modal_mark {
