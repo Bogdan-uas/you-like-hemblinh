@@ -15,7 +15,7 @@ import { FrameDecor, LookNumber, PantheonCrown } from "./Cosmetics.jsx";
 import { PantheonCeremony } from "./PantheonAward.jsx";
 import { PhantomArena } from "../phantom/PhantomArena.jsx";
 import { RainbowGlint } from "../phantom/RainbowClue.jsx";
-import { achPopClassOf, annivTint, badgeClassOf, chipClassOf, trailClassesOf, useHats, useWorn, widgetClassOf } from "./cosmeticLooks.js";
+import { achPopClassOf, annivTint, badgeClassOf, chipClassOf, trailClassesOf, useHats, useLightLevels, useWorn, widgetClassOf } from "./cosmeticLooks.js";
 import { HolidayHat } from "./HolidayHat.jsx";
 import { OverloadScreen } from "./OverloadScreen.jsx";
 import { useActiveGame } from "../../../components/GameShell/activeGame.js";
@@ -377,6 +377,7 @@ export function ProgressLayer({ autoHide = false } = {}) {
     }, [level]);
     const worn = useMemo(() => wornOf(progress), [progress]);
     const hats = useHats();
+    const light = useLightLevels();
     const wornTitle = useMemo(() => titleNameOf(progress), [progress]);
     const game = useActiveGame();
     const pointsReady = useMemo(() => (game === "gambling" ? hasGSkillToBuy(progress) : hasSkillToBuy(progress)) || hasShowmanToBuy(progress), [progress, game]);
@@ -472,12 +473,12 @@ export function ProgressLayer({ autoHide = false } = {}) {
 ${dailyTitle}` : ""}`}
                 onClick={() => (ui.screen ? closeProgressScreen() : openProgressScreen(unseenAch ? "achievements" : unseenTasks ? "tasks" : "level"))}
             >
-                <LevelButtonMedal xpMV={xpMV} theme={worn.levelUp} framed={!!worn.frame} pantheon={!!progress.pantheon} quiet={!!widget}>
+                <LevelButtonMedal xpMV={xpMV} theme={worn.levelUp} framed={!!worn.frame} pantheon={!!progress.pantheon} quiet={!!widget} light={light}>
                     <span className={css.button_lv}>LVL</span>
                     {worn.number ? (
                         <LookNumber level={level} look={worn.number} tint={levelTint} className={`${css.button_level} ${level >= 10000 ? css.button_level_d5 : level >= 1000 ? css.button_level_d4 : level >= 100 ? css.button_level_d3 : ""}`} />
                     ) : (
-                        <LevelNumber level={level} className={`${css.button_level} ${level >= 10000 ? css.button_level_d5 : level >= 1000 ? css.button_level_d4 : level >= 100 ? css.button_level_d3 : ""}`} sparkles={false} />
+                        <LevelNumber level={level} className={`${css.button_level} ${level >= 10000 ? css.button_level_d5 : level >= 1000 ? css.button_level_d4 : level >= 100 ? css.button_level_d3 : ""}`} sparkles={false} deep={light} />
                     )}
                 </LevelButtonMedal>
                 <FrameDecor kind={worn.frame} tint={levelTint} />

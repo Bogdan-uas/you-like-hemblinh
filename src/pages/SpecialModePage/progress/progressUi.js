@@ -388,18 +388,18 @@ export const ACHIEVEMENT_ICONS = {
 export const formatXp = (value) => Math.round(value || 0).toLocaleString("en-US");
 
 const FX_PALETTES = [
-    { min: 10000, colors: ["#ffffff", "#ffd1f7", "#a8f0ff", "#fff3b0", "#c9b8ff", "#1a1033"], glow: "#f4e9ff", spark: "#ffffff" },
-    { min: 5000, colors: ["#e8f0ff", "#7a9cff", "#3b2bd6", "#ff5ec8", "#14093d"], glow: "#7a6cff", spark: "#e6e9ff" },
-    { min: 2500, colors: ["#d8fff1", "#3dffb4", "#14c2a3", "#2a7bd6", "#7a3bd6"], glow: "#33f0c0", spark: "#e6fff7" },
-    { min: 1000, colors: ["#fff1a0", "#ffcf1a", "#ffe98a", "#3fd8ff", "#d4a017"], glow: "#ffcc33", spark: "#fff3a6" },
-    { min: 500, colors: ["#ff3b3b", "#ff9f1a", "#ffe600", "#2ee66b", "#1ab8ff", "#9b4dff", "#ff2d95"], glow: "#ff6ad5", spark: "#ffffff" },
-    { min: 250, colors: ["#e2b8ff", "#c77dff", "#9d4edd", "#5a189a"], glow: "#b56cff", spark: "#f1dcff" },
-    { min: 100, colors: ["#d9f7ff", "#7fdcff", "#29a9e0", "#0b6fa3"], glow: "#4fc8ff", spark: "#e8fbff" },
-    { min: 50, colors: ["#ffa3a3", "#ff4d6d", "#d61a3c", "#760019"], glow: "#ff4d6d", spark: "#ffd6dd" },
-    { min: 25, colors: ["#eef0f4", "#b9bec8", "#7d8492", "#4b515e"], glow: "#9aa3b5", spark: "#ffffff" },
-    { min: 10, colors: ["#fff7b3", "#ffd700", "#e0a800", "#a87400"], glow: "#ffc400", spark: "#fff6c2" },
-    { min: 5, colors: ["#f2c792", "#cd7f32", "#a5611f", "#6e3f10"], glow: "#e0913f", spark: "#ffe0bd" },
-    { min: 1, colors: ["#b5f0d0", "#2ecc71", "#169158", "#0a5a34"], glow: "#2ecc71", spark: "#e6fff1" },
+    { min: 10000, colors: ["#ffffff", "#ffd1f7", "#a8f0ff", "#fff3b0", "#c9b8ff", "#1a1033"], deep: ["#e85fb8", "#2fa5dc", "#d99a00", "#7f5cf0", "#43289a"], glow: "#f4e9ff", spark: "#ffffff" },
+    { min: 5000, colors: ["#e8f0ff", "#7a9cff", "#3b2bd6", "#ff5ec8", "#14093d"], deep: ["#5674ff", "#3b2bd6", "#c42a94", "#22105e"], glow: "#7a6cff", spark: "#e6e9ff" },
+    { min: 2500, colors: ["#d8fff1", "#3dffb4", "#14c2a3", "#2a7bd6", "#7a3bd6"], deep: ["#12b585", "#0d8f88", "#2a72d0", "#7435d0"], glow: "#33f0c0", spark: "#e6fff7" },
+    { min: 1000, colors: ["#fff1a0", "#ffcf1a", "#ffe98a", "#3fd8ff", "#d4a017"], deep: ["#e0a200", "#b87d00", "#1796c4", "#a87600"], glow: "#ffcc33", spark: "#fff3a6" },
+    { min: 500, colors: ["#ff3b3b", "#ff9f1a", "#ffe600", "#2ee66b", "#1ab8ff", "#9b4dff", "#ff2d95"], deep: ["#ea2b2b", "#ee7f00", "#cfa200", "#1ba850", "#0c8fd4", "#7c36e4", "#df1f7a"], glow: "#ff6ad5", spark: "#ffffff" },
+    { min: 250, colors: ["#e2b8ff", "#c77dff", "#9d4edd", "#5a189a"], deep: ["#a94fe8", "#8633cc", "#4b1088"], glow: "#b56cff", spark: "#f1dcff" },
+    { min: 100, colors: ["#d9f7ff", "#7fdcff", "#29a9e0", "#0b6fa3"], deep: ["#1f9fd8", "#0f7fb8", "#07557f"], glow: "#4fc8ff", spark: "#e8fbff" },
+    { min: 50, colors: ["#ffa3a3", "#ff4d6d", "#d61a3c", "#760019"], deep: ["#f03a5c", "#c8153a", "#760019"], glow: "#ff4d6d", spark: "#ffd6dd" },
+    { min: 25, colors: ["#eef0f4", "#b9bec8", "#7d8492", "#4b515e"], deep: ["#7d8492", "#5f6675", "#3f4552"], glow: "#9aa3b5", spark: "#ffffff" },
+    { min: 10, colors: ["#fff7b3", "#ffd700", "#e0a800", "#a87400"], deep: ["#dfa200", "#bb8000", "#855700"], glow: "#ffc400", spark: "#fff6c2" },
+    { min: 5, colors: ["#f2c792", "#cd7f32", "#a5611f", "#6e3f10"], deep: ["#c97526", "#a05a1a", "#653809"], glow: "#e0913f", spark: "#ffe0bd" },
+    { min: 1, colors: ["#b5f0d0", "#2ecc71", "#169158", "#0a5a34"], deep: ["#21b362", "#138a4c", "#0a5a34"], glow: "#2ecc71", spark: "#e6fff1" },
 ];
 
 const paletteFor = (level) => FX_PALETTES.find((p) => level >= p.min) ?? FX_PALETTES[FX_PALETTES.length - 1];
@@ -410,20 +410,20 @@ export const levelFx = (level) => {
     const palette = paletteFor(level);
     const strength = anniversary ? (rank >= 2 ? 3 : 2) : level > 100 ? 1 : 0;
     const stops = palette.colors;
+    const textOf = (colors) => ({
+        backgroundImage: `linear-gradient(180deg, ${colors.join(", ")})`,
+        WebkitBackgroundClip: "text",
+        backgroundClip: "text",
+        WebkitTextFillColor: "transparent",
+        color: "transparent",
+    });
     return {
         level,
         strength,
         palette,
         rank,
-        text: strength
-            ? {
-                backgroundImage: `linear-gradient(180deg, ${stops.join(", ")})`,
-                WebkitBackgroundClip: "text",
-                backgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                color: "transparent",
-            }
-            : null,
+        text: strength ? textOf(stops) : null,
+        deepText: strength ? textOf(palette.deep) : null,
         ring: strength ? `conic-gradient(from 210deg, ${[...stops, stops[0]].join(", ")})` : null,
         glow: palette.glow,
         spark: palette.spark,

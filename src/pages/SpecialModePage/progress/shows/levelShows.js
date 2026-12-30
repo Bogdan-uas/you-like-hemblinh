@@ -2,10 +2,11 @@ import { launchPaper, paperBits } from "./confettiShows.js";
 import { TAU, bake, clamp, easeOut, fade, glintOf, glowOf, hazeOf, lerp, mix, noise, polygon, smooth, stamp } from "./paint.js";
 
 const PARTY = ["#ffd700", "#747bff", "#ff4d6d", "#2ecc71", "#4fd8ff", "#ffffff", "#f2994a"];
+const DAY_PARTY = ["#f0305a", "#1f9be6", "#ffa812", "#8f4dff", "#16b86c", "#ff6a1f", "#4a63f0", "#f03fb4"];
 
-export const lit = (g, paint) => {
+export const lit = (g, paint, light = false) => {
     g.save();
-    g.globalCompositeOperation = "lighter";
+    if (!light) g.globalCompositeOperation = "lighter";
     paint();
     g.restore();
 };
@@ -105,7 +106,7 @@ const burstOf = (env, colors, { count = 110, power = 1 } = {}) => {
                     g.lineTo(spark.x - spark.vx * 0.045, spark.y - spark.vy * 0.045);
                     g.stroke();
                 });
-            });
+            }, env.light);
         },
     };
 };
@@ -123,7 +124,7 @@ const flareOf = (env, color) => {
             stamp(g, white, cx, cy, { sx: 3.1 * u, alpha: power * 0.8 });
             stamp(g, white, cx, cy, { sx: (w / 200) * (0.5 + easeOut(age * 1.4) * 0.8), sy: 0.09 * u * (0.5 + power), alpha: power });
             stamp(g, glow, cx, cy, { sx: (w / 200) * (0.6 + easeOut(age) * 0.8), sy: 0.32 * u, alpha: power * 0.8 });
-        });
+        }, env.light);
     };
 };
 
@@ -148,6 +149,7 @@ const motesOf = (env, color, count = 46) => {
                     if (mote.big) stamp(g, soft, mote.x, mote.y, { sx: (0.5 + mote.far) * u, alpha: alpha * 0.8 });
                     else stamp(g, dot, mote.x, mote.y, { sx: (0.18 + mote.far * 0.32) * u, alpha });
                 }),
+                env.light,
             ),
     };
 };
@@ -251,7 +253,7 @@ export const fireworksOf = (env, { colors = PARTY, from = 0.2, every = 0.62, vol
         flashes,
         draw: (g, t) =>
             lit(g, () => {
-                flashes.forEach((flash) => stamp(g, halos[flash.color] ?? halos[colors[0]], flash.x, flash.y, { sx: 5.4 * u, alpha: (1 - flash.life) ** 2 * (flash.color === "#ffffff" ? 0.2 : 0.5) }));
+                flashes.forEach((flash) => stamp(g, halos[flash.color] ?? halos[colors[0]], flash.x, flash.y, { sx: 5.4 * u, alpha: (1 - flash.life) ** 2 * (flash.color === "#ffffff" ? 0.2 : 0.5) * (env.light ? 0.7 : 1) }));
                 g.lineCap = "round";
                 const groups = new Map();
                 sparks.forEach((spark) => {
@@ -280,11 +282,11 @@ export const fireworksOf = (env, { colors = PARTY, from = 0.2, every = 0.62, vol
                         g.moveTo(spark.x, spark.y);
                         g.lineTo(lerp(spark.x, spark.tx, 0.16), lerp(spark.y, spark.ty, 0.16));
                     });
-                    g.strokeStyle = fade(mix(color, "#ffffff", 0.75), level / 5);
+                    g.strokeStyle = fade(env.light ? mix(color, "#30104a", 0.1) : mix(color, "#ffffff", 0.75), level / 5);
                     g.lineWidth = width * 1.35;
                     g.stroke();
                 });
-            }),
+            }, env.light),
     };
 };
 
@@ -293,7 +295,7 @@ const extrasOf = (env) => {
     const colors = rank >= 2 ? [...palette.colors.slice(0, 4), "#ffffff", "#ffd700"] : [...palette.colors.slice(0, 3), "#ffffff"];
     const paper = rank >= 1 ? paperBits(env, rank >= 4 ? PARTY : colors) : null;
     if (paper) for (let volley = 0; volley < Math.min(4, rank); volley += 1) launchPaper(env, paper, volley, impact + volley * 0.85, 46 + rank * 12, 0.94);
-    const shells = rank >= 4 ? fireworksOf(env, { colors: rank >= 6 ? PARTY : [palette.glow, "#ffffff", "#ffd700", palette.colors[1]], from: impact + 0.5, every: Math.max(0.34, 0.95 - rank * 0.05), volley: Math.min(7, rank) }) : null;
+    const shells = rank >= 4 ? fireworksOf(env, { colors: env.light ? DAY_PARTY : rank >= 6 ? PARTY : [palette.glow, "#ffffff", "#ffd700", palette.colors[1]], from: impact + 0.5, every: Math.max(0.34, 0.95 - rank * 0.05), volley: Math.min(7, rank) }) : null;
     return {
         update: (dt, t) => {
             shells?.update(dt, t);
@@ -305,9 +307,27 @@ const extrasOf = (env) => {
 };
 
 const classic = (env) => {
-    const { w, h, u, cx, cy, scale, palette, rank, impact } = env;
-    const tone = palette.glow;
+    const { w, h, u, cx, cy, scale, palette, rank, impact, light } = env;
+    const pale = light && rank >= 6;
+    const tone = pale ? "#a98bff" : palette.glow;
     const back = bake(w, h, 0.5, (g) => {
+        if (light) {
+            const wash = g.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.62);
+            wash.addColorStop(0, "#ffffff");
+            wash.addColorStop(0.3, mix(tone, "#ffffff", 0.84));
+            wash.addColorStop(1, mix(tone, "#ffffff", 0.5));
+            g.fillStyle = wash;
+            g.fillRect(0, 0, w, h);
+            if (pale)
+                [["#ff8fd2", 0.08, 0.2], ["#6fd0ff", 0.92, 0.18], ["#ffd36b", 0.1, 0.85], ["#8df0c4", 0.9, 0.86]].forEach(([color, x, y]) => {
+                    const spot = g.createRadialGradient(x * w, y * h, 0, x * w, y * h, w * 0.4);
+                    spot.addColorStop(0, fade(color, 0.6));
+                    spot.addColorStop(1, fade(color, 0));
+                    g.fillStyle = spot;
+                    g.fillRect(0, 0, w, h);
+                });
+            return;
+        }
         g.fillStyle = "#07070f";
         g.fillRect(0, 0, w, h);
         const wash = g.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.62);
@@ -319,12 +339,12 @@ const classic = (env) => {
         g.fillRect(0, 0, w, h);
     });
     const size = Math.max(w, h) * 1.25;
-    const rays = raysOf(env, size, mix(tone, "#ffffff", 0.45), 15, 0.3);
-    const fine = raysOf(env, size, mix(tone, "#ffffff", 0.7), 34, 0.13);
-    const motes = motesOf(env, mix(tone, "#ffffff", 0.4), 54);
-    const burst = burstOf(env, ["#ffffff", mix(tone, "#ffffff", 0.5), tone, palette.spark], { count: 110 + rank * 14, power: 1 + rank * 0.04 });
+    const rays = raysOf(env, size, light ? "#ffffff" : mix(tone, "#ffffff", 0.45), 15, light ? 0.95 : 0.3);
+    const fine = raysOf(env, size, mix(tone, "#ffffff", light ? 0.1 : 0.7), 34, light ? 0.22 : 0.13);
+    const motes = motesOf(env, light ? tone : mix(tone, "#ffffff", 0.4), 54);
+    const burst = burstOf(env, light ? [tone, mix(tone, "#2a1450", 0.3), palette.colors[1], "#ffb21a"] : ["#ffffff", mix(tone, "#ffffff", 0.5), tone, palette.spark], { count: 110 + rank * 14, power: 1 + rank * 0.04 });
     const flare = flareOf(env, tone);
-    const pool = hazeOf(tone, scale * 0.5, 240, 0.7);
+    const pool = hazeOf(light ? "#ffffff" : tone, scale * 0.5, 240, 0.7);
     const extras = extrasOf(env);
     return {
         update: (dt, t) => {
@@ -340,7 +360,7 @@ const classic = (env) => {
                 stamp(g, rays, cx, cy, { angle: t * 0.045, sx: 0.72 + wake * 0.28 + kick * 0.08, alpha: wake * (0.62 + kick * 0.38) });
                 stamp(g, fine, cx, cy, { angle: -t * 0.07, sx: 0.8 + wake * 0.2, alpha: wake * (0.6 + kick * 0.4) });
                 stamp(g, pool, cx, cy + 40 * u, { sx: (4 + Math.sin(t * 1.3) * 0.15 + kick) * u, alpha: 0.42 * wake + kick * 0.3 });
-            });
+            }, light);
             extras.back(g, t);
             motes.draw(g, wake);
             flare(g, t);
@@ -351,9 +371,9 @@ const classic = (env) => {
 };
 
 const skylineOf = (env, floor) => {
-    const { w, h, u, scale, random } = env;
+    const { w, h, u, scale, random, light } = env;
     return bake(w, h, Math.min(1.25, scale), (g) => {
-        [["#141a3d", 0.23, 58], ["#0b0f29", 0.15, 78]].forEach(([color, tall, wide], layer) => {
+        [[light ? "#b3bdf0" : "#141a3d", 0.23, 58], [light ? "#8b97dc" : "#0b0f29", 0.15, 78]].forEach(([color, tall, wide], layer) => {
             let x = -20 * u;
             while (x < w) {
                 const bw = (wide * (0.6 + random() * 0.9)) * u;
@@ -366,7 +386,7 @@ const skylineOf = (env, floor) => {
                 for (let wy = floor - bh + 9 * u; wy < floor - 8 * u; wy += 11 * u) {
                     for (let wx = x + 7 * u; wx < x + bw - 8 * u; wx += 9.5 * u) {
                         if (random() > (layer ? 0.34 : 0.2)) continue;
-                        g.fillStyle = random() < 0.75 ? `rgba(255,${200 + random() * 40},${120 + random() * 60},${0.35 + random() * 0.55})` : `rgba(150,205,255,${0.3 + random() * 0.4})`;
+                        g.fillStyle = light ? `rgba(255,255,${225 + random() * 30},${0.35 + random() * 0.5})` : random() < 0.75 ? `rgba(255,${200 + random() * 40},${120 + random() * 60},${0.35 + random() * 0.55})` : `rgba(150,205,255,${0.3 + random() * 0.4})`;
                         g.fillRect(wx, wy, 3.8 * u, 5.4 * u);
                     }
                 }
@@ -377,13 +397,13 @@ const skylineOf = (env, floor) => {
 };
 
 const fireworks = (env) => {
-    const { w, h, u } = env;
+    const { w, h, u, light } = env;
     const floor = h * 0.9;
-    const sky = skyOf(env, [[0, "#040717"], [0.5, "#0d1236"], [0.8, "#2a1c4d"], [0.9, "#48274f"], [1, "#0a0c20"]]);
-    starfield(env, sky.g, 190, 0.6);
+    const sky = skyOf(env, light ? [[0, "#a9d3fb"], [0.45, "#d8ebff"], [0.75, "#ffe9e2"], [0.9, "#ffd3cf"], [1, "#ffd3cf"]] : [[0, "#040717"], [0.5, "#0d1236"], [0.8, "#2a1c4d"], [0.9, "#48274f"], [1, "#0a0c20"]]);
+    if (!light) starfield(env, sky.g, 190, 0.6);
     const city = skylineOf(env, floor);
-    const shells = fireworksOf(env, { colors: ["#ff4d6d", "#4fd8ff", "#ffd257", "#b76bff", "#3dea8f", "#ff8c42", "#6f8bff", "#ff7ad6"], from: 0.05, every: 0.36, volley: 8, ground: 0.88 });
-    const burst = burstOf(env, ["#fff3c4", "#ffd257", "#ffffff"]);
+    const shells = fireworksOf(env, { colors: light ? DAY_PARTY : ["#ff4d6d", "#4fd8ff", "#ffd257", "#b76bff", "#3dea8f", "#ff8c42", "#6f8bff", "#ff7ad6"], from: 0.05, every: 0.36, volley: 8, ground: 0.88 });
+    const burst = burstOf(env, light ? ["#ff9d1a", "#ffc21f", "#f0305a"] : ["#fff3c4", "#ffd257", "#ffffff"]);
     const flare = flareOf(env, "#ffce5c");
     return {
         update: (dt, t) => {
@@ -395,8 +415,8 @@ const fireworks = (env) => {
             shells.draw(g, t);
             fill(g, env, city);
             const water = g.createLinearGradient(0, floor, 0, h);
-            water.addColorStop(0, "#1c1a40");
-            water.addColorStop(1, "#060818");
+            water.addColorStop(0, light ? "#f3cfe0" : "#1c1a40");
+            water.addColorStop(1, light ? "#b9c4f5" : "#060818");
             g.fillStyle = water;
             g.fillRect(0, floor, w, h - floor);
             lit(g, () => {
@@ -412,10 +432,10 @@ const fireworks = (env) => {
                 for (let i = 0; i < 46; i += 1) {
                     const x = ((i * 0.6180339) % 1) * w;
                     const y = floor + 5 * u + (((i * 7) % 11) / 11) * (h - floor);
-                    g.fillStyle = `rgba(255,205,140,${0.1 + Math.max(0, Math.sin(t * 2.1 + i * 1.9)) * 0.22})`;
+                    g.fillStyle = `rgba(${light ? "255,255,255" : "255,205,140"},${(0.1 + Math.max(0, Math.sin(t * 2.1 + i * 1.9)) * 0.22) * (light ? 2.4 : 1)})`;
                     g.fillRect(x, y, (10 + (i % 5) * 7) * u, 1.6 * u);
                 }
-            });
+            }, light);
             flare(g, t);
             burst.draw(g, t);
         },
@@ -423,19 +443,20 @@ const fireworks = (env) => {
 };
 
 const sunrise = (env) => {
-    const { w, h, u, cx, cy, r, scale, random, impact } = env;
-    const night = skyOf(env, [[0, "#0d1036"], [0.4, "#2b1d55"], [0.68, "#5c2c62"], [1, "#8a4157"]]);
-    starfield(env, night.g, 150, 0.55);
-    const dawn = skyOf(env, [[0, "#2f4b93"], [0.24, "#7a65ae"], [0.45, "#e0798f"], [0.62, "#ffa566"], [0.78, "#ffdf95"], [1, "#fff0c0"]]);
+    const { w, h, u, cx, cy, r, scale, random, impact, light } = env;
+    const night = skyOf(env, light ? [[0, "#b3c1f7"], [0.4, "#dcc4f2"], [0.68, "#ffcfd6"], [1, "#ffdcc4"]] : [[0, "#0d1036"], [0.4, "#2b1d55"], [0.68, "#5c2c62"], [1, "#8a4157"]]);
+    if (!light) starfield(env, night.g, 150, 0.55);
+    const dawn = skyOf(env, light ? [[0, "#93d2ff"], [0.26, "#c6e6ff"], [0.46, "#ffe6da"], [0.62, "#ffdba6"], [0.78, "#fff0bd"], [1, "#fffbe3"]] : [[0, "#2f4b93"], [0.24, "#7a65ae"], [0.45, "#e0798f"], [0.62, "#ffa566"], [0.78, "#ffdf95"], [1, "#fff0c0"]]);
+    const [far, high, low, near] = light ? ["#f0bfcb", "#d8a7cd", "#b592cc", "#9480c4"] : ["#a65f86", "#74406f", "#472a55", "#24183a"];
     const layer = (options) => bake(w, h, Math.min(1.1, scale), (g) => options.forEach((one) => ridge(g, env, one)));
     const hills = [
-        layer([{ base: h * 0.83, height: h * 0.2, rough: 0.05, color: "#a65f86", seed: 3.1 }]),
-        layer([{ base: h * 0.89, height: h * 0.17, rough: 0.05, color: "#74406f", seed: 8.4 }]),
-        layer([{ base: h * 0.96, height: h * 0.15, rough: 0.045, color: "#472a55", seed: 14.2 }]),
-        layer([{ base: h * 1.03, height: h * 0.14, rough: 0.04, color: "#24183a", seed: 21.7 }]),
+        layer([{ base: h * 0.83, height: h * 0.2, rough: 0.05, color: far, seed: 3.1 }]),
+        layer([{ base: h * 0.89, height: h * 0.17, rough: 0.05, color: high, seed: 8.4 }]),
+        layer([{ base: h * 0.96, height: h * 0.15, rough: 0.045, color: low, seed: 14.2 }]),
+        layer([{ base: h * 1.03, height: h * 0.14, rough: 0.04, color: near, seed: 21.7 }]),
     ];
-    const rays = raysOf(env, Math.max(w, h) * 1.5, "#ffe9a8", 20, 0.42);
-    const halo = hazeOf("#ffc46b", scale * 0.5, 256, 0.95);
+    const rays = raysOf(env, Math.max(w, h) * 1.5, light ? "#fffbe6" : "#ffe9a8", 20, light ? 0.95 : 0.42);
+    const halo = hazeOf(light ? "#ffd98a" : "#ffc46b", scale * 0.5, 256, 0.95);
     const disc = bake(256, 256, scale, (g) => {
         const paint = g.createRadialGradient(128, 128, 0, 128, 128, 126);
         paint.addColorStop(0, "#fffef0");
@@ -457,9 +478,9 @@ const sunrise = (env) => {
                 g.translate(x, y);
                 g.scale(1.9, 0.42);
                 const paint = g.createRadialGradient(0, size * 0.2, 0, 0, 0, size);
-                paint.addColorStop(0, y > 62 ? "rgba(255,226,178,0.3)" : "rgba(255,190,170,0.22)");
-                paint.addColorStop(0.6, "rgba(240,150,160,0.12)");
-                paint.addColorStop(1, "rgba(190,120,170,0)");
+                paint.addColorStop(0, y > 62 ? (light ? "rgba(255,240,214,0.34)" : "rgba(255,226,178,0.3)") : light ? "rgba(255,255,255,0.3)" : "rgba(255,190,170,0.22)");
+                paint.addColorStop(0.6, light ? "rgba(255,236,232,0.16)" : "rgba(240,150,160,0.12)");
+                paint.addColorStop(1, light ? "rgba(255,222,228,0)" : "rgba(190,120,170,0)");
                 g.fillStyle = paint;
                 g.fillRect(-size, -size, size * 2, size * 2);
                 g.restore();
@@ -468,8 +489,8 @@ const sunrise = (env) => {
     );
     const clouds = Array.from({ length: 9 }, (_, i) => ({ x: random() * w, y: h * (0.08 + random() * 0.5), size: 0.7 + random() * 1.2, pace: (7 + random() * 14) * u, sprite: puff[i % 4] }));
     const birds = Array.from({ length: 9 }, (_, i) => ({ x: -60 * u - Math.abs(i - 4) * 34 * u - random() * 12 * u, y: h * 0.3 + (i - 4) * 19 * u, flap: random() * TAU, size: (8 + random() * 3) * u }));
-    const motes = motesOf(env, "#ffe7ae", 34);
-    const burst = burstOf(env, ["#ffffff", "#fff0b0", "#ffc65c"]);
+    const motes = motesOf(env, light ? "#ffb84a" : "#ffe7ae", 34);
+    const burst = burstOf(env, light ? ["#ff9d1a", "#ffc021", "#ff7a59"] : ["#ffffff", "#fff0b0", "#ffc65c"]);
     const flare = flareOf(env, "#ffd07a");
     return {
         update: (dt, t) => {
@@ -497,7 +518,7 @@ const sunrise = (env) => {
             lit(g, () => {
                 stamp(g, rays, cx, sy, { angle: t * 0.05, alpha: 0.65 * smooth((rise - 0.3) / 0.7) });
                 stamp(g, halo, cx, sy, { sx: (r / 42) * (1 + Math.sin(t * 1.4) * 0.02), alpha: 0.5 + rise * 0.3 });
-            });
+            }, light);
             stamp(g, disc, cx, sy, { sx: (r * 1.62) / 126 });
             clouds.forEach((cloud) => stamp(g, cloud.sprite, cloud.x, cloud.y, { sx: cloud.size * u, alpha: 0.35 + rise * 0.6 }));
             hills.forEach((hill, i) => stamp(g, hill, w / 2, h / 2 + (1 - rise) * (18 + i * 22) * u));
@@ -539,14 +560,14 @@ const pine = (g, x, y, size, color) => {
 };
 
 const aurora = (env) => {
-    const { w, h, u, scale, random, impact } = env;
-    const sky = skyOf(env, [[0, "#030819"], [0.45, "#071a30"], [0.8, "#0c2f3c"], [1, "#0e3a40"]]);
-    starfield(env, sky.g, 300, 0.85);
+    const { w, h, u, scale, random, impact, light } = env;
+    const sky = skyOf(env, light ? [[0, "#cfe6ff"], [0.45, "#e0f5ff"], [0.8, "#edfff8"], [1, "#f6fffc"]] : [[0, "#030819"], [0.45, "#071a30"], [0.8, "#0c2f3c"], [1, "#0e3a40"]]);
+    if (!light) starfield(env, sky.g, 300, 0.85);
     const land = bake(w, h, Math.min(1.25, scale), (g) => {
-        ridge(g, env, { base: h * 0.9, height: h * 0.16, rough: 0.05, color: "#0a2632", seed: 5.2 });
+        ridge(g, env, { base: h * 0.9, height: h * 0.16, rough: 0.05, color: light ? "#c3e4ea" : "#0a2632", seed: 5.2 });
         const snowy = g.createLinearGradient(0, h * 0.9, 0, h);
-        snowy.addColorStop(0, "#1b5057");
-        snowy.addColorStop(1, "#0a2430");
+        snowy.addColorStop(0, light ? "#ffffff" : "#1b5057");
+        snowy.addColorStop(1, light ? "#d3edf0" : "#0a2430");
         g.fillStyle = snowy;
         g.beginPath();
         g.moveTo(0, h);
@@ -556,7 +577,7 @@ const aurora = (env) => {
         for (let i = 0; i < 120; i += 1) {
             const x = random() * w;
             const middle = Math.abs(x / w - 0.5) * 2;
-            pine(g, x, h * (0.93 + random() * 0.05), (34 + random() * 66 + middle ** 2 * 96) * u, random() < 0.5 ? "#04141c" : "#061d26");
+            pine(g, x, h * (0.93 + random() * 0.05), (34 + random() * 66 + middle ** 2 * 96) * u, random() < 0.5 ? (light ? "#5aa39f" : "#04141c") : light ? "#7cbdb5" : "#061d26");
         }
     });
     const strip = (low, high) =>
@@ -572,17 +593,17 @@ const aurora = (env) => {
             g.fillRect(0, 0, 8, 256);
         });
     const curtains = [
-        { strip: strip("#2dff9a", "#8b3cff"), y: 0.5, tall: 0.5, pace: 0.21, seed: 2.2, alpha: 0.85, wave: 0.12 },
-        { strip: strip("#19e3d4", "#3f6bff"), y: 0.36, tall: 0.36, pace: -0.16, seed: 9.7, alpha: 0.6, wave: 0.09 },
-        { strip: strip("#8dff5a", "#ff4fc0"), y: 0.68, tall: 0.42, pace: 0.13, seed: 17.3, alpha: 0.42, wave: 0.1 },
+        { strip: light ? strip("#14d98a", "#a56bff") : strip("#2dff9a", "#8b3cff"), y: 0.5, tall: 0.5, pace: 0.21, seed: 2.2, alpha: 0.85, wave: 0.12 },
+        { strip: light ? strip("#1fc9e6", "#6f8dff") : strip("#19e3d4", "#3f6bff"), y: 0.36, tall: 0.36, pace: -0.16, seed: 9.7, alpha: 0.6, wave: 0.09 },
+        { strip: light ? strip("#7ee03f", "#ff7acb") : strip("#8dff5a", "#ff4fc0"), y: 0.68, tall: 0.42, pace: 0.13, seed: 17.3, alpha: 0.42, wave: 0.1 },
     ];
     const step = 11 * u;
     const glints = Array.from({ length: 22 }, () => ({ x: random() * w, y: random() * h * 0.5, size: 0.2 + random() * 0.3, at: random() * TAU }));
     const glint = glintOf("#cfe9ff", scale);
     const pool = hazeOf("#2dffa2", scale * 0.5, 240, 0.5);
-    const burst = burstOf(env, ["#ffffff", "#9dffd2", "#37ff9f", "#b58cff"]);
+    const burst = burstOf(env, light ? ["#12b87a", "#1fc9e6", "#8f5cff", "#ff6fc0"] : ["#ffffff", "#9dffd2", "#37ff9f", "#b58cff"]);
     const flare = flareOf(env, "#4dffb0");
-    const motes = motesOf(env, "#b6ffe4", 30);
+    const motes = motesOf(env, light ? "#3fd6a8" : "#b6ffe4", 30);
     return {
         update: (dt, t) => {
             burst.update(dt, t);
@@ -609,7 +630,7 @@ const aurora = (env) => {
                 });
                 g.globalAlpha = 1;
                 stamp(g, pool, w / 2, h * 0.95, { sx: w / 150, sy: 0.7 * u, alpha: 0.55 * wake + kick * 0.3 });
-            });
+            }, light);
             fill(g, env, land);
             motes.draw(g, 0.7 * wake);
             flare(g, t);
@@ -641,13 +662,13 @@ const pixelOf = (kind, scale) =>
     });
 
 const arcade = (env) => {
-    const { w, h, u, cx, cy, r, scale, random, impact } = env;
+    const { w, h, u, cx, cy, r, scale, random, impact, light } = env;
     const horizon = Math.min(h * 0.8, cy + r * 1.16);
     const line = horizon / h;
-    const sky = skyOf(env, [[0, "#07021c"], [line * 0.5, "#1d0747"], [line * 0.9, "#6b1277"], [line, "#ff4fa3"], [line + 0.001, "#0a0322"], [1, "#12062f"]]);
+    const sky = skyOf(env, light ? [[0, "#aee4ff"], [line * 0.5, "#e6dcff"], [line * 0.9, "#ffc4e6"], [line, "#fff0c2"], [line + 0.001, "#f7e0ff"], [1, "#d6c4ff"]] : [[0, "#07021c"], [line * 0.5, "#1d0747"], [line * 0.9, "#6b1277"], [line, "#ff4fa3"], [line + 0.001, "#0a0322"], [1, "#12062f"]]);
     for (let i = 0; i < 130; i += 1) {
         const size = random() < 0.2 ? 4 * u : 2.4 * u;
-        sky.g.fillStyle = ["#ffffff", "#ff9df0", "#8ce8ff"][i % 3];
+        sky.g.fillStyle = ["#ffffff", light ? "#ff8fd6" : "#ff9df0", light ? "#7fc4ff" : "#8ce8ff"][i % 3];
         sky.g.globalAlpha = 0.3 + random() * 0.6;
         sky.g.fillRect(random() * w, random() * horizon * 0.86, size, size);
     }
@@ -666,9 +687,10 @@ const arcade = (env) => {
         g.globalCompositeOperation = "destination-out";
         for (let i = 0; i < 9; i += 1) g.fillRect(0, sunSize * (0.44 + i * 0.066), sunSize, sunSize * (0.008 + i * 0.0045));
     });
-    const halo = hazeOf("#ff4fc8", scale * 0.5, 240, 0.8);
+    const halo = hazeOf(light ? "#fff6c9" : "#ff4fc8", scale * 0.5, 240, 0.8);
+    const slope = light ? "#cdb0f7" : "#2a0a5e";
     const hills = bake(w, h, Math.min(1.25, scale), (g) => {
-        [[-0.02, 0.3, "#2a0a5e"], [0.72, 1.02, "#2a0a5e"]].forEach(([from, to, color]) => {
+        [[-0.02, 0.3, slope], [0.72, 1.02, slope]].forEach(([from, to, color]) => {
             const points = [[from * w, horizon]];
             const count = 7;
             for (let i = 0; i <= count; i += 1) points.push([w * lerp(from, to, i / count), horizon - (i % 2 ? 0.13 + random() * 0.08 : 0.03 + random() * 0.04) * h * (from < 0 ? 1.15 - i / count : 0.15 + i / count)]);
@@ -676,14 +698,14 @@ const arcade = (env) => {
             polygon(g, points);
             g.fillStyle = color;
             g.fill();
-            g.strokeStyle = "#35e8ff";
+            g.strokeStyle = light ? "#8f56e8" : "#35e8ff";
             g.lineWidth = 2 * u;
             g.stroke();
             for (let i = 2; i < points.length - 2; i += 1) {
                 g.beginPath();
                 g.moveTo(...points[i]);
                 g.lineTo(points[i][0] + (random() - 0.5) * 50 * u, horizon);
-                g.strokeStyle = "rgba(53,232,255,0.4)";
+                g.strokeStyle = light ? "rgba(143,86,232,0.35)" : "rgba(53,232,255,0.4)";
                 g.lineWidth = 1.3 * u;
                 g.stroke();
             }
@@ -720,7 +742,7 @@ const arcade = (env) => {
             g.rect(0, 0, w, horizon);
             g.clip();
             const sy = lerp(horizon + sunSize * 0.4, cy, rise);
-            lit(g, () => stamp(g, halo, cx, sy, { sx: (sunSize / 130) * (1 + kick * 0.2), alpha: 0.8 }));
+            lit(g, () => stamp(g, halo, cx, sy, { sx: (sunSize / 130) * (1 + kick * 0.2), alpha: 0.8 }), light);
             stamp(g, sun, cx, sy);
             g.restore();
             fill(g, env, hills);
@@ -729,7 +751,7 @@ const arcade = (env) => {
                 g.beginPath();
                 g.rect(0, horizon, w, h - horizon);
                 g.clip();
-                [["rgba(255,61,242,0.22)", 6], ["rgba(255,120,246,0.9)", 1.6]].forEach(([color, wide]) => {
+                (light ? [["rgba(240,60,190,0.14)", 6], ["rgba(236,64,190,0.75)", 1.6]] : [["rgba(255,61,242,0.22)", 6], ["rgba(255,120,246,0.9)", 1.6]]).forEach(([color, wide]) => {
                     g.strokeStyle = color;
                     g.beginPath();
                     for (let i = -26; i <= 26; i += 1) {
@@ -756,7 +778,7 @@ const arcade = (env) => {
                 g.fillStyle = shine;
                 g.fillRect(0, horizon - 22 * u, w, 44 * u);
                 stamp(g, glow, cx, cy, { sx: 14 * u * (1 - kick * 0.4), alpha: kick });
-            });
+            }, light);
             g.imageSmoothingEnabled = false;
             loot.forEach((item) => {
                 if (t < item.delay || item.y > h + 40 * u) return;
@@ -884,9 +906,9 @@ const comic = (env) => {
 const DISCO = ["#ff3d6e", "#ffd23f", "#2fe0a6", "#4f8dff", "#c264ff", "#ff8c42"];
 
 const disco = (env) => {
-    const { w, h, u, cx, scale, random, impact } = env;
+    const { w, h, u, cx, scale, random, impact, light } = env;
     const floor = h * 0.7;
-    const room = skyOf(env, [[0, "#0a0220"], [0.4, "#240a4d"], [0.7, "#3c1068"], [0.701, "#0b031c"], [1, "#1a0838"]]);
+    const room = skyOf(env, light ? [[0, "#f3e2ff"], [0.4, "#ffe6f7"], [0.7, "#ffd9ee"], [0.701, "#f6eaff"], [1, "#e6d6ff"]] : [[0, "#0a0220"], [0.4, "#240a4d"], [0.7, "#3c1068"], [0.701, "#0b031c"], [1, "#1a0838"]]);
     const by = Math.min(h * 0.115, 96 * u);
     const br = Math.min(h * 0.082, 68 * u);
     const beam = Object.fromEntries(DISCO.map((color) => [color, bake(180, 900, scale * 0.4, (g) => {
@@ -916,10 +938,10 @@ const disco = (env) => {
         for (let b = 0; b < count; b += 1) facets.push({ low: (a / 13) * Math.PI, high: ((a + 1) / 13) * Math.PI, from: (b / count) * TAU, to: ((b + 1) / count) * TAU, tone: random() });
     }
     const glint = glintOf("#ffffff", scale);
-    const halo = hazeOf("#d9c4ff", scale * 0.5, 200, 0.7);
+    const halo = hazeOf(light ? "#ffffff" : "#d9c4ff", scale * 0.5, 200, 0.7);
     const paper = paperBits(env, DISCO);
     launchPaper(env, paper, 0, impact, 80, 0.95);
-    const burst = burstOf(env, ["#ffffff", ...DISCO]);
+    const burst = burstOf(env, light ? DISCO : ["#ffffff", ...DISCO]);
     return {
         update: (dt, t) => {
             burst.update(dt, t);
@@ -937,7 +959,7 @@ const disco = (env) => {
                 const on = (tile.beat + beat + tile.i + tile.k) % 4 === 0;
                 polygon(g, [[at(tile.k, y0) + 1, y0 + 1], [at(tile.k + 1, y0) - 1, y0 + 1], [at(tile.k + 1, y1) - 2, y1 - 1.5], [at(tile.k, y1) + 2, y1 - 1.5]]);
                 const color = DISCO[(tile.tone + beat) % DISCO.length];
-                g.fillStyle = on ? mix(color, "#ffffff", 0.12 + pulse * 0.2) : mix("#1c0b3d", color, 0.22);
+                g.fillStyle = on ? mix(color, "#ffffff", 0.12 + pulse * 0.2) : mix(light ? "#ffffff" : "#1c0b3d", color, light ? 0.3 : 0.22);
                 g.globalAlpha = wake * (on ? 0.72 : 0.85);
                 g.fill();
             });
@@ -949,27 +971,27 @@ const disco = (env) => {
                     g.save();
                     g.translate(cx, by);
                     g.rotate(-swing);
-                    g.globalAlpha = wake * (0.42 + pulse * 0.2);
+                    g.globalAlpha = wake * (0.42 + pulse * 0.2) * (light ? 0.8 : 1);
                     g.drawImage(sprite.image, -90 * u, br * 0.5, 180 * u, h * 1.25);
                     g.restore();
                 }
-                lights.forEach((light) => {
-                    const turn = light.turn + t * 0.42;
+                lights.forEach((dot) => {
+                    const turn = dot.turn + t * 0.42;
                     const front = Math.cos(turn);
                     const side = Math.sin(turn);
-                    const down = Math.tan(light.tilt * 0.86);
+                    const down = Math.tan(dot.tilt * 0.86);
                     const depth = 0.75 + front * 0.35;
                     const x = cx + side * w * 0.66 * depth;
                     const y = by + down * h * 0.62 * (0.8 + front * 0.2) + h * 0.12;
                     if (y < 0 || y > h) return;
                     const flat = y > floor ? 0.45 : 1;
-                    stamp(g, spot[light.color], x, y, { angle: side * 0.7, sx: light.size * u * (1.15 + Math.abs(side) * 1.1), sy: light.size * u * flat, alpha: wake * (0.45 + front * 0.3) });
+                    stamp(g, spot[dot.color], x, y, { angle: side * 0.7, sx: dot.size * u * (1.15 + Math.abs(side) * 1.1), sy: dot.size * u * flat, alpha: wake * (0.45 + front * 0.3) });
                 });
                 stamp(g, halo, cx, by, { sx: (br / 100) * 3.2, alpha: 0.75 });
-            });
+            }, light);
             g.fillStyle = "#8a86a8";
             g.fillRect(cx - 1.5 * u, 0, 3 * u, by - br + 2);
-            g.fillStyle = "#14102a";
+            g.fillStyle = light ? "#8f86bd" : "#14102a";
             g.beginPath();
             g.arc(cx, by, br, 0, TAU);
             g.fill();
@@ -986,7 +1008,7 @@ const disco = (env) => {
                 const flash = Math.max(0, Math.sin(middle * 5 + facet.tone * 40 + lat * 7)) ** 5;
                 const shade = 0.2 + Math.cos(middle - 0.5) * 0.35 + (1 - lat / Math.PI) * 0.25 + (facet.tone - 0.5) * 0.3;
                 const tint = DISCO[Math.floor(facet.tone * DISCO.length + t * 1.4) % DISCO.length];
-                g.fillStyle = mix(mix("#322c55", "#e8ecff", clamp(shade)), flash > 0.4 ? "#ffffff" : tint, flash > 0.4 ? flash : 0.2);
+                g.fillStyle = mix(mix(light ? "#8d87ba" : "#322c55", light ? "#ffffff" : "#e8ecff", clamp(shade)), flash > 0.4 ? "#ffffff" : tint, flash > 0.4 ? flash : 0.2);
                 g.fill();
             });
             lit(g, () => {
@@ -1002,9 +1024,9 @@ const disco = (env) => {
 };
 
 const warp = (env) => {
-    const { w, h, u, cx, cy, r, scale, random, impact } = env;
+    const { w, h, u, cx, cy, r, scale, random, impact, light } = env;
     const space = bake(w, h, 0.5, (g) => {
-        g.fillStyle = "#02030d";
+        g.fillStyle = light ? "#f1f7ff" : "#02030d";
         g.fillRect(0, 0, w, h);
         [["#1d3cff", 0.2, 0.25, 0.42], ["#7a22e0", 0.82, 0.3, 0.4], ["#0fb6d9", 0.7, 0.85, 0.36], ["#c0287a", 0.16, 0.86, 0.3]].forEach(([color, x, y, size]) => {
             for (let i = 0; i < 9; i += 1) {
@@ -1018,9 +1040,9 @@ const warp = (env) => {
                 g.fillRect(0, 0, w, h);
             }
         });
-        starfield(env, g, 240);
+        if (!light) starfield(env, g, 240);
     });
-    const tones = ["#ffffff", "#bfe0ff", "#7fb8ff", "#c9b0ff"];
+    const tones = light ? ["#2f74ff", "#18b0e6", "#8a55ff", "#ff5cae"] : ["#ffffff", "#bfe0ff", "#7fb8ff", "#c9b0ff"];
     const place = (star, z) => {
         const angle = random() * TAU;
         const far = (0.12 + random() ** 0.7 * 1.25) * w * 0.5;
@@ -1034,8 +1056,8 @@ const warp = (env) => {
         return star;
     });
     const flare = flareOf(env, "#6fa8ff");
-    const burst = burstOf(env, ["#ffffff", "#bfe0ff", "#7fb8ff"], { count: 130, power: 1.25 });
-    const tunnel = hazeOf("#4f86ff", scale * 0.5, 240, 0.8);
+    const burst = burstOf(env, light ? tones : ["#ffffff", "#bfe0ff", "#7fb8ff"], { count: 130, power: 1.25 });
+    const tunnel = hazeOf(light ? "#ffffff" : "#4f86ff", scale * 0.5, 240, 0.8);
     const speedAt = (t) => (t < impact ? 0.12 + (t / impact) ** 3 * 2.9 : 0.13 + 2.7 * Math.exp(-(t - impact) * 2.4));
     return {
         update: (dt, t) => {
@@ -1077,18 +1099,39 @@ const warp = (env) => {
                     g.lineWidth = (0.6 + bright * 0.42) * u;
                     g.stroke();
                 });
-            });
+            }, light);
             flare(g, t);
             burst.draw(g, t);
         },
     };
 };
 
+const cloudsOn = ({ w, u, random }, g, bottom) => {
+    for (let i = 0; i < 7; i += 1) {
+        const x = ((i + random() * 0.8) / 7) * w;
+        const y = bottom * (0.12 + random() * 0.72);
+        const wide = Math.min((90 + random() * 90) * u, w * 0.13);
+        for (let k = 0; k < 9; k += 1) {
+            const part = (k / 8 - 0.5) * 2;
+            const size = wide * (0.42 - Math.abs(part) * 0.2) * (0.8 + random() * 0.4);
+            const px = x + part * wide;
+            const py = y - size * 0.3 * random();
+            const paint = g.createRadialGradient(px, py, 0, px, py, size);
+            paint.addColorStop(0, "rgba(255,255,255,0.75)");
+            paint.addColorStop(0.55, "rgba(255,255,255,0.42)");
+            paint.addColorStop(1, "rgba(255,255,255,0)");
+            g.fillStyle = paint;
+            g.fillRect(px - size, py - size, size * 2, size * 2);
+        }
+    }
+};
+
 const stadium = (env) => {
-    const { w, h, u, cx, scale, random, impact, palette } = env;
+    const { w, h, u, cx, scale, random, impact, palette, light } = env;
     const field = h * 0.76;
-    const night = skyOf(env, [[0, "#050a1c"], [0.45, "#0f2145"], [0.76, "#274a72"], [1, "#0a1a14"]]);
-    starfield(env, night.g, 90, 0.3);
+    const night = skyOf(env, light ? [[0, "#6cc0ff"], [0.42, "#b9e3ff"], [0.76, "#eefaff"], [1, "#d3f0d0"]] : [[0, "#050a1c"], [0.45, "#0f2145"], [0.76, "#274a72"], [1, "#0a1a14"]]);
+    if (light) cloudsOn(env, night.g, h * 0.36);
+    else starfield(env, night.g, 90, 0.3);
     const crowdTones = ["#e9edf7", "#c0392b", "#2f6fd6", "#e8b923", "#6d7a94", "#f2f2f2", "#43506b"];
     const bowl = bake(w, h, Math.min(1.25, scale), (g) => {
         const edge = (x, y, bend) => y - ((x / w - 0.5) * 2) ** 2 * bend * h;
@@ -1097,27 +1140,27 @@ const stadium = (env) => {
             for (let x = 0; x <= w; x += 20 * u) g.lineTo(x, edge(x, tier.top * h, tier.bend));
             for (let x = w; x >= -20 * u; x -= 20 * u) g.lineTo(x, edge(x, tier.bottom * h, tier.bend));
             g.closePath();
-            g.fillStyle = "#121a2e";
+            g.fillStyle = light ? "#6f8ac0" : "#121a2e";
             g.fill();
             for (let y = tier.top * h + 7 * u; y < tier.bottom * h - 3 * u; y += 7 * u) {
                 for (let x = random() * 7 * u; x < w; x += (6.4 + random() * 2) * u) {
                     if (random() < 0.12) continue;
                     const at = edge(x, y, tier.bend) + (random() - 0.5) * 2.4 * u;
                     const tone = crowdTones[Math.floor(random() ** 1.3 * crowdTones.length)];
-                    g.fillStyle = mix(tone, "#0a1122", 0.45 + random() * 0.32);
+                    g.fillStyle = light ? mix(tone, "#3d5488", random() * 0.3) : mix(tone, "#0a1122", 0.45 + random() * 0.32);
                     g.beginPath();
                     g.arc(x, at, 2.3 * u, 0, TAU);
                     g.fill();
                     g.fillRect(x - 2.6 * u, at + 1.7 * u, 5.2 * u, 3.6 * u);
                 }
             }
-            g.strokeStyle = "#3b5078";
+            g.strokeStyle = light ? "#eaf2ff" : "#3b5078";
             g.lineWidth = 3.4 * u;
             g.beginPath();
             for (let x = 0; x <= w + 20 * u; x += 20 * u) g.lineTo(x, edge(x, tier.bottom * h, tier.bend));
             g.stroke();
         });
-        g.strokeStyle = "#cfe0ff";
+        g.strokeStyle = light ? "#ffffff" : "#cfe0ff";
         g.lineWidth = 5 * u;
         g.beginPath();
         for (let x = 0; x <= w + 20 * u; x += 20 * u) g.lineTo(x, edge(x, 0.455 * h, 0.13));
@@ -1125,14 +1168,13 @@ const stadium = (env) => {
         for (let i = 0; i < 18; i += 1) {
             const band = (y, k) => [cx + (k / 9 - 1) * w * lerp(0.42, 1.15, (y - field) / (h - field)), y];
             polygon(g, [band(field, i), band(field, i + 1), band(h, i + 1), band(h, i)]);
-            g.fillStyle = i % 2 ? "#1f7a37" : "#29934a";
+            g.fillStyle = i % 2 ? (light ? "#45b85f" : "#1f7a37") : light ? "#59cb72" : "#29934a";
             g.fill();
         }
-        g.fillStyle = "#1f7a37";
         const shade = g.createLinearGradient(0, field, 0, h);
-        shade.addColorStop(0, "rgba(6,30,16,0.45)");
+        shade.addColorStop(0, `rgba(6,30,16,${light ? 0.12 : 0.45})`);
         shade.addColorStop(0.35, "rgba(6,30,16,0)");
-        shade.addColorStop(1, "rgba(4,18,10,0.55)");
+        shade.addColorStop(1, `rgba(4,18,10,${light ? 0.1 : 0.55})`);
         g.fillStyle = shade;
         g.fillRect(0, field, w, h - field);
         g.strokeStyle = "rgba(255,255,255,0.72)";
@@ -1147,7 +1189,7 @@ const stadium = (env) => {
     });
     const masts = [0.075, 0.925].flatMap((x) => [{ x: x * w, y: h * 0.2, size: 1 }]).concat([0.27, 0.73].map((x) => ({ x: x * w, y: h * 0.13, size: 0.72 })));
     const rig = bake(210, 150, scale, (g) => {
-        g.fillStyle = "#28344f";
+        g.fillStyle = light ? "#8ea2cc" : "#28344f";
         g.fillRect(8, 14, 194, 116);
         for (let y = 0; y < 4; y += 1)
             for (let x = 0; x < 6; x += 1) {
@@ -1181,8 +1223,8 @@ const stadium = (env) => {
     const cameras = [];
     const paper = paperBits(env, [...palette.colors.slice(0, 3), "#ffffff", "#ffd700", "#e63946"]);
     [0, 0.9].forEach((delay, i) => launchPaper(env, paper, i, impact + delay, 105, 0.98));
-    const burst = burstOf(env, ["#ffffff", "#fff3c4", "#ffd257"]);
-    const flare = flareOf(env, "#dbe9ff");
+    const burst = burstOf(env, light ? ["#ffae1a", "#ffd02e", "#ff6a3d"] : ["#ffffff", "#fff3c4", "#ffd257"]);
+    const flare = flareOf(env, light ? "#fff0b8" : "#dbe9ff");
     return {
         update: (dt, t) => {
             burst.update(dt, t);
@@ -1203,11 +1245,12 @@ const stadium = (env) => {
             fill(g, env, bowl);
             masts.forEach((mast, i) => {
                 const on = smooth((t - 0.12 - i * 0.16) / 0.1) * (0.8 + 0.2 * smooth((t - 0.3 - i * 0.16) / 0.2));
-                g.fillStyle = "#1b2740";
+                g.fillStyle = light ? "#8ea2cc" : "#1b2740";
                 g.fillRect(mast.x - 5 * u * mast.size, mast.y, 10 * u * mast.size, h * 0.34);
                 stamp(g, rig, mast.x, mast.y, { sx: 0.82 * u * mast.size, alpha: 0.35 + on * 0.65 });
                 lit(g, () => {
-                    stamp(g, halo, mast.x, mast.y, { sx: 3.1 * u * mast.size, alpha: on * 0.75 });
+                    stamp(g, halo, mast.x, mast.y, { sx: 3.1 * u * mast.size, alpha: on * (light ? 0.22 : 0.75) });
+                    if (light) return;
                     [-1, 1].forEach((side) => {
                         const toward = Math.atan2(cx - mast.x, h * 0.62);
                         g.save();
@@ -1228,22 +1271,22 @@ const stadium = (env) => {
 };
 
 const vortex = (env) => {
-    const { w, h, u, cx, cy, r, scale, random, impact } = env;
+    const { w, h, u, cx, cy, r, scale, random, impact, light } = env;
     const reach = Math.hypot(w, h) * 0.55;
     const deep = bake(w, h, 0.5, (g) => {
-        g.fillStyle = "#04010f";
+        g.fillStyle = light ? "#d9ccff" : "#04010f";
         g.fillRect(0, 0, w, h);
         const wash = g.createRadialGradient(cx, cy, r, cx, cy, reach);
-        wash.addColorStop(0, "#3a0f6e");
-        wash.addColorStop(0.4, "#1d0a47");
-        wash.addColorStop(1, "#04010f");
+        wash.addColorStop(0, light ? "#ffffff" : "#3a0f6e");
+        wash.addColorStop(0.4, light ? "#f6eaff" : "#1d0a47");
+        wash.addColorStop(1, light ? "#d9ccff" : "#04010f");
         g.fillStyle = wash;
         g.fillRect(0, 0, w, h);
-        starfield(env, g, 180);
+        if (!light) starfield(env, g, 180);
     });
     const arms = bake(1200, 1200, scale * 0.75, (g) => {
         g.translate(600, 600);
-        g.globalCompositeOperation = "lighter";
+        if (!light) g.globalCompositeOperation = "lighter";
         for (let i = 0; i < 430; i += 1) {
             const part = random() ** 0.7;
             const arm = Math.floor(random() * 3);
@@ -1261,11 +1304,11 @@ const vortex = (env) => {
             g.fillRect(x - size, y - size, size * 2, size * 2);
         }
     });
-    const tones = ["#ff7ad6", "#a58bff", "#5fe3ff", "#ffffff"];
+    const tones = light ? ["#ff3db4", "#7a4dff", "#12a8e0", "#ffa51f"] : ["#ff7ad6", "#a58bff", "#5fe3ff", "#ffffff"];
     const list = Array.from({ length: 460 }, (_, i) => ({ far: r + random() ** 0.8 * reach, angle: random() * TAU, tone: tones[i % 4], wide: (0.9 + random() * 2) * u, pace: 0.8 + random() * 0.5 }));
     const ring = hazeOf("#ff86dc", scale * 0.5, 240, 0.9);
     const flare = flareOf(env, "#c86bff");
-    const burst = burstOf(env, ["#ffffff", ...tones], { count: 150, power: 1.2 });
+    const burst = burstOf(env, light ? tones : ["#ffffff", ...tones], { count: 150, power: 1.2 });
     let spin = 0;
     return {
         update: (dt, t) => {
@@ -1307,11 +1350,11 @@ const vortex = (env) => {
                         g.arc(cx, cy, one.far, one.angle - trail, one.angle);
                     });
                     g.strokeStyle = fade(tone, Math.min(1, bright / 5) * wake);
-                    g.lineWidth = (0.7 + bright * 0.36) * u;
+                    g.lineWidth = (0.7 + bright * 0.36) * u * (light ? 1.5 : 1);
                     g.stroke();
                 });
                 stamp(g, ring, cx, cy, { sx: (r / 62) * (1 + Math.sin(t * 2) * 0.03 + kick * 0.3), alpha: 0.85 });
-            });
+            }, light);
             flare(g, t);
             burst.draw(g, t);
         },

@@ -2,7 +2,8 @@ import { useId, useMemo } from "react";
 import { FaCheck, FaSignature } from "react-icons/fa6";
 import css from "./Progress.module.css";
 import cos from "./Cosmetics.module.css";
-import { calendarClassOf, chipClassOf, trailClassesOf } from "./cosmeticLooks.js";
+import { calendarClassOf, chipClassOf, trailClassesOf, useLightLevels } from "./cosmeticLooks.js";
+import { lightEdgeOf } from "./levelLooks.js";
 import { cosmeticById } from "./skillTree.js";
 import { PANTHEON_SPECTRUM } from "./skillTreeData.js";
 import { UnbeatenStreakFire } from "../components/StreakBadges.jsx";
@@ -704,6 +705,15 @@ const SHOWCASE = new Set(["emblem", "widget", "achPop", "taskPop", "summary", "b
 
 const CAL_HEAT = [0, 2, 1, 3, 4, 2, 0, 1, 3];
 
+const PreviewUp = ({ kind }) => {
+    const edge = useLightLevels() ? lightEdgeOf(kind) : null;
+    return (
+        <span className={cos.pv_lu_text} data-dark={kind === "ink" ? "" : undefined} data-tint={edge ? "" : undefined} style={edge ? { "--lu-edge": edge } : undefined}>
+            UP
+        </span>
+    );
+};
+
 export function CosmeticPreview({ category, kind, still = false }) {
     let body = null;
     if (category === "frame")
@@ -737,7 +747,7 @@ export function CosmeticPreview({ category, kind, still = false }) {
         body = (
             <span className={cos.pv_lu}>
                 <ShowStill type="level" kind={kind} />
-                <span className={cos.pv_lu_text} data-dark={kind === "ink" ? "" : undefined}>UP</span>
+                <PreviewUp kind={kind} />
             </span>
         );
     else if (category === "seal")

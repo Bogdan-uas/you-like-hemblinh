@@ -10,7 +10,7 @@ import IconImage from "../../../components/EpicTrophyIcon/IconImage.jsx";
 import { MEDAL_SHADOW, medalIconOf } from "./medalIcon.js";
 import { tr, trAs, trNumbers } from "../../../i18n/translate.js";
 import { BarDecor, LookNumber } from "./Cosmetics.jsx";
-import { annivTint, useHats, usePantheon, useWorn } from "./cosmeticLooks.js";
+import { annivTint, useHats, useLightLevels, usePantheon, useWorn } from "./cosmeticLooks.js";
 import { MEDAL_TICKS, MedalArt } from "./LevelMedal.jsx";
 import { levelLook, medalMetal } from "./levelLooks.js";
 import { ACHIEVEMENT_ICONS, achievementLook, formatXp, levelFx, useLevelOf, useLevelUpPulse } from "./progressUi.js";
@@ -58,13 +58,13 @@ export const WaapiParticles = ({ items }) => {
     ));
 };
 
-export const LevelNumber = ({ level, className = "", sparkles = true }) => {
+export const LevelNumber = ({ level, className = "", sparkles = true, deep = false }) => {
     const fx = levelFx(level);
     if (!fx.strength) return <span className={`${css.lvnum} ${className}`}>{level}</span>;
     return (
         <span className={`${css.lvnum} ${css[`lvnum_s${fx.strength}`]} ${className}`} style={{ "--fx-glow": fx.glow }}>
             <span className={css.lvnum_glow} aria-hidden="true">{level}</span>
-            <span className={css.lvnum_text} style={fx.text}>{level}</span>
+            <span className={css.lvnum_text} style={deep ? fx.deepText : fx.text}>{level}</span>
             <span className={css.lvnum_shine} aria-hidden="true">
                 <span className={css.lvnum_band}>
                     <span className={css.lvnum_band_text}>{level}</span>
@@ -117,11 +117,11 @@ const LevelUpBurst = ({ pulse, variant }) =>
 
 const litTicks = (xp) => Math.floor(clamp01(levelInfo(xp).progress) * MEDAL_TICKS + 1e-6);
 
-const CircleMedal = ({ xpMV, level, theme, emblem, hat, pantheon }) => {
+const CircleMedal = ({ xpMV, level, theme, emblem, hat, pantheon, light }) => {
     const [lit, setLit] = useState(() => litTicks(xpMV.get()));
     useMotionValueEvent(xpMV, "change", (x) => setLit(litTicks(x)));
     const fx = useMemo(() => levelFx(level), [level]);
-    const metal = useMemo(() => medalMetal(fx, levelLook(theme, fx).metal), [fx, theme]);
+    const metal = useMemo(() => medalMetal(fx, levelLook(theme, fx).metal, light), [fx, theme, light]);
     return (
         <span className={lv.badge} style={{ "--glow": metal.glow }} aria-hidden="true">
             <MedalArt fx={fx} metal={metal} rank={fx.rank} emblem={emblem} hat={hat} pantheon={pantheon} tickOf={(i) => ({ "data-on": i < lit ? "" : undefined })} />
@@ -134,6 +134,7 @@ export const LevelCircle = ({ xpMV, size = "lg" }) => {
     const worn = useWorn();
     const hats = useHats();
     const pantheon = usePantheon();
+    const light = useLightLevels();
     const fx = levelFx(level);
     const pulse = useLevelUpPulse(level);
     const remaining = useTransform(xpMV, (x) => {
@@ -142,18 +143,18 @@ export const LevelCircle = ({ xpMV, size = "lg" }) => {
     });
     return (
         <span
-            className={`${css.circle} ${cos.dark_plate} ${size === "lg" ? css.circle_lg : css.circle_md} ${fx.strength ? css[`circle_s${fx.strength}`] ?? "" : ""}`}
+            className={`${css.circle} ${light ? `${css.circle_light} ${cos.light_plate}` : cos.dark_plate} ${size === "lg" ? css.circle_lg : css.circle_md} ${fx.strength ? css[`circle_s${fx.strength}`] ?? "" : ""}`}
             style={{ "--fx-glow": fx.glow }}
             data-digits={String(level).length}
             data-crowned={pantheon || fx.rank >= 5 ? "" : undefined}
         >
             {fx.strength ? <span className={css.circle_aura} style={{ background: fx.ring }} aria-hidden="true" /> : null}
-            <CircleMedal xpMV={xpMV} level={level} theme={worn.levelUp} emblem={worn.emblem} hat={!!hats.hatEmblem} pantheon={pantheon} />
-            {fx.strength >= 2 ? <Sparkles count={fx.strength === 3 ? 8 : 5} color={fx.spark} spread={1.02} size={0.5} /> : null}
+            <CircleMedal xpMV={xpMV} level={level} theme={worn.levelUp} emblem={worn.emblem} hat={!!hats.hatEmblem} pantheon={pantheon} light={light} />
+            {fx.strength >= 2 ? <Sparkles count={fx.strength === 3 ? 8 : 5} color={light ? fx.glow : fx.spark} spread={1.02} size={0.5} /> : null}
             <LevelUpBurst pulse={pulse} variant={size} />
             <span className={css.circle_label}>LEVEL</span>
             <span key={`n${pulse}`} className={`${css.circle_number_slot} ${pulse ? css.lvup_pop : ""}`}>
-                {worn.number ? <LookNumber level={level} look={worn.number} tint={annivTint(fx)} className={css.circle_number} /> : <LevelNumber level={level} className={css.circle_number} sparkles={false} />}
+                {worn.number ? <LookNumber level={level} look={worn.number} tint={annivTint(fx)} className={css.circle_number} /> : <LevelNumber level={level} className={css.circle_number} sparkles={false} deep={light} />}
             </span>
             {size === "lg" ? (
                 <span className={css.circle_need}>

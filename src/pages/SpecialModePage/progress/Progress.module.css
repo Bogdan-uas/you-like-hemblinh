@@ -38,7 +38,7 @@
     font-size: 7px;
     font-weight: 800;
     letter-spacing: 0.08em;
-    color: rgba(255, 255, 255, 0.8);
+    color: var(--lv, rgba(255, 255, 255, 0.8));
 }
 
 .button_level {
@@ -127,7 +127,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: rgba(255, 255, 255, 0.92);
+    color: rgba(255, 255, 255, var(--num-shine, 0.92));
     animation: fx_band_back 3.2s linear infinite;
     will-change: transform;
 }
@@ -317,6 +317,15 @@
     font-weight: 800;
     letter-spacing: 0.12em;
     color: rgba(255, 255, 255, 0.78);
+}
+
+.circle_light {
+    color: #2e2f42;
+}
+
+.circle_light .circle_label,
+.circle_light .circle_need {
+    color: #5b5d78;
 }
 
 .circle_md .circle_label {

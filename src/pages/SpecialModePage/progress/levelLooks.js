@@ -16,9 +16,24 @@ const LOOKS = {
     ink: { metal: { dark: "#15120f", mid: "#6b625a", light: "#f6efe2", glow: "#b21c28" }, title: ["#3a332d", "#1b1714", "#0d0b0a"], edge: "#f3ead6", glow: "#f3ead6", back: "#f3ead6", tone: "ink" },
 };
 
-export const levelLook = (theme, fx) => {
+const LIGHT_LOOKS = {
+    fireworks: { title: ["#ffffff", "#ffe9a3", "#ffb52e"], edge: "#a83a62", back: "#cfe6fb" },
+    sunrise: { title: ["#ffffff", "#fff3c4", "#ffbe4d"], edge: "#b4507a", back: "#ffe1d0" },
+    aurora: { title: ["#ffffff", "#d5ffeb", "#53e5ab"], edge: "#0d7a72", back: "#d3f5f0" },
+    arcade: { title: ["#ffffff", "#fff08a", "#ffb13d"], edge: "#8a2fc4", back: "#ffd3f1" },
+    disco: { title: ["#ffffff", "#ffe0f7", "#e3a6ff"], edge: "#7a2fc0", back: "#ead9ff" },
+    warp: { title: ["#ffffff", "#dcecff", "#7fbaff"], edge: "#2450b8", back: "#eef5ff" },
+    stadium: { title: ["#ffffff", "#fff3c4", "#ffc83d"], edge: "#1d5a94", back: "#a9dcff", plate: true },
+    vortex: { title: ["#ffffff", "#ffe0f8", "#f09bff"], edge: "#8b2ab0", back: "#eedcff" },
+};
+
+export const lightEdgeOf = (theme) => LIGHT_LOOKS[theme]?.edge ?? null;
+
+export const levelLook = (theme, fx, light = false) => {
+    if (light && LIGHT_LOOKS[theme]) return { ...LOOKS[theme], ...LIGHT_LOOKS[theme], glow: "#ffffff" };
     if (LOOKS[theme]) return LOOKS[theme];
-    const glow = fx.strength ? fx.glow : STEEL.glow;
+    const glow = !fx.strength ? STEEL.glow : light && fx.rank >= 6 ? "#a98bff" : fx.glow;
+    if (light) return { metal: STEEL, title: ["#ffffff", mix(glow, "#ffffff", 0.78), mix(glow, "#ffffff", 0.3)], edge: mix(glow, "#1a1238", 0.52), glow: "#ffffff", back: mix(glow, "#ffffff", 0.72) };
     return { metal: STEEL, title: ["#ffffff", mix(glow, "#ffffff", 0.72), mix(glow, "#ffffff", 0.22)], edge: mix(glow, "#05050f", 0.76), glow, back: "#0b0b18" };
 };
 
@@ -27,8 +42,22 @@ const luminance = (hex) => {
     return 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
 };
 
-export const medalMetal = (fx, plain) => {
+const metalOf = (fx, plain) => {
     if (!fx.strength) return plain;
     const colors = [...fx.palette.colors].sort((a, b) => luminance(a) - luminance(b));
     return { dark: mix(colors[0], "#05050c", 0.5), mid: colors[Math.floor(colors.length / 2)], light: mix(colors.at(-1), "#ffffff", 0.45), glow: fx.glow };
+};
+
+const brighter = (metal) => ({
+    dark: mix(metal.dark, metal.mid, 0.4),
+    mid: mix(metal.mid, "#ffffff", 0.08),
+    light: mix(metal.light, "#ffffff", 0.6),
+    glow: metal.glow,
+    tick: mix(metal.mid, metal.dark, 0.12),
+    bright: true,
+});
+
+export const medalMetal = (fx, plain, light = false) => {
+    const metal = metalOf(fx, plain);
+    return light ? brighter(metal) : metal;
 };

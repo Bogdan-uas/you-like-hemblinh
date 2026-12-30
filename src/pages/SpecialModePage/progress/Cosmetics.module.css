@@ -1153,6 +1153,10 @@
     text-shadow: 0 0 3px #10101e, 0 0 3px #10101e, 0 0 8px #10101e;
 }
 
+.pv_lu_text[data-tint] {
+    text-shadow: 0 0 2px var(--lu-edge), 0 0 2px var(--lu-edge), 0 1px 3px var(--lu-edge), 0 0 7px var(--lu-edge);
+}
+
 .pv_lu_text[data-dark] {
     color: #141414;
     text-shadow: 0 0 3px #f3ead6, 0 0 5px #f3ead6;
@@ -1592,6 +1596,19 @@
     height: 100%;
     background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.35) 0 1px, transparent 1px 3px);
     animation: cosScan 0.18s steps(2, jump-none) infinite;
+}
+
+.light_plate {
+    --num-shine: 0.42;
+}
+
+.light_plate .num_chrome {
+    background-image: linear-gradient(180deg, var(--an-mid, #98a1b3) 0%, var(--an-deep, #6f788c) 38%, var(--an-dark, #353b4b) 50%, var(--an-deep, #7c8599) 62%, var(--an-dark, #4b5264) 100%);
+    filter: none;
+}
+
+.light_plate .num_embossed {
+    color: var(--an-mid, #8f96aa);
 }
 
 .dark_plate .num_handwritten {

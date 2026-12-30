@@ -9,7 +9,7 @@ import { COSMETIC_CATEGORIES, levelUpPoints, openedAtLevel } from "./skillTree.j
 import { levelFx } from "./progressUi.js";
 import { LevelNumber } from "./ProgressParts.jsx";
 import { CosmeticPreview, LookNumber } from "./Cosmetics.jsx";
-import { annivTint, useHats, usePantheon, useWorn } from "./cosmeticLooks.js";
+import { annivTint, useHats, useLightLevels, usePantheon, useWorn } from "./cosmeticLooks.js";
 import { LevelMedal } from "./LevelMedal.jsx";
 import { levelLook, medalMetal } from "./levelLooks.js";
 import { SKILL_ICONS } from "./skillIcons.js";
@@ -54,11 +54,12 @@ export function LevelUpOverlay({ level, onDone, preview = null }) {
     const worn = useWorn();
     const hats = useHats();
     const pantheon = usePantheon();
+    const light = useLightLevels();
     const theme = preview ?? worn.levelUp;
     const rank = anniversaryRank(level);
     const fx = levelFx(level);
-    const look = levelLook(theme, fx);
-    const metal = useMemo(() => medalMetal(levelFx(level), levelLook(theme, levelFx(level)).metal), [level, theme]);
+    const look = levelLook(theme, fx, light);
+    const metal = useMemo(() => medalMetal(levelFx(level), levelLook(theme, levelFx(level)).metal, light), [level, theme, light]);
     const [startedAt] = useState(() => Date.now());
     const [ready, setReady] = useState(false);
     const doneRef = useRef(false);
@@ -100,9 +101,10 @@ export function LevelUpOverlay({ level, onDone, preview = null }) {
             impact: IMPACT,
             rank,
             seed: level,
+            light,
             palette: { colors: palette.colors, glow: metal.glow, spark: /^#[0-9a-f]{6}$/i.test(palette.spark) ? palette.spark : "#ffffff" },
         };
-    }, [level, rank, metal]);
+    }, [level, rank, metal, light]);
 
     const cards = useMemo(() => (preview ? [] : cardsFor(level)), [level, preview]);
     const shown = cards.length > MOST_CARDS ? cards.slice(0, MOST_CARDS - 1) : cards;
@@ -117,7 +119,9 @@ export function LevelUpOverlay({ level, onDone, preview = null }) {
 
     return (
         <motion.div
-            className={`${lv.overlay} ${cos.dark_plate}`}
+            className={`${lv.overlay} ${light ? cos.light_plate : cos.dark_plate}`}
+            data-light={light || undefined}
+            data-plate={look.plate}
             data-tone={look.tone}
             style={{
                 "--t1": look.title[0],
@@ -154,12 +158,12 @@ export function LevelUpOverlay({ level, onDone, preview = null }) {
                     <span className={lv.reel} data-digits={String(level).length} aria-hidden="true">
                         <span className={lv.reel_strip} style={{ "--steps": reel.length - 1 }}>
                             {reel.map((n) => (
-                                <span key={n} className={cos.still}>{worn.number ? <LookNumber level={n} look={worn.number} tint={annivTint(fx)} /> : <span style={fx.text ?? undefined}>{n}</span>}</span>
+                                <span key={n} className={cos.still}>{worn.number ? <LookNumber level={n} look={worn.number} tint={annivTint(fx)} /> : <span style={(light ? fx.deepText : fx.text) ?? undefined}>{n}</span>}</span>
                             ))}
                         </span>
                     </span>
                     <span className={lv.number} data-digits={String(level).length}>
-                        {worn.number ? <LookNumber level={level} look={worn.number} tint={annivTint(fx)} /> : <LevelNumber level={level} />}
+                        {worn.number ? <LookNumber level={level} look={worn.number} tint={annivTint(fx)} /> : <LevelNumber level={level} deep={light} />}
                     </span>
                 </LevelMedal>
                 <div className={lv.sub}>

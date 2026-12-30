@@ -4,6 +4,7 @@ import cos from "./Cosmetics.module.css";
 import { useProgress } from "./progressStore.js";
 import { wornHatsOf, wornOf } from "./skillTree.js";
 import { useFestive } from "../../../festive/festiveState.js";
+import { useSpecialModeSettings } from "../logic/settings.js";
 import { mix } from "./shows/paint.js";
 
 export const useWorn = () => {
@@ -16,6 +17,8 @@ export const useHats = () => {
     const { holiday } = useFestive();
     return useMemo(() => wornHatsOf(progress, holiday), [progress, holiday]);
 };
+
+export const useLightLevels = () => useSpecialModeSettings().levelColors !== "dark";
 
 export const usePantheon = () => !!useProgress().progress.pantheon;
 

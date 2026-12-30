@@ -103,7 +103,7 @@ const SCENE = { w: 270, h: 205, u: 0.5, cx: 135, cy: 98, r: 46, impact: 0.3, ran
 
 const MOMENTS = { warp: 0.29, fireworks: 2.3, ink: 1.3, stadium: 1.5 };
 
-export const paintStill = (canvas, type, kind, dpr) => {
+export const paintStill = (canvas, type, kind, dpr, light = false) => {
     if (type === "confetti") {
         canvas.width = Math.round(W * dpr);
         canvas.height = Math.round(H * dpr);
@@ -115,7 +115,7 @@ export const paintStill = (canvas, type, kind, dpr) => {
     const scale = (58 * dpr) / SCENE.w;
     canvas.width = Math.round(SCENE.w * scale);
     canvas.height = Math.round(SCENE.h * scale);
-    const show = LEVEL_SHOWS[kind]?.({ ...SCENE, scale, random: seeded(SCENE.seed) });
+    const show = LEVEL_SHOWS[kind]?.({ ...SCENE, light, scale, random: seeded(SCENE.seed) });
     if (!show) return;
     const at = MOMENTS[kind] ?? 2.2;
     for (let time = 0; time < at; time += 1 / 40) show.update(1 / 40, time);

@@ -6,6 +6,11 @@
     color: #ffffff;
 }
 
+.light {
+    --lv: #5b5d78;
+    color: #2e2f42;
+}
+
 .medal.medal,
 .medal.medal > *,
 .medal .center * {
@@ -160,8 +165,8 @@
 .plate.plate {
     inset: 6.7px;
     overflow: hidden;
-    background: radial-gradient(circle at 50% 28%, var(--p1), var(--p2) 60%, #05060d 100%);
-    box-shadow: 0 0 0 0.9px #05060d;
+    background: radial-gradient(circle at 50% 28%, var(--p1), var(--p2) 60%, var(--p3) 100%);
+    box-shadow: 0 0 0 0.9px var(--line);
 }
 
 .plate::before {

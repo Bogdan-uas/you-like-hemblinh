@@ -23,6 +23,11 @@ const FILLS = {
     ice: ["linear-gradient(180deg, #ffffff, #7deaff 45%, #22b8f0)", "#5fe0ff"],
 };
 
+const DEEP_FILLS = {
+    gold: ["linear-gradient(180deg, #ffc61a, #ffa200 50%, #f58300)", "#ff9d00"],
+    ice: ["linear-gradient(180deg, #45cdfb, #0ea5ea 50%, #0a80d0)", "#1aa9ee"],
+};
+
 const isGolden = (hex) => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
     return r > 150 && g > r * 0.55 && b < g * 0.72;
@@ -88,11 +93,11 @@ function Words({ quiet }) {
     return silent ? null : <span className={`${css.lvup_text} ${css.lvup_text_ring}`}>LEVEL UP!</span>;
 }
 
-export function LevelButtonMedal({ xpMV, theme, framed = false, pantheon = false, quiet = false, children }) {
+export function LevelButtonMedal({ xpMV, theme, framed = false, pantheon = false, quiet = false, light = false, children }) {
     const level = useLevelOf(xpMV);
     const pulse = useLevelUpPulse(level);
     const fx = useMemo(() => levelFx(level), [level]);
-    const metal = useMemo(() => medalMetal(fx, levelLook(theme, fx).metal), [fx, theme]);
+    const metal = useMemo(() => medalMetal(fx, levelLook(theme, fx).metal, light), [fx, theme, light]);
     const medalRef = useRef(null);
     const lastRef = useRef(xpMV.get());
     const timerRef = useRef(null);
@@ -153,25 +158,28 @@ export function LevelButtonMedal({ xpMV, theme, framed = false, pantheon = false
                     const [cx, cy] = at((i / 6) * Math.PI * 2 + 0.52, 20.6);
                     return <circle key={i} cx={cx} cy={cy} r="0.65" fill={metal.dark} />;
                 })}
-                <circle r="19.7" fill="#05060d" />
+                <circle r="19.7" fill={metal.bright ? metal.dark : "#05060d"} />
             </svg>
         ),
         [metal],
     );
 
-    const [fill, fillGlow] = isGolden(metal.mid) ? FILLS.ice : FILLS.gold;
+    const fills = light ? DEEP_FILLS : FILLS;
+    const [fill, fillGlow] = isGolden(metal.mid) ? fills.ice : fills.gold;
 
     return (
         <span
             ref={medalRef}
-            className={`${lb.medal} ${cos.dark_plate}`}
+            className={`${lb.medal} ${light ? `${lb.light} ${cos.light_plate}` : cos.dark_plate}`}
             style={{
                 "--glow": metal.glow,
-                "--dim": mix(metal.dark, "#0b0c1a", 0.78),
+                "--dim": light ? mix(metal.glow, "#ffffff", 0.76) : mix(metal.dark, "#0b0c1a", 0.78),
+                "--line": light ? metal.dark : "#05060d",
                 "--fill": fill,
                 "--fill-glow": fillGlow,
-                "--p1": mix(metal.glow, "#14152a", 0.62),
-                "--p2": mix(metal.glow, "#0b0c1a", 0.86),
+                "--p1": light ? "#ffffff" : mix(metal.glow, "#14152a", 0.62),
+                "--p2": light ? mix(metal.glow, "#ffffff", 0.9) : mix(metal.glow, "#0b0c1a", 0.86),
+                "--p3": light ? mix(metal.glow, "#ffffff", 0.66) : "#05060d",
             }}
         >
             {fx.strength ? <span className={lb.glow} style={{ background: fx.ring }} /> : null}

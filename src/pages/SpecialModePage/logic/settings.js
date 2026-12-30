@@ -26,6 +26,7 @@ export const DEFAULT_SETTINGS = {
     classicHallSummary: false,
     xpAllAtOnce: false,
     dailyBadgePlace: "ring",
+    levelColors: "light",
     simulateEnabled: true,
     simulateMode: "set",
     simulateSpeed: 1,
@@ -62,6 +63,11 @@ export const DAILY_BADGE_PLACES = [
     { value: "ring", label: "On the ring" },
     { value: "below", label: "Below" },
     { value: "hidden", label: "Hidden" },
+];
+
+export const LEVEL_COLORS = [
+    { value: "light", label: "Light" },
+    { value: "dark", label: "Dark" },
 ];
 
 export const SIMULATE_SPEEDS = [1, 2, 4, 8];
@@ -148,7 +154,7 @@ const SECRET_SETTING_KEYS = ["secretPanelKey", "secretLeftKey", "secretRightKey"
 
 const GAMBLING_SETTING_KEYS = ["gpGambleKey", "gpHoldToGamble", "gpShowGambleKey", "gpGambleKeyProceeds"];
 
-const GENERAL_SETTING_KEYS = ["closeWithEscape", "smoothScroll", "xpAllAtOnce", "dailyBadgePlace", "festiveLook", "festiveEvents", "festiveKeepPiles"];
+const GENERAL_SETTING_KEYS = ["closeWithEscape", "smoothScroll", "xpAllAtOnce", "dailyBadgePlace", "levelColors", "festiveLook", "festiveEvents", "festiveKeepPiles"];
 
 const RESETTABLE_KEYS = {
     general: GENERAL_SETTING_KEYS,

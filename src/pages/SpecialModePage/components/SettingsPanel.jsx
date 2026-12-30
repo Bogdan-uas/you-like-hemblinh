@@ -16,6 +16,7 @@ import {
     isSecretUnlocked,
     SIMULATE_MODES,
     DAILY_BADGE_PLACES,
+    LEVEL_COLORS,
     SIMULATE_SPEEDS,
     SIMULATE_INSTANT_MODES,
     SIMULATE_YES_NO,
@@ -469,6 +470,15 @@ export function SettingsPanel({ tab, setTab, settings, onChange, open = false, s
                 value={settings.dailyBadgePlace}
                 options={DAILY_BADGE_PLACES}
                 onChange={update("dailyBadgePlace")}
+            />
+        </div>
+        <div className={css.settings_row}>
+            <SettingsChoice
+                label="Level look"
+                hint="The colors of the Level button, the big level emblem and the Level Up screen."
+                value={settings.levelColors}
+                options={LEVEL_COLORS}
+                onChange={update("levelColors")}
             />
         </div>
 

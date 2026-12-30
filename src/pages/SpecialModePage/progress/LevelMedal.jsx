@@ -143,9 +143,9 @@ export function MedalArt({ fx, metal, rank, emblem: wornEmblem, hat = false, pan
             <svg viewBox="-150 -150 300 300" className={lv.layer} aria-hidden="true">
                 <defs>
                     <radialGradient id={`p${id}`} cx="0.5" cy="0.32" r="0.78">
-                        <stop offset="0" stopColor={mix(metal.glow, "#14152a", 0.62)} />
-                        <stop offset="0.55" stopColor={mix(metal.glow, "#0b0c1a", 0.86)} />
-                        <stop offset="1" stopColor="#05060d" />
+                        <stop offset="0" stopColor={metal.bright ? "#ffffff" : mix(metal.glow, "#14152a", 0.62)} />
+                        <stop offset="0.55" stopColor={metal.bright ? mix(metal.glow, "#ffffff", 0.9) : mix(metal.glow, "#0b0c1a", 0.86)} />
+                        <stop offset="1" stopColor={metal.bright ? mix(metal.glow, "#ffffff", 0.66) : "#05060d"} />
                     </radialGradient>
                     <linearGradient id={`g${id}`} x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0" stopColor="#ffffff" stopOpacity="0.3" />
@@ -168,7 +168,7 @@ export function MedalArt({ fx, metal, rank, emblem: wornEmblem, hat = false, pan
                         </g>
                     );
                 })}
-                <circle r="105.5" fill={`url(#p${id})`} stroke={mix(metal.dark, "#000000", 0.4)} strokeWidth="2.5" />
+                <circle r="105.5" fill={`url(#p${id})`} stroke={metal.bright ? metal.dark : mix(metal.dark, "#000000", 0.4)} strokeWidth="2.5" />
                 <circle r="84" fill="none" stroke={metal.glow} strokeOpacity="0.26" strokeWidth="1.2" />
                 <path d="M-79 -39 A88 88 0 0 1 79 -39 C 44 -21, -44 -21, -79 -39 Z" fill={`url(#g${id})`} />
             </svg>
@@ -197,7 +197,7 @@ export function MedalArt({ fx, metal, rank, emblem: wornEmblem, hat = false, pan
                 </span>
             ) : null}
             {ring}
-            <span className={lv.ticks} aria-hidden="true">
+            <span className={lv.ticks} style={metal.bright ? { "--tick-a": metal.tick, "--tick-b": metal.dark, "--tick-glow": "transparent" } : undefined} aria-hidden="true">
                 {Array.from({ length: TICKS }, (_, i) => (
                     <span key={i} style={{ transform: `rotate(${(i / TICKS) * 360}deg)` }}>
                         <i {...tickOf(i)} />
@@ -207,7 +207,7 @@ export function MedalArt({ fx, metal, rank, emblem: wornEmblem, hat = false, pan
             {place === "behind" ? null : crown}
             <span className={lv.face}>
                 {children}
-                <span className={lv.sheen} aria-hidden="true" />
+                <span className={lv.sheen} style={metal.bright ? { "--sheen": 0.85 } : undefined} aria-hidden="true" />
             </span>
             {hat ? (
                 <span className={lv.hat}>
