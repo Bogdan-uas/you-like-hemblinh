@@ -48,7 +48,7 @@ import { emptyGTree, gamblingPerksOf } from "./gamblingTree.js";
 import { emptyGBoost } from "./gamblingBoosters.js";
 import { emptyGStats, floorGStat, gStatValue, resetGStat } from "./gamblingStats.js";
 import { getTournamentTypeConfig, PEM_BIG_TYPE_ID, PEM_SMALL_TYPE_ID, FIVEFOLD_MASTERS_TYPE_ID, EWC_TYPE_ID, PREMIER_GROUPS_TYPE_ID, PREMIER_SHOWDOWN_TYPE_ID, PREMIER_WORLD_TYPE_ID } from "../logic/tournamentTypes.jsx";
-import { formatTournamentNumber, isCityNamedType, recordNameOf } from "../logic/tournamentNames.js";
+import { formatTournamentNumber, isCityNamedType, recordNameOf, withRomanSeasons } from "../logic/tournamentNames.js";
 import { OFFICIAL_SEASON_TYPE, familyOfRecord, isFinalRecord, deriveSeasons } from "../logic/seasonRecords.js";
 import { recordPlacingAwards } from "../logic/placingsHistory.js";
 import { placingValue } from "../logic/seasonStandings.js";
@@ -239,9 +239,9 @@ export const normalizeProgress = (raw) => {
         curve: raw.curve ?? 1,
         rewards: raw.rewards ?? 1,
         tree: raw.tree && typeof raw.tree === "object" ? raw.tree : null,
-        stats: { ...base.stats, ...(raw.stats || {}), dayLog: withOfficialCities(raw.stats?.dayLog ?? base.stats.dayLog) },
+        stats: { ...base.stats, ...(raw.stats || {}), dayLog: withRomanSeasons(withOfficialCities(raw.stats?.dayLog ?? base.stats.dayLog)) },
         achievements: { ...(raw.achievements || {}) },
-        lastSummary: withOfficialCities(legacyPending ?? raw.lastSummary ?? null),
+        lastSummary: withRomanSeasons(withOfficialCities(legacyPending ?? raw.lastSummary ?? null)),
         pendingSummary: legacyPending ? legacyPending.id : raw.pendingSummary ?? null,
         taskHistory: normalizeTaskHistory(raw.taskHistory, raw.tasks),
         gstats: { ...base.gstats, ...(raw.gstats && typeof raw.gstats === "object" ? raw.gstats : {}) },

@@ -6,6 +6,7 @@ import IntroHome from "../../worldMap/IntroHome.jsx";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { FaCrown } from "react-icons/fa";
 import { FaCheck, FaXmark } from "react-icons/fa6";
+import { useSetMotion } from "./useSetMotion.js";
 import css from "./Fortune.module.css";
 import { FitText } from "./FitText.jsx";
 import pcss from "../../progress/Progress.module.css";
@@ -264,41 +265,47 @@ const Sign = ({ tag, animated = true, onExtended = null }) => (
     </div>
 );
 
-export const FortuneSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, extra = null }) => (
-    <div className={`${css.hud} ${css.sets_wrap}`}>
-        <div className={`${css.sets} ${extra ? pcss.hud_anchor : ""}`}>
-            {extra}
-            <span className={`${css.set} ${css.set_bo}`}>
-                <span className={css.set_label}>Best of</span>
-                <span className={css.set_value}>{bestOf}</span>
-            </span>
-            {chips.map((chip, i) => {
-                const Tag = onSelect ? "button" : "span";
-                const selected = selectedIndex === i;
-                return (
-                    <Tag
-                        key={chip.set}
-                        type={onSelect ? "button" : undefined}
-                        disabled={onSelect ? selected : undefined}
-                        onClick={onSelect ? () => onSelect(i) : undefined}
-                        className={`${css.set} ${css[`set_${chip.status}`] ?? ""} ${selected ? css.set_selected : ""}`}
-                        style={chip.winnerTeam ? { "--set-color": chip.winnerTeam.color } : undefined}
-                    >
-                        <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
-                        {chip.result ? (
-                            <span className={css.set_value}>
-                                {chip.result.headStart ? "Adv." : `${chip.result.leftScore}-${chip.result.rightScore}`}
-                                {chip.result.extra ? <span className={css.set_extra}>{chip.result.extra.label} {chip.result.extra.left}-{chip.result.extra.right}</span> : null}
-                            </span>
-                        ) : (
-                            <span className={`${css.set_value} ${chip.status === "current" ? css.set_live : ""}`}>{chip.status === "current" ? "Live" : "-"}</span>
-                        )}
-                    </Tag>
-                );
-            })}
+export const FortuneSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, extra = null, live = false }) => {
+    const { rowRef, freshOf } = useSetMotion(chips, { live });
+    return (
+        <div ref={rowRef} className={`${css.hud} ${css.sets_wrap}`}>
+            <div className={`${css.sets} ${extra ? pcss.hud_anchor : ""}`}>
+                {extra}
+                <span data-chip className={`${css.set} ${css.set_bo}`}>
+                    <span className={css.set_label}>Best of</span>
+                    <span className={css.set_value}>{bestOf}</span>
+                </span>
+                {chips.map((chip, i) => {
+                    const Tag = onSelect ? "button" : "span";
+                    const selected = selectedIndex === i;
+                    return (
+                        <Tag
+                            key={chip.set}
+                            data-chip
+                            data-fresh={freshOf(i)}
+                            type={onSelect ? "button" : undefined}
+                            disabled={onSelect ? selected : undefined}
+                            onClick={onSelect ? () => onSelect(i) : undefined}
+                            className={`${css.set} ${css[`set_${chip.status}`] ?? ""} ${selected ? css.set_selected : ""}`}
+                            style={chip.winnerTeam ? { "--set-color": chip.winnerTeam.color } : undefined}
+                        >
+                            <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
+                            {chip.result ? (
+                                <span className={css.set_value}>
+                                    {chip.result.headStart ? "Adv." : `${chip.result.leftScore}-${chip.result.rightScore}`}
+                                    {chip.result.extra ? <span className={css.set_extra}>{chip.result.extra.label} {chip.result.extra.left}-{chip.result.extra.right}</span> : null}
+                                </span>
+                            ) : (
+                                <span className={`${css.set_value} ${chip.status === "current" ? css.set_live : ""}`}>{chip.status === "current" ? "Live" : "-"}</span>
+                            )}
+                            {freshOf(i) ? <span className={css.set_fx} aria-hidden="true" /> : null}
+                        </Tag>
+                    );
+                })}
+            </div>
         </div>
-    </div>
-);
+    );
+};
 
 const Booth = ({ eventName, eventNumber, stageText, pemType }) => (
     <div className={css.booth_wrap}>
@@ -329,7 +336,7 @@ export function FortuneScorebug(props) {
                 <CueTickets cue={m.cue} />
             </Table>
             <Sign tag={m.tag} />
-            {m.chipsShown ? <FortuneSets chips={m.chips} bestOf={m.bestOf} extra={<HudInsurance variant="faceoff" hud={css} seriesState={seriesState} />} /> : null}
+            {m.chipsShown ? <FortuneSets live chips={m.chips} bestOf={m.bestOf} extra={<HudInsurance variant="faceoff" hud={css} seriesState={seriesState} />} /> : null}
         </div>
     );
 }

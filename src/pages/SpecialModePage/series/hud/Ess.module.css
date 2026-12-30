@@ -1084,7 +1084,7 @@
     color: var(--e-red);
 }
 
-.set_uncertain {
+.set_uncertain > * {
     opacity: 0.45;
 }
 
@@ -1797,6 +1797,78 @@ button.set:disabled:focus,
     from {
         opacity: 0;
         translate: 80px 0;
+    }
+}
+
+.set_fx {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.set_fx::before,
+.set_fx::after {
+    content: "";
+    position: absolute;
+}
+
+.sets_live .set:not(.set_bo) {
+    justify-content: center;
+    min-width: 96px;
+}
+
+.set_fx::before {
+    inset: 0;
+    background: #fff;
+    transform: scaleX(0);
+}
+
+.set[data-fresh="done"] .set_fx::before {
+    transform-origin: right;
+    animation: ess-set-leave 520ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+.set[data-fresh="done"]::after {
+    transform-origin: left;
+    animation: ess-set-line 520ms cubic-bezier(0.7, 0, 0.2, 1) 260ms both;
+}
+
+.set[data-fresh="done"] .set_value {
+    animation: ess-set-rise 380ms cubic-bezier(0.22, 1, 0.36, 1) 260ms both;
+}
+
+.set[data-fresh="live"] .set_fx::before {
+    background: var(--e-mid);
+    transform-origin: right;
+    animation: ess-set-leave 520ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+.set[data-fresh="live"] .set_value {
+    animation: ess-set-rise 380ms cubic-bezier(0.22, 1, 0.36, 1) 260ms both;
+}
+
+@keyframes ess-set-leave {
+    from {
+        transform: scaleX(1);
+    }
+
+    to {
+        transform: scaleX(0);
+    }
+}
+
+@keyframes ess-set-line {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+@keyframes ess-set-rise {
+    from {
+        opacity: 0;
+        transform: translateY(60%);
     }
 }
 

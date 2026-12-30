@@ -6,6 +6,7 @@ import IntroHome from "../../worldMap/IntroHome.jsx";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { FaCheck, FaXmark } from "react-icons/fa6";
 import { FaCaretLeft, FaCaretRight } from "react-icons/fa";
+import { useSetMotion } from "./useSetMotion.js";
 import css from "./Swc.module.css";
 import base from "../../SpecialModePage.module.css";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
@@ -768,47 +769,53 @@ const Badge = ({ stageText, pemType = "swc", official = false }) => {
     );
 };
 
-export const SwcSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, extra = null, official = null }) => (
-    <div className={`${css.hud} ${css.sets} ${official === true || official === "stormdraft" ? css.off : ""}`}>
-        {extra}
-        <span className={`${css.set} ${css.set_bo}`}>
-            <span className={css.set_label}>Best of</span>
-            <span className={css.set_value}>{bestOf}</span>
-        </span>
-        {chips.map((chip, i) => {
-            const Tag = onSelect ? "button" : "span";
-            const selected = selectedIndex === i;
-            return (
-                <Tag
-                    key={chip.set}
-                    type={onSelect ? "button" : undefined}
-                    disabled={onSelect ? selected : undefined}
-                    onClick={onSelect ? () => onSelect(i) : undefined}
-                    className={`${css.set} ${css[`set_${chip.status}`] ?? ""} ${selected ? css.set_selected : ""}`}
-                    style={{ "--set-color": chip.winnerTeam?.color ?? "transparent", "--set-gradient": chip.winnerTeam?.color ?? "transparent" }}
-                >
-                    <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
-                    {chip.result?.headStart ? (
-                        <span className={`${css.set_value} ${css.set_extra}`}>Advantage</span>
-                    ) : chip.result ? (
-                        <span className={css.set_value}>
-                            {chip.result.leftScore}-{chip.result.rightScore}
-                            {chip.result.extra ? <span className={css.set_extra}>{chip.result.extra.label} {chip.result.extra.left}-{chip.result.extra.right}</span> : null}
-                        </span>
-                    ) : chip.status === "current" ? (
-                        <span className={`${css.set_value} ${css.set_live}`}>
-                            <span className={css.set_dot} />
-                            Live
-                        </span>
-                    ) : (
-                        <span className={css.set_value}>-</span>
-                    )}
-                </Tag>
-            );
-        })}
-        {extra ? cloneElement(extra, { ghost: true }) : null}
-    </div>
-);
+export const SwcSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, extra = null, official = null, live = false }) => {
+    const { rowRef, freshOf } = useSetMotion(chips, { live });
+    return (
+        <div ref={rowRef} className={`${css.hud} ${css.sets} ${official === true || official === "stormdraft" ? css.off : ""}`}>
+            {extra}
+            <span data-chip className={`${css.set} ${css.set_bo}`}>
+                <span className={css.set_label}>Best of</span>
+                <span className={css.set_value}>{bestOf}</span>
+            </span>
+            {chips.map((chip, i) => {
+                const Tag = onSelect ? "button" : "span";
+                const selected = selectedIndex === i;
+                return (
+                    <Tag
+                        key={chip.set}
+                        data-chip
+                        data-fresh={freshOf(i)}
+                        type={onSelect ? "button" : undefined}
+                        disabled={onSelect ? selected : undefined}
+                        onClick={onSelect ? () => onSelect(i) : undefined}
+                        className={`${css.set} ${css[`set_${chip.status}`] ?? ""} ${selected ? css.set_selected : ""}`}
+                        style={{ "--set-color": chip.winnerTeam?.color ?? "transparent", "--set-gradient": chip.winnerTeam?.color ?? "transparent" }}
+                    >
+                        <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
+                        {chip.result?.headStart ? (
+                            <span className={`${css.set_value} ${css.set_extra}`}>Advantage</span>
+                        ) : chip.result ? (
+                            <span className={css.set_value}>
+                                {chip.result.leftScore}-{chip.result.rightScore}
+                                {chip.result.extra ? <span className={css.set_extra}>{chip.result.extra.label} {chip.result.extra.left}-{chip.result.extra.right}</span> : null}
+                            </span>
+                        ) : chip.status === "current" ? (
+                            <span className={`${css.set_value} ${css.set_live}`}>
+                                <span className={css.set_dot} />
+                                Live
+                            </span>
+                        ) : (
+                            <span className={css.set_value}>-</span>
+                        )}
+                        {freshOf(i) ? <span className={css.set_fx} aria-hidden="true" /> : null}
+                    </Tag>
+                );
+            })}
+            {extra ? cloneElement(extra, { ghost: true }) : null}
+        </div>
+    );
+};
 
 export function SwcScorebug({
     seriesState,
@@ -901,7 +908,7 @@ export function SwcScorebug({
 
     return (
         <div className={`${css.hud} ${css.scorebug} ${entrance ? css.entrance : ""} ${celebrate ? "" : css.static} ${official ? css.off : ""}`} data-finale={winnerSide ?? "none"}>
-            {setsToWin > 1 || perksShown ? <SwcSets official={official} chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="swc" hud={css} seriesState={s} />} /> : null}
+            {setsToWin > 1 || perksShown ? <SwcSets live official={official} chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="swc" hud={css} seriesState={s} />} /> : null}
             <div className={css.layout}>
                 <LeftStrips s={s} setsToWin={setsToWin} eventName={eventName} eventNumber={eventNumber} />
                 <div className={css.bug}>

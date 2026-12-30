@@ -2604,6 +2604,151 @@ button.set:disabled {
     }
 }
 
+.set_fx {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.set_fx::before,
+.set_fx::after {
+    content: "";
+    position: absolute;
+}
+
+.set_fx::before {
+    top: 0;
+    bottom: 0;
+    left: -20%;
+    width: 140%;
+    background: var(--set-color, var(--s-tile));
+    clip-path: polygon(12% 0, 100% 0, 88% 100%, 0 100%);
+    transform: translateX(-104%);
+}
+
+.set_fx::after {
+    top: 0;
+    bottom: 0;
+    left: -20%;
+    width: 34%;
+    background: #ffffff;
+    clip-path: polygon(50% 0, 100% 0, 50% 100%, 0 100%);
+    transform: translateX(-104%);
+}
+
+.set[data-fresh="done"] .set_fx::before {
+    animation: swc-set-slab 680ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+.set[data-fresh="done"] .set_fx::after,
+.set[data-fresh="live"] .set_fx::after {
+    animation: swc-set-slash 560ms cubic-bezier(0.7, 0, 0.2, 1) 60ms both;
+}
+
+.set[data-fresh="live"] .set_fx::before {
+    background: var(--s-tile);
+    animation: swc-set-slab 600ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+.set[data-fresh="done"] .set_value,
+.set[data-fresh="live"] .set_value {
+    animation: swc-set-slide 420ms cubic-bezier(0.22, 1, 0.36, 1) 330ms both;
+}
+
+.off .set_fx::before {
+    left: 0;
+    width: 100%;
+    background: linear-gradient(180deg, #fff3c9, var(--s-gold));
+    clip-path: none;
+    transform: none;
+    opacity: 0;
+}
+
+.off .set[data-fresh="done"] .set_fx::before,
+.off .set[data-fresh="live"] .set_fx::before {
+    animation: swc-set-bolt 640ms linear both;
+}
+
+.off .set[data-fresh="live"] .set_fx::before {
+    background: linear-gradient(180deg, #fff3c9, var(--s-gold));
+}
+
+.off .set[data-fresh="done"] .set_value,
+.off .set[data-fresh="live"] .set_value {
+    animation: swc-set-strike 640ms linear both;
+}
+
+@keyframes swc-set-slab {
+    from {
+        transform: translateX(-104%);
+    }
+
+    46%, 54% {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(104%);
+    }
+}
+
+@keyframes swc-set-slash {
+    from {
+        transform: translateX(-104%);
+    }
+
+    to {
+        transform: translateX(430%);
+    }
+}
+
+@keyframes swc-set-slide {
+    from {
+        opacity: 0;
+        transform: translateX(16px) skewX(-14deg);
+    }
+}
+
+@keyframes swc-set-bolt {
+    0% {
+        opacity: 0;
+    }
+
+    8% {
+        opacity: 1;
+    }
+
+    22% {
+        opacity: 0.15;
+    }
+
+    34% {
+        opacity: 0.95;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+@keyframes swc-set-strike {
+    0%, 28% {
+        opacity: 0;
+        transform: scale(1.35);
+    }
+
+    42% {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
 @media (max-width: 599.98px) {
     [data-live-hud] .hud {
         --s-panel-w: 250px;

@@ -1,8 +1,7 @@
 import { recordPlacingAwards } from "./placingsHistory.js";
 import { hallRecordTime } from "./hallOfFameDb.js";
 import { officialNameOf } from "./officialHosts.js";
-import { formatTournamentNumber, isCityNamedType, recordNameOf } from "./tournamentNames.js";
-import { GPL_TYPE_ID } from "./tournamentTypes.jsx";
+import { formatTournamentNumber, isCityNamedType, isSeasonNumberedType, recordNameOf } from "./tournamentNames.js";
 
 const KIND_OF_KEY = {
     wins: "trophy",
@@ -60,7 +59,7 @@ export const placingPlace = (key) => (/Seconds$|^seconds$/.test(key) ? 2 : /Thir
 export const recordTitle = (record) => {
     if (!record) return "";
     const city = record.event === "pgxGm" || record.event === "pgxIm" || record.event === "pgxCm" ? record.city : null;
-    if (record.event && (isCityNamedType(record.type) || record.type === GPL_TYPE_ID)) return `${recordNameOf(record)} ${formatTournamentNumber(record.type, record.number ?? "?")}`;
+    if (record.event && (isCityNamedType(record.type) || isSeasonNumberedType(record.type))) return `${recordNameOf(record)} ${formatTournamentNumber(record.type, record.number ?? "?")}`;
     return `${record.event ? record.type ?? "Official" : officialNameOf(record.number)}${city ? ` ${city}` : ""} #${record.number ?? "?"}`;
 };
 

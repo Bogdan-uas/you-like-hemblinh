@@ -157,7 +157,7 @@ export function PemScorebug({
     return (
         <div className={`${css.hud} ${css[`theme_${theme}`] ?? ""}`}>
             <div className={`${css.scorebug} ${entrance ? css.entrance : ""}`}>
-                {setsToWin > 1 || perksShown ? <PemSetChips chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="pem" hud={css} seriesState={s} />} /> : null}
+                {setsToWin > 1 || perksShown ? <PemSetChips live chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="pem" hud={css} seriesState={s} />} /> : null}
                 <LiveCondition hud={theme} seriesState={s} />
                 <div className={`${css.panel} ${css.strip}`}>
                     <span className={css.strip_deco} aria-hidden="true" />

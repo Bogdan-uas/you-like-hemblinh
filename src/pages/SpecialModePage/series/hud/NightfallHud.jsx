@@ -4,6 +4,7 @@ import IntroHome from "../../worldMap/IntroHome.jsx";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { FaCrown } from "react-icons/fa";
 import { FaCheck, FaXmark } from "react-icons/fa6";
+import { useSetMotion } from "./useSetMotion.js";
 import css from "./Nightfall.module.css";
 import { FitText } from "./FitText.jsx";
 import pcss from "../../progress/Progress.module.css";
@@ -391,46 +392,52 @@ const liveCentre = ({ s, displayedRound, penaltyAttempt, suddenDeath, winnerTeam
     return { mode: "round", value: displayedRound, label: "Round", share: Math.max(0, round - 1) / Math.max(1, total - 1) };
 };
 
-export const NightfallSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, extra = null }) => (
-    <div className={`${css.hud} ${css.sets_wrap}`}>
-        <div className={`${css.sets} ${extra ? pcss.hud_anchor : ""}`}>
-            {extra}
-            <span className={`${css.set} ${css.set_bo}`}>
-                <span className={css.set_label}>Best of</span>
-                <span className={css.set_value}>{bestOf}</span>
-            </span>
-            {chips.map((chip, i) => {
-                const Tag = onSelect ? "button" : "span";
-                const selected = selectedIndex === i;
-                return (
-                    <Tag
-                        key={chip.set}
-                        type={onSelect ? "button" : undefined}
-                        disabled={onSelect ? selected : undefined}
-                        onClick={onSelect ? () => onSelect(i) : undefined}
-                        className={`${css.set} ${css.set_node} ${css[`set_${chip.status}`] ?? ""} ${selected ? css.set_selected : ""}`}
-                        style={chip.winnerTeam ? { "--set-color": chip.winnerTeam.color } : undefined}
-                    >
-                        <svg className={css.set_star} viewBox="-11 -11 22 22" aria-hidden="true">
-                            <path d={STAR} />
-                        </svg>
-                        <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
-                        {chip.result ? (
-                            <span className={css.set_value}>
-                                {chip.result.headStart ? "Advantage" : `${chip.result.leftScore}-${chip.result.rightScore}`}
-                                {chip.result.extra ? <span className={css.set_extra}>{chip.result.extra.label} {chip.result.extra.left}-{chip.result.extra.right}</span> : null}
-                            </span>
-                        ) : chip.status === "current" ? (
-                            <span className={`${css.set_value} ${css.set_live}`}>Live</span>
-                        ) : (
-                            <span className={css.set_value}>-</span>
-                        )}
-                    </Tag>
-                );
-            })}
+export const NightfallSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, extra = null, live = false }) => {
+    const { rowRef, freshOf } = useSetMotion(chips, { live });
+    return (
+        <div ref={rowRef} className={`${css.hud} ${css.sets_wrap} ${live && chips.length ? css.sets_live : ""}`}>
+            <div className={`${css.sets} ${extra ? pcss.hud_anchor : ""}`}>
+                {extra}
+                <span data-chip className={`${css.set} ${css.set_bo}`}>
+                    <span className={css.set_label}>Best of</span>
+                    <span className={css.set_value}>{bestOf}</span>
+                </span>
+                {chips.map((chip, i) => {
+                    const Tag = onSelect ? "button" : "span";
+                    const selected = selectedIndex === i;
+                    return (
+                        <Tag
+                            key={chip.set}
+                            data-chip
+                            data-fresh={freshOf(i)}
+                            type={onSelect ? "button" : undefined}
+                            disabled={onSelect ? selected : undefined}
+                            onClick={onSelect ? () => onSelect(i) : undefined}
+                            className={`${css.set} ${css.set_node} ${css[`set_${chip.status}`] ?? ""} ${selected ? css.set_selected : ""}`}
+                            style={chip.winnerTeam ? { "--set-color": chip.winnerTeam.color } : undefined}
+                        >
+                            <svg className={css.set_star} viewBox="-11 -11 22 22" aria-hidden="true">
+                                <path d={STAR} />
+                            </svg>
+                            <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
+                            {chip.result ? (
+                                <span className={css.set_value}>
+                                    {chip.result.headStart ? "Advantage" : `${chip.result.leftScore}-${chip.result.rightScore}`}
+                                    {chip.result.extra ? <span className={css.set_extra}>{chip.result.extra.label} {chip.result.extra.left}-{chip.result.extra.right}</span> : null}
+                                </span>
+                            ) : chip.status === "current" ? (
+                                <span className={`${css.set_value} ${css.set_live}`}>Live</span>
+                            ) : (
+                                <span className={css.set_value}>-</span>
+                            )}
+                            {freshOf(i) ? <span className={css.set_fx} aria-hidden="true" /> : null}
+                        </Tag>
+                    );
+                })}
+            </div>
         </div>
-    </div>
-);
+    );
+};
 
 const Top = ({ eventName, eventNumber, stageText, pemType }) => (
     <div className={css.top}>
@@ -543,7 +550,7 @@ export function NightfallScorebug({
             >
                 <Panel cue={flow.cue} />
             </NightfallBand>
-            {setsToWin > 1 || perksShown ? <NightfallSets chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="faceoff" hud={css} seriesState={s} />} /> : null}
+            {setsToWin > 1 || perksShown ? <NightfallSets live chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="faceoff" hud={css} seriesState={s} />} /> : null}
         </div>
     );
 }

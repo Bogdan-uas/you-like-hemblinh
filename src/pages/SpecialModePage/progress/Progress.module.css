@@ -1840,6 +1840,7 @@
 
 .hud_insured {
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
     gap: 5px;

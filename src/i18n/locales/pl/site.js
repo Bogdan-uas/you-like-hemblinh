@@ -3013,7 +3013,7 @@ export default {
     "And the CHAMPION of PGX Grandmasters {0} #{1} is:": "MISTRZ PGX Grandmasters {0} #{1} to:",
     "And the WINNER of Global Challenger Cup #{0} is:": "ZWYCIĘZCA Global Challenger Cup #{0} to:",
     "And the CHAMPION of Global Pro League {0} is:": "MISTRZ Global Pro League {0} to:",
-    "And the CHAMPION of Premier Bounty Series Season {0} is:": "MISTRZ Premier Bounty Series Season {0} to:",
+    "And the CHAMPION of Premier Bounty Series {0} is:": "MISTRZ Premier Bounty Series {0} to:",
     "{0} of Stage II": "{0} Etapu II",
     "via Decider #{0}": "przez Decider #{0}",
     "via Quarterfinal {0}": "przez ćwierćfinał {0}",

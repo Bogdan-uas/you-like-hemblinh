@@ -1,4 +1,4 @@
-import { cloneElement, useState } from "react";
+import { cloneElement, Fragment, useState } from "react";
 import { HudPick } from "../../components/HudPick.jsx";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
@@ -7,6 +7,8 @@ import { FaCaretRight, FaCrown } from "react-icons/fa";
 import css from "./PemHud.module.css";
 import base from "../../SpecialModePage.module.css";
 import { FitText } from "./FitText.jsx";
+import { useSetMotion } from "./useSetMotion.js";
+import { useChipRows } from "./useChipRows.js";
 import { HudTrophy } from "./HudTrophies.jsx";
 import { PEM_SLOT_COUNT, getPemPenaltyWindow, pemInkOn } from "./pemHud.js";
 import { trTeam } from "../../../../i18n/translate.js";
@@ -194,7 +196,7 @@ export const PemNameTab = ({ side, team, cheat, finale = null, celebrate = false
 
 const scoreTone = (own, other) => (own > other ? css.chip_win : own < other ? css.chip_loss : "");
 
-export const PemSetChip = ({ chip, selected = false, onSelect = null }) => {
+export const PemSetChip = ({ chip, selected = false, onSelect = null, fresh = undefined }) => {
     const content = (
         <>
             <span className={css.chip_label}>
@@ -216,6 +218,7 @@ export const PemSetChip = ({ chip, selected = false, onSelect = null }) => {
                     ) : null}
                 </span>
             ) : null}
+            {fresh ? <span className={css.chip_fx} aria-hidden="true" /> : null}
         </>
     );
     const className = `${css.chip} ${css[`chip_${chip.status}`] ?? ""} ${selected ? css.chip_selected : ""}`;
@@ -229,22 +232,29 @@ export const PemSetChip = ({ chip, selected = false, onSelect = null }) => {
         );
     }
     return (
-        <span className={className} style={style}>
+        <span data-chip data-set={chip.label} data-fresh={fresh} className={className} style={style}>
             {content}
         </span>
     );
 };
 
-export const PemSetChips = ({ chips, bestOf, selectedIndex = null, onSelect = null, showBestOf = true, extra = null }) => (
-    <div className={`${css.hud} ${css.chips}`}>
-        {extra}
-        {showBestOf ? <span className={`${css.chip} ${css.chip_bo}`}>Bo{bestOf}</span> : null}
-        {chips.map((chip, i) => (
-            <PemSetChip key={chip.set} chip={chip} selected={selectedIndex === i} onSelect={onSelect ? () => onSelect(i) : null} />
-        ))}
-        {extra ? cloneElement(extra, { ghost: true }) : null}
-    </div>
-);
+export const PemSetChips = ({ chips, bestOf, selectedIndex = null, onSelect = null, showBestOf = true, extra = null, live = false }) => {
+    const { rowRef, freshOf } = useSetMotion(chips, { live, grow: true });
+    const { breaks, balanced } = useChipRows(rowRef, chips.length, live);
+    return (
+        <div ref={rowRef} className={`${css.hud} ${css.chips} ${live ? css.chips_live : ""}`} style={live ? { "--chip-rows": breaks.length + 1 } : undefined}>
+            {extra}
+            {showBestOf ? <span data-chip className={`${css.chip} ${css.chip_bo}`}>Bo{bestOf}</span> : null}
+            {chips.map((chip, i) => (
+                <Fragment key={chip.set}>
+                    {breaks.includes(i) ? <span className={css.chip_break} aria-hidden="true" /> : null}
+                    <PemSetChip chip={chip} selected={selectedIndex === i} onSelect={onSelect ? () => onSelect(i) : null} fresh={freshOf(i)} />
+                </Fragment>
+            ))}
+            {extra && balanced ? cloneElement(extra, { ghost: true }) : null}
+        </div>
+    );
+};
 
 export const PemDivider = ({ from, to, section = "half" }) => (
     <div className={`${css.hud} ${css.divider}`}>

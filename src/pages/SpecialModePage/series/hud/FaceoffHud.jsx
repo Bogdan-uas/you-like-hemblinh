@@ -5,6 +5,7 @@ import IntroHome from "../../worldMap/IntroHome.jsx";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { FaCaretLeft, FaCaretRight, FaCrown } from "react-icons/fa";
 import { FaCheck, FaXmark, FaFire } from "react-icons/fa6";
+import { useSetMotion } from "./useSetMotion.js";
 import css from "./Faceoff.module.css";
 import { FitText } from "./FitText.jsx";
 import pcss from "../../progress/Progress.module.css";
@@ -526,46 +527,52 @@ const liveCentre = ({ s, setsToWin, displayedRound, point, penaltyAttempt, sudde
     return { tone: point ? "alert" : isPemExtendedRoundNow(s) ? "extended" : "normal", big: `Round ${displayedRound}`, small: `of ${total}`, progress: (Number(displayedRound) || 0) / total };
 };
 
-export const FaceoffSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, extra = null, official = null }) => (
-    <div className={`${css.hud} ${css.sets_wrap} ${official === true || official === "faceoff" ? css.oh : ""}`}>
-        <div className={`${css.sets} ${extra ? pcss.hud_anchor : ""}`}>
-            {extra}
-            <span className={`${css.set} ${css.set_bo}`}>
-                <span className={css.set_label}>Best of</span>
-                <span className={css.set_value}>{bestOf}</span>
-            </span>
-            {chips.map((chip, i) => {
-                const Tag = onSelect ? "button" : "span";
-                const selected = selectedIndex === i;
-                return (
-                    <Tag
-                        key={chip.set}
-                        type={onSelect ? "button" : undefined}
-                        disabled={onSelect ? selected : undefined}
-                        onClick={onSelect ? () => onSelect(i) : undefined}
-                        className={`${css.set} ${css[`set_${chip.status}`] ?? ""} ${selected ? css.set_selected : ""}`}
-                        style={chip.winnerTeam ? { "--set-color": chip.winnerTeam.color } : undefined}
-                    >
-                        <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
-                        {chip.result ? (
-                            <span className={css.set_value}>
-                                {chip.result.leftScore}-{chip.result.rightScore}
-                                {chip.result.extra ? <span className={css.set_extra}>{chip.result.extra.label} {chip.result.extra.left}-{chip.result.extra.right}</span> : null}
-                            </span>
-                        ) : chip.status === "current" ? (
-                            <span className={`${css.set_value} ${css.set_live}`}>
-                                <span className={css.set_dot} />
-                                Live
-                            </span>
-                        ) : (
-                            <span className={css.set_value}>-</span>
-                        )}
-                    </Tag>
-                );
-            })}
+export const FaceoffSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, extra = null, official = null, live = false }) => {
+    const { rowRef, freshOf } = useSetMotion(chips, { live });
+    return (
+        <div ref={rowRef} className={`${css.hud} ${css.sets_wrap} ${official === true || official === "faceoff" ? css.oh : ""}`}>
+            <div className={`${css.sets} ${extra ? pcss.hud_anchor : ""}`}>
+                {extra}
+                <span data-chip className={`${css.set} ${css.set_bo}`}>
+                    <span className={css.set_label}>Best of</span>
+                    <span className={css.set_value}>{bestOf}</span>
+                </span>
+                {chips.map((chip, i) => {
+                    const Tag = onSelect ? "button" : "span";
+                    const selected = selectedIndex === i;
+                    return (
+                        <Tag
+                            key={chip.set}
+                            data-chip
+                            data-fresh={freshOf(i)}
+                            type={onSelect ? "button" : undefined}
+                            disabled={onSelect ? selected : undefined}
+                            onClick={onSelect ? () => onSelect(i) : undefined}
+                            className={`${css.set} ${css[`set_${chip.status}`] ?? ""} ${selected ? css.set_selected : ""}`}
+                            style={chip.winnerTeam ? { "--set-color": chip.winnerTeam.color } : undefined}
+                        >
+                            <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
+                            {chip.result ? (
+                                <span className={css.set_value}>
+                                    {chip.result.leftScore}-{chip.result.rightScore}
+                                    {chip.result.extra ? <span className={css.set_extra}>{chip.result.extra.label} {chip.result.extra.left}-{chip.result.extra.right}</span> : null}
+                                </span>
+                            ) : chip.status === "current" ? (
+                                <span className={`${css.set_value} ${css.set_live}`}>
+                                    <span className={css.set_dot} />
+                                    Live
+                                </span>
+                            ) : (
+                                <span className={css.set_value}>-</span>
+                            )}
+                            {freshOf(i) ? <span className={css.set_fx} aria-hidden="true" /> : null}
+                        </Tag>
+                    );
+                })}
+            </div>
         </div>
-    </div>
-);
+    );
+};
 
 const OffTop = ({ eventName, eventNumber, stageText, pemType }) => (
     <div className={css.ot}>
@@ -730,7 +737,7 @@ export function FaceoffScorebug({
 
     return (
         <div className={`${css.hud} ${entrance ? css.entrance : ""} ${official ? css.oh : ""}`}>
-            {setsToWin > 1 || perksShown ? <FaceoffSets chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="faceoff" hud={css} seriesState={s} />} /> : null}
+            {setsToWin > 1 || perksShown ? <FaceoffSets live chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="faceoff" hud={css} seriesState={s} />} /> : null}
             {official ? (
                 <OffTop eventName={eventName} eventNumber={eventNumber} stageText={stageText} pemType={pemType} />
             ) : (

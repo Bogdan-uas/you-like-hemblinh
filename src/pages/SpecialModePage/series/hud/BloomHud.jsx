@@ -5,6 +5,7 @@ import IntroHome from "../../worldMap/IntroHome.jsx";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { FaCrown } from "react-icons/fa";
 import { FaCheck, FaXmark } from "react-icons/fa6";
+import { useSetMotion } from "./useSetMotion.js";
 import css from "./Bloom.module.css";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
 import { LiveCondition } from "../../components/ConditionBadges.jsx";
@@ -451,11 +452,13 @@ const Tag = ({ tag, animated = true, onExtended = null }) => {
     );
 };
 
-const Pad = ({ chip, i = 0, selectedIndex = null, onSelect = null }) => {
+const Pad = ({ chip, i = 0, selectedIndex = null, onSelect = null, fresh = undefined }) => {
     const Slot = onSelect ? "button" : "span";
     const selected = selectedIndex === i;
     return (
         <Slot
+            data-chip
+            data-fresh={fresh}
             type={onSelect ? "button" : undefined}
             disabled={onSelect ? selected : undefined}
             onClick={onSelect ? () => onSelect(i) : undefined}
@@ -473,22 +476,24 @@ const Pad = ({ chip, i = 0, selectedIndex = null, onSelect = null }) => {
             ) : (
                 <span className={`${css.set_value} ${chip.status === "current" ? css.set_live : ""}`}>{chip.status === "current" ? "Live" : "-"}</span>
             )}
+            {fresh ? <span className={css.set_fx} aria-hidden="true" /> : null}
         </Slot>
     );
 };
 
 const BestOf = ({ bestOf }) => (
-    <span className={`${css.set} ${css.set_bo}`}>
+    <span data-chip className={`${css.set} ${css.set_bo}`}>
         <span className={css.set_label}>Best of</span>
         <span className={css.set_value}>{bestOf}</span>
     </span>
 );
 
 const Lake = ({ chips, bestOf }) => {
-    const pads = [<BestOf key="bo" bestOf={bestOf} />, ...chips.map((chip) => <Pad key={chip.set} chip={chip} />)];
+    const { rowRef, freshOf } = useSetMotion(chips, { live: true });
+    const pads = [<BestOf key="bo" bestOf={bestOf} />, ...chips.map((chip, i) => <Pad key={chip.set} chip={chip} fresh={freshOf(i)} />)];
     const middle = Math.ceil(pads.length / 2);
     return (
-        <div className={`${css.pads_slot} ${pads.length > 6 ? css.pads_tight : ""}`}>
+        <div ref={rowRef} className={`${css.pads_slot} ${pads.length > 6 ? css.pads_tight : ""}`}>
             <div className={css.pads_half}>{pads.slice(0, middle)}</div>
             <div className={css.pads_half}>{pads.slice(middle)}</div>
         </div>

@@ -1,4 +1,4 @@
-import { FACEOFF_ELO_TYPE_ID, FIVEFOLD_MASTERS_TYPE_ID, GPL_TYPE_ID, NIGHTFALL_MASTERS_TYPE_ID, PEM_BIG_TYPE_ID, PEM_SMALL_TYPE_ID, getTournamentTypeConfig } from "./tournamentTypes.jsx";
+import { FACEOFF_ELO_TYPE_ID, FIVEFOLD_MASTERS_TYPE_ID, GPL_TYPE_ID, NIGHTFALL_MASTERS_TYPE_ID, PBS_TYPE_ID, PEM_BIG_TYPE_ID, PEM_SMALL_TYPE_ID, getTournamentTypeConfig } from "./tournamentTypes.jsx";
 import { nameCityOf, officialLongNameOf, officialNameOf } from "./officialHosts.js";
 import { hostCityFor, hostOfRecord } from "./hostCities.js";
 
@@ -43,6 +43,10 @@ const isOfficialType = (typeId) => typeId == null || typeId === "Official";
 
 const hasNumber = (number) => number != null && number !== "" && Number(number) > 0;
 
+const SEASON_TYPES = new Set([GPL_TYPE_ID, PBS_TYPE_ID]);
+
+export const isSeasonNumberedType = (typeId) => SEASON_TYPES.has(typeId);
+
 export const isCityNamedType = (typeId) => !!PATTERNS[typeId];
 
 export const tournamentNameOf = (typeId, number, city = null) => {
@@ -54,11 +58,18 @@ export const tournamentNameOf = (typeId, number, city = null) => {
 };
 
 export const tournamentNumberOf = (typeId, number) => {
-    if (typeId === GPL_TYPE_ID) return `Season ${romanOf(number)}`;
-    return `${getTournamentTypeConfig(typeId).numberPrefix ?? "#"}${number}`;
+    return isSeasonNumberedType(typeId) ? `Season ${romanOf(number)}` : `#${number}`;
 };
 
 export const tournamentTitleOf = (typeId, number, city = null) => `${tournamentNameOf(typeId, number, city)} ${tournamentNumberOf(typeId, number)}`;
+
+const ARABIC_SEASON = /\b(Premier Bounty Series(?: Open Qualifier)?|Global Pro League) Season (\d+)/g;
+
+export const withRomanSeasons = (value) => {
+    const text = JSON.stringify(value);
+    if (!text?.includes(" Season ")) return value;
+    return JSON.parse(text.replace(ARABIC_SEASON, (_, name, number) => `${name} Season ${romanOf(number)}`));
+};
 
 const LONG_PEM = { [PEM_SMALL_TYPE_ID]: "Small", [PEM_BIG_TYPE_ID]: "Big" };
 

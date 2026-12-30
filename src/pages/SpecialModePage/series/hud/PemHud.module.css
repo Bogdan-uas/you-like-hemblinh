@@ -55,6 +55,23 @@
     margin-bottom: 18px;
 }
 
+.chips_live {
+    align-content: flex-end;
+    row-gap: 3px;
+    height: calc(var(--chip-rows) * 34px - 6px);
+    margin-right: -50px;
+    margin-left: -50px;
+}
+
+.chips_live > * {
+    flex-shrink: 0;
+}
+
+.chip_break {
+    flex: 0 0 100%;
+    height: 0;
+}
+
 .chip {
     position: relative;
     display: inline-flex;
@@ -1974,13 +1991,13 @@ button.chip:disabled {
     border-radius: 0 0 3px 3px;
 }
 
-.pips:has(> :nth-child(4)) {
+.pips:has(> :nth-child(5)) {
     gap: 3px;
 }
 
-.pips:has(> :nth-child(4)) > .pip {
-    width: 9px;
-    height: 9px;
+.pips:has(> :nth-child(5)) > .pip {
+    width: 11px;
+    height: 11px;
 }
 
 .theme_gpl .pips:has(> :nth-child(4)) {
@@ -5114,6 +5131,190 @@ button.chip:disabled {
         linear-gradient(180deg, #2234bc 0%, #16218e 100%);
 }
 
+.chip_fx {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.chip_fx::before,
+.chip_fx::after {
+    content: "";
+    position: absolute;
+}
+
+.chip {
+    transition: opacity 420ms ease;
+}
+
+.chip_fx::before {
+    inset: 0 -30%;
+    background: var(--chip-accent);
+    clip-path: polygon(16% 0, 100% 0, 84% 100%, 0 100%);
+    transform: translateX(-130%);
+}
+
+.chip[data-fresh="done"] .chip_fx::before {
+    animation: pem-chip-shard 760ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+.chip[data-fresh="done"]::before {
+    transform-origin: top;
+    animation: pem-chip-bar 360ms cubic-bezier(0.22, 1, 0.36, 1) 420ms both;
+}
+
+.chip[data-fresh="done"] .chip_result {
+    animation: pem-chip-roll 460ms cubic-bezier(0.22, 1, 0.36, 1) 340ms both;
+}
+
+.chip[data-fresh="live"] .chip_fx::before {
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55));
+    animation: pem-chip-shard 620ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+.chip[data-fresh="live"] .chip_label {
+    animation: pem-chip-roll 420ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
+}
+
+.theme_pem_official .chip_fx::after {
+    inset: 0 -30%;
+    background: rgba(255, 255, 255, 0.85);
+    clip-path: polygon(16% 0, 30% 0, 14% 100%, 0 100%);
+    transform: translateX(-130%);
+}
+
+.theme_pem_official .chip[data-fresh="done"] .chip_fx::after {
+    animation: pem-chip-shard 860ms cubic-bezier(0.7, 0, 0.2, 1) 60ms both;
+}
+
+.theme_gpl .chip_fx::before {
+    inset: -2px -14%;
+    background: #f1efe8 url("./gpl/paper.webp") center / 100% 100%;
+    clip-path: polygon(3% 0, 97% 0, 100% 14%, 96% 30%, 99% 48%, 95% 66%, 98% 82%, 94% 100%, 2% 100%, 5% 84%, 1% 66%, 4% 46%, 0 28%, 4% 12%);
+    transform: translateX(120%);
+}
+
+.theme_gpl .chip[data-fresh="done"] .chip_fx::before {
+    animation: gpl-chip-tear 780ms linear both;
+}
+
+.theme_gpl .chip[data-fresh="done"] .chip_result {
+    animation: gpl-chip-stamp 380ms cubic-bezier(0.22, 1, 0.36, 1) 420ms both;
+}
+
+.theme_gpl .chip[data-fresh="live"] .chip_fx::before {
+    background: var(--gpl-green);
+    animation: gpl-chip-tear 620ms linear both;
+}
+
+.theme_gpl .chip[data-fresh="live"] .chip_label {
+    animation: gpl-chip-stamp 360ms cubic-bezier(0.22, 1, 0.36, 1) 320ms both;
+}
+
+.theme_gcc .chip_fx::before,
+.theme_gcc .chip_fx::after {
+    inset: 0 auto 0 0;
+    width: 150%;
+    background: var(--gcc-green);
+    clip-path: polygon(0 0, 84% 0, 100% 50%, 84% 100%, 0 100%, 16% 50%);
+    transform: translateX(-104%);
+}
+
+.theme_gcc .chip_fx::after {
+    background: var(--chip-accent);
+}
+
+.theme_gcc .chip[data-fresh="done"] .chip_fx::before {
+    animation: gcc-chip-chevron 640ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+.theme_gcc .chip[data-fresh="done"] .chip_fx::after {
+    animation: gcc-chip-chevron 640ms cubic-bezier(0.7, 0, 0.2, 1) 130ms both;
+}
+
+.theme_gcc .chip[data-fresh="done"] .chip_result {
+    animation: gcc-chip-push 420ms cubic-bezier(0.22, 1, 0.36, 1) 420ms both;
+}
+
+.theme_gcc .chip[data-fresh="live"] .chip_fx::before {
+    background: var(--gcc-green);
+    animation: gcc-chip-chevron 640ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+.theme_gcc .chip[data-fresh="live"] .chip_label {
+    animation: gcc-chip-push 400ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
+}
+
+@keyframes pem-chip-shard {
+    from {
+        transform: translateX(-130%);
+    }
+
+    46%, 52% {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(130%);
+    }
+}
+
+@keyframes pem-chip-bar {
+    from {
+        transform: scaleY(0);
+    }
+}
+
+@keyframes pem-chip-roll {
+    from {
+        opacity: 0;
+        transform: translateY(105%);
+    }
+}
+
+@keyframes gpl-chip-tear {
+    0% {
+        opacity: 0;
+        transform: translateX(0) scale(1.35) rotate(-5deg);
+    }
+
+    16%, 46% {
+        opacity: 1;
+        transform: translateX(0) scale(1) rotate(0deg);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateX(122%) scale(1) rotate(5deg);
+    }
+}
+
+@keyframes gpl-chip-stamp {
+    from {
+        opacity: 0;
+        transform: scale(1.7) rotate(-9deg);
+    }
+}
+
+@keyframes gcc-chip-chevron {
+    from {
+        transform: translateX(-104%);
+    }
+
+    to {
+        transform: translateX(104%);
+    }
+}
+
+@keyframes gcc-chip-push {
+    from {
+        opacity: 0;
+        transform: translateX(-16px);
+    }
+}
+
 @media (max-width: 599.98px) {
     [data-live-hud] .hud {
         --pem-width: 720px;
@@ -5122,6 +5323,8 @@ button.chip:disabled {
 
 @media (max-width: 599.98px) {
     [data-live-hud] .chips {
+        margin-right: 0;
+        margin-left: 0;
         zoom: 1.35;
     }
 }

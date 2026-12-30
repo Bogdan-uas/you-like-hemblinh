@@ -1973,6 +1973,139 @@ button.set:hover:not(:disabled) {
     background: currentColor;
 }
 
+.set_fx {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.set_fx::before,
+.set_fx::after {
+    content: "";
+    position: absolute;
+}
+
+.set_bo .set_label {
+    white-space: nowrap;
+}
+
+.set_fx::before,
+.set_fx::after {
+    top: 0;
+    bottom: 0;
+    width: 62%;
+}
+
+.set_fx::before {
+    left: 0;
+    background: var(--set-color, var(--f-bg-3));
+    clip-path: polygon(0 0, 100% 0, 80% 100%, 0 100%);
+    transform: translateX(-101%);
+}
+
+.set_fx::after {
+    right: 0;
+    background: var(--f-orange);
+    clip-path: polygon(20% 0, 100% 0, 100% 100%, 0 100%);
+    transform: translateX(101%);
+}
+
+.set[data-fresh="done"] .set_fx::before,
+.set[data-fresh="live"] .set_fx::before {
+    animation: fo-set-left 680ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+.set[data-fresh="done"] .set_fx::after,
+.set[data-fresh="live"] .set_fx::after {
+    animation: fo-set-right 680ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+.set[data-fresh="done"] .set_value,
+.set[data-fresh="live"] .set_value {
+    animation: fo-set-hit 360ms cubic-bezier(0.3, 1.5, 0.5, 1) 360ms both;
+}
+
+.oh .set_fx::before,
+.oh .set_fx::after {
+    right: 0;
+    left: 0;
+    width: auto;
+    height: 51%;
+    clip-path: none;
+}
+
+.oh .set_fx::before {
+    top: 0;
+    bottom: auto;
+    transform: translateY(-101%);
+}
+
+.oh .set_fx::after {
+    top: auto;
+    bottom: 0;
+    background: linear-gradient(180deg, #ff8a3c, var(--f-orange));
+    transform: translateY(101%);
+}
+
+.oh .set[data-fresh="done"] .set_fx::before,
+.oh .set[data-fresh="live"] .set_fx::before {
+    animation-name: fo-set-top;
+}
+
+.oh .set[data-fresh="done"] .set_fx::after,
+.oh .set[data-fresh="live"] .set_fx::after {
+    animation-name: fo-set-bottom;
+}
+
+@keyframes fo-set-left {
+    from, to {
+        transform: translateX(-101%);
+    }
+
+    44%, 54% {
+        transform: translateX(0);
+    }
+}
+
+@keyframes fo-set-right {
+    from, to {
+        transform: translateX(101%);
+    }
+
+    44%, 54% {
+        transform: translateX(0);
+    }
+}
+
+@keyframes fo-set-top {
+    from, to {
+        transform: translateY(-101%);
+    }
+
+    44%, 54% {
+        transform: translateY(0);
+    }
+}
+
+@keyframes fo-set-bottom {
+    from, to {
+        transform: translateY(101%);
+    }
+
+    44%, 54% {
+        transform: translateY(0);
+    }
+}
+
+@keyframes fo-set-hit {
+    from {
+        opacity: 0;
+        transform: scale(1.5);
+    }
+}
+
 @media (max-width: 599.98px) {
     [data-live-hud] .hud {
         --f-w: 720px;

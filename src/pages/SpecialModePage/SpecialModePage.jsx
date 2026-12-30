@@ -2200,7 +2200,7 @@ function SpecialModeContent() {
         <>
             Premier Bounty Series{" "}
             <TournamentNumber theme={getTournamentTheme(pbsEdition)}>
-                Season {pbsEdition}
+                {formatTournamentNumber(PBS_TYPE_ID, pbsEdition)}
             </TournamentNumber>
         </>
     ), [pbsEdition]);
@@ -10135,7 +10135,7 @@ function SpecialModeContent() {
                         : tournamentResults.kind === "gpl"
                             ? `And the CHAMPION of Global Pro League ${formatTournamentNumber(GPL_TYPE_ID, tournamentResults.tournament?.number ?? gplEdition)} is:`
                             : tournamentResults.kind === "pbs"
-                                ? `And the CHAMPION of Premier Bounty Series Season ${tournamentResults.tournament?.number ?? pbsEdition} is:`
+                                ? `And the CHAMPION of Premier Bounty Series ${formatTournamentNumber(PBS_TYPE_ID, tournamentResults.tournament?.number ?? pbsEdition)} is:`
                                 : `And the CHAMPION of ${officialNameOf(tournamentNumber)} #${tournamentNumber} is:`;
 
         setShowProceed(false);
@@ -12774,7 +12774,7 @@ function SpecialModeContent() {
                         <TournamentNumber theme={getTournamentTheme(tournamentNumber)}>#{tournamentNumber}</TournamentNumber>
                     ) : (
                         <TournamentNumber theme={getTournamentTheme(isPremierHudSeries ? premierEdition : seriesHud === "ess" ? (seriesState.phase.startsWith("ess") ? essEdition : eclNumber) : seriesHud === "gcc" ? gccNumber : seriesHud === "cst" ? cstNumber : seriesHud === "pgx" ? pgxEdition : seriesHud === "gpl" ? gplEdition : seriesHud === "pbs" ? pbsEdition : seriesHud === "swc" ? swcEdition : seriesHud === "ewc" ? ewcEdition : pemEdition)}>
-                            {isPremierHudSeries ? `#${premierEdition}` : seriesHud === "pbs" ? `S${pbsEdition}` : seriesHud === "gpl" ? formatTournamentNumber(GPL_TYPE_ID, gplEdition) : `#${seriesHud === "ess" ? (seriesState.phase.startsWith("ess") ? essEdition : eclNumber) : seriesHud === "gcc" ? gccNumber : seriesHud === "cst" ? cstNumber : seriesHud === "pgx" ? pgxEdition : seriesHud === "gpl" ? gplEdition : seriesHud === "swc" ? swcEdition : seriesHud === "ewc" ? ewcEdition : pemEdition}`}
+                            {isPremierHudSeries ? `#${premierEdition}` : seriesHud === "pbs" ? formatTournamentNumber(PBS_TYPE_ID, pbsEdition) : seriesHud === "gpl" ? formatTournamentNumber(GPL_TYPE_ID, gplEdition) : `#${seriesHud === "ess" ? (seriesState.phase.startsWith("ess") ? essEdition : eclNumber) : seriesHud === "gcc" ? gccNumber : seriesHud === "cst" ? cstNumber : seriesHud === "pgx" ? pgxEdition : seriesHud === "gpl" ? gplEdition : seriesHud === "swc" ? swcEdition : seriesHud === "ewc" ? ewcEdition : pemEdition}`}
                         </TournamentNumber>
                     ),
                 }}

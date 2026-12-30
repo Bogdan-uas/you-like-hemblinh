@@ -5,6 +5,7 @@ import IntroHome from "../../worldMap/IntroHome.jsx";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { FaCrown } from "react-icons/fa";
 import { FaCheck, FaXmark } from "react-icons/fa6";
+import { useSetMotion } from "./useSetMotion.js";
 import css from "./Northlight.module.css";
 import { FitText } from "./FitText.jsx";
 import pcss from "../../progress/Progress.module.css";
@@ -280,7 +281,7 @@ const useAsideFits = () => {
 const Footer = ({ tag, morphKey = null, link = null, aside = null, animated = true }) => {
     const { footRef, asideRef, low } = useAsideFits();
     return (
-    <div ref={footRef} className={`${css.foot} ${low ? css.foot_low : ""}`}>
+    <div ref={footRef} data-chip-base className={`${css.foot} ${low ? css.foot_low : ""}`}>
         {tag ? (
         <span className={css.foot_slot}>
             <AnimatePresence initial={false} custom={morphKey === tag.key} mode={animated ? "sync" : "wait"}>
@@ -400,46 +401,52 @@ const liveCentre = ({ s, setsToWin, displayedRound, point, penaltyAttempt, sudde
     };
 };
 
-export const NorthlightSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, extra = null }) => (
-    <div className={`${css.hud} ${css.sets_wrap}`}>
-        <div className={`${css.sets} ${extra ? pcss.hud_anchor : ""}`}>
-            {extra}
-            <span className={`${css.set} ${css.set_bo}`}>
-                <span className={css.set_label}>Best of</span>
-                <span className={css.set_value}>{bestOf}</span>
-            </span>
-            {chips.map((chip, i) => {
-                const Tag = onSelect ? "button" : "span";
-                const selected = selectedIndex === i;
-                return (
-                    <Tag
-                        key={chip.set}
-                        type={onSelect ? "button" : undefined}
-                        disabled={onSelect ? selected : undefined}
-                        onClick={onSelect ? () => onSelect(i) : undefined}
-                        className={`${css.set} ${css[`set_${chip.status}`] ?? ""} ${selected ? css.set_selected : ""}`}
-                        style={chip.winnerTeam ? { "--set-color": chip.winnerTeam.color } : undefined}
-                    >
-                        <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
-                        {chip.result ? (
-                            <span className={css.set_value}>
-                                {chip.result.headStart ? "Adv." : `${chip.result.leftScore}-${chip.result.rightScore}`}
-                                {chip.result.extra ? <span className={css.set_extra}>{chip.result.extra.label} {chip.result.extra.left}-{chip.result.extra.right}</span> : null}
-                            </span>
-                        ) : chip.status === "current" ? (
-                            <span className={`${css.set_value} ${css.set_live}`}>
-                                <span className={css.set_dot} />
-                                Live
-                            </span>
-                        ) : (
-                            <span className={css.set_value}>-</span>
-                        )}
-                    </Tag>
-                );
-            })}
+export const NorthlightSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, extra = null, live = false }) => {
+    const { rowRef, freshOf } = useSetMotion(chips, { live });
+    return (
+        <div ref={rowRef} className={`${css.hud} ${css.sets_wrap}`}>
+            <div className={`${css.sets} ${extra ? pcss.hud_anchor : ""}`}>
+                {extra}
+                <span data-chip className={`${css.set} ${css.set_bo}`}>
+                    <span className={css.set_label}>Best of</span>
+                    <span className={css.set_value}>{bestOf}</span>
+                </span>
+                {chips.map((chip, i) => {
+                    const Tag = onSelect ? "button" : "span";
+                    const selected = selectedIndex === i;
+                    return (
+                        <Tag
+                            key={chip.set}
+                            data-chip
+                            data-fresh={freshOf(i)}
+                            type={onSelect ? "button" : undefined}
+                            disabled={onSelect ? selected : undefined}
+                            onClick={onSelect ? () => onSelect(i) : undefined}
+                            className={`${css.set} ${css[`set_${chip.status}`] ?? ""} ${selected ? css.set_selected : ""}`}
+                            style={chip.winnerTeam ? { "--set-color": chip.winnerTeam.color } : undefined}
+                        >
+                            <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
+                            {chip.result ? (
+                                <span className={css.set_value}>
+                                    {chip.result.headStart ? "Adv." : `${chip.result.leftScore}-${chip.result.rightScore}`}
+                                    {chip.result.extra ? <span className={css.set_extra}>{chip.result.extra.label} {chip.result.extra.left}-{chip.result.extra.right}</span> : null}
+                                </span>
+                            ) : chip.status === "current" ? (
+                                <span className={`${css.set_value} ${css.set_live}`}>
+                                    <span className={css.set_dot} />
+                                    Live
+                                </span>
+                            ) : (
+                                <span className={css.set_value}>-</span>
+                            )}
+                            {freshOf(i) ? <span className={css.set_fx} aria-hidden="true" /> : null}
+                        </Tag>
+                    );
+                })}
+            </div>
         </div>
-    </div>
-);
+    );
+};
 
 const Caption = ({ eventName, eventNumber, stageText, pemType }) => (
     <div className={css.caption}>
@@ -543,7 +550,7 @@ export function NorthlightScorebug({
                 extended={isPemExtendedRoundNow(view) && !s.banner}
                 tag={tag}
                 morphKey={morphKey}
-                aside={setsToWin > 1 || perksShown ? <NorthlightSets chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="faceoff" hud={css} seriesState={s} />} /> : null}
+                aside={setsToWin > 1 || perksShown ? <NorthlightSets live chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="faceoff" hud={css} seriesState={s} />} /> : null}
             >
                 <Panel cue={flow.cue} />
             </NorthlightGlacier>

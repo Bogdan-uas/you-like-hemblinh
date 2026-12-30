@@ -885,7 +885,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
             <span style={{ display: "block" }}>Bounty</span>
             <span style={{ display: "block" }}>Series</span>
             <span style={{ display: "block", whiteSpace: "nowrap" }}>
-                <TournamentNumber theme={getTournamentTheme(number)}>Season {number}</TournamentNumber>
+                <TournamentNumber theme={getTournamentTheme(number)}>{formatTournamentNumber(PBS_TYPE_ID, number)}</TournamentNumber>
             </span>
         </span>
     );
@@ -2757,7 +2757,7 @@ export function HallOfFameView({ hall, hallManager, leaderboardState, hallDrag, 
                                     <span>
                                         Premier Bounty Series{" "}
                                         <TournamentNumber theme={getTournamentTheme(record.number)}>
-                                            Season {record.number}
+                                            {formatTournamentNumber(PBS_TYPE_ID, record.number)}
                                         </TournamentNumber>
                                     </span>
                                 </h2>

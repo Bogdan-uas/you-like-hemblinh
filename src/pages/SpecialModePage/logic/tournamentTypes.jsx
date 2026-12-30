@@ -132,7 +132,6 @@ export const TOURNAMENT_TYPES = [
         id: PBS_TYPE_ID,
         label: "Premier Bounty Series",
         tier: "tier1",
-        numberPrefix: "Season ",
     },
     {
         id: PGX_GM_TYPE_ID,
@@ -192,9 +191,6 @@ export const tournamentLongLabelOf = (typeId, number) => {
     const config = getTournamentTypeConfig(typeId);
     return config.longLabel ?? config.label;
 };
-
-export const formatTournamentNumber = (typeId, number) =>
-    `${getTournamentTypeConfig(typeId).numberPrefix ?? "#"}${number}`;
 
 export const HALL_FORM_TOURNAMENT_TYPES = TOURNAMENT_TYPES.filter((type) => Array.isArray(type.fields));
 

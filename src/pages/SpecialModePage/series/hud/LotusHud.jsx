@@ -6,6 +6,7 @@ import IntroHome from "../../worldMap/IntroHome.jsx";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { FaCrown } from "react-icons/fa";
 import { FaCheck, FaXmark } from "react-icons/fa6";
+import { useSetMotion } from "./useSetMotion.js";
 import css from "./Lotus.module.css";
 import { FitText } from "./FitText.jsx";
 import pcss from "../../progress/Progress.module.css";
@@ -422,44 +423,50 @@ const statusRollOf = (s) => {
     return s.isOvertime ? `ot-${Math.max(1, s.overtimeBlock ?? 1)}` : "regular";
 };
 
-export const LotusSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, extra = null }) => (
-    <div className={`${css.hud} ${css.sets_wrap}`}>
-        <div className={`${css.sets} ${extra ? pcss.hud_anchor : ""}`}>
-            {extra}
-            <span className={`${css.set} ${css.set_bo}`}>
-                <span className={css.set_label}>Best of</span>
-                <span className={css.set_value}>{bestOf}</span>
-            </span>
-            {chips.map((chip, i) => {
-                const Tag = onSelect ? "button" : "span";
-                const selected = selectedIndex === i;
-                return (
-                    <Tag
-                        key={chip.set}
-                        type={onSelect ? "button" : undefined}
-                        disabled={onSelect ? selected : undefined}
-                        onClick={onSelect ? () => onSelect(i) : undefined}
-                        className={`${css.set} ${css[`set_${chip.status}`] ?? ""} ${selected ? css.set_selected : ""}`}
-                        style={chip.winnerTeam ? { "--set-color": chip.winnerTeam.color } : undefined}
-                    >
-                        <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
-                        {chip.result ? (
-                            <span className={css.set_value}>
-                                {chip.result.headStart ? "Adv." : `${chip.result.leftScore}-${chip.result.rightScore}`}
-                                {chip.result.extra ? <span className={css.set_extra}>{chip.result.extra.label} {chip.result.extra.left}-{chip.result.extra.right}</span> : null}
-                            </span>
-                        ) : chip.status === "current" ? (
-                            <span className={`${css.set_value} ${css.set_live}`}>Live</span>
-                        ) : (
-                            <span className={css.set_value}>-</span>
-                        )}
-                        {chip.status === "done" ? <span className={css.set_drop} aria-hidden="true" /> : null}
-                    </Tag>
-                );
-            })}
+export const LotusSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, extra = null, live = false }) => {
+    const { rowRef, freshOf } = useSetMotion(chips, { live });
+    return (
+        <div ref={rowRef} className={`${css.hud} ${css.sets_wrap} ${live && chips.length ? css.sets_live : ""}`}>
+            <div className={`${css.sets} ${extra ? pcss.hud_anchor : ""}`}>
+                {extra}
+                <span data-chip className={`${css.set} ${css.set_bo}`}>
+                    <span className={css.set_label}>Best of</span>
+                    <span className={css.set_value}>{bestOf}</span>
+                </span>
+                {chips.map((chip, i) => {
+                    const Tag = onSelect ? "button" : "span";
+                    const selected = selectedIndex === i;
+                    return (
+                        <Tag
+                            key={chip.set}
+                            data-chip
+                            data-fresh={freshOf(i)}
+                            type={onSelect ? "button" : undefined}
+                            disabled={onSelect ? selected : undefined}
+                            onClick={onSelect ? () => onSelect(i) : undefined}
+                            className={`${css.set} ${css[`set_${chip.status}`] ?? ""} ${selected ? css.set_selected : ""}`}
+                            style={chip.winnerTeam ? { "--set-color": chip.winnerTeam.color } : undefined}
+                        >
+                            <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
+                            {chip.result ? (
+                                <span className={css.set_value}>
+                                    {chip.result.headStart ? "Adv." : `${chip.result.leftScore}-${chip.result.rightScore}`}
+                                    {chip.result.extra ? <span className={css.set_extra}>{chip.result.extra.label} {chip.result.extra.left}-{chip.result.extra.right}</span> : null}
+                                </span>
+                            ) : chip.status === "current" ? (
+                                <span className={`${css.set_value} ${css.set_live}`}>Live</span>
+                            ) : (
+                                <span className={css.set_value}>-</span>
+                            )}
+                            {chip.status === "done" ? <span className={css.set_drop} aria-hidden="true" /> : null}
+                            {freshOf(i) ? <span className={css.set_fx} aria-hidden="true" /> : null}
+                        </Tag>
+                    );
+                })}
+            </div>
         </div>
-    </div>
-);
+    );
+};
 
 const Plaque = ({ eventName, eventNumber, stageText, pemType }) => (
     <div className={css.plaque_wrap}>
@@ -565,7 +572,7 @@ export function LotusScorebug({
                 <Panel cue={flow.cue} />
             </LotusBar>
             <StatusStrip status={status} />
-            {setsToWin > 1 || perksShown ? <LotusSets chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="faceoff" hud={css} seriesState={s} />} /> : null}
+            {setsToWin > 1 || perksShown ? <LotusSets live chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="faceoff" hud={css} seriesState={s} />} /> : null}
         </div>
     );
 }

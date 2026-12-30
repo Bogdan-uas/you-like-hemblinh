@@ -72,7 +72,7 @@ function HudChip({ variant, hud, ghost, label, value, icon, tone, title, kind = 
     if (variant === "pem" || variant === "ess") {
         const base = variant === "pem" ? `${hud.chip} ${hud.chip_bo}` : `${hud.set} ${hud.set_bo}`;
         return (
-            <span className={`${base} ${css.hud_insured} ${toneClass}`} title={ghost ? undefined : title} aria-hidden={ghost || undefined}>
+            <span data-chip={ghost ? undefined : ""} className={`${base} ${css.hud_insured} ${toneClass}`} title={ghost ? undefined : title} aria-hidden={ghost || undefined}>
                 <Icon aria-hidden="true" className={css.hud_insured_icon} />
                 <span key={value} className={css.hud_insured_value}>{value}</span>
             </span>
@@ -90,7 +90,7 @@ function HudChip({ variant, hud, ghost, label, value, icon, tone, title, kind = 
     );
 
     return (
-        <span className={`${hud.set} ${hud.set_bo} ${css.hud_insured} ${toneClass}`} data-long={String(value).length > 6 || undefined} title={ghost ? undefined : title} aria-hidden={ghost || undefined}>
+        <span data-chip={ghost ? undefined : ""} className={`${hud.set} ${hud.set_bo} ${css.hud_insured} ${toneClass}`} data-long={String(value).length > 6 || undefined} title={ghost ? undefined : title} aria-hidden={ghost || undefined}>
             {variant === "cst" ? <span className={hud.set_inner}>{inner}</span> : inner}
         </span>
     );
@@ -181,7 +181,7 @@ export function HudInsurance({ variant, hud, seriesState: shownState, ghost = fa
         );
     });
 
-    return variant === "ess" || variant === "cst" || variant === "faceoff" ? <span className={`${css.hud_insured_stack} ${ghost ? css.hud_ghost : ""}`}>{chips}</span> : chips;
+    return variant === "ess" || variant === "cst" || variant === "faceoff" ? <span data-chip={ghost ? undefined : ""} className={`${css.hud_insured_stack} ${ghost ? css.hud_ghost : ""}`}>{chips}</span> : chips;
 }
 
 const findCut = (progress, value) =>

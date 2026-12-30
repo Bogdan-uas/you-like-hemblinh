@@ -1719,6 +1719,84 @@ button.set {
     }
 }
 
+.set_fx {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.set_fx::before,
+.set_fx::after {
+    content: "";
+    position: absolute;
+}
+
+.set_fx::before {
+    right: 0;
+    left: 0;
+    top: 0;
+    height: 60%;
+    background: linear-gradient(180deg, transparent, rgba(255, 240, 203, 0.9));
+    transform: translateY(-101%);
+}
+
+.set[data-fresh="done"],
+.set[data-fresh="live"] {
+    transform-origin: 50% 0;
+    animation: cp-set-sway 1200ms cubic-bezier(0.37, 0, 0.63, 1) both;
+}
+
+.set[data-fresh="done"] .set_fx::before,
+.set[data-fresh="live"] .set_fx::before {
+    animation: cp-set-light 760ms cubic-bezier(0.45, 0, 0.3, 1) both;
+}
+
+.set[data-fresh="done"] .set_value,
+.set[data-fresh="live"] .set_value {
+    animation: cp-set-unfurl 480ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+}
+
+@keyframes cp-set-sway {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    22% {
+        transform: rotate(-7deg);
+    }
+
+    48% {
+        transform: rotate(5deg);
+    }
+
+    72% {
+        transform: rotate(-2.5deg);
+    }
+
+    100% {
+        transform: rotate(0deg);
+    }
+}
+
+@keyframes cp-set-light {
+    from {
+        transform: translateY(-101%);
+    }
+
+    to {
+        transform: translateY(170%);
+    }
+}
+
+@keyframes cp-set-unfurl {
+    from {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+}
+
 @media (max-width: 599.98px) {
     [data-live-hud] .hud {
         width: 740px;

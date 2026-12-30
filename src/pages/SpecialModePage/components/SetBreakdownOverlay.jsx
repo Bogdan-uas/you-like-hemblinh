@@ -1054,6 +1054,7 @@ export const SetBreakdownOverlay = ({
             <motion.div
                 ref={modalRef}
                 data-set-breakdown=""
+                data-chip-base=""
                 data-won={pickWon || undefined}
                 className={`${css.breakdown_modal} ${hudTheme}`}
                 initial={{ opacity: 0, y: -120 }}

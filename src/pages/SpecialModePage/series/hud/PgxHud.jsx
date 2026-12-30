@@ -7,6 +7,7 @@ import { FaCaretLeft, FaCaretRight, FaCrown, FaFire } from "react-icons/fa";
 import { FaCheck, FaXmark } from "react-icons/fa6";
 import { GiChessBishop, GiChessKing, GiChessKnight, GiChessPawn, GiChessQueen, GiChessRook } from "react-icons/gi";
 import { HEAT_MIN, feedHeat, heatLevelOf, lightHeat } from "./pgxHeat.js";
+import { useSetMotion } from "./useSetMotion.js";
 import css from "./Pgx.module.css";
 import { FitText } from "./FitText.jsx";
 import { HudInsurance } from "../../progress/HudPerks.jsx";
@@ -1050,48 +1051,54 @@ const liveCentre = ({ s, setsToWin, displayedRound, point, penaltyAttempt, sudde
     };
 };
 
-export const PgxSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, extra = null, official = null }) => (
-    <div className={`${css.hud} ${css.sets_wrap} ${official === true || official === "pgx" ? css.off : ""}`}>
-        {extra}
-        <div className={css.sets}>
-            <span className={`${css.set} ${css.set_bo}`}>
-                <span className={css.set_label}>Best of</span>
-                <span className={css.set_value}>{bestOf}</span>
-            </span>
-            {chips.map((chip, i) => {
-                const Tag = onSelect ? "button" : "span";
-                const selected = selectedIndex === i;
-                return (
-                    <Tag
-                        key={chip.set}
-                        type={onSelect ? "button" : undefined}
-                        disabled={onSelect ? selected : undefined}
-                        onClick={onSelect ? () => onSelect(i) : undefined}
-                        className={`${css.set} ${css[`set_${chip.status}`] ?? ""} ${selected ? css.set_selected : ""}`}
-                        style={{ "--set-color": chip.winnerTeam?.color ?? "transparent", "--set-fill": chip.winnerTeam?.gradient ?? chip.winnerTeam?.color ?? "transparent" }}
-                    >
-                        <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
-                        {chip.result ? (
-                            <span className={css.set_value}>
-                                <span className={css.set_win} />
-                                {chip.result.leftScore}-{chip.result.rightScore}
-                                {chip.result.extra ? <span className={css.set_extra}>{chip.result.extra.label} {chip.result.extra.left}-{chip.result.extra.right}</span> : null}
-                            </span>
-                        ) : chip.status === "current" ? (
-                            <span className={`${css.set_value} ${css.set_live}`}>
-                                <span className={css.set_dot} />
-                                Live
-                            </span>
-                        ) : (
-                            <span className={css.set_value}>-</span>
-                        )}
-                    </Tag>
-                );
-            })}
+export const PgxSets = ({ chips, bestOf, selectedIndex = null, onSelect = null, extra = null, official = null, live = false }) => {
+    const { rowRef, freshOf } = useSetMotion(chips, { live });
+    return (
+        <div ref={rowRef} className={`${css.hud} ${css.sets_wrap} ${official === true || official === "pgx" ? css.off : ""}`}>
+            {extra}
+            <div data-chip-frame className={css.sets}>
+                <span data-chip className={`${css.set} ${css.set_bo}`}>
+                    <span className={css.set_label}>Best of</span>
+                    <span className={css.set_value}>{bestOf}</span>
+                </span>
+                {chips.map((chip, i) => {
+                    const Tag = onSelect ? "button" : "span";
+                    const selected = selectedIndex === i;
+                    return (
+                        <Tag
+                            key={chip.set}
+                            data-chip
+                            data-fresh={freshOf(i)}
+                            type={onSelect ? "button" : undefined}
+                            disabled={onSelect ? selected : undefined}
+                            onClick={onSelect ? () => onSelect(i) : undefined}
+                            className={`${css.set} ${css[`set_${chip.status}`] ?? ""} ${selected ? css.set_selected : ""}`}
+                            style={{ "--set-color": chip.winnerTeam?.color ?? "transparent", "--set-fill": chip.winnerTeam?.gradient ?? chip.winnerTeam?.color ?? "transparent" }}
+                        >
+                            <span className={css.set_label}>{chip.label === "DEC" ? trShort("Decider") : `Set ${chip.set}`}</span>
+                            {chip.result ? (
+                                <span className={css.set_value}>
+                                    <span className={css.set_win} />
+                                    {chip.result.leftScore}-{chip.result.rightScore}
+                                    {chip.result.extra ? <span className={css.set_extra}>{chip.result.extra.label} {chip.result.extra.left}-{chip.result.extra.right}</span> : null}
+                                </span>
+                            ) : chip.status === "current" ? (
+                                <span className={`${css.set_value} ${css.set_live}`}>
+                                    <span className={css.set_dot} />
+                                    Live
+                                </span>
+                            ) : (
+                                <span className={css.set_value}>-</span>
+                            )}
+                            {freshOf(i) ? <span className={css.set_fx} aria-hidden="true" /> : null}
+                        </Tag>
+                    );
+                })}
+            </div>
+            {extra ? cloneElement(extra, { ghost: true }) : null}
         </div>
-        {extra ? cloneElement(extra, { ghost: true }) : null}
-    </div>
-);
+    );
+};
 
 const OfficialCrest = ({ eventName, eventNumber, stageText, pemType, angle }) => (
     <FlipNudge angle={angle} className={`${css.top} ${css.crest_row}`}>
@@ -1242,7 +1249,7 @@ export function PgxScorebug({
 
     return (
         <div className={`${css.hud} ${entrance ? css.entrance : ""} ${official ? css.off : ""}`} style={{ "--fill-at": "0ms", "--fin-at": `${WIPE_CLEAR * 1000}ms` }}>
-            {setsToWin > 1 || perksShown ? <PgxSets chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="pgx" hud={css} seriesState={s} />} /> : null}
+            {setsToWin > 1 || perksShown ? <PgxSets live chips={setsToWin > 1 ? buildPemSetChips(s) : []} bestOf={setsToWin * 2 - 1} extra={<HudInsurance variant="pgx" hud={css} seriesState={s} />} /> : null}
             {official ? <LiveCondition hud="pgx_off" seriesState={s} /> : null}
             {official ? (
                 <OfficialCrest eventName={eventName} eventNumber={eventNumber} stageText={stageText} pemType={pemType} angle={turn.angle} />

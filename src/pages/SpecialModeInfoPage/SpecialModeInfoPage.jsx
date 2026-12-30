@@ -3684,7 +3684,7 @@ const PbsSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 The fourth event of my Season 2 was the <b>Premier Bounty Series</b> (PBS), a Tier 1 tournament like no other one.
                 It is only two tournaments: the <b>Premier Bounty Series Open Qualifier</b> and the Premier Bounty Series itself, with no Tier 2 tournament in between. And it doesn&apos;t even count with a "#": every edition is a <b>Season</b>,
-                so the very first one is the <b>Premier Bounty Series Season 1</b> (not to be mixed up with the Seasons of the Special Mode: my Premier Bounty Series Season 1 was played in my Season 2). It shares the{" "}
+                so the very first one is the <b>Premier Bounty Series Season I</b> (not to be mixed up with the Seasons of the Special Mode: my Premier Bounty Series Season I was played in my Season 2). It shares the{" "}
                 <InfoLink onClick={scrollToAnchor("lows-overview", "lows")} href="?page=lows#lows-overview">three smaller slots</InfoLink> of every Season with six other tournaments, so it isn&apos;t played in every Season.
             </p>
             <p className={css.info_text}>
@@ -3718,7 +3718,7 @@ const PbsSubPage = ({ scrollToAnchor }) => (
                 <InfoLink onClick={scrollToAnchor("gpl-rewards", "gpl")} href="?page=gpl#gpl-rewards">Global Pro League Season I</InfoLink>.
                 The Open Qualifier comes first (see the next section), and once it is over, the Tournament Intro Screen of the Premier Bounty Series shows all 32 teams first and then both Pots, every team with its seed and its bounty below the circle:
             </p>
-            <PbsShot n={4} alt="Tournament Intro Screen of Premier Bounty Series Season 1 with all teams and both Pots" />
+            <PbsShot n={4} alt="Tournament Intro Screen of Premier Bounty Series Season I with all teams and both Pots" />
         </section>
         <section>
             <div id="pbs-open-qualifier" style={{ marginTop: '24px' }} className={css.divider_container}>
@@ -3747,7 +3747,7 @@ const PbsSubPage = ({ scrollToAnchor }) => (
                 until Team Olive stopped it 2:0 in the Consolidation Final. In Group B, Team Beige beat Team White 2:0 in the Upper Final and Team White then beat Team Azure 2:0 in the Consolidation Final:
             </p>
             <PbsShot n={44} alt="The finished Lower Bracket of Group A of the Premier Bounty Series Open Qualifier" />
-            <PbsShot n={45} alt="The 4 qualifiers of Premier Bounty Series Season 1" />
+            <PbsShot n={45} alt="The 4 qualifiers of Premier Bounty Series Season I" />
             <p className={css.info_text}>
                 I won this Pick&apos;em challenge as well, 109 out of 99 needed Pick&apos;em points. After "Proceed", the 4 qualifiers take the seeds 29-32 of the Premier Bounty Series, at the very end of the Low-Seed Pot:
             </p>
@@ -3844,7 +3844,7 @@ const PbsSubPage = ({ scrollToAnchor }) => (
                 Team White, the very last seed, beat Team Indigo (Seed #2) 2:0, the first set 16-14 in Overtime. So Team White jumped from Seed #32 to <b>Seed #2</b> and took 29 of Team Indigo&apos;s 57 Bounty Gems.
                 Everywhere else, the High-Seed Pot kept its bounties. The navigation in the top left corner leads back to Stage I at any moment:
             </p>
-            <PbsShot n={14} alt="Finished Stage I of Premier Bounty Series Season 1" />
+            <PbsShot n={14} alt="Finished Stage I of Premier Bounty Series Season I" />
             <p className={css.info_text}>
                 Right after the last match of the Round of 32, <b>Stage II</b> starts with its own Tournament Intro Screen. The 16 teams left are split into two Pots again, this time by their current seeds and bounties:
             </p>
@@ -3861,7 +3861,7 @@ const PbsSubPage = ({ scrollToAnchor }) => (
                 <InfoLink onClick={scrollToAnchor("gcc", "gpl")} href="?page=gpl#gcc"> Global Challenger Cup #1</InfoLink>: it beat Team Blue, Seed #1 and the champion of three Tier 1 tournaments in a row, 2:0 (13-11 and 13-10).
                 That was the end of Team Blue&apos;s Unbeaten Streak, and Team Chartreuse jumped from Seed #16 to <b>Seed #1</b> and from 15 to 45 Bounty Gems:
             </p>
-            <PbsShot n={18} alt="Finished Stage II of Premier Bounty Series Season 1" />
+            <PbsShot n={18} alt="Finished Stage II of Premier Bounty Series Season I" />
             <p className={css.info_text}>
                 The last 8 teams go to the <b>Finals</b>, again with a Tournament Intro Screen and again with a new draft.
                 The Finals have the <b>Quarterfinals</b> (<b>Best of 5</b>) on the left, but they are not connected to the Semifinals: after the Quarterfinals, the 4 teams left are drafted one more time.
@@ -3892,25 +3892,25 @@ const PbsSubPage = ({ scrollToAnchor }) => (
             <p className={css.info_text}>
                 The Grand Final was Team Salmon (Seed #1, 124 Bounty Gems) against Team Green (Seed #2, 118 Bounty Gems), two teams, which started the whole Premier Bounty Series in the Low-Seed Pot. The prediction gave Team Green <b>48.7%</b>:
             </p>
-            <PbsShot n={25} alt="Match modal of the Grand Final of Premier Bounty Series Season 1" width="35vw" />
+            <PbsShot n={25} alt="Match modal of the Grand Final of Premier Bounty Series Season I" width="35vw" />
             <PbsShot n={26} alt="Series screen of the Bo9 Grand Final with the Premier Bounty Series HUD" width="34vw" />
             <p className={css.info_text}>
                 And it went all the way to the ninth set. Team Salmon won the third set 22-20 in Triple Overtime and led 4:3 after seven sets, but Team Green won the last two (13-10 and 13-9). 5:4, Team Green is the champion,
                 and the Premier Bounty Series has its own trophy, a purple triangle with a big emerald Bounty Gem and curved blades:
             </p>
-            <PbsShot n={27} alt="Winners' screen of Premier Bounty Series Season 1 with the Premier Bounty Series trophy" width="28vw" />
+            <PbsShot n={27} alt="Winners' screen of Premier Bounty Series Season I with the Premier Bounty Series trophy" width="28vw" />
             <p className={css.info_text}>
                 The Pick&apos;em summary counts every round: the Rounds of 32 and 16, the Quarterfinals and the Semifinals, and the Third Place Decider and the Grand Final, if they were guessed.
                 This time, I won it: 103 out of 76 needed Pick&apos;em points.
             </p>
-            <PbsShot n={28} alt="Pick'em summary of Premier Bounty Series Season 1" width="30vw" />
+            <PbsShot n={28} alt="Pick'em summary of Premier Bounty Series Season I" width="30vw" />
             <p className={css.info_text}>
                 One last thing about the bounties: a team which ends the tournament still holding a bounty, gets a <b>bonus</b> on top of its last match. The final bounty is divided by 4 and rounded up,
                 and the result is added to the team&apos;s points as a free addition, outside of all the usual limits. It has its own green label below the usual points in the match modal.
                 Team Green finished with <b>180 Bounty Gems</b> (118 of its own and 62 from Team Salmon), so it got +45 points on top of its +146:
             </p>
             <PbsShot n={29} alt="Finished match modal of the Grand Final with the +45 bounty bonus of Team Green" width="35vw" />
-            <PbsShot n={30} alt="Finished Finals of Premier Bounty Series Season 1 with the end buttons" />
+            <PbsShot n={30} alt="Finished Finals of Premier Bounty Series Season I with the end buttons" />
         </section>
         <section>
             <div id="pbs-rewards" style={{ marginTop: '24px' }} className={css.divider_container}>
@@ -3923,30 +3923,30 @@ const PbsSubPage = ({ scrollToAnchor }) => (
                 <InfoLink onClick={scrollToAnchor("pem-rewards", "pem-small")} href="?page=pem-small#pem-rewards">Trophies, medals and Hall of Fame</InfoLink>
                 ):
             </p>
-            <PbsShot n={31} alt="Leaderboard after Premier Bounty Series Season 1" />
+            <PbsShot n={31} alt="Leaderboard after Premier Bounty Series Season I" />
             <p className={css.info_text}>
                 Team Green gained 332 points in this tournament (the 45 points of the Bounty bonus are included in them) and went 11 places up to the 2nd place, and Team Salmon went 5 places up to the 5th one.
             </p>
             <p className={css.info_text}>
-                In the Hall of Fame, there are two new cards: the card of the Premier Bounty Series Season 1 with its trophy and the top four, and the card of its Open Qualifier:
+                In the Hall of Fame, there are two new cards: the card of the Premier Bounty Series Season I with its trophy and the top four, and the card of its Open Qualifier:
             </p>
-            <PbsShot n={32} alt="Hall of Fame with the card of Premier Bounty Series Season 1" />
+            <PbsShot n={32} alt="Hall of Fame with the card of Premier Bounty Series Season I" />
             <p className={css.info_text}>
                 Its summary starts with all teams and both Pots with their seeds and bounties, where the 4 teams from the Open Qualifier glow golden, and a link to the Open Qualifier&apos;s bracket. Then come the whole Stage I, all teams to Stage II with their new seeds and bounties, the whole Stage II,
                 all teams to the Finals, the Finals themselves, the podium with the trophy and the 5th-8th places. The losers of the Quarterfinals are 5th to 8th, in the order of the matches:
             </p>
-            <PbsShot n={33} alt="Hall of Fame, Premier Bounty Series Season 1: all teams and both Pots" />
-            <PbsShot n={34} alt="Hall of Fame, Premier Bounty Series Season 1: Stage I" />
-            <PbsShot n={35} alt="Hall of Fame, Premier Bounty Series Season 1: the end of Stage I and all teams to Stage II" />
-            <PbsShot n={36} alt="Hall of Fame, Premier Bounty Series Season 1: Stage II and all teams to the Finals" />
-            <PbsShot n={37} alt="Hall of Fame, Premier Bounty Series Season 1: the Finals" />
-            <PbsShot n={38} alt="Hall of Fame, Premier Bounty Series Season 1: the podium with the trophy" />
-            <PbsShot n={39} alt="Hall of Fame, Premier Bounty Series Season 1: the places 5-8" />
+            <PbsShot n={33} alt="Hall of Fame, Premier Bounty Series Season I: all teams and both Pots" />
+            <PbsShot n={34} alt="Hall of Fame, Premier Bounty Series Season I: Stage I" />
+            <PbsShot n={35} alt="Hall of Fame, Premier Bounty Series Season I: the end of Stage I and all teams to Stage II" />
+            <PbsShot n={36} alt="Hall of Fame, Premier Bounty Series Season I: Stage II and all teams to the Finals" />
+            <PbsShot n={37} alt="Hall of Fame, Premier Bounty Series Season I: the Finals" />
+            <PbsShot n={38} alt="Hall of Fame, Premier Bounty Series Season I: the podium with the trophy" />
+            <PbsShot n={39} alt="Hall of Fame, Premier Bounty Series Season I: the places 5-8" />
             <p className={css.info_text}>
                 And the Open Qualifier&apos;s summary looks the same as the one of the Global Challenger Cup Open Qualifier: all teams, the Play-in, both Group brackets and the qualified teams with a link to the summary of the Premier Bounty Series:
             </p>
-            <PbsShot n={47} alt="Hall of Fame, Premier Bounty Series Open Qualifier Season 1: all teams and the Play-in" />
-            <PbsShot n={48} alt="Hall of Fame, Premier Bounty Series Open Qualifier Season 1: the qualified teams and the link to the Premier Bounty Series" />
+            <PbsShot n={47} alt="Hall of Fame, Premier Bounty Series Open Qualifier Season I: all teams and the Play-in" />
+            <PbsShot n={48} alt="Hall of Fame, Premier Bounty Series Open Qualifier Season I: the qualified teams and the link to the Premier Bounty Series" />
             <p className={css.info_text}>
                 Who is going to hunt the bounties next time? That&apos;s up to Season 3. The next event of my Season 2 was played in a city of its own, see the{" "}
                 <InfoLink onClick={scrollToAnchor("pgx-overview", "pgx")} href="?page=pgx#pgx-overview">PGX</InfoLink> tab.
@@ -4001,7 +4001,7 @@ const PgxSubPage = ({ scrollToAnchor }) => (
                 How a match itself is played, you can see in{" "}
                 <InfoLink onClick={scrollToAnchor("start-match", "official")} href="?page=official#start-match">How to start a match?</InfoLink>{" "}
                 of the Official tab. I played it right after{" "}
-                <InfoLink onClick={scrollToAnchor("pbs-rewards", "pbs")} href="?page=pbs#pbs-rewards">Premier Bounty Series Season 1</InfoLink>.
+                <InfoLink onClick={scrollToAnchor("pbs-rewards", "pbs")} href="?page=pbs#pbs-rewards">Premier Bounty Series Season I</InfoLink>.
             </p>
         </section>
         <section>
@@ -5560,7 +5560,7 @@ const PremierSubPage = ({ scrollToAnchor }) => (
                 <div className={css.divider} />
             </div>
             <p className={css.info_text}>
-                Two events later, after the PEM Cologne Big #2 and the Premier Bounty Series Season 2, the 8 qualified teams met in Copenhagen in the <b>Premier Season Final #1</b>, the 7th event of my Season 3.
+                Two events later, after the PEM Cologne Big #2 and the Premier Bounty Series Season II, the 8 qualified teams met in Copenhagen in the <b>Premier Season Final #1</b>, the 7th event of my Season 3.
                 It is a Tier 1 tournament, valued like the PEM Small Tournament:
             </p>
             <PremierShot n={18} alt="The host reveal of the Premier Season Final #1 in Copenhagen" />

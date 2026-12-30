@@ -1156,6 +1156,22 @@
     white-space: nowrap;
 }
 
+.brand_lines {
+    flex-direction: column;
+    gap: 3px;
+}
+
+.brand_line {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    overflow: hidden;
+}
+
+.brand_season .brand_number {
+    margin-left: 0;
+}
+
 .brand_number {
     display: inline-block;
     margin-left: 7px;

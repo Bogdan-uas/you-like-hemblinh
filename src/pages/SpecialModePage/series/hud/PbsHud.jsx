@@ -14,6 +14,7 @@ import { useHudPerksShown } from "../../progress/progressStore.js";
 import base from "../../SpecialModePage.module.css";
 import { isCheatTargeting } from "../../logic/secretCheats.js";
 import { readableOnDark } from "../../logic/colors.js";
+import { PBS_TYPE_ID } from "../../logic/tournamentTypes.jsx";
 import { PemCircle, PemTrophy } from "./PemParts.jsx";
 import { BlastFluid, BlastCoins } from "./BlastFluid.jsx";
 import {
@@ -759,12 +760,19 @@ export function PbsScorebug({
                             </span>
                         )}
                         <span className={css.brand_name}>
-                            <span className={css.brand_text}>
-                                <Fit>
-                                    {eventName}
-                                    <span className={css.brand_number}>{eventNumber}</span>
-                                </Fit>
-                            </span>
+                            {eventName === PBS_TYPE_ID ? (
+                                <span className={`${css.brand_text} ${css.brand_lines}`}>
+                                    <span className={css.brand_line}><Fit>{eventName}</Fit></span>
+                                    <span className={`${css.brand_line} ${css.brand_season}`}><Fit><span className={css.brand_number}>{eventNumber}</span></Fit></span>
+                                </span>
+                            ) : (
+                                <span className={css.brand_text}>
+                                    <Fit>
+                                        {eventName}
+                                        <span className={css.brand_number}>{eventNumber}</span>
+                                    </Fit>
+                                </span>
+                            )}
                         </span>
                     </div>
                     <NextUp seriesState={s} setsToWin={setsToWin} />
