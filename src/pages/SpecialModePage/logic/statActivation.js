@@ -525,7 +525,7 @@ export const buildMatchStatContext = ({
             right: ratingRollEdge(ratingOf(rightTeam), ratingOf(leftTeam)),
         },
         fatigue: { left: fatigueOf(leftTeam?.id), right: fatigueOf(rightTeam?.id) },
-        condition: buildConditionSetup(seededStats, { left: fatigueOf(leftTeam?.id), right: fatigueOf(rightTeam?.id) }, prematch?.legs),
+        condition: buildConditionSetup(seededStats, { left: fatigueOf(leftTeam?.id), right: fatigueOf(rightTeam?.id) }, prematch?.legs, calcSetsToWin(bestOf)),
         prematch,
         upsetUnderdogSide: null,
         upsetValue: {

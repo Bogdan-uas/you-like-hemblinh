@@ -12,6 +12,8 @@ const TIRED_PER_ROUND = 0.75;
 const TIRED_OT_FACTOR = 1.25;
 const TIRED_SET_BREAK = 4;
 const TIRED_START_MAX = 45;
+const TIRED_PACE = { 3: 0.62, 4: 0.55 };
+const TIRED_PACE_LONGEST = 0.5;
 const TIRED_PUSH_FROM = 40;
 const TIRED_PUSH_MAX = 0.04;
 const TIRED_EDGE_FADE = 0.25;
@@ -58,13 +60,16 @@ const rollOf = (text) => {
 
 const isStaged = (setup) => setup?.rules === RULES;
 
-export const buildConditionSetup = (seededStats, fatigue, legs = null) => {
+const paceOf = (setsToWin) => (setsToWin > 4 ? TIRED_PACE_LONGEST : TIRED_PACE[setsToWin] ?? 1);
+
+export const buildConditionSetup = (seededStats, fatigue, legs = null, setsToWin = 2) => {
+    const pace = paceOf(setsToWin);
     const sideOf = (side) => {
         const stamina = clamp((valueOf(seededStats?.[side], "marathon") + valueOf(seededStats?.[side], "endurance")) / 2, 0, 100);
         const before = clamp(Number(fatigue?.[side]) || 0, 0, 100);
         return {
-            rate: round3(TIRED_PER_ROUND * (1.35 - (0.7 * stamina) / 100) * (1 + (0.4 * before) / 100)),
-            start: Math.min(TIRED_START_MAX, Math.round(before * 0.3 + (legs?.[side] ?? 0))),
+            rate: round3(pace * TIRED_PER_ROUND * (1.35 - (0.7 * stamina) / 100) * (1 + (0.4 * before) / 100)),
+            start: Math.round(pace * Math.min(TIRED_START_MAX, before * 0.3 + (legs?.[side] ?? 0))),
         };
     };
     return { rules: RULES, left: sideOf("left"), right: sideOf("right") };

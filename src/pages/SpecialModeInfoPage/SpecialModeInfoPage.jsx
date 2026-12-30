@@ -923,7 +923,7 @@ const statExplanations = () => [
             {
                 name: "Tiredness during a series",
                 meta: ["Every series", "Gone after the series"],
-                when: <>Every played round tires both teams out, and Overtime rounds even more. The break between two sets gives a little bit of energy back. That&apos;s why a Bo1 or a Bo3 is rarely a problem, while the late sets of a Bo5 or a Bo7 are.</>,
+                when: <>Every played round tires both teams out, and Overtime rounds even more. The break between two sets gives a little bit of energy back. The teams prepare for a long series, though: in a Bo5, a Bo7 or a Bo9, they save their energy and get tired much later. It mostly shows in the last sets, especially when a team has already played a lot in the tournament.</>,
                 effect: (
                     <>
                         First, the team gets <ConditionSample kind="h1" />, then <ConditionSample kind="h2" /> and finally <ConditionSample kind="h3" />. The more tired it is, the weaker it plays (up to -0.04). If both teams are tired, their usual difference gets smaller, so a surprise is more likely.
