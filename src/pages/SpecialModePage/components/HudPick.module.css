@@ -147,7 +147,8 @@
 }
 
 .pick[data-look="lotus"] {
-    --pick-hand: #fff8ec;
+    --pick-hand: #ffffff;
+    --pick-hand-size: 44%;
 }
 
 .pick[data-look="bloom"] {

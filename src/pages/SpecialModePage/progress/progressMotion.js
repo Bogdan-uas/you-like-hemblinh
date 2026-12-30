@@ -1,5 +1,6 @@
 import { animate } from "framer-motion";
 import { levelInfo } from "./progressConfig.js";
+import { FLIGHT_EASE, burstAt, flyHead, trailLookOf } from "./trailMotion.js";
 import { tr } from "../../../i18n/translate.js";
 
 export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -84,7 +85,7 @@ const curve = (from, to, index) => {
     });
 };
 
-const impact = (container, classes, to, text) => {
+const impact = (container, classes, look, to, text) => {
     const ring = node(container, classes.impact);
     ring.animate(
         [
@@ -93,7 +94,8 @@ const impact = (container, classes, to, text) => {
         ],
         { duration: 460, easing: "cubic-bezier(.2,.8,.3,1)", fill: "both" },
     ).onfinish = () => ring.remove();
-    for (let i = 0; i < 6; i++) {
+    if (look) burstAt(container, classes, look, to);
+    for (let i = 0; i < (look ? 0 : 6); i++) {
         const angle = (i / 6) * Math.PI * 2 + 0.4;
         const spark = node(container, classes.spark);
         spark.animate(
@@ -131,9 +133,18 @@ export const launchSouls = (container, classes, { from, to, text = null, delay =
             settled = true;
             resolve();
         };
+        const look = trailLookOf(classes.kind);
+        const arrive = (i) => {
+            impact(container, classes, look, to, i === 0 ? text : null);
+            if (i === 0) settle();
+        };
         for (let i = 0; i < souls; i++) {
             const path = curve(from, to, i);
             const start = delay * 1000 + i * 75;
+            if (look) {
+                flyHead(container, classes, look, path, { ms, delay: start, onArrive: () => arrive(i) });
+                continue;
+            }
             WISPS.forEach((wisp, k) => {
                 const el = node(container, k === 0 ? classes.soul : classes.wisp);
                 const frames = path.map((p, j) => {
@@ -144,12 +155,11 @@ export const launchSouls = (container, classes, { from, to, text = null, delay =
                         opacity: (t < 0.1 ? t / 0.1 : t > 0.92 ? 0.6 : 1) * wisp.alpha,
                     };
                 });
-                const animation = el.animate(frames, { duration: ms, delay: start + wisp.lag, easing: "cubic-bezier(.5,.02,.42,1)", fill: "both" });
+                const animation = el.animate(frames, { duration: ms, delay: start + wisp.lag, easing: FLIGHT_EASE, fill: "both" });
                 animation.onfinish = () => {
                     el.remove();
                     if (k !== 0) return;
-                    impact(container, classes, to, i === 0 ? text : null);
-                    if (i === 0) settle();
+                    arrive(i);
                 };
             });
         }

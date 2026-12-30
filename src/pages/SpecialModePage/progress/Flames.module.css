@@ -1,0 +1,108 @@
+.flame {
+    display: block;
+    flex: 0 0 auto;
+    overflow: visible;
+}
+
+.flame * {
+    transition: none;
+}
+
+.lick,
+.lick_late,
+.roar {
+    transform-origin: 20px 37px;
+    animation: lick 0.62s ease-in-out infinite alternate;
+}
+
+.lick_late {
+    animation-duration: 0.79s;
+    animation-direction: alternate-reverse;
+}
+
+.roar {
+    animation-duration: 0.41s;
+}
+
+@keyframes lick {
+    from {
+        transform: skewX(-3deg) scaleY(0.94);
+    }
+    to {
+        transform: skewX(4deg) scaleY(1.05);
+    }
+}
+
+.waves {
+    animation: waves 2.6s linear infinite;
+}
+
+@keyframes waves {
+    to {
+        transform: translateY(38.4px);
+    }
+}
+
+.pulse {
+    animation: pulse 1.9s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+    from {
+        opacity: 0.35;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.float {
+    animation: float 2.3s ease-in-out infinite alternate;
+}
+
+@keyframes float {
+    from {
+        transform: translateY(1.2px) rotate(-3deg);
+    }
+    to {
+        transform: translateY(-1.6px) rotate(3deg);
+    }
+}
+
+.blink {
+    transform-origin: 20px 16px;
+    animation: blink 4.2s linear infinite;
+}
+
+@keyframes blink {
+    0%,
+    91%,
+    100% {
+        transform: scaleY(1);
+    }
+    95% {
+        transform: scaleY(0.08);
+    }
+}
+
+.glint {
+    animation: glint 2s ease-in-out infinite;
+}
+
+@keyframes glint {
+    0%,
+    100% {
+        opacity: 0.15;
+        transform: scale(0.35);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flame * {
+        animation-play-state: paused;
+    }
+}

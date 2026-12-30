@@ -171,7 +171,7 @@ export const SetBreakdownOverlay = ({
 }) => {
     const isBroadcast = hud === "pem" || hud === "gpl" || hud === "pbs" || hud === "pgx" || hud === "cst" || hud === "ess" || hud === "gcc" || hud === "swc" || hud === "ewc" || hud === "faceoff" || hud === "lotus" || hud === "nightfall" || hud === "northlight" || !!kitHudOf(hud);
     const kitHud = kitHudOf(hud, official);
-    const hudTheme = hudCss[`theme_${official === "pem" ? "pem_official" : hud}`] ?? "";
+    const hudTheme = hudCss[`theme_${official === "pem" ? "pem_official" : hud === "lotus" && official !== "lotus" ? "koi" : hud}`] ?? "";
     const ScoreRow = kitHud ? kitHud.Row : hud === "ess" ? EssRow : hud === "faceoff" ? FaceoffRow : hud === "lotus" ? LotusRow : hud === "nightfall" ? NightfallRow : hud === "northlight" ? NorthlightRow : hud === "cst" ? CstRow : hud === "pgx" ? PgxRow : hud === "pbs" ? PbsRow : hud === "swc" ? SwcRow : hud === "ewc" ? EwcRow : isBroadcast ? PemRoundRow : BreakdownScoreRow;
     const ModalBoard = kitHud ? kitHud.Board : hud === "ess" ? EssBoard : hud === "faceoff" ? FaceoffBoard : hud === "lotus" ? LotusBoard : hud === "nightfall" ? NightfallBoard : hud === "northlight" ? NorthlightBoard : hud === "cst" ? CstBoard : hud === "pgx" ? PgxBoard : hud === "pbs" ? PbsBoard : hud === "swc" ? SwcBoard : hud === "ewc" ? EwcBoard : isBroadcast ? PemBoard : BreakdownModalScoreboard;
     const conditionHud = hud === "lotus" && official === "lotus" ? "bloom" : hud === "swc" && official === "stormdraft" ? "swc_off" : hud === "faceoff" && official === "faceoff" ? "faceoff_off" : hud === "pgx" && official === "pgx" ? "pgx_off" : hud;

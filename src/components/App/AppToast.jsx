@@ -335,23 +335,15 @@ const FaceoffToast = ({ t, message }) => {
     );
 };
 
-const LotusToastRoller = ({ className }) => (
-    <span className={`${css.lo_roller} ${className}`} aria-hidden="true">
-        <span className={css.lo_roller_cap} />
-        <span className={css.lo_roller_body} />
-        <span className={css.lo_roller_cap} />
-    </span>
-);
-
 const LotusToast = ({ t, message }) => {
     const { barRef, close } = useDrainClose(t);
     const event = eventOf(t.icon);
 
     return (
         <div className={`${css.lo} ${t.visible ? css.lo_enter : css.lo_exit}`} onClick={close} {...t.ariaProps}>
-            <span className={css.lo_paper} aria-hidden="true" />
-            <LotusToastRoller className={css.lo_roller_left} />
-            <LotusToastRoller className={css.lo_roller_right} />
+            <span className={css.lo_water} aria-hidden="true" />
+            <span className={`${css.lo_flower} ${css.lo_flower_left}`} aria-hidden="true" />
+            <span className={`${css.lo_flower} ${css.lo_flower_right}`} aria-hidden="true" />
             <div className={css.lo_content}>
                 <div key={t.seq ?? t.id} className={css.lo_swap}>
                     <span className={css.lo_icon}>
@@ -361,11 +353,6 @@ const LotusToast = ({ t, message }) => {
                         <span className={css.lo_label}>{t.label ?? event.label}</span>
                         <span className={css.lo_message}>{message}</span>
                     </span>
-                    <svg className={css.lo_mark} viewBox="-26 -30 52 34" aria-hidden="true">
-                        {[-48, 48, 0].map((angle) => (
-                            <path key={angle} d="M0 0 C-6 -8 -6 -19 0 -28 C6 -19 6 -8 0 0 Z" transform={`rotate(${angle})`} />
-                        ))}
-                    </svg>
                 </div>
                 <Countdown t={t} barRef={barRef} />
             </div>

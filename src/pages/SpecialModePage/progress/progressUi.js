@@ -439,6 +439,8 @@ export const achievementLook = (id, tierIndex) => (achievementById[id]?.secret ?
 export const tierLook = (tierIndex) => (tierIndex == null || tierIndex < 0 ? ONE_TIME_LOOK : TIERS[tierIndex]);
 
 
+export const PROGRESS_TABS = ["level", "showman", "achievements", "tasks", "stats"];
+
 export const useLevelUpPulse = (level) => {
     const [state, setState] = useState({ level, pulse: 0 });
     if (state.level !== level) {

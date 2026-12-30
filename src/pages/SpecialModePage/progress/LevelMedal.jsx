@@ -10,10 +10,10 @@ import { mix } from "./shows/paint.js";
 
 const TICKS = 44;
 
-function StarPlate({ metal }) {
+function StarPlate({ metal, spread }) {
     const points = 16;
     return (
-        <svg viewBox="-200 -200 400 400" className={`${lv.layer} ${lv.star_plate}`} aria-hidden="true">
+        <svg viewBox="-200 -200 400 400" className={`${lv.layer} ${lv.star_plate}`} style={{ scale: spread }} aria-hidden="true">
             {Array.from({ length: points }, (_, i) => {
                 const angle = (i / points) * Math.PI * 2 - Math.PI / 2;
                 const far = i % 4 === 0 ? 182 : i % 2 === 0 ? 166 : 152;
@@ -30,11 +30,11 @@ function StarPlate({ metal }) {
     );
 }
 
-function Laurel({ metal, side }) {
+function Laurel({ metal, side, spread }) {
     const count = 9;
     const stem = `M${at(1.46, 150).join(" ")} A150 150 0 0 0 ${at(-0.92, 150).join(" ")}`;
     return (
-        <svg viewBox="-200 -200 400 400" className={`${lv.layer} ${side < 0 ? lv.laurel_left : lv.laurel_right}`} aria-hidden="true">
+        <svg viewBox="-200 -200 400 400" className={`${lv.layer} ${side < 0 ? lv.laurel_left : lv.laurel_right}`} style={{ scale: spread }} aria-hidden="true">
             <g transform={side < 0 ? "scale(-1 1)" : undefined}>
                 <path d={stem} fill="none" stroke={metal.dark} strokeWidth="6" strokeLinecap="round" />
                 <path d={stem} fill="none" stroke={metal.mid} strokeWidth="3" strokeLinecap="round" />
@@ -56,9 +56,9 @@ function Laurel({ metal, side }) {
     );
 }
 
-function Wing({ metal, side, feathers }) {
+function Wing({ metal, side, feathers, spread }) {
     return (
-        <svg viewBox="-300 -200 600 400" className={`${lv.wing} ${side < 0 ? lv.wing_left : lv.wing_right}`} aria-hidden="true">
+        <svg viewBox="-300 -200 600 400" className={`${lv.wing} ${side < 0 ? lv.wing_left : lv.wing_right}`} style={{ scale: spread }} aria-hidden="true">
             <g transform={side < 0 ? "scale(-1 1)" : undefined}>
                 {[0, 1].map((row) =>
                     Array.from({ length: feathers + (row ? -1 : 1) }, (_, i) => {
@@ -129,6 +129,8 @@ const deepen = (hex, part) => {
 
 const deeper = (tint) => (tint ? { ...tint, "--em-a": deepen(tint["--em-a"], 0.86), "--em-b": deepen(tint["--em-b"], 0.66) } : undefined);
 
+const SPREAD = { constellation: 1.22, gear: 1.2, sunburst: 1.2, shield: 1.08 };
+
 const crownPlace = (emblem, hat, pantheon) => {
     if (emblem === CHEST_KEY) return "behind";
     if (pantheon) return undefined;
@@ -177,6 +179,7 @@ export function MedalArt({ fx, metal, rank, emblem: wornEmblem, hat = false, pan
     );
     const emblem = pantheon && wornEmblem === "crown" ? null : wornEmblem;
     const place = crownPlace(emblem, hat, pantheon);
+    const spread = SPREAD[emblem];
     const levelCrown = rank >= 2 && !pantheon ? <Crown metal={metal} gem={fx.spark?.startsWith("#") && fx.spark.length === 7 ? mix(fx.spark, metal.glow, 0.5) : metal.glow} big={rank >= 5} place={place} /> : null;
     const crown = pantheon ? (
         <span className={`${lv.crown} ${lv.crown_big}`} data-place={place}>
@@ -188,8 +191,8 @@ export function MedalArt({ fx, metal, rank, emblem: wornEmblem, hat = false, pan
     return (
         <>
             {rank >= 5 ? <Halo metal={metal} /> : null}
-            {rank >= 3 ? [-1, 1].map((side) => <Wing key={side} metal={metal} side={side} feathers={rank >= 5 ? 7 : 5} />) : null}
-            {rank === 1 || rank === 2 ? [-1, 1].map((side) => <Laurel key={side} metal={metal} side={side} />) : <StarPlate metal={metal} />}
+            {rank >= 3 ? [-1, 1].map((side) => <Wing key={side} metal={metal} side={side} feathers={rank >= 5 ? 7 : 5} spread={spread} />) : null}
+            {rank === 1 || rank === 2 ? [-1, 1].map((side) => <Laurel key={side} metal={metal} side={side} spread={spread} />) : <StarPlate metal={metal} spread={spread} />}
             {place === "behind" ? crown : null}
             {emblem ? (
                 <span className={lv.emblem}>

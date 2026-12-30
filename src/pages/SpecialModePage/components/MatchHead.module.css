@@ -375,18 +375,18 @@
 }
 
 [data-match-skin="lotus"] .title {
-    color: #f6e6c2;
+    color: var(--look-ink, #ffffff);
     font-weight: 800;
     letter-spacing: 0.02em;
     text-transform: none;
 }
 
 [data-match-skin="lotus"] .number[data-result="win"] {
-    background: #2f7d4b;
+    background: #1f955a;
 }
 
 [data-match-skin="lotus"] .number[data-result="loss"] {
-    background: #57434b;
+    background: #c43b3f;
 }
 
 [data-match-skin] .surface {

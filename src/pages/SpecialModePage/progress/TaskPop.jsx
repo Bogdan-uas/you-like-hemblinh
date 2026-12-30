@@ -89,7 +89,7 @@ const shakeFrames = (amount) =>
 function Kicker({ tier, text }) {
     if (tier === 3) {
         return (
-            <span className={`${css.tpop_kicker} ${css.tpop_kicker_crazy}`} data-tpop-glitch>
+            <span className={`${css.tpop_kicker} ${css.tpop_kicker_crazy}`} data-tp="kicker" data-tpop-glitch>
                 <span className={css.tpop_glitch_layer} data-glitch="a" aria-hidden="true">{text}</span>
                 <span className={css.tpop_glitch_layer} data-glitch="b" aria-hidden="true">{text}</span>
                 <span className={css.tpop_glitch_main}>{text}</span>
@@ -98,13 +98,13 @@ function Kicker({ tier, text }) {
     }
     if (tier === 0) {
         return (
-            <span className={`${css.tpop_kicker} ${css.tpop_kicker_plain}`} style={{ "--d": `${landOf(tier)}s` }}>
+            <span className={`${css.tpop_kicker} ${css.tpop_kicker_plain}`} data-tp="kicker" style={{ "--d": `${landOf(tier)}s` }}>
                 {text}
             </span>
         );
     }
     return (
-        <span className={css.tpop_kicker}>
+        <span className={css.tpop_kicker} data-tp="kicker">
             {tr(text).split("").map((ch, i) => (
                 <span key={i} className={css.tpop_letter} style={{ "--d": `${(landOf(tier) + 0.05 + i * 0.03).toFixed(2)}s` }}>
                     {ch === " " ? " " : ch}
@@ -194,11 +194,12 @@ export function TaskPop({ gain }) {
             <motion.div
                 ref={boxRef}
                 className={`${css.tpop_box} ${taskPopClassOf(worn.taskPop)}`}
+                data-centered={centered || undefined}
                 exit={centered ? { opacity: 0, y: -30, scale: 0.94 } : { opacity: 0, x: -170 }}
                 transition={{ duration: 0.4, ease: [0.4, 0, 0.6, 1] }}
             >
-                <div className={css.tpop_head}>
-                    <span className={css.tpop_icon} aria-hidden="true">
+                <div className={css.tpop_head} data-tp="head">
+                    <span className={css.tpop_icon} data-tp="icon" aria-hidden="true">
                         <look.icon />
                     </span>
                     <Kicker tier={tier} text={KICKERS[tier]} />

@@ -461,6 +461,17 @@ export const dailyStreakStatus = (stats, perks, now = Date.now()) => {
 
 export const restDaysLeft = (stats, perks, now = Date.now()) => Math.max(0, (perks.restDays || 0) - (stats?.restUsed?.[restPeriodOf(dayKey(now), perks)] ?? 0));
 
+export const restShortfall = (stats, perks, now = Date.now()) => {
+    if (!stats?.lastDay || !perks.restDays) return null;
+    const missed = Array.from({ length: Math.max(0, daysBetween(stats.lastDay, dayKey(now)) - 1) }, (_, i) => restPeriodOf(shiftDay(stats.lastDay, i + 1), perks));
+    for (const period of new Set(missed)) {
+        const count = missed.filter((entry) => entry === period).length;
+        const left = Math.max(0, perks.restDays - (stats.restUsed?.[period] ?? 0));
+        if (count > left) return { missed: count, left };
+    }
+    return null;
+};
+
 export const addDayLog = (stats, day, patch) => {
     const log = { ...(stats.dayLog || {}) };
     const entry = { ...(log[day] || {}) };

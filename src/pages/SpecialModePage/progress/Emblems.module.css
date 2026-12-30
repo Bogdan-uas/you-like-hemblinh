@@ -1,0 +1,185 @@
+.svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.shadow {
+    filter: drop-shadow(0 3px 4px rgba(20, 21, 31, 0.3));
+}
+
+.turn {
+    animation: turn var(--time, 30s) linear infinite;
+}
+
+.turn_back {
+    animation: turn var(--time, 30s) linear infinite reverse;
+}
+
+@keyframes turn {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.glint {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: glint 2.8s ease-in-out infinite;
+}
+
+@keyframes glint {
+    0%,
+    62%,
+    100% {
+        opacity: 0;
+        transform: scale(0.2) rotate(0deg);
+    }
+    30% {
+        opacity: 1;
+        transform: scale(1.1) rotate(45deg);
+    }
+}
+
+.shimmer {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: shimmer 2.6s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(0.62);
+        opacity: 0.6;
+    }
+}
+
+.flap {
+    transform-box: view-box;
+    transform-origin: 42px 4px;
+    animation: flap 3.2s ease-in-out infinite;
+}
+
+@keyframes flap {
+    0%,
+    100% {
+        transform: rotate(0deg);
+    }
+    50% {
+        transform: rotate(-6deg);
+    }
+}
+
+.beat {
+    transform-origin: 76% 50%;
+    animation: beat 1.9s ease-in-out infinite;
+}
+
+.beat_back {
+    transform-origin: 24% 50%;
+    animation: beatBack 1.9s ease-in-out infinite;
+}
+
+@keyframes beat {
+    0%,
+    100% {
+        transform: rotate(0deg);
+    }
+    50% {
+        transform: rotate(-5deg) scale(1.02);
+    }
+}
+
+@keyframes beatBack {
+    0%,
+    100% {
+        transform: rotate(0deg);
+    }
+    50% {
+        transform: rotate(5deg) scale(1.02);
+    }
+}
+
+.lick {
+    animation: lick 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes lick {
+    from {
+        transform: rotate(-3deg) scaleX(0.92);
+    }
+    to {
+        transform: rotate(4deg) scaleX(1.06);
+    }
+}
+
+.ember {
+    animation: ember 2.4s ease-out infinite both;
+}
+
+@keyframes ember {
+    0% {
+        opacity: 0;
+        transform: translateY(4px) scale(0.6);
+    }
+    25% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-24px) scale(0.5);
+    }
+}
+
+.orbit_x {
+    animation: orbitX 3.4s ease-in-out infinite alternate;
+}
+
+.orbit_y {
+    animation: orbitY 3.4s ease-in-out infinite alternate;
+}
+
+@keyframes orbitX {
+    from {
+        transform: translateX(calc(-1 * var(--reach)));
+    }
+    to {
+        transform: translateX(var(--reach));
+    }
+}
+
+@keyframes orbitY {
+    from {
+        transform: translateY(calc(-1 * var(--reach)));
+    }
+    to {
+        transform: translateY(var(--reach));
+    }
+}
+
+.shoot {
+    animation: shoot 6s ease-in infinite both;
+}
+
+@keyframes shoot {
+    0%,
+    82% {
+        opacity: 0;
+        transform: translateX(-34px);
+    }
+    87% {
+        opacity: 1;
+    }
+    96%,
+    100% {
+        opacity: 0;
+        transform: translateX(42px);
+    }
+}

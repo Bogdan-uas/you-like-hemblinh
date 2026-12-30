@@ -145,7 +145,7 @@ html[data-festive="halloween"] {
   --festive-strip-height: 7px;
 }
 
-html[data-festive] header::after {
+html[data-festive] header[data-festive-ceiling]::after {
   content: "";
   position: absolute;
   left: 0;

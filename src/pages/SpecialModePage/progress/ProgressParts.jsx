@@ -9,8 +9,10 @@ import { DIFFICULTIES, levelInfo } from "./progressConfig.js";
 import IconImage from "../../../components/EpicTrophyIcon/IconImage.jsx";
 import { MEDAL_SHADOW, medalIconOf } from "./medalIcon.js";
 import { tr, trAs, trNumbers } from "../../../i18n/translate.js";
-import { BarDecor, LookNumber } from "./Cosmetics.jsx";
-import { annivTint, useHats, useLightLevels, usePantheon, useWorn } from "./cosmeticLooks.js";
+import { BarHead } from "./BarArt.jsx";
+import { BarDecor } from "./Cosmetics.jsx";
+import { LookNumber } from "./LookNumber.jsx";
+import { annivTint, barClassOf, useHats, useLightLevels, usePantheon, useWorn } from "./cosmeticLooks.js";
 import { MEDAL_TICKS, MedalArt } from "./LevelMedal.jsx";
 import { levelLook, medalMetal } from "./levelLooks.js";
 import { ACHIEVEMENT_ICONS, achievementLook, formatXp, levelFx, useLevelOf, useLevelUpPulse } from "./progressUi.js";
@@ -181,7 +183,7 @@ export const XpLeft = ({ xpMV }) => {
         const info = levelInfo(x);
         return tr(`${formatXp(info.need - info.into)} XP to Level ${info.level + 1}`);
     });
-    return <motion.span className={css.widget_xp}>{text}</motion.span>;
+    return <motion.span className={css.widget_xp} data-xp-left="">{text}</motion.span>;
 };
 
 const TICKS = [10, 20, 30, 40, 50, 60, 70, 80, 90];
@@ -189,13 +191,14 @@ const BAR_SPARKS = [6, 17, 29, 38, 51, 63, 72, 84, 93];
 
 export const LevelBar = ({ xpMV, small = false, barRef = null }) => {
     const worn = useWorn();
+    const dressed = !!barClassOf(worn.bar);
     const progress = useTransform(xpMV, (x) => clamp01(levelInfo(x).progress));
     const shift = useTransform(progress, (p) => `${-(1 - p) * 100}%`);
     const back = useTransform(progress, (p) => `${(1 - p) * 100}%`);
     const labelShift = useTransform(progress, (p) => `${-(1 - Math.max(0.05, Math.min(0.95, p))) * 100}%`);
     const pct = useTransform(progress, (p) => `${p < 1 ? Math.min(99, Math.round(p * 100)) : 100}%`);
     return (
-        <span className={`${css.bar_block} ${small ? css.bar_sm : ""}`}>
+        <span className={`${css.bar_block} ${small ? css.bar_sm : ""} ${barClassOf(worn.bar)}`}>
             <span className={css.bar_pct_row}>
                 <motion.span className={css.bar_pct_mover} style={{ x: labelShift }}>
                     <motion.span className={css.bar_pct}>{pct}</motion.span>
@@ -211,9 +214,9 @@ export const LevelBar = ({ xpMV, small = false, barRef = null }) => {
                     <span className={css.bar_ghost} />
                     <motion.span className={css.bar_reveal} style={{ x: shift }}>
                         <motion.span className={css.bar_fill} style={{ x: back }}>
-                            <span className={css.bar_shine} />
-                            {worn.bar && worn.bar !== "comet" ? <BarDecor kind={worn.bar} /> : null}
-                            {BAR_SPARKS.map((left, i) => (
+                            {dressed ? null : <span className={css.bar_shine} />}
+                            {worn.bar ? <BarDecor kind={worn.bar} /> : null}
+                            {dressed ? null : BAR_SPARKS.map((left, i) => (
                                 <span
                                     key={left}
                                     className={css.bar_spark}
@@ -221,8 +224,7 @@ export const LevelBar = ({ xpMV, small = false, barRef = null }) => {
                                 />
                             ))}
                         </motion.span>
-                        <span className={css.bar_head} />
-                        {worn.bar === "comet" ? <BarDecor kind="comet" /> : null}
+                        {worn.bar === "comet" ? <BarHead kind="comet" /> : <span className={css.bar_head} />}
                     </motion.span>
                     {TICKS.map((tick) => (
                         <span key={tick} className={css.bar_tick} style={{ left: `${tick}%` }} />
@@ -240,7 +242,7 @@ export const XpNumbers = ({ xpMV }) => {
     });
     const total = useTransform(xpMV, (x) => tr(`Total: ${formatXp(x)} XP`));
     return (
-        <span className={css.level_numbers}>
+        <span className={css.level_numbers} data-xp-numbers="">
             <motion.span>{text}</motion.span>
             <motion.span>{total}</motion.span>
         </span>

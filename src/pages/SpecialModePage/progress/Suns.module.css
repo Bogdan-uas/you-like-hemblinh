@@ -1,0 +1,349 @@
+.sun {
+    flex: 0 0 auto;
+    overflow: visible;
+}
+
+.sun * {
+    transition: none;
+}
+
+.pill.pill {
+    height: 16px;
+    padding: 0 6px 0 18px;
+    border-radius: var(--sun-round, 999px);
+    background: var(--sun-bg);
+    color: var(--sun-ink);
+    box-shadow: inset 0 0 0 1px var(--sun-line), 0 0 0 1.2px var(--sun-edge), 0 0 0 2.4px #ffffff, 0 2px 6px rgba(0, 0, 0, 0.3), 0 0 9px var(--sun-glow);
+    font-size: 10px;
+}
+
+.pill .sun {
+    position: absolute;
+    top: 50%;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+}
+
+.waiting.waiting {
+    background: #ffffff;
+    color: var(--sun-day);
+    box-shadow: inset 0 0 0 1.2px var(--sun-day), 0 0 0 1.4px #ffffff, 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+.waiting.waiting.waiting {
+    text-shadow: none;
+}
+
+.lost.lost {
+    --sun-day: #8a8ea3;
+}
+
+.asleep {
+    filter: grayscale(1) contrast(0.5) brightness(1.42);
+}
+
+.asleep * {
+    animation: none;
+}
+
+.waiting .sun * {
+    animation-play-state: paused;
+}
+
+.pill_moon {
+    --sun-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 16'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='6' cy='4' r='0.8'/%3E%3Ccircle cx='16' cy='11' r='0.6'/%3E%3Ccircle cx='24' cy='3' r='0.7'/%3E%3Ccircle cx='33' cy='10' r='0.9'/%3E%3Ccircle cx='38' cy='3' r='0.5'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 40px 100%, linear-gradient(180deg, var(--an-dark, #3a429c), var(--an-ink, #171c52));
+    --sun-ink: #fff6d6;
+    --sun-edge: var(--an-dark, #0d1033);
+    --sun-line: var(--an-light, #6c78dd);
+    --sun-day: var(--an-dark, #2a3182);
+    --sun-glow: var(--an-glow, transparent);
+}
+
+.pill_heart {
+    --sun-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 12'%3E%3Cpath d='M4 7.4 C1.6 5.6 1 4.6 1 3.4 A1.6 1.6 0 0 1 4 2.6 A1.6 1.6 0 0 1 7 3.4 C7 4.6 6.4 5.6 4 7.4Z' fill='%23fff' fill-opacity='0.32'/%3E%3C/svg%3E") 0 0 / 14px 12px, linear-gradient(180deg, var(--an-light, #ff94b4), var(--an-mid, #ee3a6c));
+    --sun-ink: var(--an-ink, #ffffff);
+    --sun-edge: var(--an-dark, #8d0f36);
+    --sun-line: var(--an-light, #ffc2d4);
+    --sun-day: var(--an-dark, #c01c4c);
+    --sun-glow: var(--an-glow, transparent);
+}
+
+.pill_flame {
+    --sun-bg: linear-gradient(180deg, var(--an-light, #ffc53d), var(--an-mid, #f2530f));
+    --sun-ink: var(--an-ink, #4d1000);
+    --sun-edge: var(--an-dark, #8c1408);
+    --sun-line: var(--an-light, #ffe9a0);
+    --sun-day: var(--an-dark, #c93a08);
+    --sun-glow: var(--an-glow, transparent);
+}
+
+.pill_clover {
+    --sun-bg: linear-gradient(180deg, var(--an-light, #7fe08c), var(--an-mid, #1f9a43));
+    --sun-ink: var(--an-ink, #04310f);
+    --sun-edge: var(--an-dark, #0f5a26);
+    --sun-line: var(--an-light, #cbffd0);
+    --sun-day: var(--an-dark, #157a34);
+    --sun-glow: var(--an-glow, transparent);
+}
+
+.pill_lotus {
+    --sun-bg: linear-gradient(180deg, var(--an-light, #9af2e2), var(--an-mid, #1ba7a6));
+    --sun-ink: var(--an-ink, #04403f);
+    --sun-edge: var(--an-dark, #0a5a5c);
+    --sun-line: var(--an-light, #dcfff8);
+    --sun-day: var(--an-dark, #0b7f80);
+    --sun-glow: var(--an-glow, transparent);
+}
+
+.pill_compass {
+    --sun-bg: repeating-linear-gradient(90deg, rgba(107, 63, 18, 0.35) 0 1px, transparent 1px 4px) 0 100% / 100% 3px no-repeat, linear-gradient(180deg, var(--an-light, #fff2cc), var(--an-mid, #dfb566));
+    --sun-ink: var(--an-ink, #4a2a08);
+    --sun-edge: var(--an-dark, #6b3f12);
+    --sun-line: var(--an-light, #fff9e6);
+    --sun-day: var(--an-dark, #8a5415);
+    --sun-glow: var(--an-glow, transparent);
+}
+
+.pill_snowflake {
+    --sun-bg: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.85) 36% 46%, transparent 52% 60%, rgba(255, 255, 255, 0.7) 64% 68%, transparent 72%), linear-gradient(180deg, var(--an-light, #ffffff), var(--an-mid, #9ddcff));
+    --sun-ink: var(--an-ink, #0b3f78);
+    --sun-edge: var(--an-dark, #1f7fc4);
+    --sun-line: var(--an-light, #ffffff);
+    --sun-day: var(--an-dark, #1a6fb5);
+    --sun-glow: var(--an-glow, rgba(110, 205, 255, 0.9));
+}
+
+.pill_crown {
+    --sun-bg: linear-gradient(180deg, var(--an-dark, #c22355), var(--an-ink, #6b0a30));
+    --sun-ink: #fff0b8;
+    --sun-edge: var(--an-dark, #5e3a00);
+    --sun-line: var(--an-light, #ffcf3f);
+    --sun-day: var(--an-dark, #8f1240);
+    --sun-glow: var(--an-glow, rgba(255, 200, 60, 0.75));
+}
+
+.pill_pixelSun {
+    --sun-bg: linear-gradient(180deg, var(--an-dark, #6d49e0) 0 50%, var(--an-ink, #4a2bb3) 50%);
+    --sun-ink: #ffe98a;
+    --sun-round: 0;
+    --sun-edge: var(--an-dark, #1c0d4d);
+    --sun-line: var(--an-light, #a78bff);
+    --sun-day: var(--an-dark, #4a2bb3);
+    --sun-glow: var(--an-glow, transparent);
+}
+
+.pill_pixelSun.pill_pixelSun {
+    font-family: Consolas, "Courier New", monospace;
+    text-shadow: 1px 1px 0 var(--an-dark, #1c0d4d);
+}
+
+.pill_corona {
+    --sun-bg: radial-gradient(ellipse 60% 120% at 20% 50%, color-mix(in srgb, var(--an-deep, #ff7a14) 60%, transparent), transparent), linear-gradient(180deg, #2a1a2e, #0a0710);
+    --sun-ink: #ffe9bf;
+    --sun-edge: var(--an-dark, #0a0710);
+    --sun-line: var(--an-mid, #ff9a2e);
+    --sun-day: var(--an-dark, #a34700);
+    --sun-glow: var(--an-glow, rgba(255, 130, 20, 0.95));
+}
+
+.pill_atom {
+    --sun-bg: linear-gradient(90deg, rgba(120, 255, 240, 0.16) 0 1px, transparent 1px) 0 0 / 4px 100%, linear-gradient(0deg, rgba(120, 255, 240, 0.16) 0 1px, transparent 1px) 0 0 / 100% 4px, linear-gradient(180deg, #0f5d69, #052a33);
+    --sun-ink: #d2fffa;
+    --sun-edge: var(--an-dark, #021a20);
+    --sun-line: var(--an-mid, #35e6d8);
+    --sun-day: var(--an-dark, #0b6d78);
+    --sun-glow: var(--an-glow, rgba(40, 235, 220, 0.9));
+}
+
+.spark {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.spark {
+    animation: spark 2.2s ease-in-out infinite;
+}
+
+@keyframes spark {
+    0%,
+    100% {
+        opacity: 0.2;
+        transform: scale(0.4);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.beat {
+    animation: beat 1.15s ease-in-out infinite;
+}
+
+@keyframes beat {
+    0%,
+    45%,
+    100% {
+        transform: scale(0.94);
+    }
+    15% {
+        transform: scale(1.08);
+    }
+    30% {
+        transform: scale(0.99);
+    }
+}
+
+.lick,
+.lick_in {
+    transform-origin: 0 8px;
+    animation: lick 0.7s ease-in-out infinite alternate;
+}
+
+.lick_in {
+    animation-duration: 0.53s;
+    animation-direction: alternate-reverse;
+}
+
+@keyframes lick {
+    from {
+        transform: skewX(-4deg) scaleY(0.95);
+    }
+    to {
+        transform: skewX(4deg) scaleY(1.05);
+    }
+}
+
+.sway {
+    animation: sway 3.4s ease-in-out infinite;
+}
+
+@keyframes sway {
+    0%,
+    100% {
+        transform: rotate(-8deg);
+    }
+    50% {
+        transform: rotate(10deg);
+    }
+}
+
+.bloom {
+    transform-origin: 0 6px;
+    animation: bloom 3.2s ease-in-out infinite;
+}
+
+@keyframes bloom {
+    0%,
+    100% {
+        transform: scale(0.94);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+.needle {
+    animation: needle 5s ease-in-out infinite;
+}
+
+@keyframes needle {
+    0%,
+    100% {
+        transform: rotate(-14deg);
+    }
+    22% {
+        transform: rotate(18deg);
+    }
+    40% {
+        transform: rotate(-6deg);
+    }
+    56%,
+    80% {
+        transform: rotate(4deg);
+    }
+}
+
+.turn {
+    animation: turn 16s linear infinite;
+}
+
+.corona_in {
+    animation: turn 24s linear infinite reverse;
+    scale: 0.8;
+}
+
+@keyframes turn {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.blink {
+    animation: blink 1.2s steps(1) infinite;
+}
+
+.blink_late {
+    animation: blink 1.2s steps(1) -0.6s infinite;
+}
+
+@keyframes blink {
+    0% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.25;
+    }
+}
+
+.ring_glint {
+    animation: glint 3s ease-in-out infinite;
+}
+
+@keyframes glint {
+    0%,
+    100% {
+        opacity: 0.55;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+.breathe {
+    animation: beat 2.4s ease-in-out infinite;
+}
+
+.electron_x {
+    animation: electron_x 2s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate-reverse;
+}
+
+.electron_y {
+    animation: electron_y 2s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate-reverse;
+}
+
+@keyframes electron_x {
+    from {
+        transform: translateX(-9.6px);
+    }
+    to {
+        transform: translateX(9.6px);
+    }
+}
+
+@keyframes electron_y {
+    from {
+        transform: translateY(-3.5px);
+    }
+    to {
+        transform: translateY(3.5px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sun * {
+        animation-play-state: paused;
+    }
+}

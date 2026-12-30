@@ -1837,88 +1837,63 @@
     width: var(--lo-w);
     min-height: 80px;
     margin: 0 0 26px 0;
-    color: #1c1410;
+    color: #0f3b36;
     cursor: pointer;
     pointer-events: auto;
 }
 
-.lo_paper {
+.lo_water {
     position: absolute;
-    inset: 7px 8px;
-    border-top: 1px solid #d9c7a1;
-    border-bottom: 1px solid #d9c7a1;
-    background:
-        repeating-linear-gradient(0deg, rgba(120, 90, 40, 0.035) 0 1px, transparent 1px 3px),
-        radial-gradient(120% 160% at 50% 50%, transparent 55%, rgba(150, 110, 50, 0.18) 100%),
-        #f4ead6;
-    box-shadow: inset 0 7px 8px -7px rgba(90, 60, 20, 0.4), inset 0 -7px 8px -7px rgba(90, 60, 20, 0.4), 0 12px 20px rgba(60, 40, 10, 0.28);
+    inset: 3px 8px;
+    border-radius: 22px 8px 22px 8px;
+    background: url("../../pages/SpecialModePage/series/hud/lotus/water.webp") 50% 50% / 100% 100% no-repeat #e6f4ee;
+    box-shadow: inset 0 0 0 2px #2b8a79, 0 12px 22px rgba(15, 79, 72, 0.26);
 }
 
-.lo_roller {
+.lo_flower {
     position: absolute;
-    top: 0;
-    bottom: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 16px;
+    top: 50%;
+    width: 54px;
+    height: 54px;
+    margin-top: -27px;
+    background: url("../../pages/SpecialModePage/series/hud/lotus/flower.webp") 50% 50% / 100% 100% no-repeat;
 }
 
-.lo_roller_left {
-    left: 0;
+.lo_flower_left {
+    left: -14px;
 }
 
-.lo_roller_right {
-    right: 0;
-}
-
-.lo_roller_body {
-    flex: 1 1 auto;
-    width: 100%;
-    background:
-        linear-gradient(90deg, #6b4c1c, #e8c97a 45%, #8a6a2c) 0 18% / 100% 2px no-repeat,
-        linear-gradient(90deg, #6b4c1c, #e8c97a 45%, #8a6a2c) 0 82% / 100% 2px no-repeat,
-        linear-gradient(90deg, #2a0d0f 0%, #7a1d1f 30%, #c23a33 48%, #6e1a1c 70%, #240a0c 100%);
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
-}
-
-.lo_roller_cap {
-    flex: 0 0 7px;
-    width: 23px;
-    border-radius: 3px;
-    background: linear-gradient(90deg, #5b3f14 0%, #e8c97a 45%, #8a6a2c 100%);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+.lo_flower_right {
+    right: -14px;
 }
 
 .lo_content {
     position: relative;
     display: grid;
     align-items: center;
-    padding: 15px 30px 17px 28px;
+    padding: 14px 48px 18px 46px;
 }
 
 .lo_swap {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 13px;
     min-width: 0;
 }
 
 .lo_icon {
-    flex: 0 0 44px;
+    flex: 0 0 58px;
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 5px;
-    background: radial-gradient(circle at 30% 30%, #d8433b 0%, #c8312b 55%, #a8251f 100%);
-    box-shadow: inset 0 0 0 2.5px #c8312b, inset 0 0 0 3.5px rgba(255, 248, 236, 0.65), 0 2px 4px rgba(90, 30, 20, 0.3);
-    transform: rotate(-4deg);
-    animation: lo-toast-stamp 380ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+    width: 58px;
+    height: 58px;
+    margin: -5px 0;
+    background: url("../../pages/SpecialModePage/series/hud/lotus/leaf.webp") 50% 50% / 100% 100% no-repeat;
+    animation: lo-toast-leaf 520ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 
 .lo_emoji {
-    font-size: 20px;
+    font-size: 22px;
     line-height: 1;
 }
 
@@ -1926,18 +1901,18 @@
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 3px;
     min-width: 0;
     animation: lo-toast-body 340ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
 }
 
 .lo_label {
-    color: #c8312b;
-    font-family: "Montserrat", "Segoe UI", sans-serif;
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 0.2em;
-    line-height: 1;
+    color: #c23a78;
+    font-family: "Barlow Condensed", "Oswald", "Arial Narrow", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.1;
     text-transform: uppercase;
     white-space: nowrap;
 }
@@ -1952,114 +1927,104 @@
 
 .lo_message span[style*="color"] {
     padding: 0 3px;
-    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 34% no-repeat;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 5px no-repeat;
     font-weight: 800;
-    -webkit-text-fill-color: #1c1410;
+    -webkit-text-fill-color: #0f3b36;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
 }
 
-.lo_mark {
-    flex: 0 0 auto;
-    width: 30px;
-    height: 20px;
-    overflow: visible;
-    fill: #c8312b;
-    opacity: 0.75;
-}
-
 .lo .countdown {
-    right: 30px;
-    bottom: 13px;
-    left: 28px;
-    height: 2px;
+    right: 50px;
+    bottom: 10px;
+    left: 50px;
+    height: 3px;
     overflow: hidden;
     border-radius: 2px;
-    background: rgba(28, 20, 16, 0.12);
+    background: rgba(43, 138, 121, 0.2);
 }
 
 .lo .countdown_bar {
     border-radius: inherit;
-    background: linear-gradient(90deg, #c8312b 0%, #1c1410 100%);
+    background: linear-gradient(90deg, #2b8a79 0%, #ee6a9c 100%);
 }
 
-.lo_enter .lo_paper {
-    animation: lo-toast-unroll 460ms var(--lo-ease) both;
+.lo_enter .lo_water {
+    animation: lo-toast-open 460ms var(--lo-ease) both;
 }
 
-.lo_enter .lo_roller_left {
-    animation: lo-toast-roll-left 460ms var(--lo-ease) both;
+.lo_enter .lo_flower_left {
+    animation: lo-toast-left 460ms var(--lo-ease) both;
 }
 
-.lo_enter .lo_roller_right {
-    animation: lo-toast-roll-right 460ms var(--lo-ease) both;
+.lo_enter .lo_flower_right {
+    animation: lo-toast-right 460ms var(--lo-ease) both;
 }
 
 .lo_enter .lo_content {
-    animation: lo-toast-ink 260ms ease-out 260ms both;
+    animation: lo-toast-show 260ms ease-out 260ms both;
 }
 
 .lo_exit {
     animation: lo-toast-gone 160ms ease-in 300ms forwards;
 }
 
-.lo_exit .lo_paper {
-    animation: lo-toast-roll-up 360ms var(--lo-ease) both;
+.lo_exit .lo_water {
+    animation: lo-toast-close 360ms var(--lo-ease) both;
 }
 
-.lo_exit .lo_roller_left {
-    animation: lo-toast-roll-left-back 360ms var(--lo-ease) both;
+.lo_exit .lo_flower_left {
+    animation: lo-toast-left-back 360ms var(--lo-ease) both;
 }
 
-.lo_exit .lo_roller_right {
-    animation: lo-toast-roll-right-back 360ms var(--lo-ease) both;
+.lo_exit .lo_flower_right {
+    animation: lo-toast-right-back 360ms var(--lo-ease) both;
 }
 
 .lo_exit .lo_content {
     animation: lo-toast-gone 120ms ease-in both;
 }
 
-@keyframes lo-toast-unroll {
+@keyframes lo-toast-open {
     from {
         transform: scaleX(0.02);
     }
-
     to {
         transform: none;
     }
 }
 
-@keyframes lo-toast-roll-up {
+@keyframes lo-toast-close {
     to {
         transform: scaleX(0.02);
     }
 }
 
-@keyframes lo-toast-roll-left {
+@keyframes lo-toast-left {
     from {
-        transform: translateX(calc(var(--lo-w) / 2 - 16px));
+        transform: translateX(calc(var(--lo-w) / 2 - 16px)) rotate(100deg);
     }
 }
 
-@keyframes lo-toast-roll-right {
+@keyframes lo-toast-right {
     from {
-        transform: translateX(calc(16px - var(--lo-w) / 2));
+        transform: translateX(calc(16px - var(--lo-w) / 2)) rotate(-100deg);
     }
 }
 
-@keyframes lo-toast-roll-left-back {
+@keyframes lo-toast-left-back {
     to {
-        transform: translateX(calc(var(--lo-w) / 2 - 16px));
+        transform: translateX(calc(var(--lo-w) / 2 - 16px)) rotate(100deg);
     }
 }
 
-@keyframes lo-toast-roll-right-back {
+@keyframes lo-toast-right-back {
     to {
-        transform: translateX(calc(16px - var(--lo-w) / 2));
+        transform: translateX(calc(16px - var(--lo-w) / 2)) rotate(-100deg);
     }
 }
 
-@keyframes lo-toast-ink {
+@keyframes lo-toast-show {
     from {
         opacity: 0;
     }
@@ -2071,10 +2036,10 @@
     }
 }
 
-@keyframes lo-toast-stamp {
+@keyframes lo-toast-leaf {
     from {
         opacity: 0;
-        transform: scale(1.5) rotate(-18deg);
+        transform: scale(0.5) rotate(-60deg);
     }
 }
 

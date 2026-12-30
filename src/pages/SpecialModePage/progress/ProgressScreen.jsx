@@ -35,9 +35,11 @@ import { hasShowmanToBuy, hasSkillToBuy, skillById, titleNameOf, wornOf } from "
 import { hasGSkillToBuy } from "./gamblingTree.js";
 import { GamblingStatsTab } from "./GamblingStatsTab.jsx";
 import { FlameLook, TitleRibbon } from "./Cosmetics.jsx";
-import { SceneDecor } from "./Showcase.jsx";
+import { ProgressNav } from "./ProgressNav.jsx";
+import { SceneDecor } from "./sceneArt.jsx";
 import { FestiveShelf } from "../../../festive/FestiveShelf.jsx";
-import { backdropClassOf, badgeClassOf, ribbonTint, streakClassOf, tabsClassOf } from "./cosmeticLooks.js";
+import { backdropClassOf, ribbonTint, streakClassOf, useLightLevels } from "./cosmeticLooks.js";
+import { loadNodePictures } from "./nodePictures.js";
 import sk from "./SkillTree.module.css";
 import { FitText } from "../series/hud/FitText.jsx";
 import { QualifierGroupNav } from "../components/QualifierGroupNav.jsx";
@@ -650,6 +652,11 @@ export function ProgressScreen({ tab, onTab }) {
     const { smoothScroll } = useSpecialModeSettings();
     const { wrapperRef, contentRef, lenisRef } = useScreenLenis(smoothScroll);
     useCoveredPageRest(wrapperRef, useIsPresent(), true, true);
+    const light = useLightLevels();
+    useEffect(() => {
+        const later = setTimeout(() => loadNodePictures(light), 500);
+        return () => clearTimeout(later);
+    }, [light]);
     const game = useActiveGame();
     const special = game === "special";
     const unseen = unseenAchievementIds(progress, game).length;
@@ -669,39 +676,7 @@ export function ProgressScreen({ tab, onTab }) {
             <FestiveShelf />
             <div ref={contentRef} className={css.screen_inner}>
                 <div className={css.screen_sticky}>
-                <div className={`${css.screen_sticky_nav} ${tabsClassOf(worn.tabs)}`} data-no-fit="">
-                <span className={`${page.second_header} ${css.screen_sticky_nav_bg}`} aria-hidden="true" />
-                <QualifierGroupNav
-                    value={tab}
-                    onChange={onTab}
-                    groups={["level", "showman", "achievements", "tasks", "stats"]}
-                    anchorId="progress-tabs"
-                    labelOf={(key) => {
-                        if (key === "level")
-                            return (
-                                <span className={css.tab_label} title={pointsReady ? "Skill points to spend" : undefined}>
-                                    Level
-                                    {pointsReady ? <span className={css.tab_points} aria-hidden="true" /> : null}
-                                </span>
-                            );
-                        if (key === "stats") return "Stats";
-                        if (key === "showman")
-                            return (
-                                <span className={css.tab_label} title={showmanReady ? "Showman points to spend" : undefined}>
-                                    Showman
-                                    {showmanReady ? <span className={css.tab_points} aria-hidden="true" /> : null}
-                                </span>
-                            );
-                        const count = key === "tasks" ? unseenTasks : unseen;
-                        return (
-                            <span className={css.tab_label}>
-                                {key === "tasks" ? "Tasks" : "Achievements"}
-                                {count ? <span className={`${css.tab_new} ${badgeClassOf(worn.badge)}`}>{count > 99 ? "99+" : count}</span> : null}
-                            </span>
-                        );
-                    }}
-                />
-                </div>
+                <ProgressNav tab={tab} onTab={onTab} unseen={unseen} unseenTasks={unseenTasks} pointsReady={pointsReady} showmanReady={showmanReady} />
                 {tab === "level" ? (
                     <div className={css.screen_sticky_slot}>
                         <span className={`${page.second_header} ${css.screen_sticky_bg}`} aria-hidden="true" />

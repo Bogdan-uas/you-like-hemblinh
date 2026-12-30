@@ -5,15 +5,19 @@ import { FaFire } from "react-icons/fa";
 import { STREAK_ASH_STYLE, STREAK_LIT_STYLE } from "../logic/statsUi.js";
 import page from "../SpecialModePage.module.css";
 import { FlameSkin } from "./flameSkin.js";
+import { FlameArt } from "../progress/flameArt.jsx";
 
-const LitFire = ({ children }) => (
-    <span data-lit-fire="" style={{ position: "relative", display: "inline-flex" }}>
-        <span data-fire-glow="" aria-hidden="true" />
-        <span data-flick="" style={{ display: "inline-flex" }}>
-            {children}
+const LitFire = ({ size, children }) => {
+    const skin = useContext(FlameSkin);
+    return (
+        <span data-lit-fire="" style={{ position: "relative", display: "inline-flex" }}>
+            <span data-fire-glow="" aria-hidden="true" />
+            <span data-flick="" style={{ display: "inline-flex" }}>
+                {skin ? <FlameArt kind={skin} size={size} /> : children}
+            </span>
         </span>
-    </span>
-);
+    );
+};
 
 export const MomentumStreakBadge = ({ value, team = null, size = 15, animated = false }) => {
     if (!value || value < 5) return null;
@@ -65,7 +69,7 @@ export const UnbeatenStreakFire = ({ value, size = 26, showZero = false, style =
                 ...style,
             }}
         >
-            <LitFire>
+            <LitFire size={size}>
                 <FaFire
                     style={{
                         fontSize: `${size}px`,
@@ -131,7 +135,7 @@ export const LostStreakFire = ({ value, size = 26, style = {} }) => {
                     transition={{ delay: 0.35, duration: 0.2, ease: "easeInOut" }}
                     style={{ position: "absolute", display: "inline-flex" }}
                 >
-                    <LitFire>
+                    <LitFire size={size}>
                         <span style={{ display: "inline-flex", color: STREAK_LIT_STYLE.color, filter: STREAK_LIT_STYLE.filter }}>
                             <FaFire style={{ fontSize: `${size}px` }} />
                         </span>
@@ -216,7 +220,7 @@ export const SavedStreakFire = ({ value, size = 26, style = {} }) => {
                 transition={still ?? { duration: 1.6, times: [0, 0.75, 1], ease: "easeOut" }}
                 style={{ display: "inline-flex" }}
             >
-                <LitFire>
+                <LitFire size={size}>
                     <span style={{ display: "inline-flex", color: STREAK_LIT_STYLE.color, filter: STREAK_LIT_STYLE.filter }}>
                         <FaFire style={{ fontSize: `${size}px` }} />
                     </span>

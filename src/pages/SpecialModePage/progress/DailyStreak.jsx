@@ -3,10 +3,10 @@ import { FaChevronLeft, FaChevronRight, FaUmbrella } from "react-icons/fa6";
 import { DAILY_TIERS, dailyTierOf } from "./dailyTiers.js";
 import css from "./Progress.module.css";
 import { dailyWarmUpXp } from "./progressConfig.js";
-import { perksOf, wornOf } from "./skillTree.js";
-import { SunLook } from "./Cosmetics.jsx";
-import { calendarClassOf } from "./cosmeticLooks.js";
-import { dailyStreakStatus, dayKey, dayStart, daysBetween, playedOn, restDaysLeft, restPeriodOf } from "./progressEngine.js";
+import { perksOf } from "./skillTree.js";
+import { SunLook } from "./sunArt.jsx";
+import { calendarClassOf, useWorn, sunClassOf } from "./cosmeticLooks.js";
+import { dailyStreakStatus, dayKey, dayStart, daysBetween, playedOn, restDaysLeft, restPeriodOf, restShortfall } from "./progressEngine.js";
 import { useProgress } from "./progressStore.js";
 import { formatXp, useMinuteTick } from "./progressUi.js";
 import { activeHolidays, seasonOf } from "../../../festive/calendar.js";
@@ -97,6 +97,12 @@ const tierTip = (tier, streak) => {
     return `Streak stage: ${tier.label} (${tier.min} to ${next.min - 1} days). Next: ${next.label} at ${next.min} days, ${left} more ${left === 1 ? "day" : "days"} to go`;
 };
 
+const shortfallText = ({ missed, left }, weekly) => {
+    if (!left) return missed === 1 ? "You missed 1 day, but no Rest days were left. " : `You missed ${missed} days, but no Rest days were left. `;
+    if (left === 1) return weekly ? `You missed ${missed} days in one week, but only 1 Rest day was left. ` : `You missed ${missed} days in one month, but only 1 Rest day was left. `;
+    return weekly ? `You missed ${missed} days in one week, but only ${left} Rest days were left. ` : `You missed ${missed} days in one month, but only ${left} Rest days were left. `;
+};
+
 const tierVars = (tier) => ({ "--dt-a": tier.a, "--dt-b": tier.b, "--dt-c": tier.c });
 
 const annivVars = (tint) => (tint ? { ...tint, "--dt-a": tint["--an-light"], "--dt-b": tint["--an-mid"], "--dt-c": tint["--an-dark"], "--dt-ink": tint["--an-ink"] } : null);
@@ -127,17 +133,17 @@ export function SunDial({ streak, size = 14, className = "" }) {
 
 const BADGE_PLACES = { below: css.daily_badge_below };
 
-export function DailyStreakBadge({ place = "ring", tint }) {
+export function DailyStreakBadge({ place = "ring", tint, streak = null }) {
     const { progress } = useProgress();
-    const sun = wornOf(progress).sun;
+    const { sun, frame } = useWorn();
     const now = useMinuteTick();
-    if (!progress.stats.lastDay) return null;
+    if (!progress.stats.lastDay && streak === null) return null;
     const perks = perksOf(progress);
-    const status = dailyStreakStatus(progress.stats, perks, now);
+    const status = streak === null ? dailyStreakStatus(progress.stats, perks, now) : { streak, today: true };
     const tier = dailyTierOf(status.streak);
     return (
-        <span className={`${css.daily_badge} ${BADGE_PLACES[place] ?? ""} ${status.today ? "" : css.daily_badge_waiting}`} data-tier={tier.key} style={{ ...tierVars(tier), ...annivVars(tint) }} aria-hidden="true">
-            {sun ? <SunLook kind={sun} streak={status.streak} size={11} /> : <SunDial streak={status.streak} size={11} />}
+        <span className={`${css.daily_badge} ${BADGE_PLACES[place] ?? ""} ${status.today ? "" : css.daily_badge_waiting} ${sunClassOf(sun, status.today, status.streak)}`} data-tier={tier.key} data-framed={frame ? "" : undefined} style={{ ...tierVars(tier), ...annivVars(tint) }} aria-hidden="true">
+            {sun ? <SunLook kind={sun} streak={status.streak} size={14} /> : <SunDial streak={status.streak} size={11} />}
             {status.streak === 67 ? (
                 <SixSevenDigits bob className={css.daily_badge_value} style={{ "--ss-six": "currentColor", "--ss-seven": "currentColor" }} />
             ) : (
@@ -228,8 +234,10 @@ function CellMark({ id }) {
     return <Icon aria-hidden="true" className={css.cal_mark} style={{ "--hol": look.accent }} />;
 }
 
-export function DailyStreakSection({ progress }) {
-    const now = useMinuteTick();
+export function DailyStreakSection({ progress, at = null }) {
+    const tick = useMinuteTick();
+    const now = at ?? tick;
+    const worn = useWorn();
     const perks = perksOf(progress);
     const stats = progress.stats;
     const status = dailyStreakStatus(stats, perks, now);
@@ -242,6 +250,7 @@ export function DailyStreakSection({ progress }) {
     const chain = useMemo(() => chainOf(log), [log]);
     const restAhead = new Set(status.restKeys);
     const restLeft = Math.max(0, restDaysLeft(stats, perks, now) - status.restKeys.filter((key) => restPeriodOf(key, perks) === restPeriodOf(today, perks)).length);
+    const shortfall = status.lost ? restShortfall(stats, perks, now) : null;
     const festive = useFestive();
 
     const firstDate = chain.first ? new Date(dayStart(chain.first)) : todayDate;
@@ -306,8 +315,8 @@ export function DailyStreakSection({ progress }) {
     return (
         <div className={css.daily_panel} data-tier={tier.key} style={tierVars(tier)}>
             <div className={css.daily_head}>
-                <span className={`${css.daily_emblem} ${status.today ? "" : css.daily_emblem_waiting} ${wornOf(progress).sun ? css.daily_emblem_worn : ""}`}>
-                    {wornOf(progress).sun ? <SunLook kind={wornOf(progress).sun} streak={status.streak} size={58} /> : <SunDial streak={status.streak} size={58} />}
+                <span className={`${css.daily_emblem} ${status.today ? "" : css.daily_emblem_waiting} ${worn.sun ? css.daily_emblem_worn : ""}`} data-sun={worn.sun || undefined}>
+                    {worn.sun ? <SunLook kind={worn.sun} streak={status.streak} size={58} /> : <SunDial streak={status.streak} size={58} />}
                     <span className={css.daily_emblem_value}>{status.streak}</span>
                 </span>
                 <span className={css.daily_info}>
@@ -322,7 +331,10 @@ export function DailyStreakSection({ progress }) {
                             ? `Today's warm-up is done (+${formatXp(log[today]?.w ?? dailyWarmUpXp(status.streak))} XP). Come back tomorrow for day ${status.streak + 1} (+${formatXp(dailyWarmUpXp(status.streak + 1))} XP).`
                             : status.streak
                                 ? `Play a series today to make it day ${status.next}: the Daily warm-up gives +${formatXp(dailyWarmUpXp(status.next))} XP.${status.rests ? ` ${status.rests === 1 ? "A Rest day keeps" : `${status.rests} Rest days keep`} it alive.` : ""}`
-                                : `${status.lost ? `Your streak of ${status.lost} ${status.lost === 1 ? "day" : "days"} is over. ` : ""}Play a series today to start a new one (+${formatXp(dailyWarmUpXp(1))} XP warm-up).`}
+                                : null}
+                        {status.streak || !status.lost ? null : `Your streak of ${status.lost} ${status.lost === 1 ? "day" : "days"} is over. `}
+                        {shortfall ? shortfallText(shortfall, !!perks.ironStreak) : null}
+                        {status.streak ? null : `Play a series today to start a new one (+${formatXp(dailyWarmUpXp(1))} XP warm-up).`}
                     </span>
                     <span className={css.daily_facts}>
                         <span className={css.perk_chip}>Best: {stats.bestDailyStreak ?? 0} {(stats.bestDailyStreak ?? 0) === 1 ? "day" : "days"}</span>
@@ -337,26 +349,26 @@ export function DailyStreakSection({ progress }) {
             </div>
 
             <div className={css.cal}>
-                <div className={`${css.cal_main} ${calendarClassOf(wornOf(progress).calendar)}`}>
-                <div className={css.cal_nav}>
-                    <button type="button" className={css.cal_arrow} onClick={() => shiftMonth(-1)} disabled={!canPrev} aria-label="Previous month">
+                <div className={`${css.cal_main} ${calendarClassOf(worn.calendar)}`}>
+                <div className={css.cal_nav} data-cal="nav">
+                    <button type="button" className={css.cal_arrow} data-cal="arrow" onClick={() => shiftMonth(-1)} disabled={!canPrev} aria-label="Previous month">
                         <span><FaChevronLeft aria-hidden="true" /></span>
                     </button>
-                    <span className={css.cal_month}>
+                    <span className={css.cal_month} data-cal="month">
                         {formatMonth(view.y, view.m)}
-                        <span className={css.cal_month_count}>{monthDays} {monthDays === 1 ? "day" : "days"} played</span>
-                        <span className={`${css.cal_season} ${css.cal_month_count}`} style={{ "--hol": monthSeason.accent }}>
+                        <span className={css.cal_month_count} data-cal="count">{monthDays} {monthDays === 1 ? "day" : "days"} played</span>
+                        <span className={`${css.cal_season} ${css.cal_month_count}`} data-cal="season" style={{ "--hol": monthSeason.accent }}>
                             <MonthSeasonIcon aria-hidden="true" />
                             {monthSeason.name}
                         </span>
                     </span>
-                    <button type="button" className={css.cal_arrow} onClick={() => shiftMonth(1)} disabled={!canNext} aria-label="Next month">
+                    <button type="button" className={css.cal_arrow} data-cal="arrow" onClick={() => shiftMonth(1)} disabled={!canNext} aria-label="Next month">
                         <span><FaChevronRight aria-hidden="true" /></span>
                     </button>
                 </div>
                 <div className={css.cal_grid}>
                     {WEEKDAYS.map((day) => (
-                        <span key={day} className={css.cal_weekday}>{day}</span>
+                        <span key={day} className={css.cal_weekday} data-cal="weekday">{day}</span>
                     ))}
                     {cells.map((cell) =>
                         cell.blank ? (
@@ -366,7 +378,12 @@ export function DailyStreakSection({ progress }) {
                                 key={cell.id}
                                 type="button"
                                 className={`${css.cal_day} ${cell.future ? css.cal_future : ""} ${cell.played ? css.cal_played : ""} ${cell.rest ? css.cal_rest : ""} ${cell.today ? css.cal_today : ""} ${selected === cell.key ? css.cal_selected : ""} ${cell.linkNext ? css.cal_link : ""}`}
+                                data-cal="day"
                                 data-heat={cell.heat || undefined}
+                                data-rest={cell.rest || undefined}
+                                data-today={cell.today || undefined}
+                                data-selected={selected === cell.key || undefined}
+                                data-link={cell.linkNext ? true : undefined}
                                 onClick={() => setSelected(cell.key)}
                                 title={[...cell.bands.map((band) => themeOf(band.id).name), cell.mainOf && festive.eventsOn && eventOf(cell.mainOf.id)?.mainBonus ? `${eventOf(cell.mainOf.id).mainDay}: +${eventOf(cell.mainOf.id).mainBonus}% XP` : null, cell.seasonStart ? `${themeOf(cell.seasonStart).name} begins` : null, cell.played ? `${[cell.entry.s ? `${cell.entry.s} series` : null, cell.entry.gd ? `${cell.entry.b ?? 0} Gambling ${cell.entry.b === 1 ? "bet" : "bets"}` : null].filter(Boolean).join(" · ")}${cell.entry.x != null ? ` · +${formatXp(cell.entry.x)} XP` : ""}` : cell.rest ? "Rest day" : null].filter(Boolean).join(" · ") || undefined}
                             >
@@ -378,15 +395,15 @@ export function DailyStreakSection({ progress }) {
                                     </span>
                                 ) : null}
                                 {cell.mainOf || cell.seasonStart ? <CellMark id={cell.mainOf ? cell.mainOf.id : cell.seasonStart} /> : null}
-                                <span className={css.cal_num}>{cell.day}</span>
-                                {cell.played && chain.index[cell.key] ? <span className={css.cal_chain}>{chain.index[cell.key]}</span> : null}
+                                <span className={css.cal_num} data-cal="num">{cell.day}</span>
+                                {cell.played && chain.index[cell.key] ? <span className={css.cal_chain} data-cal="chain">{chain.index[cell.key]}</span> : null}
                                 {cell.rest ? <FaUmbrella aria-hidden="true" className={css.cal_rest_icon} /> : null}
                             </button>
                         ),
                     )}
                 </div>
                 {legend.length ? (
-                    <div className={css.cal_legend}>
+                    <div className={css.cal_legend} data-cal="legend">
                         {legend.map((holiday) => {
                             const look = themeOf(holiday.id);
                             const Icon = look.icon;

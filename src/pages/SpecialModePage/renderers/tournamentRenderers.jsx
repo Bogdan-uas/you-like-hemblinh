@@ -271,7 +271,6 @@ export function createTournamentRenderers({
         const phases = [
             {
                 id: "playoffs",
-                results: "results_playoffs",
                 activeLabel: "Playoffs",
                 resultsLabel: "Results of Playoffs",
             },
@@ -1197,7 +1196,7 @@ export function createTournamentRenderers({
         ) : null;
 
         return (
-            <FitBox tall>
+            <FitBox tall centered={!hasRoundOf16}>
             <div
                 className={css.bracket_container}
                 style={{ transition: "none", marginLeft: hasRoundOf16 ? '28px' : 0, minWidth: bracketKind === "gpl" || (!bracketKind && !hasRoundOf16) ? 1171 : undefined }}

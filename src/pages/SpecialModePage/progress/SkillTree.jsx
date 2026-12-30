@@ -58,9 +58,11 @@ import { formatXp } from "./progressUi.js";
 import { edgeChance } from "../../GamblingPage/logic/series.js";
 import { CosmeticPreview } from "./Cosmetics.jsx";
 import { LevelUpOverlay } from "./LevelUpOverlay.jsx";
+import { LookPreview } from "./LookPreview.jsx";
 import { WinConfetti } from "./WinConfetti.jsx";
 import { SKILL_ICONS } from "./skillIcons.js";
-import { contentSizeOf } from "../logic/rowWatch.js";
+import { useLightLevels } from "./cosmeticLooks.js";
+import { nodePictureOf } from "./nodePictures.js";
 import { tr, trAs, trNumbers } from "../../../i18n/translate.js";
 
 const BRANCH_ICONS = {
@@ -188,6 +190,8 @@ const popNode = (el, delay = 0) => {
     for (let i = 0; i < 10; i++) spark(face, sk.spark, (i / 10) * Math.PI * 2 + 0.2, 46 + (i % 3) * 12, delay + 200);
 };
 
+const CRACK = `<svg class="${sk.crack}" data-crack viewBox="0 0 60 60" aria-hidden="true"><path d="M30 2L27 16L33 24L26 34L31 44L28 58M27 16L16 20L8 17M33 24L45 22L53 27M26 34L15 40L10 48M31 44L42 48L47 56"/></svg>`;
+
 const crackNode = (el) => {
     const face = el?.querySelector("[data-face]");
     if (!face) return;
@@ -204,21 +208,18 @@ const crackNode = (el) => {
         { duration: 720, easing: "ease-out" },
     );
     face.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0.35, offset: 0.7 }, { opacity: 1 }], { duration: 1200, easing: "ease-in-out" });
-    const crack = el.querySelector("[data-crack]");
-    if (crack) {
-        crack.style.display = "block";
-        crack.animate(
-            [
-                { transform: "scale(0.7)", opacity: 0 },
-                { transform: "scale(1)", opacity: 1, offset: 0.14 },
-                { transform: "scale(1)", opacity: 1, offset: 0.72 },
-                { transform: "scale(1.08)", opacity: 0 },
-            ],
-            { duration: 1250, easing: "ease-out" },
-        ).onfinish = () => {
-            if (!crack.getAnimations().length) crack.style.removeProperty("display");
-        };
-    }
+    face.querySelector("[data-crack]")?.remove();
+    face.insertAdjacentHTML("beforeend", CRACK);
+    const crack = face.lastElementChild;
+    crack.animate(
+        [
+            { transform: "scale(0.7)", opacity: 0 },
+            { transform: "scale(1)", opacity: 1, offset: 0.14 },
+            { transform: "scale(1)", opacity: 1, offset: 0.72 },
+            { transform: "scale(1.08)", opacity: 0 },
+        ],
+        { duration: 1250, easing: "ease-out" },
+    ).onfinish = () => crack.remove();
     for (let i = 0; i < 7; i++) {
         const chip = document.createElement("span");
         chip.className = sk.chip;
@@ -399,16 +400,6 @@ const Pips = ({ owned, total, color }) => {
     );
 };
 
-const Crack = () => (
-    <svg className={sk.crack} data-crack viewBox="0 0 60 60" aria-hidden="true">
-        <polyline points="30,2 27,16 33,24 26,34 31,44 28,58" />
-        <polyline points="27,16 16,20 8,17" />
-        <polyline points="33,24 45,22 53,27" />
-        <polyline points="26,34 15,40 10,48" />
-        <polyline points="31,44 42,48 47,56" />
-    </svg>
-);
-
 function SkillNode({ skill, status, x, y, selected, onSelect, nodeRef }) {
     const Icon = SKILL_ICONS[skill.id] ?? FaStar;
     const stateClass = status.maxed ? sk.node_max : status.owned ? sk.node_owned : status.canBuy ? sk.node_ready : !status.open ? sk.node_locked : sk.node_closed;
@@ -433,7 +424,6 @@ function SkillNode({ skill, status, x, y, selected, onSelect, nodeRef }) {
                         <FaLock aria-hidden="true" />
                     </span>
                 ) : null}
-                <Crack />
             </span>
             {status.canBuy ? <span className={sk.plus}>+</span> : null}
             <span className={sk.name}>{skill.name}</span>
@@ -722,15 +712,13 @@ function BranchTree({ branch, progress, layerRef, api = SPECIAL_TREE }) {
     return phone ? <FitBox min={0.8}>{map}</FitBox> : map;
 }
 
-const PLAYABLE = new Set(["levelUp", "confetti"]);
-
 function CosmeticPanel({ category, item, progress, onEquip, onUnequip }) {
     const [show, setShow] = useState(0);
     const status = cosmeticStatus(progress, category.key, item.key);
     const refund = cosmeticRefundStatus(progress, category.key, item.key);
-    const reason = status.reason === "level" ? `Opens at Level ${item.level.toLocaleString("en-US")}.` : status.reason === "points" ? "Needs 1 skill point." : null;
+    const reason = status.reason === "level" ? `Opens at Level ${item.level.toLocaleString("en-US")}.` : status.reason === "points" ? "Needs 1 Showman point." : null;
     return (
-        <motion.div className={sk.cos_panel} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }} onClick={(e) => e.stopPropagation()}>
+        <div className={sk.cos_panel} onClick={(e) => e.stopPropagation()}>
             <span className={sk.cos_panel_preview}>
                 <CosmeticPreview category={category.key} kind={item.key} />
             </span>
@@ -743,11 +731,9 @@ function CosmeticPanel({ category, item, progress, onEquip, onUnequip }) {
                 {status.owned && refund.reason === "xp" ? <span className={sk.card_reason}>{refundReasonText(refund)}</span> : null}
             </div>
             <div className={sk.card_buttons}>
-                {PLAYABLE.has(category.key) ? (
-                    <button type="button" className={page.cancel_button} onClick={() => setShow((now) => now + 1)}>
-                        Preview
-                    </button>
-                ) : null}
+                <button type="button" className={page.cancel_button} onClick={() => setShow((now) => now + 1)}>
+                    Preview
+                </button>
                 {status.owned ? (
                     <>
                         <button type="button" className={page.cancel_button} onClick={() => progressWearCosmetic(category.key, status.worn ? null : item.key)}>
@@ -763,27 +749,39 @@ function CosmeticPanel({ category, item, progress, onEquip, onUnequip }) {
                     </button>
                 )}
             </div>
-            {PLAYABLE.has(category.key)
-                ? createPortal(
-                      category.key === "confetti" ? (
-                          show ? <WinConfetti key={show} kind={item.key} onDone={() => setShow(0)} /> : null
-                      ) : (
-                          <AnimatePresence>{show ? <LevelUpOverlay key={show} level={levelInfo(progress.xp).level} preview={item.key} onDone={() => setShow(0)} /> : null}</AnimatePresence>
-                      ),
-                      document.body,
-                  )
-                : null}
-        </motion.div>
+            {createPortal(
+                category.key === "confetti" ? (
+                    show ? <WinConfetti key={show} kind={item.key} onDone={() => setShow(0)} /> : null
+                ) : (
+                    <AnimatePresence>
+                        {!show ? null : category.key === "levelUp" ? (
+                            <LevelUpOverlay key={show} level={levelInfo(progress.xp).level} preview={item.key} onDone={() => setShow(0)} />
+                        ) : (
+                            <LookPreview key={show} category={category.key} item={item} onDone={() => setShow(0)} />
+                        )}
+                    </AnimatePresence>
+                ),
+                document.body,
+            )}
+        </div>
     );
 }
 
 const ALL_KEYSTONES = [...SKILL_NODES, ...GAMBLING_NODES].filter((skill) => skill.kind === "keystone" && skill.title);
 const titleKey = (skill) => `${skill.game === "gambling" ? "gks" : "ks"}:${skill.id}`;
 
+function NodeLook({ category, kind }) {
+    const picture = nodePictureOf(category, kind, useLightLevels());
+    if (picture) return <span className={sk.cpic} style={picture} />;
+    return (
+        <span className={sk.cpv}>
+            <CosmeticPreview category={category} kind={kind} still />
+        </span>
+    );
+}
+
 const ROWS_FIRST = 4;
 const ROWS_PER_FRAME = 3;
-const WAKE_PARTS = 3;
-const WARM_AFTER = 260;
 
 const CosmeticRow = memo(function CosmeticRow({ category, level, progress, wornKey, chosenKey, nodeRefs, onSelect, onEquip, onUnequip, ready }) {
     const items = COSMETICS.filter((item) => item.category === category.key);
@@ -829,16 +827,11 @@ const CosmeticRow = memo(function CosmeticRow({ category, level, progress, wornK
                             >
                                 <span className={sk.face} data-face>
                                     <span className={sk.shape} />
-                                    <span className={sk.ring} />
-                                    <span className={sk.cpv}>
-                                        <CosmeticPreview category={category.key} kind={item.key} still />
-                                    </span>
+                                    {status.canBuy || chosen?.key === item.key ? <span className={sk.ring} /> : null}
+                                    <NodeLook category={category.key} kind={item.key} />
                                     {!status.open ? (
-                                        <span className={sk.lock}>
-                                            <FaLock aria-hidden="true" />
-                                        </span>
+                                        <span className={sk.lock} data-drawn />
                                     ) : null}
-                                    <Crack />
                                 </span>
                                 {isWorn ? (
                                     <span className={sk.worn}>
@@ -853,18 +846,16 @@ const CosmeticRow = memo(function CosmeticRow({ category, level, progress, wornK
                     })}
                 </div>
             </div>
-            <AnimatePresence>
-                {chosen ? (
-                    <CosmeticPanel
-                        key={chosen.key}
-                        category={category}
-                        item={chosen}
-                        progress={progress}
-                        onEquip={() => onEquip(category.key, chosen.key)}
-                        onUnequip={() => onUnequip(category.key, chosen.key)}
-                    />
-                ) : null}
-            </AnimatePresence>
+            {chosen ? (
+                <CosmeticPanel
+                    key={chosen.key}
+                    category={category}
+                    item={chosen}
+                    progress={progress}
+                    onEquip={() => onEquip(category.key, chosen.key)}
+                    onUnequip={() => onUnequip(category.key, chosen.key)}
+                />
+            ) : null}
             {category.key === "title" ? (
                 <div className={sk.ks_titles}>
                     <span>Keystone titles:</span>
@@ -930,102 +921,25 @@ function ShowmanTree({ branch, progress, layerRef }) {
         if (!rows?.length) return undefined;
         let root = treeRef.current.parentElement;
         while (root && !/auto|scroll/.test(getComputedStyle(root).overflowY)) root = root.parentElement;
-        const waking = [];
-        const warm = new WeakSet();
-        const cold = new Set();
-        const leaving = new Set();
-        let settled = false;
-        let frame = null;
-        let warming = null;
-        let warmTimer = null;
-        const wakePart = () => {
-            const row = waking[0];
-            const part = Number(row?.dataset.part) || 0;
-            if (part > 1) row.dataset.part = part - 1;
-            else if (row) {
-                delete row.dataset.part;
-                warm.add(row);
-                cold.delete(row);
-                waking.shift();
-            }
-            frame = waking.length ? requestAnimationFrame(wakePart) : null;
-        };
-        const rest = (list) => {
-            const asleep = list.filter((row) => !row.hasAttribute("data-off"));
-            const sizes = asleep.map(contentSizeOf);
-            asleep.forEach((row, i) => {
-                row.style.containIntrinsicSize = sizes[i];
-                row.toggleAttribute("data-off", true);
-            });
-        };
-        const restLeft = () => {
-            rest([...leaving]);
-            leaving.clear();
-        };
-        const warmPart = () => {
-            warming = null;
-            const row = cold.values().next().value;
-            if (!row) return;
-            const part = Number(row.dataset.part) || 0;
-            if (!part) {
-                row.dataset.part = WAKE_PARTS;
-                row.removeAttribute("data-off");
-            } else if (part > 1) row.dataset.part = part - 1;
-            else {
-                delete row.dataset.part;
-                rest([row]);
-                warm.add(row);
-                cold.delete(row);
-            }
-            if (cold.size) warming = requestAnimationFrame(warmPart);
-        };
-        const warmLater = () => {
-            clearTimeout(warmTimer);
-            cancelAnimationFrame(warming);
-            warming = null;
-            if (!cold.size && !leaving.size) return;
-            warmTimer = setTimeout(() => {
-                restLeft();
-                warmPart();
-            }, WARM_AFTER);
-        };
-        const observer = new IntersectionObserver(
-            (entries) => {
-                entries.forEach(({ target, isIntersecting }) => {
-                    const at = waking.indexOf(target);
-                    if (!isIntersecting) {
-                        if (at >= 0) waking.splice(at, 1);
-                        delete target.dataset.part;
-                        leaving.add(target);
-                        if (!warm.has(target)) cold.add(target);
-                    } else {
-                        cold.delete(target);
-                        leaving.delete(target);
-                        const sleeping = target.hasAttribute("data-off");
-                        const parted = Number(target.dataset.part) || 0;
-                        if (at < 0 && !warm.has(target) && (parted || sleeping)) {
-                            target.dataset.part = parted || WAKE_PARTS;
-                            waking.push(target);
-                        } else if (at < 0 && !parted) warm.add(target);
-                    }
-                    if (isIntersecting) target.toggleAttribute("data-off", false);
-                });
-                if (!settled) restLeft();
-                settled = true;
-                warmLater();
-                if (waking.length && frame === null) frame = requestAnimationFrame(wakePart);
-            },
-            { root: root === document.documentElement ? null : root, rootMargin: "400px 0px" }
-        );
+        const observer = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => target.toggleAttribute("data-off", !isIntersecting)), {
+            root: root === document.documentElement ? null : root,
+            rootMargin: "200px 0px",
+        });
         rows.forEach((row) => observer.observe(row));
+        const tree = treeRef.current;
         const scroller = root === document.documentElement ? window : root;
-        scroller?.addEventListener("scroll", warmLater, { passive: true });
+        let rested = null;
+        const settle = () => tree.removeAttribute("data-moving");
+        const onScroll = () => {
+            clearTimeout(rested);
+            rested = setTimeout(settle, 160);
+            if (!tree.hasAttribute("data-moving")) tree.setAttribute("data-moving", "");
+        };
+        scroller?.addEventListener("scroll", onScroll, { passive: true });
         return () => {
             observer.disconnect();
-            scroller?.removeEventListener("scroll", warmLater);
-            clearTimeout(warmTimer);
-            cancelAnimationFrame(warming);
-            cancelAnimationFrame(frame);
+            clearTimeout(rested);
+            scroller?.removeEventListener("scroll", onScroll);
         };
     }, []);
 

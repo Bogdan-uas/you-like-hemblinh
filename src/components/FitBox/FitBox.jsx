@@ -82,7 +82,17 @@ const TALL_ABOVE = "[class*='end_row'] button, [class*='resultsNavigationButton'
 
 const shown = (list) => list.map((element) => element.getBoundingClientRect()).filter((rect) => rect.width && rect.height);
 
-const ScreenFit = ({ children }) => {
+const textsBefore = (target, main) => {
+    const list = [];
+    for (let element = target; element && element !== main; element = element.parentElement) {
+        for (let before = element.previousElementSibling; before; before = before.previousElementSibling) {
+            list.push(...[before, ...before.querySelectorAll("*")].filter((item) => item.tagName === "BUTTON" || [...item.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim())));
+        }
+    }
+    return list;
+};
+
+const ScreenFit = ({ children, centered }) => {
     const markRef = useRef(null);
 
     useLayoutEffect(() => {
@@ -98,23 +108,34 @@ const ScreenFit = ({ children }) => {
 
         const measure = () => {
             const parts = shown([...target.querySelectorAll(TALL_PARTS)]);
-            const above = shown([...document.querySelectorAll(TALL_ABOVE)].filter((element) => !target.contains(element)));
+            const above = shown([...document.querySelectorAll(TALL_ABOVE)].filter((element) => !target.contains(element)).concat(centered ? textsBefore(target, main) : []));
             const title = shown([...document.querySelectorAll(TALL_TITLE)]);
+            const top = Math.min(...parts.map((rect) => rect.top));
             const bottom = Math.max(...parts.map((rect) => rect.bottom)) + window.scrollY;
-            let room = Math.min(...parts.map((rect) => rect.top)) - Math.max(0, ...title.map((rect) => rect.bottom)) - TALL_AIR;
+            let room = top - Math.max(0, ...title.map((rect) => rect.bottom)) - TALL_AIR;
             for (const part of parts) {
                 for (const item of above) {
                     if (part.left < item.right + TALL_AIR && part.right > item.left - TALL_AIR && part.top > item.top) room = Math.min(room, part.top - item.bottom - TALL_AIR);
                 }
             }
-            const lift = Math.max(0, bottom - (window.innerHeight - TALL_FLOOR));
+            const over = bottom - (window.innerHeight - TALL_FLOOR);
+            if (centered) return { parts, lift: Math.min(room, Math.max(over, (top + window.scrollY + bottom - window.innerHeight) / 2)), spare: room - over };
+            const lift = Math.max(0, over);
             const even = (Math.max(0, room) - (window.innerHeight - bottom)) / 2;
             return { parts, lift: Math.max(lift, even), spare: Math.max(0, room) - lift };
         };
 
+        const scrolls = () => {
+            if (document.documentElement.scrollHeight > window.innerHeight + 1) return true;
+            for (let element = target; element && element !== main; element = element.parentElement) {
+                if (element.getBoundingClientRect().bottom + window.scrollY > window.innerHeight + 1) return true;
+            }
+            return false;
+        };
+
         const fit = () => {
             clear();
-            if (document.documentElement.scrollHeight <= window.innerHeight + 1) return;
+            if (!centered && !scrolls()) return;
             target.style.transition = "none";
             let zoom = 1;
             let state = measure();
@@ -130,10 +151,11 @@ const ScreenFit = ({ children }) => {
                 target.style.zoom = zoom;
                 state = measure();
             }
-            if (state.lift > 0) {
+            if (state.lift > 0 || centered) {
                 target.style.position = "relative";
                 target.style.top = `${-Math.ceil(state.lift) / zoom}px`;
             }
+            if (!scrolls()) return;
             main.style.maxHeight = "100vh";
             main.style.overflowY = "clip";
         };
@@ -150,7 +172,7 @@ const ScreenFit = ({ children }) => {
             window.removeEventListener("resize", fit);
             clear();
         };
-    }, []);
+    }, [centered]);
 
     return (
         <div ref={markRef} style={{ display: "contents" }}>
@@ -159,10 +181,10 @@ const ScreenFit = ({ children }) => {
     );
 };
 
-export const FitBox = ({ children, min, focus = FOCUS, tall = false }) => {
+export const FitBox = ({ children, min, focus = FOCUS, tall = false, centered = false }) => {
     const compact = useCompact();
     const phone = usePhone();
     const screen = useContext(ScreenFitContext);
-    if (!compact && tall && screen) return <ScreenFit>{children}</ScreenFit>;
+    if (!compact && tall && screen) return <ScreenFit centered={centered}>{children}</ScreenFit>;
     return compact ? <FittedBox min={min ?? (phone ? 0.72 : 0.54)} focus={focus}>{children}</FittedBox> : children;
 };

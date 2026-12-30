@@ -1,6 +1,6 @@
 import { FaCheck } from "react-icons/fa6";
 import css from "./Progress.module.css";
-import { SealLook } from "./Cosmetics.jsx";
+import { SealLook } from "./sealArt.jsx";
 import { useWorn } from "./cosmeticLooks.js";
 import { TASK_DIFF_COLORS as DIFF_COLORS, TASK_LOOKS, formatTaskDate as formatDoneDate, formatXp } from "./progressUi.js";
 import { isCrazyTasks } from "./tasks.js";
@@ -47,7 +47,7 @@ export function TaskFace({
             className={`${css.task_card} ${done ? css.task_done : ""} ${fresh ? css.card_new : ""} ${isCrazyTasks(cat) ? css.task_crazy : ""}`}
             style={{ "--task-color": TASK_LOOKS[cat]?.color ?? TASK_LOOKS.daily.color }}
             data-task-uid={uid}
-            data-text="done ✓"
+            data-tp="card"
         >
             {children}
             {done ? <TaskSeal /> : null}
@@ -55,13 +55,13 @@ export function TaskFace({
                 <span className={css.task_check} data-task-check aria-hidden="true">
                     {done ? <FaCheck /> : null}
                 </span>
-                <span className={css.task_text}>{text}</span>
+                <span className={css.task_text} data-tp="text">{text}</span>
             </div>
-            <span className={`${css.progress_line} ${css.task_line}`}>
+            <span className={`${css.progress_line} ${css.task_line}`} data-tp="line">
                 <span data-task-bar style={{ transform: `scaleX(${done ? 1 : ratio})` }} />
             </span>
-            <span className={css.task_foot}>
-                <span className={done ? css.task_done_label : undefined}>{done ? <>Completed {formatDoneDate(doneAt)}</> : progressText}</span>
+            <span className={css.task_foot} data-tp="foot">
+                <span className={done ? css.task_done_label : undefined} data-tp="label">{done ? <>Completed {formatDoneDate(doneAt)}</> : progressText}</span>
                 <span className={css.task_tags}>
                     <span className={css.task_diff} style={{ "--diff-color": DIFF_COLORS[difficultyKey] ?? DIFF_COLORS.medium }}>
                         {difficultyLabel ? trAs(difficultyLabel, "task") : difficultyLabel}

@@ -1,0 +1,189 @@
+.art {
+    position: absolute;
+    inset: -5.6px;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.art,
+.art * {
+    transition: none;
+}
+
+.svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.shadow {
+    filter: drop-shadow(0 1px 1.4px rgba(20, 16, 40, 0.4));
+}
+
+.turn {
+    animation: turn var(--time, 12s) linear infinite;
+}
+
+.turn_back {
+    animation: turn var(--time, 12s) linear infinite reverse;
+}
+
+@keyframes turn {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.glint {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: glint 2.2s ease-in-out infinite;
+}
+
+@keyframes glint {
+    0%,
+    60%,
+    100% {
+        opacity: 0;
+        transform: scale(0.2) rotate(0deg);
+    }
+    30% {
+        opacity: 1;
+        transform: scale(1.15) rotate(45deg);
+    }
+}
+
+.buzz {
+    animation: buzz 4.2s linear infinite;
+}
+
+@keyframes buzz {
+    0%,
+    61%,
+    64%,
+    67%,
+    100% {
+        opacity: 1;
+    }
+    62.5%,
+    65.5% {
+        opacity: 0.25;
+    }
+}
+
+.lamp {
+    animation: lamp 2.1s ease-in-out infinite;
+}
+
+@keyframes lamp {
+    0%,
+    100% {
+        opacity: 0.2;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+.breathe {
+    animation: breathe 4.4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+    0%,
+    100% {
+        transform: rotate(-4deg) scale(0.985);
+    }
+    50% {
+        transform: rotate(6deg) scale(1.02);
+    }
+}
+
+.sway {
+    animation: sway 3.4s ease-in-out infinite alternate;
+}
+
+@keyframes sway {
+    from {
+        transform: rotate(-9deg);
+    }
+    to {
+        transform: rotate(11deg);
+    }
+}
+
+.petal {
+    animation: petal 3.8s linear infinite both;
+}
+
+@keyframes petal {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0) rotate(0deg);
+    }
+    18% {
+        opacity: 1;
+    }
+    80% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-9px, 30px) rotate(300deg);
+    }
+}
+
+.drop {
+    animation: drop 2.4s cubic-bezier(0.6, 0, 0.9, 0.6) infinite both;
+}
+
+@keyframes drop {
+    0%,
+    30% {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.3);
+    }
+    45% {
+        opacity: 1;
+        transform: translateY(-1px) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(15px) scale(0.9);
+    }
+}
+
+.flake {
+    animation: turn 14s linear infinite;
+}
+
+.scan {
+    opacity: 0;
+    animation: scan 2.1s linear infinite;
+}
+
+@keyframes scan {
+    0% {
+        opacity: 0.85;
+    }
+    34%,
+    100% {
+        opacity: 0;
+    }
+}
+
+.chase {
+    animation: chase 1.6s steps(1) infinite;
+}
+
+@keyframes chase {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    40% {
+        opacity: 0.32;
+    }
+}

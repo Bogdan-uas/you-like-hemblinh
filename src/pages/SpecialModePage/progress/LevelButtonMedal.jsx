@@ -44,11 +44,11 @@ const spikes = (metal) =>
         );
     });
 
-const laurels = (metal) =>
+const laurels = (metal, out) =>
     [-1, 1].map((side) => (
         <g key={`l${side}`} transform={side < 0 ? "scale(-1 1)" : undefined}>
             {LEAVES.map((angle, i) => {
-                const [x, y] = at(angle, 21.6);
+                const [x, y] = at(angle, 21.6 + out);
                 return (
                     <g key={angle} transform={`translate(${x} ${y}) rotate(${(angle * 180) / Math.PI + 32}) scale(${1 - Math.abs(i - 2) * 0.08})`}>
                         <path d="M0 1 C2.9 -1.4, 2.8 -5.6, 0 -8.6 C-2.8 -5.6, -2.9 -1.4, 0 1 Z" fill={metal.mid} stroke={metal.dark} strokeWidth="0.9" strokeLinejoin="round" />
@@ -59,11 +59,11 @@ const laurels = (metal) =>
         </g>
     ));
 
-const wings = (metal) =>
+const wings = (metal, out) =>
     [-1, 1].map((side) => (
         <g key={`w${side}`} transform={side < 0 ? "scale(-1 1)" : undefined}>
             {FEATHERS.map((turn, i) => (
-                <g key={turn} transform={`translate(19 ${-3 + i * 4.4}) rotate(${turn})`}>
+                <g key={turn} transform={`translate(${19 + out} ${-3 + i * 4.4}) rotate(${turn})`}>
                     <path d={`M0 2.4 C4 3, 8 2, ${11.4 - i * 1.3} -0.6 C8 -2.8, 3 -2.6, 0 -2 Z`} fill={metal.mid} stroke={metal.dark} strokeWidth="0.8" strokeLinejoin="round" />
                     <path d={`M0 -1.4 C3 -2, 7 -2.2, ${10.4 - i * 1.3} -0.6 L0 0.4 Z`} fill={metal.light} />
                 </g>
@@ -93,7 +93,7 @@ function Words({ quiet }) {
     return silent ? null : <span className={`${css.lvup_text} ${css.lvup_text_ring}`}>LEVEL UP!</span>;
 }
 
-export function LevelButtonMedal({ xpMV, theme, framed = false, pantheon = false, quiet = false, light = false, children }) {
+export function LevelButtonMedal({ xpMV, theme, frame = null, pantheon = false, quiet = false, light = false, children }) {
     const level = useLevelOf(xpMV);
     const pulse = useLevelUpPulse(level);
     const fx = useMemo(() => levelFx(level), [level]);
@@ -129,15 +129,17 @@ export function LevelButtonMedal({ xpMV, theme, framed = false, pantheon = false
     );
 
     const { rank } = fx;
+    const framed = !!frame;
+    const out = framed ? 1.4 : 0;
     const decor = useMemo(
         () => (
             <svg viewBox="-22 -22 44 44" className={`${lb.art} ${framed ? lb.above : ""}`} aria-hidden="true">
-                {rank === 1 || rank === 2 ? laurels(metal) : null}
-                {rank >= 3 ? wings(metal) : null}
-                {rank === 1 || rank === 2 ? null : spikes(metal)}
+                {(rank === 1 || rank === 2) && frame !== "laurel" ? laurels(metal, out) : null}
+                {rank >= 3 ? wings(metal, out) : null}
+                {framed || rank === 1 || rank === 2 ? null : spikes(metal)}
             </svg>
         ),
-        [metal, rank, framed],
+        [metal, rank, frame, framed, out],
     );
     const top = useMemo(
         () =>

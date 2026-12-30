@@ -1,15 +1,29 @@
-import { useMemo } from "react";
+import { createContext, useContext, useMemo } from "react";
 import css from "./Progress.module.css";
 import cos from "./Cosmetics.module.css";
+import badge from "./Badges.module.css";
+import bars from "./Bars.module.css";
+import suns from "./Suns.module.css";
+import chips from "./Chips.module.css";
+import trails from "./Trails.module.css";
+import pops from "./AchPops.module.css";
+import taskPops from "./TaskPops.module.css";
+import widgets from "./Widgets.module.css";
+import calendars from "./Calendars.module.css";
+import tabs from "./Tabs.module.css";
+import sums from "./Summaries.module.css";
 import { useProgress } from "./progressStore.js";
 import { wornHatsOf, wornOf } from "./skillTree.js";
 import { useFestive } from "../../../festive/festiveState.js";
 import { useSpecialModeSettings } from "../logic/settings.js";
 import { mix } from "./shows/paint.js";
 
+export const TryOn = createContext(null);
+
 export const useWorn = () => {
     const { progress } = useProgress();
-    return useMemo(() => wornOf(progress), [progress]);
+    const tried = useContext(TryOn);
+    return useMemo(() => (tried ? { ...wornOf(progress), ...tried } : wornOf(progress)), [progress, tried]);
 };
 
 export const useHats = () => {
@@ -22,24 +36,30 @@ export const useLightLevels = () => useSpecialModeSettings().levelColors !== "da
 
 export const usePantheon = () => !!useProgress().progress.pantheon;
 
-export const chipClassOf = (kind) => (kind ? `${css.chip_cos} ${css[`chip_${kind}`] ?? ""}` : "");
+const ICON_CHIPS = ["holo", "pixelChip", "chalk", "goldBar", "neonChip", "cosmic"];
+export const chipClassOf = (kind) => (kind ? `${chips.chip} ${ICON_CHIPS.includes(kind) ? chips.icon : ""} ${chips[kind] ?? ""}` : "");
+export const chipXpClass = chips.xp;
 
 export const trailClassesOf = (kind) => {
-    const pick = (name) => `${css[name]} ${kind ? cos[`${name}_${kind}`] ?? "" : ""}`;
-    return { soul: pick("soul"), wisp: pick("soul_wisp"), impact: pick("soul_impact"), spark: pick("soul_spark"), label: pick("soul_label") };
+    const pick = (name) => `${css[name]} ${kind ? trails[`${name}_${kind}`] ?? cos[`${name}_${kind}`] ?? "" : ""}`;
+    return { soul: pick("soul"), wisp: pick("soul_wisp"), impact: pick("soul_impact"), spark: pick("soul_spark"), label: pick("soul_label"), streak: `${trails.streak} ${trails[`soul_streak_${kind}`] ?? ""}`, kind };
 };
 
-export const calendarClassOf = (kind) => (kind ? `${css.cal_cos} ${css[`cal_${kind}`] ?? ""}` : "");
+export const calendarClassOf = (kind, mini = false) => (kind ? `${calendars.cal} ${calendars[kind] ?? ""} ${mini ? calendars.mini : ""}` : "");
 
 const themed = (prefix) => (kind) => (kind ? `${css[prefix]} ${css[`${prefix}_${kind}`] ?? ""}` : "");
 
-export const widgetClassOf = themed("wg");
-export const achPopClassOf = themed("ap");
-export const taskPopClassOf = themed("tp");
-export const summaryClassOf = themed("sm");
-export const backdropClassOf = themed("bd");
-export const tabsClassOf = themed("tb");
-export const badgeClassOf = themed("bg");
+export const widgetClassOf = (kind) => (kind ? `${widgets.wg} ${widgets[kind] ?? ""}` : "");
+export const achPopClassOf = (kind) => (pops[kind] ? `${pops.ap} ${pops[kind]}` : themed("ap")(kind));
+export const taskPopClassOf = (kind) => (kind ? `${taskPops.tp} ${taskPops[kind] ?? ""}` : "");
+export const summaryClassOf = (kind) => (kind ? `${sums.sm} ${sums[`sm_${kind}`] ?? ""}` : "");
+export const backdropClassOf = (kind) => (kind ? css.bd : "");
+export const tabsClassOf = (kind) => (kind ? `${tabs.tb} ${tabs[kind] ?? ""}` : "");
+export const barClassOf = (kind) => (kind ? bars[`bar_${kind}`] ?? "" : "");
+
+export const sunClassOf = (kind, today = true, streak = 1) => (suns[`pill_${kind}`] ? `${suns.pill} ${suns[`pill_${kind}`]} ${today ? "" : suns.waiting} ${streak > 0 ? "" : suns.lost}` : "");
+
+export const badgeClassOf = (kind) => (kind ? `${badge.bg} ${badge[kind] ?? ""}` : "");
 export const streakClassOf = themed("st");
 
 const luminance = (hex) => {

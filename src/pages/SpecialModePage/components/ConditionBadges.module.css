@@ -466,13 +466,13 @@
 
 .anchor[data-hud="lotus"] {
     --cb-size: 10px;
-    --cb-weight: 800;
-    --cb-radius: 3px;
+    --cb-weight: 700;
+    --cb-radius: 9px 3px 9px 3px;
     --cb-x: 48px;
     --cb-lift: -6px;
-    --cb-bg: linear-gradient(180deg, #2a1d22 0%, #120c0e 100%);
-    --cb-ink: #e8c97a;
-    --cb-edge: rgba(232, 201, 122, 0.45);
+    --cb-bg: linear-gradient(180deg, #237f70 0%, #0f4f48 100%);
+    --cb-ink: #ffffff;
+    --cb-edge: rgba(207, 238, 221, 0.45);
     --cb-spacing: 0.06em;
 }
 

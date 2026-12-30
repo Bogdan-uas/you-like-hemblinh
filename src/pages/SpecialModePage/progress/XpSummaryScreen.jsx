@@ -13,7 +13,7 @@ import { useSpecialModeSettings } from "../logic/settings.js";
 import { barTargetOf, centerOf, flyToken, playLevelUp, tweenXp } from "./progressMotion.js";
 import { WinConfetti } from "./WinConfetti.jsx";
 import { summaryClassOf, useWorn } from "./cosmeticLooks.js";
-import { SceneDecor } from "./Showcase.jsx";
+import { SceneDecor } from "./sceneArt.jsx";
 import { trNumbers } from "../../../i18n/translate.js";
 
 const EVENT_SOURCES = new Set(["finish", "pickemWon", "margin", "champion", "perfectRound", "sharpEye"]);
@@ -40,7 +40,7 @@ const momentsOf = (gains) => {
     return moments;
 };
 
-export function XpSummaryScreen({ mode, data, replay = false }) {
+export function XpSummaryScreen({ mode, data, replay = false, onClose = null }) {
     const isCatchUp = mode === "catchUp";
     const startXp = isCatchUp ? 0 : data.startXp;
     const endXp = isCatchUp ? data.xp : data.endXp;
@@ -113,13 +113,14 @@ export function XpSummaryScreen({ mode, data, replay = false }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const close = () => (isCatchUp ? progressCloseCatchUp() : progressCloseSummary());
+    const canClose = done || !!onClose;
+    const close = () => (onClose ? onClose() : isCatchUp ? progressCloseCatchUp() : progressCloseSummary());
     const total = endXp - startXp;
     const sixSeven = !isCatchUp && isSixSevenXp(total);
 
     useEffect(() => {
-        if (done && sixSeven) progressSixSeven("xp");
-    }, [done, sixSeven]);
+        if (done && sixSeven && !onClose) progressSixSeven("xp");
+    }, [done, sixSeven, onClose]);
     const worn = useWorn();
     const confetti = worn.confetti;
     const winRow = rows.findIndex((row) => row.gains.some((gain) => gain.source === "pickemWon"));
@@ -129,16 +130,16 @@ export function XpSummaryScreen({ mode, data, replay = false }) {
         <motion.div ref={wrapperRef} className={`${css.screen} ${summaryClassOf(worn.summary)}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
             <SceneDecor category="summary" kind={worn.summary} fixed />
             <div ref={contentRef} className={css.screen_inner} style={{ paddingTop: 36 }}>
-                <div className={css.summary_head}>
-                    <span className={css.ach_kicker}>{isCatchUp ? "Level progression" : "Level progress"}</span>
-                    <span className={css.summary_title}>{isCatchUp ? "Your history counts" : data.name}</span>
-                    <span className={css.summary_sub}>
+                <div className={css.summary_head} data-sum="head">
+                    <span className={css.ach_kicker} data-sum="kicker">{isCatchUp ? "Level progression" : "Level progress"}</span>
+                    <span className={css.summary_title} data-sum="title">{isCatchUp ? "Your history counts" : data.name}</span>
+                    <span className={css.summary_sub} data-sum="sub">
                         {isCatchUp
                             ? `${data.records} tournaments of your Hall of Fame already earned ${formatXp(total)} XP and ${data.unlocked.length} achievement steps`
                             : `${data.subtitle ? `${data.subtitle} · ` : ""}${formatXp(total)} XP ${data.subtitle ? "earned" : "earned in this tournament"} · Level ${startLevel} → Level ${endLevel}`}
                     </span>
                 </div>
-                <div className={css.summary_top}>
+                <div className={css.summary_top} data-sum="top">
                     <div className={css.level_head} style={{ marginBottom: 0 }}>
                         <LevelCircle xpMV={xpMV} size="lg" />
                         <div className={css.level_side}>
@@ -154,6 +155,8 @@ export function XpSummaryScreen({ mode, data, replay = false }) {
                             ref={(el) => {
                                 rowRefs.current[i] = el;
                             }}
+                            data-sum="row"
+                            data-state={i === active ? "active" : i < active ? "done" : "next"}
                             className={`${css.row} ${i === active ? css.row_active : i < active ? css.row_done : ""}`}
                         >
                             {row.unlock ? <AchievementMedal id={row.unlock.id} tierIndex={row.unlock.tier} size={40} /> : null}
@@ -167,7 +170,7 @@ export function XpSummaryScreen({ mode, data, replay = false }) {
                                 {row.gains.length && !row.key.startsWith("a-") && !row.key.startsWith("t-") ? (
                                     <span className={css.row_sources}>
                                         {row.gains.map((gain) => (
-                                            <span key={gain.id} className={css.row_source}>
+                                            <span key={gain.id} className={css.row_source} data-sum="source">
                                                 {gain.label} +{formatXp(gain.xp)}
                                             </span>
                                         ))}
@@ -211,7 +214,7 @@ export function XpSummaryScreen({ mode, data, replay = false }) {
                 ) : null}
                 {isCatchUp && done && data.unlocked.length ? (
                     <>
-                        <h3 className={css.section_title}>Achievements you already earned</h3>
+                        <h3 className={css.section_title} data-sum="section">Achievements you already earned</h3>
                         <div className={css.unlocked_grid}>
                             {data.unlocked.map((u, i) => {
                                 const a = achievementById[u.id];
@@ -232,13 +235,13 @@ export function XpSummaryScreen({ mode, data, replay = false }) {
                         </div>
                     </>
                 ) : null}
-                <div className={css.summary_buttons}>
+                <div className={css.summary_buttons} data-sum="buttons">
                     {!done ? (
                         <button type="button" className={page.cancel_button} onClick={() => { skipRef.current = true; }}>
                             Skip
                         </button>
                     ) : null}
-                    <button type="button" className={`${page.gamble_button} ${done ? "" : page.locked}`} disabled={!done} onClick={close} data-proceed-button>
+                    <button type="button" className={`${page.gamble_button} ${canClose ? "" : page.locked}`} disabled={!canClose} onClick={close} data-proceed-button>
                         {replay ? "Close" : "Continue"}
                     </button>
                 </div>

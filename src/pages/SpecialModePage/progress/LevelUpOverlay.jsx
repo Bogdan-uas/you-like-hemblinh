@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 // eslint-disable-next-line no-unused-vars
 import { motion } from "framer-motion";
 import { FaStar } from "react-icons/fa6";
@@ -8,8 +8,10 @@ import { anniversaryRank } from "./progressConfig.js";
 import { COSMETIC_CATEGORIES, levelUpPoints, openedAtLevel } from "./skillTree.js";
 import { levelFx } from "./progressUi.js";
 import { LevelNumber } from "./ProgressParts.jsx";
-import { CosmeticPreview, LookNumber } from "./Cosmetics.jsx";
+import { CosmeticPreview } from "./Cosmetics.jsx";
+import { LookNumber } from "./LookNumber.jsx";
 import { annivTint, useHats, useLightLevels, usePantheon, useWorn } from "./cosmeticLooks.js";
+import { useAnyKey } from "./useAnyKey.js";
 import { LevelMedal } from "./LevelMedal.jsx";
 import { levelLook, medalMetal } from "./levelLooks.js";
 import { SKILL_ICONS } from "./skillIcons.js";
@@ -71,25 +73,7 @@ export function LevelUpOverlay({ level, onDone, preview = null }) {
         onDone?.();
     };
 
-    useEffect(() => {
-        const swallow = (e) => {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-        };
-        const onKeyDown = (e) => {
-            swallow(e);
-            if (!e.repeat) finish();
-        };
-        window.addEventListener("keydown", onKeyDown, true);
-        window.addEventListener("keyup", swallow, true);
-        window.addEventListener("keypress", swallow, true);
-        return () => {
-            window.removeEventListener("keydown", onKeyDown, true);
-            window.removeEventListener("keyup", swallow, true);
-            window.removeEventListener("keypress", swallow, true);
-        };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    useAnyKey(finish);
 
     const envOf = useCallback(() => {
         const box = medalRef.current.getBoundingClientRect();

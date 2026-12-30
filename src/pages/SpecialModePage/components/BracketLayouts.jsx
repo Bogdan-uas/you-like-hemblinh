@@ -245,7 +245,7 @@ export const PremierFinalsPlayoffsLayout = ({ bracket, renderMatch }) => {
     );
 
     return (
-        <FitBox tall>
+        <FitBox tall centered>
             <div className={css.bracket_container} style={{ height: 700, transition: "none" }}>
                 <div className={css.bracket_inner} style={{ position: "relative", transition: "none" }}>
                     <BracketConnectors links={PMS_FINALS_PLAYOFF_CONNECTOR_LINKS} />
@@ -381,7 +381,7 @@ export const NorthlightLivesLayout = ({ rounds, renderMatch, renderResting }) =>
 );
 
 export const NorthlightPlayoffsLayout = ({ bracket, renderMatch }) => (
-    <FitBox tall>
+    <FitBox tall centered>
         <div className={css.bracket_container} style={{ height: 560, transition: "none" }}>
             <div className={css.bracket_inner} style={{ position: "relative", transition: "none" }}>
                 <BracketConnectors links={NORTHLIGHT_PLAYOFF_CONNECTOR_LINKS} />
@@ -409,7 +409,7 @@ export const NorthlightPlayoffsLayout = ({ bracket, renderMatch }) => (
 );
 
 export const LotusPlayoffsLayout = ({ bracket, renderMatch }) => (
-    <FitBox tall>
+    <FitBox tall centered>
         <div className={css.bracket_container} style={{ height: 660, marginTop: -30, transition: "none" }}>
             <div className={css.bracket_inner} style={{ position: "relative", transition: "none" }}>
                 <BracketConnectors links={LOTUS_PLAYOFF_CONNECTOR_LINKS} />
@@ -482,7 +482,7 @@ export const GccKnockoutLayout = ({ bracket, renderMatch }) => {
 };
 
 export const PemPlayoffsLayout = ({ bracket, renderMatch }) => (
-    <FitBox tall>
+    <FitBox tall centered>
         <div className={css.bracket_container} style={{ transition: "none", height: "max-content" }}>
             <div className={css.bracket_inner} style={{ position: "relative", transition: "none" }}>
                 <BracketConnectors links={PEM_PLAYOFFS_CONNECTOR_LINKS} />
@@ -547,7 +547,7 @@ export const PbsStageLayout = ({ bracket, view, renderMatch }) => {
     }
 
     return (
-        <FitBox tall>
+        <FitBox tall centered>
             <div className={css.bracket_container} style={{ transition: "none", height: "max-content" }}>
                 <div className={css.bracket_inner} style={{ position: "relative", transition: "none" }}>
                     <BracketConnectors links={PBS_FINALS_CONNECTOR_LINKS} />
@@ -752,7 +752,7 @@ export const SwcStormChaseLayout = ({ bracket, renderMatch, renderQualified }) =
 };
 
 export const SwcPlayoffsLayout = ({ bracket, renderMatch }) => (
-    <FitBox tall>
+    <FitBox tall centered>
         <div className={css.bracket_container} style={{ height: 700, transition: "none" }}>
             <div className={css.bracket_inner} style={{ position: "relative", transition: "none" }}>
                 <BracketConnectors links={SWC_PLAYOFFS_CONNECTOR_LINKS} />

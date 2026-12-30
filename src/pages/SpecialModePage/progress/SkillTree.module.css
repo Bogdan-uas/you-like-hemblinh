@@ -387,8 +387,11 @@
     box-shadow: inset 0 0 0 1px #dfe2ec, 0 1px 3px rgba(46, 47, 66, 0.15);
 }
 
+.lock[data-drawn] {
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512' fill='%238a8daa'%3E%3Cpath d='M144 144l0 48 160 0 0-48c0-44.2-35.8-80-80-80s-80 35.8-80 80zM80 192l0-48C80 64.5 144.5 0 224 0s144 64.5 144 144l0 48 16 0c35.3 0 64 28.7 64 64l0 192c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 256c0-35.3 28.7-64 64-64l16 0z'/%3E%3C/svg%3E") center / 8px 8px no-repeat;
+}
+
 .crack {
-    display: none;
     position: absolute;
     inset: 0;
     width: 100%;
@@ -572,6 +575,11 @@
 .cnode:hover .face {
     translate: 0 -2px;
     transition: translate 150ms ease;
+}
+
+.tree[data-moving] .cnode:hover .face {
+    translate: none;
+    transition: none;
 }
 
 .burst {
@@ -826,6 +834,7 @@
 }
 
 .cos_row {
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     padding: 8px 0;
@@ -834,14 +843,9 @@
     border-top: 1px dashed rgba(46, 47, 66, 0.08);
 }
 
-.cos_row[data-off] {
-    content-visibility: hidden;
-}
-
-.cos_row[data-part="3"] .cnode:nth-of-type(n + 4),
-.cos_row[data-part="2"] .cnode:nth-of-type(n + 7),
-.cos_row[data-part="1"] .cnode:nth-of-type(n + 10) {
-    visibility: hidden;
+.cos_row[data-off] .ring,
+.cos_row[data-off] .plus {
+    animation: none;
 }
 
 .cos_row:first-child {
@@ -944,7 +948,16 @@
     box-shadow: 0 0 10px rgba(34, 197, 94, 0.8);
 }
 
+@keyframes cosPanelIn {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+}
+
 .cos_panel {
+    animation: cosPanelIn 0.2s ease-out;
+    transition: none;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1127,8 +1140,21 @@
     pointer-events: none;
 }
 
+.cpic {
+    position: absolute;
+    left: calc(50% - 39.68px);
+    top: calc(50% - 39.68px);
+    width: 79.36px;
+    height: 79.36px;
+    background-repeat: no-repeat;
+    transition: opacity 500ms ease-in-out;
+    pointer-events: none;
+}
+
 .node_locked .cpv,
-.node_closed .cpv {
+.node_closed .cpv,
+.node_locked .cpic,
+.node_closed .cpic {
     opacity: 0.55;
 }
 

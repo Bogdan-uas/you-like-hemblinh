@@ -5,6 +5,7 @@ import gambling from "../../pages/GamblingPage/GamblingPage.module.css";
 import { FaFire } from "react-icons/fa6";
 import { trCounted } from "../../i18n/translate.js";
 import { FlameLook } from "../../pages/SpecialModePage/progress/Cosmetics.jsx";
+import { FlameArt } from "../../pages/SpecialModePage/progress/flameArt.jsx";
 import { SunDial } from "../../pages/SpecialModePage/progress/DailyStreak.jsx";
 import { dailyTierOf } from "../../pages/SpecialModePage/progress/dailyTiers.js";
 import { levelFx } from "../../pages/SpecialModePage/progress/progressUi.js";
@@ -43,7 +44,7 @@ export function StreakTile({ flame = null, ...props }) {
             icon={
                 <span className={`${css.tile_flame} ${cos.still}`} aria-hidden="true">
                     <FlameLook kind={flame} sparks={false}>
-                        <span data-lit-fire=""><FaFire /></span>
+                        <span data-lit-fire="">{flame ? <FlameArt kind={flame} /> : <FaFire />}</span>
                     </FlameLook>
                 </span>
             }

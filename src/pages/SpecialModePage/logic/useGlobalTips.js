@@ -44,6 +44,7 @@ const GAP = 8;
 const EDGE = 6;
 const SMALL_FONT_PX = 12.5;
 const SCROLL_QUIET_MS = 140;
+const SLOW_SCROLL_PX_PER_MS = 0.05;
 const HOLD_MS = 450;
 const HOLD_MOVE_LIMIT = 10;
 const TAPPABLE = "button, a, input, textarea, select, label, summary, [role=button], [role=radio], [role=tab], [role=option]";
@@ -64,9 +65,15 @@ export function useGlobalTips() {
         tip.setAttribute("role", "tooltip");
         document.body.appendChild(tip);
 
-        const ours = new WeakSet();
         let current = null;
         let scrolledAt = -Infinity;
+        let waiting = null;
+        let waitTimer = null;
+        let skipped = null;
+        let mouseX = null;
+        let mouseY = null;
+        let scrollTop = window.scrollY;
+        let scrollEventAt = -Infinity;
 
         const place = () => {
             if (!current || !current.isConnected) {
@@ -93,12 +100,18 @@ export function useGlobalTips() {
             tip.classList.remove(css.shown);
         };
 
+        const stopWaiting = () => {
+            clearTimeout(waitTimer);
+            waiting = null;
+        };
+
         const show = (el) => {
             const text = el.getAttribute("data-tip");
             if (!text) {
                 hide();
                 return;
             }
+            stopWaiting();
             current = el;
             fillTip(tip, text);
             const size = el.getAttribute("data-tip-size") ?? (relativeFontPx(el) <= SMALL_FONT_PX ? "small" : "normal");
@@ -112,7 +125,6 @@ export function useGlobalTips() {
         const convert = (el) => {
             const text = el.getAttribute("title");
             if (text == null) return;
-            ours.add(el);
             el.removeAttribute("title");
             if (text) {
                 el.setAttribute("data-tip", text);
@@ -131,23 +143,40 @@ export function useGlobalTips() {
 
         scan(document.body);
 
-        const observer = new MutationObserver((records) => {
-            records.forEach((record) => {
-                if (record.type === "childList") {
-                    record.addedNodes.forEach(scan);
-                    if (current && !current.isConnected) hide();
-                    return;
-                }
-                const el = record.target;
-                if (el.hasAttribute("title")) convert(el);
-                else if (ours.has(el)) ours.delete(el);
-                else if (el.hasAttribute("data-tip")) {
+        const handle = (records) => {
+            const changed = new Set(records.filter((record) => record.type === "attributes").map((record) => record.target));
+            changed.forEach((el) => {
+                if (el.hasAttribute("title")) {
+                    convert(el);
+                } else if (el.hasAttribute("data-tip")) {
                     el.removeAttribute("data-tip");
                     if (el === current) hide();
                 }
             });
-        });
+            records.forEach((record) => record.addedNodes.forEach(scan));
+            if (current && !current.isConnected) hide();
+            observer.takeRecords();
+        };
+
+        const observer = new MutationObserver(handle);
         observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["title"] });
+
+        const settle = () => {
+            const quietFor = performance.now() - scrolledAt;
+            if (quietFor < SCROLL_QUIET_MS) {
+                waitTimer = setTimeout(settle, SCROLL_QUIET_MS - quietFor + 10);
+                return;
+            }
+            const el = waiting;
+            if (el?.isConnected && el.matches(":hover")) show(el);
+            else stopWaiting();
+        };
+
+        const showAfterScroll = (el) => {
+            stopWaiting();
+            waiting = el;
+            settle();
+        };
 
         let press = null;
         let holdTimer = null;
@@ -169,6 +198,8 @@ export function useGlobalTips() {
         const onDown = (e) => {
             clearTimeout(fadeTimer);
             endPress();
+            stopWaiting();
+            skipped = null;
             hide();
             if (e.pointerType !== "touch" || !e.isPrimary || !(e.target instanceof Element)) return;
             const el = e.target.closest("[data-tip]");
@@ -182,6 +213,12 @@ export function useGlobalTips() {
         };
 
         const onMove = (e) => {
+            if (e.pointerType !== "touch") {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                if (skipped && !current && !waiting && !e.buttons && e.target instanceof Element && e.target.closest("[data-tip]") === skipped) showAfterScroll(skipped);
+                return;
+            }
             if (!press || Math.hypot(e.clientX - press.x, e.clientY - press.y) <= HOLD_MOVE_LIMIT) return;
             if (press.held) hide();
             endPress();
@@ -207,9 +244,17 @@ export function useGlobalTips() {
 
         const onOver = (e) => {
             if (e.pointerType === "touch") return;
-            if (performance.now() - scrolledAt < SCROLL_QUIET_MS) return;
-            const target = e.target instanceof Element ? e.target.closest("[data-tip], [title]") : null;
-            if (target?.hasAttribute("title")) convert(target);
+            handle(observer.takeRecords());
+            const target = e.target instanceof Element ? e.target.closest("[data-tip]") : null;
+            const moved = e.clientX !== mouseX || e.clientY !== mouseY;
+            stopWaiting();
+            skipped = null;
+            if (performance.now() - scrolledAt < SCROLL_QUIET_MS) {
+                if (!target) return;
+                if (moved) showAfterScroll(target);
+                else skipped = target;
+                return;
+            }
             if (target === current) return;
             if (target?.getAttribute("data-tip")) show(target);
             else hide();
@@ -221,10 +266,23 @@ export function useGlobalTips() {
             if (next !== current) hide();
         };
 
-        const onScroll = () => {
-            scrolledAt = performance.now();
+        const onScroll = (e) => {
+            const now = performance.now();
+            if (e.target === document) {
+                const slow = Math.abs(window.scrollY - scrollTop) < (now - scrollEventAt) * SLOW_SCROLL_PX_PER_MS;
+                scrollTop = window.scrollY;
+                scrollEventAt = now;
+                if (slow) {
+                    if (current) place();
+                    return;
+                }
+            }
+            scrolledAt = now;
             endPress();
-            if (current) hide();
+            if (current) {
+                skipped = current;
+                hide();
+            }
         };
 
         document.addEventListener("pointerover", onOver, true);
@@ -240,6 +298,7 @@ export function useGlobalTips() {
 
         return () => {
             observer.disconnect();
+            stopWaiting();
             document.removeEventListener("pointerover", onOver, true);
             document.removeEventListener("pointerout", onOut, true);
             document.removeEventListener("pointerdown", onDown, true);

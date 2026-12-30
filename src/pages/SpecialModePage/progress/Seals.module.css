@@ -1,0 +1,116 @@
+.seal {
+    display: block;
+    width: 60px;
+    height: 60px;
+    overflow: visible;
+}
+
+.seal * {
+    transition: none;
+}
+
+.glint {
+    animation: glint 2.6s ease-in-out infinite;
+}
+
+@keyframes glint {
+    0%,
+    60%,
+    100% {
+        opacity: 0;
+        transform: scale(0.2);
+    }
+    30% {
+        opacity: 1;
+        transform: scale(1) rotate(45deg);
+    }
+}
+
+.turn,
+.turn_back {
+    transform-origin: 30px 30px;
+    animation: turn 14s linear infinite;
+}
+
+.turn_back {
+    animation-direction: reverse;
+}
+
+@keyframes turn {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.buzz,
+.buzz_late {
+    animation: buzz 3.4s linear infinite;
+}
+
+.buzz_late {
+    animation-delay: -1.3s;
+}
+
+@keyframes buzz {
+    0%,
+    30%,
+    34%,
+    40%,
+    100% {
+        opacity: 1;
+    }
+    32%,
+    37% {
+        opacity: 0.25;
+    }
+}
+
+.hop,
+.hop_late {
+    animation: hop 1.2s steps(1) infinite;
+}
+
+.hop_late {
+    animation-delay: -0.6s;
+}
+
+@keyframes hop {
+    0% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0;
+    }
+}
+
+.rubber {
+    display: grid;
+    justify-items: center;
+    padding: 1px 6px 2px;
+    border: 2.4px solid #c71f33;
+    border-radius: 5px;
+    outline: 1.2px solid #c71f33;
+    outline-offset: 2px;
+    background: rgba(255, 250, 248, 0.9);
+    box-shadow: 0 0 0 5px rgba(255, 250, 248, 0.9);
+    color: #c71f33;
+    transform: rotate(-9deg);
+    white-space: nowrap;
+}
+
+.rubber_word {
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    line-height: 1.1;
+    background: radial-gradient(circle at 18% 30%, rgba(255, 250, 248, 0.75) 0 1px, transparent 1.6px) 0 0 / 11px 9px, radial-gradient(circle at 70% 65%, rgba(255, 250, 248, 0.6) 0 1.2px, transparent 1.8px) 0 0 / 17px 13px, #c71f33;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.rubber_stars {
+    font-size: 6.5px;
+    line-height: 1.1;
+    letter-spacing: 0.1em;
+}

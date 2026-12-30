@@ -161,12 +161,9 @@ const faceoffOfficial = (id) => (
 
 const lotus = (id) => (
     <>
-        {shade(id, "#dc463d", "#a8251f")}
-        <g transform="rotate(-7 16 16)">
-            <rect x="1.4" y="1.4" width="29.2" height="29.2" rx="4.4" fill="#fff8ec" />
-            <rect x="3" y="3" width="26" height="26" rx="3.2" fill={`url(#${id})`} />
-            <rect x="5.4" y="5.4" width="21.2" height="21.2" rx="1.8" fill="none" stroke="#fff8ec" strokeOpacity="0.75" strokeWidth="1.2" />
-        </g>
+        {shade(id, "#46b391", "#146353")}
+        <path d="M16 16 L22.6 1.6 A15.8 15.8 0 1 1 9.4 1.6 Z" fill="#ffffff" transform="rotate(38 16 16)" />
+        <path d="M16 14.4 L21.6 3.6 A13.6 13.6 0 1 1 10.4 3.6 Z" fill={`url(#${id})`} transform="rotate(38 16 16)" />
     </>
 );
 

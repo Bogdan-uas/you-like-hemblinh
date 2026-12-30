@@ -1,6 +1,7 @@
 import css from "./Players.module.css";
 import cos from "../SpecialModePage/progress/Cosmetics.module.css";
-import { FrameDecor, LookNumber, PantheonCrown } from "../SpecialModePage/progress/Cosmetics.jsx";
+import { FrameDecor, PantheonCrown } from "../SpecialModePage/progress/Cosmetics.jsx";
+import { LookNumber } from "../SpecialModePage/progress/LookNumber.jsx";
 import { EmblemDecor } from "../SpecialModePage/progress/Showcase.jsx";
 import { LevelNumber } from "../SpecialModePage/progress/ProgressParts.jsx";
 import { annivTint, emblemTint } from "../SpecialModePage/progress/cosmeticLooks.js";

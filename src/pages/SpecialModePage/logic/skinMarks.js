@@ -1,4 +1,7 @@
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
+import { fetchLotusPictures } from "../series/hud/lotus/pictures.js";
+import { nextSeasonSlot, slotTypes } from "./seasons.js";
+import { LOTUS_TYPE_ID } from "./tournamentTypes.jsx";
 
 const WEIGHTS = [400, 500, 600, 700, 800, 900];
 const SHARED = ['"Barlow Condensed"', '"Montserrat"'];
@@ -17,6 +20,11 @@ const fetchFonts = () => {
     SHARED.forEach(fetchFamily);
 };
 
+const whenIdle = (run) => {
+    if (typeof requestIdleCallback === "function") requestIdleCallback(run, { timeout: 2000 });
+    else setTimeout(run, 300);
+};
+
 const setMark = (skins) => {
     const root = document.documentElement;
     if (!skins) {
@@ -25,8 +33,11 @@ const setMark = (skins) => {
     }
     if (root.dataset.pageSkin === skins) return;
     root.dataset.pageSkin = skins;
-    if (typeof requestIdleCallback === "function") requestIdleCallback(fetchFonts, { timeout: 2000 });
-    else setTimeout(fetchFonts, 300);
+    const fetchLooks = () => {
+        fetchFonts();
+        if (skins.split(" ").includes("lotus")) fetchLotusPictures();
+    };
+    whenIdle(fetchLooks);
 };
 
 const skinsShown = () => {
@@ -38,4 +49,8 @@ const skinsShown = () => {
 export const useSkinMarks = () => {
     useLayoutEffect(() => setMark(skinsShown()));
     useLayoutEffect(() => () => setMark(""), []);
+    const lotusNext = slotTypes(nextSeasonSlot()).includes(LOTUS_TYPE_ID);
+    useEffect(() => {
+        if (lotusNext) whenIdle(fetchLotusPictures);
+    }, [lotusNext]);
 };

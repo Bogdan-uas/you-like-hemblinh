@@ -44,7 +44,7 @@ export const QualifierGroupNav = ({ value, onChange, fixed = false, groups = QUA
             className={fixed ? css.groups_header : css.groups_header_inline}
             data-sticky-anchor={fixed ? anchorId : undefined}
         >
-            <div ref={wrapRef} className={css.groups_navigation}>
+            <div ref={wrapRef} className={css.groups_navigation} data-tabs="">
                 {groups.map((group) => {
                     const isActive = value === group;
                     return (
