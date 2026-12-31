@@ -8,7 +8,7 @@ import { islandOps } from "./clutchIsland.jsx";
 import { getTournamentTypeConfig, PEM_SMALL_TYPE_ID, PEM_BIG_TYPE_ID, FIVEFOLD_MASTERS_TYPE_ID, NIGHTFALL_MASTERS_TYPE_ID, PREMIER_GROUPS_TYPE_ID, PREMIER_SHOWDOWN_TYPE_ID, PREMIER_FINAL_TYPE_ID, PREMIER_WORLD_TYPE_ID } from "./tournamentTypes.jsx";
 import { buildBracketRoutes, buildBracketConnectorLinks, advanceBracket, makeBracketMatch, canOpenBracketMatch, findCurrentBracketMatch, findNextBracketMatch, isBracketFinished, getMatchWinnerTeam, getMatchLoserTeam, bracketMatchPoints } from "./brackets.js";
 import { toBaseTeam } from "./teams.js";
-import { rollNeededPickemPoints } from "./neededPickem.js";
+import { BEST_PICKEM, rollNeededPickemPoints } from "./neededPickem.js";
 
 export const PREMIER_GROUP_KEYS = ["A", "B", "C", "D"];
 export const PREMIER_FINAL_GROUP_KEYS = ["A", "B"];
@@ -291,9 +291,7 @@ export const getPremierGroupsStakeTexts = (stage) => {
     }
 };
 
-const PMS_BEST_PICKEM = { groups: 90, showdown: 42, final: 56, world: 64 };
-
-export const getRandomPremierNeededPickemPoints = (event) => rollNeededPickemPoints(PMS_BEST_PICKEM[event] ?? PMS_BEST_PICKEM.groups);
+export const getRandomPremierNeededPickemPoints = (event) => rollNeededPickemPoints(BEST_PICKEM.premier[event] ?? BEST_PICKEM.premier.groups);
 
 export const premierStageLabel = (type, stage) => (type === "pmsGroups" ? PMS_GROUPS_STAGE_LABELS[stage] ?? "" : type === "pmsShowdown" ? PMS_SHOWDOWN_STAGE_LABELS[stage] ?? "" : type === "pmsFinal" || type === "pmWorld" ? PMS_FINALS_STAGE_LABELS[stage] ?? "" : PREMIER_OPS[type]?.stageLabels?.[stage] ?? "");
 

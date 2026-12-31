@@ -3852,6 +3852,29 @@
     font-weight: 600;
 }
 
+.tm_needed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin-top: auto;
+    font-size: 12px;
+}
+
+.tm_needed_range {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 78px;
+    padding: 2px 8px;
+    border-radius: var(--ui-radius-pill);
+    background: #f4f5fa;
+    font-size: 13px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
 .tm_steps {
     display: flex;
     align-items: stretch;
@@ -3947,6 +3970,36 @@
     background: rgba(46, 47, 66, 0.08);
     font-size: 11.5px;
     font-weight: 800;
+}
+
+.tm_needed_cut {
+    min-width: 112px;
+}
+
+.tm_needed_step {
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid rgba(46, 47, 66, 0.12);
+}
+
+.tm_step_sends + .tm_needed_step {
+    margin-top: 2px;
+}
+
+.tm_needed_step .tm_needed_range {
+    background: rgba(46, 47, 66, 0.08);
+}
+
+.tm_step_picked .tm_needed_step {
+    border-top-color: rgba(255, 255, 255, 0.3);
+}
+
+.tm_step_picked .tm_needed_step .tm_hosts_label {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.tm_step_picked .tm_needed_step .tm_needed_range {
+    background: rgba(255, 255, 255, 0.2);
 }
 
 .tm_footer {

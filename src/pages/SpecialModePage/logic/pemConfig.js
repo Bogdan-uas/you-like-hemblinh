@@ -1,3 +1,4 @@
+import { BEST_PICKEM } from "./neededPickem.js";
 import { PEM_SMALL_TYPE_ID, PEM_BIG_TYPE_ID, FIVEFOLD_MASTERS_TYPE_ID, NIGHTFALL_MASTERS_TYPE_ID } from "./tournamentTypes.jsx";
 
 export const PEM_PLAYOFFS_BEST_OF = { qf: 5, sf: 5, thirdPlace: 5, gf: 7 };
@@ -22,7 +23,7 @@ const PEM_SERIES = {
         winsKey: "tier1Wins",
         statsKeyPrefix: "pem",
         hallIdPrefix: "pem-small",
-        bestPickem: 112,
+        bestPickem: BEST_PICKEM.pemSmall,
     },
     [PEM_BIG_TYPE_ID]: {
         label: "PEM Big Tournament",
@@ -37,7 +38,7 @@ const PEM_SERIES = {
         winsKey: "pemBigWins",
         statsKeyPrefix: "pemBig",
         hallIdPrefix: "pem-big",
-        bestPickem: 150,
+        bestPickem: BEST_PICKEM.pemBig,
     },
     [FIVEFOLD_MASTERS_TYPE_ID]: {
         label: "Fivefold Masters",
@@ -53,7 +54,7 @@ const PEM_SERIES = {
         winsKey: "fivefoldWins",
         statsKeyPrefix: "fivefold",
         hallIdPrefix: "fivefold-masters",
-        bestPickem: 146,
+        bestPickem: BEST_PICKEM.fivefold,
     },
     [NIGHTFALL_MASTERS_TYPE_ID]: {
         label: "Nightfall Masters",
@@ -69,7 +70,7 @@ const PEM_SERIES = {
         winsKey: "nightfallWins",
         statsKeyPrefix: "nightfall",
         hallIdPrefix: "nightfall-masters",
-        bestPickem: 94,
+        bestPickem: BEST_PICKEM.nightfall,
     },
 };
 

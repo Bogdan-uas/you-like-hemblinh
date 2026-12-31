@@ -1,6 +1,6 @@
 import { makeBracketMatch, bracketMatchPoints, getMatchWinnerTeam, getMatchLoserTeam, buildBracketConnectorLinks } from "./brackets.js";
 import { toBaseTeam } from "./teams.js";
-import { rollNeededPickemPoints } from "./neededPickem.js";
+import { BEST_PICKEM, rollNeededPickemPoints } from "./neededPickem.js";
 import { NORTHLIGHT_TYPE_ID } from "./tournamentTypes.jsx";
 
 export { NORTHLIGHT_TYPE_ID };
@@ -242,7 +242,7 @@ export const getNorthlightStakeTexts = (stage) => {
     }
 };
 
-export const getRandomNorthlightNeededPickemPoints = () => rollNeededPickemPoints(87);
+export const getRandomNorthlightNeededPickemPoints = () => rollNeededPickemPoints(BEST_PICKEM.northlight);
 
 export const northlightOps = {
     event: "nlMain",

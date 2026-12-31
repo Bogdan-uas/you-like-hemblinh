@@ -1,7 +1,7 @@
 import { makeBracketMatch } from "./brackets.js";
 import { toBaseTeam } from "./teams.js";
 import { buildSeededPlayoffs, countPickemRounds, createRoundsEvent, idOf, LOW_PLAYOFF_BEST_OF, PLAYOFF_STAGE_LABELS } from "./roundsEvent.js";
-import { rollNeededPickemPoints } from "./neededPickem.js";
+import { BEST_PICKEM, rollNeededPickemPoints } from "./neededPickem.js";
 import { COMPASS_TYPE_ID } from "./tournamentTypes.jsx";
 
 export { COMPASS_TYPE_ID };
@@ -165,7 +165,7 @@ const PICKEM_BASE = [
     { stage: "gf", label: "the Grand Final", total: 1 },
 ];
 
-export const getRandomCompassNeededPickemPoints = () => rollNeededPickemPoints(70);
+export const getRandomCompassNeededPickemPoints = () => rollNeededPickemPoints(BEST_PICKEM.compass);
 
 export const compassOps = {
     event: "compassMain",

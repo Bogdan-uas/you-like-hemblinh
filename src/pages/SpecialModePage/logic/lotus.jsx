@@ -12,7 +12,7 @@ import {
     buildBracketConnectorLinks,
 } from "./brackets.js";
 import { toBaseTeam } from "./teams.js";
-import { rollNeededPickemPoints } from "./neededPickem.js";
+import { BEST_PICKEM, rollNeededPickemPoints } from "./neededPickem.js";
 import { LOTUS_TYPE_ID, LOTUS_CH_TYPE_ID } from "./tournamentTypes.jsx";
 
 export { LOTUS_TYPE_ID, LOTUS_CH_TYPE_ID };
@@ -118,7 +118,7 @@ export const LOTUS_CH_PICKEM_ROUNDS = [
     { stage: "sf", label: "Semifinals", total: 2 },
 ].map((round) => ({ ...round, key: `lch_${round.stage}` }));
 
-export const getRandomLotusChallengerNeededPickemPoints = () => rollNeededPickemPoints(46);
+export const getRandomLotusChallengerNeededPickemPoints = () => rollNeededPickemPoints(BEST_PICKEM.lotusChallenger);
 
 export const lotusChallengerOps = {
     event: "lotusCh",
@@ -388,7 +388,7 @@ export const LOTUS_PICKEM_ROUNDS = [
     { stage: "gf", label: "the Grand Final", total: 1 },
 ].map((round) => ({ ...round, key: `lac_${round.stage}` }));
 
-export const getRandomLotusNeededPickemPoints = () => rollNeededPickemPoints(90);
+export const getRandomLotusNeededPickemPoints = () => rollNeededPickemPoints(BEST_PICKEM.lotus);
 
 export const lotusOps = {
     event: "lotusMain",

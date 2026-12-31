@@ -5,6 +5,7 @@ import { TOURNAMENT_TIERS, TOURNAMENT_TIER_EXPLANATIONS, CARET_LEFT_PATH } from 
 export const TournamentTierBadge = ({ tier, size = 20 }) => {
     const config = TOURNAMENT_TIERS[tier];
     if (!config) return null;
+    const isLong = config.badge.length > 2;
 
     return (
         <span
@@ -28,7 +29,7 @@ export const TournamentTierBadge = ({ tier, size = 20 }) => {
                 transition: "none",
             }}
         >
-            {config.badge}
+            {isLong ? <span style={{ flexShrink: 0, fontSize: "0.92em", transform: "scaleX(0.76)", whiteSpace: "nowrap" }}>{config.badge}</span> : config.badge}
         </span>
     );
 };

@@ -13,7 +13,7 @@ import {
 } from "./brackets.js";
 import { PEM_STAGE1_STAGE_ORDER, PEM_STAGE1_STAGE_LABELS, advancePemStage1Bracket, pemStage1SlotSource } from "./pemStage1.jsx";
 import { toBaseTeam } from "./teams.js";
-import { rollNeededPickemPoints } from "./neededPickem.js";
+import { BEST_PICKEM, rollNeededPickemPoints } from "./neededPickem.js";
 import { EWC_TYPE_ID, EWC_OQ_TYPE_ID } from "./tournamentTypes.jsx";
 
 export { EWC_TYPE_ID, EWC_OQ_TYPE_ID };
@@ -506,9 +506,7 @@ export const latestEwcRecordBefore = (hallOfFame, number) =>
         .filter((record) => record?.event === "ewc" && Number(record.number) < Number(number))
         .sort((a, b) => Number(b.number) - Number(a.number))[0] ?? null;
 
-const EWC_BEST_PICKEM = { oq: 136, main: 162 };
-
-export const getRandomEwcNeededPickemPoints = (event) => rollNeededPickemPoints(EWC_BEST_PICKEM[event] ?? EWC_BEST_PICKEM.main);
+export const getRandomEwcNeededPickemPoints = (event) => rollNeededPickemPoints(BEST_PICKEM.ewc[event] ?? BEST_PICKEM.ewc.main);
 
 export const ewcStageLabel = (type, stage) => (type === "ewcOq" ? EWC_OQ_STAGE_LABELS[stage] ?? "" : EWC_MAIN_STAGE_LABELS[stage] ?? "");
 

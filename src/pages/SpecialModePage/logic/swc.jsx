@@ -13,7 +13,7 @@ import {
 } from "./brackets.js";
 import { PEM_STAGE1_STAGE_ORDER, PEM_STAGE1_STAGE_LABELS, advancePemStage1Bracket, pemStage1SlotSource } from "./pemStage1.jsx";
 import { toBaseTeam } from "./teams.js";
-import { rollNeededPickemPoints } from "./neededPickem.js";
+import { BEST_PICKEM, rollNeededPickemPoints } from "./neededPickem.js";
 import { SWC_TYPE_ID, SWC_SC_TYPE_ID } from "./tournamentTypes.jsx";
 
 export { SWC_TYPE_ID, SWC_SC_TYPE_ID };
@@ -344,9 +344,7 @@ export const getSwcMainPlaces = (main) => {
     return [results.winner, results.runnerUp, results.thirdPlace, results.fourthPlace, ...groupLosers("lr2"), ...groupLosers("lr1")].filter(Boolean);
 };
 
-const SWC_BEST_PICKEM = { sc: 94, main: 52 };
-
-export const getRandomSwcNeededPickemPoints = (event) => rollNeededPickemPoints(SWC_BEST_PICKEM[event] ?? SWC_BEST_PICKEM.main);
+export const getRandomSwcNeededPickemPoints = (event) => rollNeededPickemPoints(BEST_PICKEM.swc[event] ?? BEST_PICKEM.swc.main);
 
 export const swcStageLabel = (type, stage) => (type === "swcSc" ? SWC_SC_STAGE_LABELS[stage] ?? "" : SWC_MAIN_STAGE_LABELS[stage] ?? "");
 

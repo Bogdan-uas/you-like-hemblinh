@@ -1,6 +1,6 @@
 import { makeBracketMatch, getMatchWinnerTeam, getMatchLoserTeam, bracketMatchPoints } from "./brackets.js";
 import { toBaseTeam } from "./teams.js";
-import { rollNeededPickemPoints } from "./neededPickem.js";
+import { BEST_PICKEM, rollNeededPickemPoints } from "./neededPickem.js";
 import { tallyPickPerks } from "../progress/pickPerks.js";
 
 export const SKYLINES_TYPE_ID = "Official Skylines";
@@ -29,9 +29,7 @@ export const SKYLINES_PICKEM_ROUNDS = [
     { key: "sky_roof", label: "Rooftop Final", total: 4 },
 ];
 
-const SKYLINES_BEST_PICKEM = 206;
-
-export const getRandomSkylinesNeededPickemPoints = () => rollNeededPickemPoints(SKYLINES_BEST_PICKEM);
+export const getRandomSkylinesNeededPickemPoints = () => rollNeededPickemPoints(BEST_PICKEM.skylines);
 
 export const getSkylinesFloorName = (floor) =>
     floor === 1 ? "Penthouse" : floor === SKYLINES_FLOOR_COUNT ? "Ground Floor" : `Floor ${floor}`;

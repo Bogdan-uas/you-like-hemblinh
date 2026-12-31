@@ -1,4 +1,5 @@
 import { SKYLINES_TYPE_ID } from "./skylines.jsx";
+import { BEST_PICKEM } from "./neededPickem.js";
 import { TOURNAMENT_PICKER_LS_KEY, EXHIBITION_PLAN_LS_KEY } from "./storageKeys.js";
 import {
     ACTIVE_TOURNAMENT_TYPE,
@@ -60,6 +61,7 @@ const CST_STEP = {
     tier: "tier2",
     role: "Side event",
     field: "Places 45-64",
+    best: BEST_PICKEM.cst,
     text: (
         <>
             Groups A-D of 5 teams, each a Round-Robin of Bo1 matches where ties are possible. The top 2 of every Group play the Playoffs:
@@ -75,6 +77,7 @@ const ECL_STEP = {
     tier: "tier2",
     role: "Side event",
     field: "Places 49-64",
+    best: BEST_PICKEM.ecl,
     text: (
         <>
             One Double Elimination bracket with a Grand Final. The Upper Bracket is Bo1 (its Final Bo3), the Lower Bracket is Bo3 and the
@@ -83,7 +86,7 @@ const ECL_STEP = {
     ),
 };
 
-const singleChain = ({ id, typeId, name, intro, text, field, hostsType = typeId }) => ({
+const singleChain = ({ id, typeId, name, intro, text, field, best, hostsType = typeId }) => ({
     id,
     kind: "ops",
     group: "low",
@@ -92,7 +95,7 @@ const singleChain = ({ id, typeId, name, intro, text, field, hostsType = typeId 
     trophyType: typeId,
     hostsType,
     intro,
-    steps: [{ id: "main", typeId, name, tier: "tier1", role: "Main event", field, text }],
+    steps: [{ id: "main", typeId, name, tier: "tier1", role: "Main event", field, best, text }],
     flow: ["main"],
 });
 
@@ -114,6 +117,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "official",
                 role: "Main event",
                 field: "Places 1-32",
+                best: BEST_PICKEM.official,
                 text: (
                     <>
                         Three Swiss Stages: places 17-32 start in Stage I, places 9-16 join in Stage II and the top 8 in Stage III. 8 teams go
@@ -129,6 +133,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "tier2",
                 role: "Side event",
                 field: "Places 33-64",
+                best: BEST_PICKEM.skylines,
                 text: (
                     <>
                         A tower of 8 Floors with 4 teams each. After every Round an elevator moves them: the 1st goes up 2 Floors, the 2nd up
@@ -157,6 +162,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "qualifier",
                 role: "Qualifier",
                 field: "Places 37-64",
+                best: BEST_PICKEM.openQualifier.gpl,
                 sends: "4 teams",
                 sendsTo: "gcc",
                 text: (
@@ -173,6 +179,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "tier2",
                 role: "Side event",
                 field: "Places 25-36 + 4",
+                best: BEST_PICKEM.gcc,
                 text: (
                     <>
                         One League Phase of 16 teams: 4 Pots and 4 Matchdays, so every team meets one team of every Pot (Bo3). The top 4 go
@@ -188,6 +195,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "tier1",
                 role: "Main event",
                 field: "Places 1-24",
+                best: BEST_PICKEM.gpl,
                 text: (
                     <>
                         Places 9-24 start in the Swiss Stage I, its 8 best teams join places 1-8 in Stage II. Stage I is all Bo3, Stage II has
@@ -209,7 +217,7 @@ export const TOURNAMENT_CHAINS = [
         hostsType: PEM_BIG_TYPE_ID,
         intro: <>The Pro Extreme Masters Big Tournament: a Qualifier, the Elite Competition League for the lower places and a main event in two Stages. Its winner goes to the Premier World Final.</>,
         steps: [
-            { id: "qualifier", typeId: PEM_BIG_TYPE_ID, name: "PEM Big Tournament Qualifier", tier: "qualifier", role: "Qualifier", field: "Places 17-48", sends: "4 teams", sendsTo: "main", text: pemQualifierText(17, 48) },
+            { id: "qualifier", typeId: PEM_BIG_TYPE_ID, name: "PEM Big Tournament Qualifier", tier: "qualifier", role: "Qualifier", field: "Places 17-48", best: BEST_PICKEM.pemQualifier, sends: "4 teams", sendsTo: "main", text: pemQualifierText(17, 48) },
             ECL_STEP,
             {
                 id: "main",
@@ -218,6 +226,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "tier1",
                 role: "Main event",
                 field: "Places 1-16 + 4",
+                best: BEST_PICKEM.pemBig,
                 text: (
                     <>
                         Stage I: places 13-16 and the 4 qualifiers in Group A and Group B of 4 teams (Double Elimination, Bo3). Its top 2 per
@@ -240,7 +249,7 @@ export const TOURNAMENT_CHAINS = [
         twin: "PEM Big Tournament",
         intro: <>The twin of the PEM Big Tournament, run by Fivefold. It takes PEM Big&apos;s place in a Season and is worth just as much, and its winner goes to the Premier World Final.</>,
         steps: [
-            { id: "qualifier", typeId: FIVEFOLD_MASTERS_TYPE_ID, name: "Fivefold Masters Qualifier", tier: "qualifier", role: "Qualifier", field: "Places 17-48", sends: "4 teams", sendsTo: "main", text: pemQualifierText(17, 48) },
+            { id: "qualifier", typeId: FIVEFOLD_MASTERS_TYPE_ID, name: "Fivefold Masters Qualifier", tier: "qualifier", role: "Qualifier", field: "Places 17-48", best: BEST_PICKEM.pemQualifier, sends: "4 teams", sendsTo: "main", text: pemQualifierText(17, 48) },
             ECL_STEP,
             {
                 id: "main",
@@ -249,6 +258,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "tier1",
                 role: "Main event",
                 field: "Places 1-16 + 4",
+                best: BEST_PICKEM.fivefold,
                 text: (
                     <>
                         Stage I: places 13-16 and the 4 qualifiers in Group A and Group B of 4 teams (Double Elimination, Bo3). Its top 2 per
@@ -270,7 +280,7 @@ export const TOURNAMENT_CHAINS = [
         hostsType: PEM_SMALL_TYPE_ID,
         intro: <>The Pro Extreme Masters Small Tournament: a Qualifier, the Champions Series Tour for the lower places and the main event. Its winner goes to the Premier World Final.</>,
         steps: [
-            { id: "qualifier", typeId: PEM_SMALL_TYPE_ID, name: "PEM Small Tournament Qualifier", tier: "qualifier", role: "Qualifier", field: "Places 13-44", sends: "4 teams", sendsTo: "main", text: pemQualifierText(13, 44) },
+            { id: "qualifier", typeId: PEM_SMALL_TYPE_ID, name: "PEM Small Tournament Qualifier", tier: "qualifier", role: "Qualifier", field: "Places 13-44", best: BEST_PICKEM.pemQualifier, sends: "4 teams", sendsTo: "main", text: pemQualifierText(13, 44) },
             CST_STEP,
             {
                 id: "main",
@@ -279,6 +289,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "tier1",
                 role: "Main event",
                 field: "Places 1-12 + 4",
+                best: BEST_PICKEM.pemSmall,
                 text: (
                     <>
                         Group A and Group B of 8 teams, each a Double Elimination bracket (Bo3, the Upper and Lower Finals Bo5). Both Upper
@@ -301,7 +312,7 @@ export const TOURNAMENT_CHAINS = [
         twin: "PEM Small Tournament",
         intro: <>The twin of the PEM Small Tournament, run by Nightfall. It takes PEM Small&apos;s place in a Season and is worth just as much, and its winner goes to the Premier World Final.</>,
         steps: [
-            { id: "qualifier", typeId: NIGHTFALL_MASTERS_TYPE_ID, name: "Nightfall Masters Qualifier", tier: "qualifier", role: "Qualifier", field: "Places 13-44", sends: "4 teams", sendsTo: "main", text: pemQualifierText(13, 44) },
+            { id: "qualifier", typeId: NIGHTFALL_MASTERS_TYPE_ID, name: "Nightfall Masters Qualifier", tier: "qualifier", role: "Qualifier", field: "Places 13-44", best: BEST_PICKEM.pemQualifier, sends: "4 teams", sendsTo: "main", text: pemQualifierText(13, 44) },
             CST_STEP,
             {
                 id: "main",
@@ -310,6 +321,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "tier1",
                 role: "Main event",
                 field: "Places 1-12 + 4",
+                best: BEST_PICKEM.nightfall,
                 text: (
                     <>
                         Groups A-D of 4 teams, each a small Double Elimination bracket (Opening Matches, Winners&apos; Match, Elimination and
@@ -338,6 +350,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "qualifier",
                 role: "Qualifier",
                 field: "Places 33-64",
+                best: BEST_PICKEM.pgx.cm,
                 sends: "4 teams",
                 sendsTo: "im",
                 text: (
@@ -354,6 +367,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "tier15",
                 role: "Second-tier event",
                 field: "Places 16-32 + 4",
+                best: BEST_PICKEM.pgx.im,
                 sends: "the winner",
                 sendsTo: "gm",
                 text: (
@@ -370,6 +384,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "tier1",
                 role: "Main event",
                 field: "Places 1-15 + 1",
+                best: BEST_PICKEM.pgx.gm,
                 text: (
                     <>
                         One Swiss Stage of 16 teams (all Bo3), whose 8 best teams play the Playoffs: Quarterfinals Bo3, Semifinals and the
@@ -397,6 +412,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "tier15",
                 role: "Second-tier event",
                 field: "Places 15-30",
+                best: BEST_PICKEM.lotusChallenger,
                 sends: "2 teams",
                 sendsTo: "lotusMain",
                 text: <>One 16-team Single Elimination bracket: Bo3, the Semifinals Bo5. Both Semifinal winners qualify.</>,
@@ -408,6 +424,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "tier1",
                 role: "Main event",
                 field: "Places 1-14 + 2",
+                best: BEST_PICKEM.lotus,
                 text: (
                     <>
                         Two round-robin Groups of 8 (Bo1). The top 4 of each Group play the Playoffs: Quarterfinals Bo3, Semifinals and the
@@ -424,6 +441,7 @@ export const TOURNAMENT_CHAINS = [
             typeId: STORMDRAFT_CLASH_TYPE_ID,
             name: "Stormdraft Clash",
             field: "Places 1-12",
+            best: BEST_PICKEM.clash,
             intro: <>Stormdraft&apos;s own Tier 1 tournament.</>,
             text: (
                 <>
@@ -440,6 +458,7 @@ export const TOURNAMENT_CHAINS = [
             typeId: NORTHLIGHT_TYPE_ID,
             name: "Northlight Masters",
             field: "Places 1-16",
+            best: BEST_PICKEM.northlight,
             intro: <>Every team starts with three lives.</>,
             text: (
                 <>
@@ -468,6 +487,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "qualifier",
                 role: "Qualifier",
                 field: "Places 29-64",
+                best: BEST_PICKEM.openQualifier.pbs,
                 sends: "4 teams",
                 sendsTo: "pbs",
                 text: (
@@ -484,6 +504,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "tier1",
                 role: "Main event",
                 field: "Places 1-28 + 4",
+                best: BEST_PICKEM.pbs,
                 text: (
                     <>
                         Seeds 1-16 carry a bounty (60 Bounty Gems down to 15). Before every round a live draft takes place: every Low-Seed
@@ -512,6 +533,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "qualifier",
                 role: "Qualifier",
                 field: "Places 19-64",
+                best: BEST_PICKEM.ess.lq,
                 sends: "4 teams",
                 sendsTo: "ch",
                 text: (
@@ -528,6 +550,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "tier15",
                 role: "Second-tier event",
                 field: "Places 7-18 + 4",
+                best: BEST_PICKEM.ess.ch,
                 sends: "2 teams",
                 sendsTo: "main",
                 text: (
@@ -544,6 +567,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "tier1",
                 role: "Main event",
                 field: "Places 1-6 + 2",
+                best: BEST_PICKEM.ess.main,
                 text: (
                     <>
                         One 8-team Double Elimination bracket: the early rounds Bo3, the Lower, Upper and Consolidation Finals Bo5, the Grand
@@ -571,6 +595,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "qualifier",
                 role: "Qualifier",
                 field: "Places 11-42",
+                best: BEST_PICKEM.swc.sc,
                 sends: "2 teams",
                 sendsTo: "main",
                 text: <>Bracket A and Bracket B of 16 teams, both Single Elimination: Bo3, the Finals Bo5. Both Bracket winners qualify.</>,
@@ -582,6 +607,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "tier1",
                 role: "Main event",
                 field: "Places 5-10 + 2",
+                best: BEST_PICKEM.swc.main,
                 text: (
                     <>
                         Group A and Group B of 4 teams (Opening Matches, Winners&apos; Match, Elimination and Decider Match, Bo3). The top 2
@@ -597,6 +623,7 @@ export const TOURNAMENT_CHAINS = [
         typeId: FACEOFF_ELO_TYPE_ID,
         name: "Faceoff Elo Clash",
         field: "Places 1-16",
+        best: BEST_PICKEM.elo,
         intro: <>Faceoff&apos;s own Tier 1 tournament, built around Elo.</>,
         text: (
             <>
@@ -611,6 +638,7 @@ export const TOURNAMENT_CHAINS = [
         typeId: COMPASS_TYPE_ID,
         name: "Compass Crown",
         field: "Places 1-12",
+        best: BEST_PICKEM.compass,
         intro: <>King of the Hill: one team at a time sits on the throne.</>,
         text: (
             <>
@@ -625,6 +653,7 @@ export const TOURNAMENT_CHAINS = [
         typeId: FORTUNE_TYPE_ID,
         name: "Fortune Cup",
         field: "Places 1-18",
+        best: BEST_PICKEM.fortune,
         intro: <>Every round is drawn anew.</>,
         text: (
             <>
@@ -638,6 +667,7 @@ export const TOURNAMENT_CHAINS = [
         typeId: CLUTCH_ISLAND_TYPE_ID,
         name: "Clutch Island",
         field: "Places 1-12",
+        best: BEST_PICKEM.island,
         intro: <>Three days of survival pods.</>,
         text: (
             <>
@@ -664,6 +694,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "qualifier",
                 role: "Qualifier",
                 field: "Places 29-64",
+                best: BEST_PICKEM.ewc.oq,
                 sends: "4 teams",
                 sendsTo: "main",
                 text: (
@@ -680,6 +711,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "tier1",
                 role: "Main event",
                 field: "Places 1-28 + 4",
+                best: BEST_PICKEM.ewc.main,
                 text: (
                     <>
                         Groups A-D of 8 teams, each a Double Elimination bracket (Opening Rounds Bo1, the rest Bo3). The top 4 of each Group
@@ -714,6 +746,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "qualifier",
                 role: "Qualifier",
                 field: "Places 1-16",
+                best: BEST_PICKEM.premier.groups,
                 sends: "6 teams",
                 sendsTo: "final",
                 text: (
@@ -730,6 +763,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "tier15",
                 role: "Second chance",
                 field: "10 + places 17-22",
+                best: BEST_PICKEM.premier.showdown,
                 sends: "2 teams",
                 sendsTo: "final",
                 text: <>One 16-team Single Elimination bracket seeded by the Leaderboard, all Bo3. Both Semifinal winners qualify.</>,
@@ -741,6 +775,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "tier1",
                 role: "Main event",
                 field: "6 + 2 qualifiers",
+                best: BEST_PICKEM.premier.final,
                 sends: "the winner",
                 sendsTo: "world",
                 text: (
@@ -757,6 +792,7 @@ export const TOURNAMENT_CHAINS = [
                 tier: "tier1",
                 role: "Showpiece",
                 field: "8 invited teams",
+                best: BEST_PICKEM.premier.world,
                 text: (
                     <>
                         The winners of the Premier Season Final and of the Season&apos;s big and small PEM slot events, filled up to 8 by the

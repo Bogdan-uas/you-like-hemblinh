@@ -10,6 +10,11 @@ import { isPemSeriesType } from "../logic/pemConfig.js";
 import { isOpsMainType } from "../logic/eventKinds.js";
 import CountryFlag from "../worldMap/CountryFlag.jsx";
 import { ScrollBox } from "../components/ScrollBox.jsx";
+import { neededPickemRange } from "../logic/neededPickem.js";
+import { NeededPerkTag } from "../progress/HudPerks.jsx";
+import { applyNeededPerk } from "../progress/progressConfig.js";
+import { useProgress } from "../progress/progressStore.js";
+import { perksOf } from "../progress/skillTree.js";
 import { useSpecialModeSettings } from "../logic/settings.js";
 import { OfficialHostTrophy, OfficialTrophy, OpsEventTrophy, PemSeriesTrophy, GplTrophy, PbsTrophy, PgxTrophy, EssTrophy, SwcTrophy, EwcTrophy, PremierWorldTrophy } from "../components/Trophies.jsx";
 import { OFFICIAL_CREATOR, OFFICIAL_HOST_BAN, officialHostBans, creatorEditionsLabel } from "../logic/officialHosts.js";
@@ -69,6 +74,22 @@ const ChainHosts = ({ typeId }) => {
     );
 };
 
+const NeededRange = ({ best, className = "" }) => {
+    const { progress } = useProgress();
+    const perks = perksOf(progress);
+    const [min, max] = neededPickemRange(best);
+    const top = applyNeededPerk({ points: max, min }, perks);
+    return (
+        <span className={`${css.tm_needed} ${className}`} data-no-fit="">
+            <span className={css.tm_hosts_label}>Needed Pick&apos;em points</span>
+            <span className={`${css.tm_needed_range} ${top < max ? css.tm_needed_cut : ""}`}>
+                <span>{min}–{max}</span>
+                <NeededPerkTag value={top} cut={{ before: max, after: top, min, pct: perks.needed }} fallback={false} />
+            </span>
+        </span>
+    );
+};
+
 const StepCard = ({ chain, step, picked, adminPick, onToggle }) => {
     const target = step.sendsTo ? chain.steps.find((item) => item.id === step.sendsTo) : null;
     const Tag = adminPick ? "button" : "div";
@@ -95,6 +116,7 @@ const StepCard = ({ chain, step, picked, adminPick, onToggle }) => {
                     {step.sends} → {target.name}
                 </span>
             ) : null}
+            <NeededRange best={step.best} className={css.tm_needed_step} />
         </Tag>
     );
 };
@@ -144,7 +166,7 @@ const ChainCard = ({ chain, picker, adminPick, onToggleChain, onToggleStep }) =>
             <p className={css.tm_chain_intro}>{chain.intro}</p>
             {single ? <p className={css.tm_chain_text}>{step.text}</p> : null}
             {chain.hostsType ? <ChainHosts typeId={chain.hostsType} /> : null}
-            {single ? null : (
+            {single ? <NeededRange best={step.best} /> : (
                 <div className={css.tm_steps}>
                     {chain.steps.map((item, index) => (
                         <React.Fragment key={item.id}>

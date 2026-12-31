@@ -1,4 +1,4 @@
-import { rollNeededPickemPoints } from "./neededPickem.js";
+import { BEST_PICKEM, rollNeededPickemPoints } from "./neededPickem.js";
 
 export const PBS_TEAM_COUNT = 32;
 export const PBS_POT_SIZE = 16;
@@ -47,9 +47,7 @@ export const PBS_ROUND_TITLES = {
 };
 
 
-const PBS_BEST_PICKEM = 122;
-
-export const getRandomPbsNeededPickemPoints = () => rollNeededPickemPoints(PBS_BEST_PICKEM);
+export const getRandomPbsNeededPickemPoints = () => rollNeededPickemPoints(BEST_PICKEM.pbs);
 
 export const pbsSeedBounty = (seed) =>
     seed <= PBS_POT_SIZE ? PBS_BOUNTY_TOP - (seed - 1) * PBS_BOUNTY_STEP : 0;
