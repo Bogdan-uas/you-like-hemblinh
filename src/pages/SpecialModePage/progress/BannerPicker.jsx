@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import css from "./BannerPicker.module.css";
-import players from "../../PlayersPage/Players.module.css";
 import page from "../SpecialModePage.module.css";
 import { Dialog } from "../../PlayersPage/Dialog.jsx";
 import { EmblemBanner } from "../../../teamLogos/EmblemBanner.jsx";
@@ -102,7 +101,7 @@ function Choice({ onClose }) {
                     ))}
                 </div>
             </div>
-            <div className={`${players.dialog_buttons} ${css.buttons}`}>
+            <div className={css.buttons}>
                 <button type="button" className={page.cancel_button} onClick={onClose}>Cancel</button>
                 <button
                     type="button"

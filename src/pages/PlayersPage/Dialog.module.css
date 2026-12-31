@@ -1,0 +1,33 @@
+.dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 460px;
+    max-width: 100%;
+    max-height: calc(100dvh - 32px);
+    padding: 26px 28px;
+    overflow-y: auto;
+    border-radius: var(--ui-radius-card);
+    background: #ffffff;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    color: var(--ui-text);
+    text-align: left;
+    outline: none;
+}
+
+.dialog_wide {
+    width: 760px;
+}
+
+.dialog_title {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 639.98px) {
+    .dialog {
+        padding: 20px 18px;
+    }
+}

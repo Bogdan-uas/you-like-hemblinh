@@ -140,6 +140,13 @@
     pointer-events: none;
 }
 
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
 @media (max-width: 899.98px) {
     .dialog.dialog {
         padding: 20px 18px;

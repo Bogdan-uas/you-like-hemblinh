@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion } from "framer-motion";
-import css from "./Players.module.css";
+import css from "./Dialog.module.css";
 import page from "../SpecialModePage/SpecialModePage.module.css";
 import { lockPageScroll } from "../../components/PageScrollbar/scrollLock.js";
 
