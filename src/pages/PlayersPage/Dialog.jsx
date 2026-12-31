@@ -8,7 +8,7 @@ import { lockPageScroll } from "../../components/PageScrollbar/scrollLock.js";
 
 const STILL = { transition: "none" };
 
-function Window({ title, wide, onClose, children }) {
+function Window({ title, wide, className, onClose, children }) {
     const windowRef = useRef(null);
     const closeRef = useRef(onClose);
 
@@ -49,7 +49,7 @@ function Window({ title, wide, onClose, children }) {
         >
             <motion.div
                 ref={windowRef}
-                className={`${css.dialog} ${wide ? css.dialog_wide : ""}`}
+                className={`${css.dialog} ${wide ? css.dialog_wide : ""} ${className}`}
                 role="dialog"
                 aria-modal="true"
                 aria-label={title}
@@ -68,11 +68,11 @@ function Window({ title, wide, onClose, children }) {
     );
 }
 
-export function Dialog({ open, title, wide = false, onClose, children }) {
+export function Dialog({ open, title, wide = false, className = "", onClose, children }) {
     return createPortal(
         <AnimatePresence>
             {open ? (
-                <Window key="dialog" title={title} wide={wide} onClose={onClose}>
+                <Window key="dialog" title={title} wide={wide} className={className} onClose={onClose}>
                     {children}
                 </Window>
             ) : null}

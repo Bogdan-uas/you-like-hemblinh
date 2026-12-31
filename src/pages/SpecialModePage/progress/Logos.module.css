@@ -85,6 +85,23 @@
     color: #8f6414;
 }
 
+.prize_button.prize_button {
+    align-self: flex-start;
+    margin-top: 8px;
+    padding: 7px 16px;
+    border: none;
+    border-radius: 999px;
+    background: #2e2f42;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.prize_button.prize_button:hover {
+    background: #45475f;
+}
+
 .prize_items {
     display: grid;
     flex: 0 1 760px;
@@ -269,6 +286,10 @@
     .prize_text {
         flex: none;
         text-align: center;
+    }
+
+    .prize_button.prize_button {
+        align-self: center;
     }
 
     .prize_items {

@@ -2504,6 +2504,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 The number below a banner tells how many times I&apos;ve guessed this champion, and hovering over it shows, in which tournament I did it for the first time.
                 The champions in my Hall of Fame count too, even the ones from the time before the collection.
                 All 64 logos together have a prize: 64,000 XP and the <b>Collector set</b> with a level frame, a level emblem, an XP bar and the title "The Curator", which no points can buy.
+                And I choose myself, which eight teams hang their banners in its level emblem, the Hall of Banners.
                 A new logo also gets its own card at the end of the XP summary, like the one of Team Indigo above:
             </p>
             <LevelShot n={23} alt="The Logos tab with 23 of 64 logos collected: the colorful banners of the guessed champions between the grey ones" width="40vw" />

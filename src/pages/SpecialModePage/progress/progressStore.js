@@ -25,7 +25,7 @@ import { applyFestiveGambling, applyFestiveSeries, applyMainDayBonus, festiveFac
 import { getFestive } from "../../../festive/festiveState.js";
 import { missedMainDays } from "../../../festive/calendar.js";
 import { eventOf as festiveEventOf } from "../../../festive/quests.js";
-import { gBuy, gRefundSkill, buyCosmetic, buySkill, cosmeticRefundStatus, perksOf, refundCosmetic, refundSkill, refundStatus, pointsOf, resetTree, setFocus, showmanOf, skillStatus, tradeShowman, wearCosmetic } from "./skillTree.js";
+import { bannersOf, gBuy, gRefundSkill, hangBanners, buyCosmetic, buySkill, cosmeticRefundStatus, perksOf, refundCosmetic, refundSkill, refundStatus, pointsOf, resetTree, setFocus, showmanOf, skillStatus, tradeShowman, wearCosmetic } from "./skillTree.js";
 import { gPointsOf } from "./gamblingTree.js";
 import { gBuyBooster, gSetBoosterSlots } from "./gamblingBoosters.js";
 import { isHardOrHarder } from "./gamblingStats.js";
@@ -91,6 +91,8 @@ export const subscribeProgress = (listener) => {
 export const getProgress = () => snapshot;
 
 export const useProgress = () => useSyncExternalStore(subscribeProgress, getProgress);
+
+export const useOwnBanners = () => useSyncExternalStore(subscribeProgress, () => bannersOf(snapshot.progress));
 
 export const useHudPerksShown = () => {
     const { progress: state } = useProgress();
@@ -921,6 +923,13 @@ export const progressRefundCosmetic = (category, key) => {
 
 export const progressWearCosmetic = (category, key) => {
     const next = wearCosmetic(progress, category, key);
+    if (next === progress) return;
+    setProgress(next);
+    publish();
+};
+
+export const progressHangBanners = (ids) => {
+    const next = hangBanners(progress, ids);
     if (next === progress) return;
     setProgress(next);
     publish();

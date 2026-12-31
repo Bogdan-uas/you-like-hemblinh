@@ -1,5 +1,6 @@
 import { drawTeamLogo } from "./drawTeamLogo.js";
-import { keyOf, lookOf } from "./teamLook.js";
+import { keyOf } from "./teamLook.js";
+import { readBanners } from "../pages/SpecialModePage/progress/emblemBanners.js";
 import { getAllTeams64 } from "../pages/SpecialModePage/logic/teams.js";
 
 const hueOf = (hex) => {
@@ -15,10 +16,14 @@ const TEAMS = getAllTeams64();
 
 export const TEAM_SPECTRUM = TEAMS.map((team) => team.color.slice(0, 7)).sort((a, b) => hueOf(a) - hueOf(b));
 
-export const EMBLEM_BANNERS = ["Red", "Orange", "Gold", "Lime", "Teal", "Blue", "Violet", "Pink"].map((name) => {
-    const team = TEAMS.find((entry) => entry.name === name) ?? TEAMS[0];
-    return { name, team, color: team.color.slice(0, 7), on: lookOf(team).on };
+export const DEFAULT_BANNERS = ["Red", "Orange", "Gold", "Lime", "Teal", "Blue", "Violet", "Pink"].map((name) => String(TEAMS.find((team) => team.name === name).id));
+
+export const EMBLEM_PLACES = DEFAULT_BANNERS.map((_, i) => {
+    const angle = ((i * 38 - 223) * Math.PI) / 180;
+    return [Number((Math.cos(angle) * 66).toFixed(2)), Number((Math.sin(angle) * 66).toFixed(2))];
 });
+
+export const bannerTeamsOf = (text) => (readBanners(text) ?? DEFAULT_BANNERS).map((id) => TEAMS.find((team) => String(team.id) === id));
 
 const pictures = new Map();
 const SIZE = 112;

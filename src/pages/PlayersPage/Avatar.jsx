@@ -4,7 +4,7 @@ import { FrameDecor, PantheonCrown } from "../SpecialModePage/progress/Cosmetics
 import { LookNumber } from "../SpecialModePage/progress/LookNumber.jsx";
 import { EmblemDecor } from "../SpecialModePage/progress/Showcase.jsx";
 import { LevelNumber } from "../SpecialModePage/progress/ProgressParts.jsx";
-import { annivTint, emblemTint } from "../SpecialModePage/progress/cosmeticLooks.js";
+import { HungBanners, annivTint, emblemTint } from "../SpecialModePage/progress/cosmeticLooks.js";
 import { levelFx } from "../SpecialModePage/progress/progressUi.js";
 import { Picture } from "./pictures.jsx";
 
@@ -20,7 +20,7 @@ export function Avatar({ picture, level, worn, pantheon = false, size = "lg", st
     const emblem = isLevel && size === "lg" ? worn.emblem : null;
     return (
         <span className={`${css.avatar} ${css[`avatar_${size}`]} ${still ? cos.still : ""}`} data-wide={emblem ? "" : undefined}>
-            {emblem ? <EmblemDecor kind={emblem} tint={emblemTint(fx)} /> : null}
+            {emblem ? <HungBanners.Provider value={worn.banners ?? null}><EmblemDecor kind={emblem} tint={emblemTint(fx)} /></HungBanners.Provider> : null}
             <span className={css.avatar_face}>
                 {isLevel ? (
                     <span className={css.avatar_level} data-digits={Math.min(5, String(level).length)}>

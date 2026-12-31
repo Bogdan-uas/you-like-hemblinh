@@ -1,4 +1,5 @@
 import css from "./Logos.module.css";
+import { BannerPicker } from "./BannerPicker.jsx";
 import { CosmeticPreview, TitleRibbon } from "./Cosmetics.jsx";
 import { useWorn } from "./cosmeticLooks.js";
 import { LOGO_PRIZE } from "./progressConfig.js";
@@ -20,6 +21,7 @@ export function LogoPrize({ count, earned }) {
                 <span className={css.prize_note}>
                     {earned ? "Click on a look to wear it or to take it off." : "and the Collector set, which no points can buy."}
                 </span>
+                {earned ? <BannerPicker className={css.prize_button} /> : null}
                 {!earned && left > 0 ? <span className={css.prize_left}>{left === 1 ? "1 logo to go!" : `${left} logos to go!`}</span> : null}
             </div>
             <div className={css.prize_items}>

@@ -20,6 +20,8 @@ import { mix } from "./shows/paint.js";
 
 export const TryOn = createContext(null);
 
+export const HungBanners = createContext(undefined);
+
 export const useWorn = () => {
     const { progress } = useProgress();
     const tried = useContext(TryOn);

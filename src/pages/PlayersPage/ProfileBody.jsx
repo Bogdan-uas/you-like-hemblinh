@@ -10,7 +10,8 @@ import { TeamPill } from "./TeamPill.jsx";
 import { TeamPennant } from "../../teamLogos/TeamBanner.jsx";
 import { achievementOf, awardsOf, itemsOf, pinOf, sized } from "./awards.jsx";
 import { TEAMS, dayText, numberText, shareText, teamOf } from "./format.js";
-import { looksOf, safeWorn } from "./worn.js";
+import { looksOf, safeWorn, wornBannersOf } from "./worn.js";
+import { HungBanners } from "../SpecialModePage/progress/cosmeticLooks.js";
 import { trAs } from "../../i18n/translate.js";
 
 const TOTAL = ACHIEVEMENTS.length;
@@ -172,17 +173,19 @@ export const ProfileBody = memo(function ProfileBody({ facts, team: teamId, pins
             </Section>
             {looks.length ? (
                 <Section title="Showman look">
-                    <div className={css.looks}>
-                        {looks.map(({ category, label, kind, name }) => (
-                            <span key={category} className={css.look}>
-                                <span className={css.look_art}>
-                                    {category === "title" ? <TitleRibbon name={name} /> : <CosmeticPreview category={category} kind={kind} still />}
+                    <HungBanners.Provider value={wornBannersOf(facts.worn)}>
+                        <div className={css.looks}>
+                            {looks.map(({ category, label, kind, name }) => (
+                                <span key={category} className={css.look}>
+                                    <span className={css.look_art}>
+                                        {category === "title" ? <TitleRibbon name={name} /> : <CosmeticPreview category={category} kind={kind} still />}
+                                    </span>
+                                    <span className={css.look_name}>{name}</span>
+                                    <span className={css.look_label}>{label}</span>
                                 </span>
-                                <span className={css.look_name}>{name}</span>
-                                <span className={css.look_label}>{label}</span>
-                            </span>
-                        ))}
-                    </div>
+                            ))}
+                        </div>
+                    </HungBanners.Provider>
                 </Section>
             ) : null}
         </div>

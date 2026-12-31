@@ -14,6 +14,7 @@ import css from "./Progress.module.css";
 import sk from "./SkillTree.module.css";
 import shop from "./ShowmanShop.module.css";
 import page from "../SpecialModePage.module.css";
+import { BannerPicker } from "./BannerPicker.jsx";
 import { FadeOut } from "../components/FadeOut.jsx";
 import {
     CHEST_KEY,
@@ -1056,6 +1057,7 @@ function ShowmanTree({ branch, progress, layerRef }) {
                         </button>
                     );
                 })}
+                {progress.logoPrize ? <BannerPicker className={css.filter} /> : null}
             </div>
             {COSMETIC_CATEGORIES.map((category, i) => (
                 <CosmeticRow

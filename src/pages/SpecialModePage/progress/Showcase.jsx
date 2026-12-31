@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useContext, useId } from "react";
 import { FaCheck, FaListCheck } from "react-icons/fa6";
 import css from "./Progress.module.css";
 import sc from "./Showcase.module.css";
@@ -6,9 +6,11 @@ import { EmblemArt } from "./emblemArt.jsx";
 import { SceneDecor } from "./sceneArt.jsx";
 import { WidgetArt } from "./WidgetArt.jsx";
 import { PANTHEON_SPECTRUM } from "./skillTreeData.js";
-import { EMBLEM_BANNERS, logoPictureOf } from "../../../teamLogos/collectorArt.js";
+import { EMBLEM_PLACES, bannerTeamsOf } from "../../../teamLogos/collectorArt.js";
+import { EmblemBanner } from "../../../teamLogos/EmblemBanner.jsx";
 import page from "../SpecialModePage.module.css";
-import { achPopClassOf, backdropClassOf, badgeClassOf, summaryClassOf, tabsClassOf, taskPopClassOf, widgetClassOf } from "./cosmeticLooks.js";
+import { useOwnBanners } from "./progressStore.js";
+import { HungBanners, achPopClassOf, backdropClassOf, badgeClassOf, summaryClassOf, tabsClassOf, taskPopClassOf, widgetClassOf } from "./cosmeticLooks.js";
 
 const polar = (r, deg) => {
     const a = (deg * Math.PI) / 180;
@@ -28,6 +30,22 @@ const BISCUIT = (() => {
         head: polar(62, 309),
     };
 })();
+
+function HallOfBanners() {
+    const own = useOwnBanners();
+    const given = useContext(HungBanners);
+    return (
+        <>
+            <circle r="59" fill="none" stroke="#7a5310" strokeWidth="4.4" />
+            <circle r="59" fill="none" stroke="#f0cd6d" strokeWidth="2.6" />
+            {bannerTeamsOf(given === undefined ? own : given).map((team, i) => (
+                <g key={team.id} transform={`translate(${EMBLEM_PLACES[i].join(" ")})`}>
+                    <EmblemBanner team={team} />
+                </g>
+            ))}
+        </>
+    );
+}
 
 const EMBLEMS = {
     wendelChest: () => {
@@ -54,22 +72,7 @@ const EMBLEMS = {
             </>
         );
     },
-    logoCollector: () => (
-        <>
-            <circle r="59" fill="none" stroke="#7a5310" strokeWidth="4.4" />
-            <circle r="59" fill="none" stroke="#f0cd6d" strokeWidth="2.6" />
-            {EMBLEM_BANNERS.map(({ name, team, color, on }, i) => {
-                const [x, y] = polar(66, i * 38 - 223);
-                return (
-                    <g key={name} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`}>
-                        <path d="M-9.5 -12 H9.5 V14 L0 8.5 L-9.5 14 Z" fill={on} stroke={color} strokeWidth="1.3" />
-                        <image href={logoPictureOf(team)} x="-9.2" y="-11.2" width="18.4" height="18.4" />
-                        <rect x="-12" y="-14.2" width="24" height="3" rx="1.5" fill="#f0cd6d" stroke="#7a5310" strokeWidth="0.7" />
-                    </g>
-                );
-            })}
-        </>
-    ),
+    logoCollector: HallOfBanners,
     pantheon: () => (
         <>
             <circle r="55" fill="none" style={stroke("c", "#d8b24a")} strokeWidth="2.6" />

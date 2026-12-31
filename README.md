@@ -76,7 +76,7 @@ Tournaments are grouped into **Seasons**: a row of events in which no tournament
 
 ### Leaderboard, Hall of Fame and more
 
-- **Logo collection**: all 64 teams have their own logo. Pick the right winner of a Grand Final, and the logo of the champion joins the Logos tab of your Level screen. All 64 logos together have a prize: 64,000 XP and an exclusive set of looks.
+- **Logo collection**: all 64 teams have their own logo. Pick the right winner of a Grand Final, and the logo of the champion joins the Logos tab of your Level screen. All 64 logos together have a prize: 64,000 XP and an exclusive set of looks. Its level emblem, the Hall of Banners, shows the banners of eight teams of your choice.
 - **Leaderboard**: placement points from every tournament, with trophies and medals per team. It can be sorted and split by divider, and it opens each team's profile.
 - **Team profiles and match history**: recent form, head-to-head records, points over time, and every match a team ever played.
 - **Detailed Match Results**: a round-by-round replay of any finished match in its original HUD, mini-round by mini-round.

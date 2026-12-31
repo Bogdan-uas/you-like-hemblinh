@@ -1,6 +1,7 @@
 import { ACHIEVEMENTS, NO_PERKS, SIX_SEVEN_TITLE, hasSixSeven, levelInfo, totalXpForLevel } from "./progressConfig.js";
 import { CHEST_KEY, CHEST_PARTS, CHEST_POINTS, CHEST_SET, COLLECTOR_KEY, COLLECTOR_SET, COSMETICS, COSMETIC_CATEGORIES, COSMETIC_COST, HAT_HOLIDAYS, HAT_KEY, HAT_SET, PANTHEON_KEY, PANTHEON_SET, RESPEC_XP_PER_POINT, SKILL_BRANCHES, SKILL_NODES, levelUpPoints, pointsForLevel, rankCost } from "./skillTreeData.js";
 
+import { readBanners, writeBanners } from "./emblemBanners.js";
 import { gBuySkill, gKeystoneTitles, gRefundStatus, gSkillById, gWithoutRank, gOwnedRanks, gTreeOf } from "./gamblingTree.js";
 
 export { CHEST_KEY, CHEST_PARTS, CHEST_POINTS, CHEST_SET, COLLECTOR_KEY, COLLECTOR_SET, COSMETICS, COSMETIC_CATEGORIES, HAT_KEY, HAT_SET, PANTHEON_KEY, PANTHEON_SET, RESPEC_XP_PER_POINT, SKILL_BRANCHES, SKILL_NODES, levelUpPoints, rankCost };
@@ -317,6 +318,13 @@ export const collectorItemOf = (category) => COLLECTOR_SET.find((item) => item.c
 
 export const ownsCollectorLook = (state, category, key) => key === COLLECTOR_KEY && !!state?.logoPrize && !!collectorItemOf(category);
 
+export const bannersOf = (state) => (state?.logoPrize && readBanners(state.banners) ? state.banners : null);
+
+export const hangBanners = (state, ids) => {
+    const banners = writeBanners(ids);
+    return state?.logoPrize && readBanners(banners) && banners !== state.banners ? { ...state, banners } : state;
+};
+
 const isHat = (category, key) => key === HAT_KEY && HAT_SET.some((item) => item.category === category);
 
 export const hatSeasonOf = (holiday) => HAT_HOLIDAYS.includes(holiday?.id);
@@ -372,6 +380,8 @@ export const wornOf = (state) => {
         }
         if (tree.cosmetics.includes(cosmeticId(key, value))) worn[key] = value;
     });
+    const banners = worn.emblem === COLLECTOR_KEY ? bannersOf(state) : null;
+    if (banners) worn.banners = banners;
     return worn;
 };
 
