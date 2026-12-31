@@ -92,7 +92,7 @@ export const anniversaryRank = (level) => {
     return ANNIVERSARY_STEPS.some(([from, to, every]) => level >= from && level < to && level % every === 0) ? 1 : 0;
 };
 
-export const PROGRESS_VERSION = 9;
+export const PROGRESS_VERSION = 10;
 
 export const XP = {
     series: 40,
@@ -215,6 +215,7 @@ export const XP_SOURCE_GROUPS = [
             { source: "Flawless Pick'em", criteria: `Every single pick of a tournament with ${FLAWLESS_MIN} or more series is correct`, xp: `+${XP.flawless}, +${XP.flawlessPerSeries} for every series after the ${FLAWLESS_MIN}th (at most +${XP.flawlessMax.toLocaleString("en-US")})` },
             { source: "First time", criteria: "The first time you finish a kind of event (every qualifier, tier 2 event and main event kind counts once)", xp: `+${XP.firstTime}` },
             { source: "Anniversary tournament", criteria: "A tournament with an anniversary number (#5, #10, #25, #50...)", xp: `+${XP.anniversary}` },
+            { source: "Logo collection", criteria: "The logos of all 64 teams are in your collection (only once)", xp: "+64,000" },
         ],
     },
     {
@@ -493,6 +494,8 @@ completionist.text = (n) =>
     n >= COMPLETIONIST_MASTER_STEPS
         ? `Get every step of every other achievement (all ${COMPLETIONIST_MASTER_STEPS} steps)`
         : `Reach ${n} achievement steps (every tier counts)`;
+
+export const LOGO_PRIZE = { count: 64, xp: 64000 };
 
 export const PANTHEON = { name: "The Pantheon", levels: 10, xp: 10 * xpToNext(FLAT_CURVE_FROM) };
 

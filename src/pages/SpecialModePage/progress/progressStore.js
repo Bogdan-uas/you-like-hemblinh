@@ -470,12 +470,14 @@ const keepSecret = (state, current) => {
     return { ...state, xp: state.xp + achievementXp(achievementById[SECRET_ID]), achievements: { ...state.achievements, [SECRET_ID]: { ...current.achievements[SECRET_ID], seen: true } } };
 };
 
+const withoutPrize = (gains) => gains.filter((gain) => gain.source !== "logoPrize");
+
 export const progressEventFinished = (record) => {
     if (!record) return;
     const before = progress.xp;
     const champion = !!record.pickemWon && !!record.results?.winner && !!(progress.event?.finalCorrect ?? progress.event?.lastCorrect);
     const result = applyEventFinish(progress, record);
-    const mainBonus = applyMainDayBonus(result.state, getFestive().event, result.gains);
+    const mainBonus = applyMainDayBonus(result.state, getFestive().event, withoutPrize(result.gains));
     const summary = mainBonus.state.lastSummary;
     setProgress(mainBonus.gains.length && summary ? { ...mainBonus.state, lastSummary: { ...summary, endXp: mainBonus.state.xp, gains: [...summary.gains, ...mainBonus.gains] } } : mainBonus.state);
     enqueue(before, [...result.gains, ...mainBonus.gains]);
@@ -707,7 +709,7 @@ export const progressRecheck = () => {
     const before = progress.xp;
     const checked = recheckAchievements(progress);
     if (!checked.gains.length) return;
-    const mainBonus = applyMainDayBonus(checked.state, getFestive().event, checked.gains);
+    const mainBonus = applyMainDayBonus(checked.state, getFestive().event, withoutPrize(checked.gains));
     const result = { ...checked, gains: [...checked.gains, ...mainBonus.gains], endXp: checked.endXp + mainBonus.gains.reduce((sum, gain) => sum + gain.xp, 0) };
     setProgress(mainBonus.state);
     if ((progress.event?.series ?? 0) > 0) {
@@ -721,7 +723,7 @@ export const progressRecheck = () => {
                 data: {
                     id: `recheck-${Date.now()}`,
                     name: "Your progress was updated",
-                    subtitle: `${steps} new achievement step${steps === 1 ? "" : "s"} from your progress`,
+                    subtitle: steps ? `${steps} new achievement step${steps === 1 ? "" : "s"} from your progress` : "Your logo collection is complete!",
                     startXp: result.startXp,
                     endXp: result.endXp,
                     gains: result.gains,
@@ -768,6 +770,7 @@ export const progressRunBackfill = (records) => {
     const result = computeBackfill(progress, records);
     setProgress(result.state);
     if (result.gains.length) {
+        const steps = withoutPrize(result.gains).length;
         setUi({
             displayXp: result.startXp,
             queue: [],
@@ -775,7 +778,7 @@ export const progressRunBackfill = (records) => {
                 data: {
                     id: "history-backfill",
                     name: "Your history counts",
-                    subtitle: `Your Hall of Fame already earned ${result.gains.length} new achievement steps`,
+                    subtitle: steps ? `Your Hall of Fame already earned ${steps} new achievement steps` : "Your logo collection is complete!",
                     startXp: result.startXp,
                     endXp: result.endXp,
                     gains: result.gains,

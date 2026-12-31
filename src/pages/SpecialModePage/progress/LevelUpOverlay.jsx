@@ -171,7 +171,7 @@ export function LevelUpOverlay({ level, onDone, preview = null }) {
                         </span>
                         {shown.map((card, i) => (
                             <span key={card.key} className={lv.card} style={{ "--i": i + 1 }}>
-                                <span className={`${lv.card_icon} ${card.cosmetic ? lv.card_look : ""}`}>
+                                <span className={`${lv.card_icon} ${card.cosmetic ? lv.card_look : ""}`} data-look={card.cosmetic?.category}>
                                     {card.cosmetic ? <CosmeticPreview category={card.cosmetic.category} kind={card.cosmetic.key} still /> : <card.Icon aria-hidden="true" />}
                                 </span>
                                 <span className={lv.card_text}>

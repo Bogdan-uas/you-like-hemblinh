@@ -1,5 +1,6 @@
 import { TAU, bake, mix } from "../../pages/SpecialModePage/progress/shows/paint.js";
-import { drawLogo } from "./partyLogos.js";
+import { drawTeamLogo } from "../../teamLogos/drawTeamLogo.js";
+import { LOOKS } from "../../teamLogos/looks.js";
 
 const fill = (g, color, ...paths) => {
     g.fillStyle = color;
@@ -112,10 +113,11 @@ const PATTERNS = [
 ];
 
 export const bannerOf = (color, name, i, r, scale) => {
-    const light = lightOf(color);
-    const ink = mix(color, NIGHT, light < 40 ? 0.55 : 0.84);
-    const second = light < 60 ? mix(color, "#ffffff", 0.17) : mix(color, NIGHT, 0.24);
-    const shade = light > 175 ? mix(color, NIGHT, 0.34) : mix(color, "#ffffff", light < 60 ? 0.62 : 0.5);
+    const { on } = LOOKS[name];
+    const own = on === color;
+    const light = lightOf(on);
+    const ink = mix(color, NIGHT, lightOf(color) < 40 ? 0.55 : 0.84);
+    const second = own ? mix(on, light < 60 ? "#ffffff" : NIGHT, light < 60 ? 0.12 : 0.16) : mix(on, color, light < 60 ? 0.14 : 0.1);
     return part([-32, -18, 32, 34], [0, 0], r / 30, scale, (g) => {
         const cloth = new Path2D(CLOTH);
         g.lineJoin = "round";
@@ -124,15 +126,19 @@ export const bannerOf = (color, name, i, r, scale) => {
         g.stroke(cloth);
         g.save();
         g.clip(cloth);
-        fill(g, color, CLOTH);
+        fill(g, on, CLOTH);
         fill(g, second, ...PATTERNS[i % PATTERNS.length]);
-        g.fillStyle = down(g, -14, 31, "rgba(255,255,255,0.2)", "rgba(255,255,255,0)", "rgba(8,6,30,0.24)");
+        g.fillStyle = down(g, -14, 31, "rgba(255,255,255,0.14)", "rgba(255,255,255,0)", "rgba(8,6,30,0.16)");
         g.fillRect(-32, -18, 64, 52);
+        if (!own) {
+            g.lineWidth = 6;
+            g.strokeStyle = color;
+            g.stroke(cloth);
+        }
         g.restore();
         g.save();
-        g.translate(0, 7.4);
-        g.scale(0.72, 0.72);
-        drawLogo(g, name, { main: "#ffffff", shade, ink });
+        g.translate(0, 6.4);
+        drawTeamLogo(g, name, own ? 36 : 34);
         g.restore();
     });
 };

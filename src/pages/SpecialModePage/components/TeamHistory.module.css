@@ -356,7 +356,31 @@
     transition: none;
 }
 
+.profile_scroll[data-solid] {
+    background: #ffffff;
+}
+
+.back_sticky {
+    position: sticky;
+    z-index: 6;
+    top: 0;
+    height: 0;
+    transition: none;
+}
+
+.cover {
+    display: block;
+    width: calc(100% + 80px);
+    height: var(--cover);
+    margin: 0 -40px;
+    border-radius: 0 0 18px 18px;
+    transition: none;
+}
+
 .profile_inner {
+    position: relative;
+    --cover: 150px;
+    --hero-lift: -30px;
     width: 1040px;
     max-width: calc(100% - 32px);
     margin: 0 auto;
@@ -382,9 +406,13 @@
     gap: 34px;
     padding: 60px 8px 34px;
     transform-origin: 50% 0;
-    animation: profile_head_shrink linear both;
+    animation:
+        profile_head_shrink linear both,
+        profile_head_lift linear both;
     animation-timeline: --team-profile;
-    animation-range: 0px 220px;
+    animation-range:
+        var(--cover) calc(var(--cover) + 220px),
+        0px var(--cover);
     will-change: transform;
     transition: none;
 }
@@ -440,6 +468,7 @@
 }
 
 .hero_bar {
+    position: relative;
     width: 120px;
     height: 6px;
     border-radius: 3px;
@@ -670,6 +699,17 @@
     opacity: 1;
 }
 
+.profile_scroll[data-moving] .wide:hover,
+.profile_scroll[data-moving] .wide:hover::before {
+    border-color: #d5d7df;
+    box-shadow: none;
+    transition: none;
+}
+
+.profile_scroll[data-moving] .wide:hover::before {
+    opacity: 0;
+}
+
 .wide > * {
     position: relative;
     min-width: 0;
@@ -857,7 +897,7 @@
     position: sticky;
     top: 0;
     z-index: 5;
-    margin-bottom: 4px;
+    margin-bottom: -22px;
     pointer-events: none;
     transition: none;
 }
@@ -876,7 +916,7 @@
     transform-origin: 50% 0;
     animation: profile_bg_shrink linear both;
     animation-timeline: --team-profile;
-    animation-range: 0px 220px;
+    animation-range: var(--cover) calc(var(--cover) + 220px);
     background: linear-gradient(to bottom, #ffffff 0%, #ffffff 86%, rgba(255, 255, 255, 0) 100%);
     will-change: transform;
     pointer-events: none;
@@ -884,6 +924,52 @@
 
 .hero_bg.hero_bg::before {
     display: none;
+}
+
+.hero_cloth {
+    position: absolute;
+    z-index: 0;
+    top: 0;
+    left: -40px;
+    width: calc(100% + 80px);
+    height: 62%;
+    border-radius: 0 0 18px 18px;
+    opacity: 0;
+    transition: opacity 420ms ease;
+    will-change: opacity;
+    pointer-events: none;
+}
+
+.hero_sticky[data-cloth] :is(.hero_kicker, .hero_rank, .hero_home, .hero_name, .hero_trophies > .hero_chip_label, .hero_trophies > .shelf_empty, .hero_trophies > span:last-child) {
+    transition: color 260ms ease 90ms;
+}
+
+.hero_sticky[data-dressed] :is(.hero_kicker, .hero_rank.hero_rank, .hero_home, .hero_name, .hero_trophies > .hero_chip_label, .hero_trophies > .shelf_empty, .hero_trophies > span:last-child) {
+    color: var(--cloth-ink) !important;
+}
+
+.hero_sticky[data-dressed] .hero_cloth,
+.hero_sticky[data-dressed] .hero_bar::after {
+    opacity: 1;
+}
+
+.hero_bar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--cloth-ink, transparent);
+    opacity: 0;
+    transition: opacity 260ms ease 90ms;
+}
+
+.cloth_mark {
+    position: absolute;
+    top: calc(var(--cover) + 165px);
+    left: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
 }
 
 .hero_glow {
@@ -914,6 +1000,16 @@
     font-weight: 700;
 }
 
+@keyframes profile_head_lift {
+    from {
+        translate: 0 var(--hero-lift);
+    }
+
+    to {
+        translate: 0 0;
+    }
+}
+
 @keyframes profile_head_shrink {
     from {
         transform: scale(1);
@@ -930,7 +1026,7 @@
     }
 
     to {
-        transform: scaleY(0.66);
+        transform: scaleY(0.6);
     }
 }
 
@@ -1290,7 +1386,29 @@
     font-size: 54px;
 }
 
+@media (max-width: 1151.98px) {
+    .cover {
+        width: calc(100% + 32px);
+        margin: 0 -16px;
+        border-radius: 0;
+    }
+
+    .hero_cloth {
+        left: -16px;
+        width: calc(100% + 32px);
+        border-radius: 0;
+    }
+}
+
 @media (max-width: 599.98px) {
+    .profile_inner {
+        --cover: 104px;
+    }
+
+    .hero_cloth {
+        height: 66%;
+    }
+
     .hero {
         flex-wrap: wrap;
         gap: 16px 20px;

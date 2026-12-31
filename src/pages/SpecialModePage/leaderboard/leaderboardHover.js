@@ -90,6 +90,7 @@ export const useHoverFollowsScroll = (store, cursorRef, teams) => {
             pickSoon();
         };
         const onScroll = (e) => {
+            if (e.target !== document && !e.target.contains(document.querySelector("[data-leaderboard-team]"))) return;
             if (e.target === document) {
                 const now = performance.now();
                 const speed = Math.abs(window.scrollY - lastY) / Math.max(1, Math.min(50, now - lastAt));

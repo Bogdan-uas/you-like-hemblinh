@@ -55,6 +55,7 @@ const CLEAN = {
         return [...new Set(value)];
     },
     public: (value) => value === true,
+    teamBanner: (value) => value !== false,
 };
 
 export const ensureProfileIndexes = (db) => {
@@ -132,6 +133,7 @@ const viewOf = (doc) => {
         picture: publicLook(doc, "picture"),
         banner: publicLook(doc, "banner"),
         team: doc.team ?? null,
+        teamBanner: doc.teamBanner !== false,
         pins,
         facts: { ...facts, team: doc.team ? teams[doc.team] ?? {} : null },
         since: doc.publicAt ?? doc.createdAt,
@@ -149,6 +151,7 @@ const mineOf = (doc, prefix) => ({
     ...Object.fromEntries(FLAGS.map((flag) => [flag, doc?.[flag] === true])),
     banner: ownLook(doc, "banner", prefix),
     team: doc?.team ?? null,
+    teamBanner: doc?.teamBanner !== false,
     pins: doc?.facts ? (doc.pins ?? []).filter((pin) => pinCount(pin, doc.facts) > 0) : [],
     facts: doc?.facts ?? null,
     since: doc?.publicAt ?? doc?.createdAt ?? null,
@@ -247,7 +250,7 @@ export const createProfiles = ({ db, now = () => Date.now() }) => {
         const pages = Math.max(1, Math.min(MOST_PAGES, Math.ceil(total / PAGE)));
         const at = Math.min(pages - 1, Math.max(0, Math.floor(Number(page)) || 0));
         const docs = await profiles
-            .find(filter, { projection: { ownFacts: 0, "facts.achievements": 0, "facts.teams": 0, "facts.champions": 0 } })
+            .find(filter, { projection: { ownFacts: 0, "facts.achievements": 0, "facts.teams": 0, "facts.champions": 0, "facts.logos": 0 } })
             .sort({ [field]: -1, _id: 1 })
             .skip(at * PAGE)
             .limit(PAGE)

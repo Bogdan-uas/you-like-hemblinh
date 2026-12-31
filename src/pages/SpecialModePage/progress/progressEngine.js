@@ -35,6 +35,7 @@ import {
     progressStageOf,
     CIRCUIT_IDS,
     LEGENDARY_IDS,
+    LOGO_PRIZE,
     PANTHEON,
     pantheonProgress,
     SECRET_ID,
@@ -120,6 +121,7 @@ export const emptyStats = () => ({
     bestDailyStreak: 0,
     dayLog: {},
     restUsed: {},
+    logos: {},
 });
 
 export const BACKFILL_STAT_KEYS_BY_VERSION = {
@@ -143,6 +145,7 @@ export const BACKFILL_STAT_KEYS_BY_VERSION = {
     7: ["premierSeasons"],
     8: [],
     9: [],
+    10: ["logos"],
 };
 
 export const BACKFILL_STAT_KEYS = [
@@ -372,6 +375,13 @@ export const evaluateAchievements = (input, flags) => {
         }
     }
     return { state, unlocked, gains };
+};
+
+const withLogoPrize = (state) => {
+    if (state.logoPrize || Object.keys(state.stats.logos ?? {}).length < LOGO_PRIZE.count) return { state, unlocked: [], gains: [] };
+    const prize = makeGain("logoPrize", "All 64 logos collected", LOGO_PRIZE.xp, "Logo collection");
+    const evaluated = evaluateAchievements(pushGains({ ...state, logoPrize: { at: new Date().toISOString() } }, [prize]), new Set());
+    return { ...evaluated, gains: [prize, ...evaluated.gains] };
 };
 
 const keepPantheon = (input, achievements) => (input.pantheon && !pantheonProgress(achievements).complete ? { pantheon: null, lost: PANTHEON.xp } : { pantheon: input.pantheon ?? null, lost: 0 });
@@ -806,6 +816,12 @@ const winnerOf = (record) => record?.results?.winner ?? null;
 
 const championPickOf = (record, event) => (winnerOf(record) ? event?.finalCorrect ?? event?.lastCorrect ?? null : null);
 
+const withLogo = (logos, record) => {
+    const id = String(winnerOf(record).id);
+    const known = logos?.[id];
+    return { ...logos, [id]: { at: record.finishedAt ?? null, by: recordName(record), ...known, n: (known?.n ?? 0) + 1 } };
+};
+
 const pbsChampionBounty = (record) => {
     const winner = winnerOf(record);
     const gf = record?.playoffs?.gf?.[0];
@@ -988,6 +1004,7 @@ const applyRecordStats = (stats, record, event) => {
     const championPick = championPickOf(record, event);
     if (championPick) {
         next.championsGuessed += 1;
+        next.logos = withLogo(next.logos, record);
         next.championStreak = (next.championStreak ?? 0) + 1;
         if (next.championStreak >= 3) flags.add("hatTrick");
         if (next.championStreak >= 6) flags.add("propheticRun");
@@ -1072,7 +1089,8 @@ export const applyEventFinish = (input, record) => {
         seasonComplete: !!season?.complete,
         seasonStreak: season?.streak ?? 0,
     });
-    state = { ...evaluated.state, stats: { ...evaluated.state.stats, dayLog: addDayLog(evaluated.state.stats, finishDay, { x: evaluated.state.xp - xpBefore, e: recordName(record) }) } };
+    const prized = withLogoPrize(evaluated.state);
+    state = { ...prized.state, stats: { ...prized.state.stats, dayLog: addDayLog(prized.state.stats, finishDay, { x: prized.state.xp - xpBefore, e: recordName(record) }) } };
     const summary = {
         id: record.id ?? `${Date.now()}`,
         name: recordName(record),
@@ -1082,11 +1100,12 @@ export const applyEventFinish = (input, record) => {
         gains: state.event.gains,
         finishedAt: record.finishedAt ?? new Date().toISOString(),
         perks: { neededCut: event.neededCut ?? null, uses: event.perkUses ?? [], insuranceUsed: event.insuranceUsed ?? 0 },
+        logo: Object.keys(stats.logos).length > Object.keys(input.stats.logos ?? {}).length ? { team: String(winnerOf(record).id), count: Object.keys(stats.logos).length } : null,
     };
     return {
         state: { ...state, event: null, activePick: null, pendingSummary: summary.id, lastSummary: summary },
-        gains: [...allGains, ...evaluated.gains],
-        unlocked: evaluated.unlocked,
+        gains: [...allGains, ...evaluated.gains, ...prized.gains],
+        unlocked: [...evaluated.unlocked, ...prized.unlocked],
         summary,
     };
 };
@@ -1132,8 +1151,22 @@ const historySets = (match) =>
         return { left: entry.wins ?? 0, right: entry.losses ?? 0, pens, er: tied && !pens ? true : pens, winner: entry.won ? "left" : "right" };
     });
 
+const oldestFirst = (records) => [...(records || [])].sort((a, b) => (Date.parse(a.finishedAt ?? "") || 0) - (Date.parse(b.finishedAt ?? "") || 0));
+
+const historyPickOf = (record) => {
+    const event = { finalCorrect: null, lastCorrect: null };
+    collectMatchGroups(record).flat().forEach((m) => {
+        if (!m.played || !m.pickTeamId) return;
+        event.lastCorrect = m.winnerTeamId === m.pickTeamId && !m.isTie;
+        if (progressStageOf({ type: record.event, stage: m.stage }) === "gf") event.finalCorrect = event.lastCorrect;
+    });
+    return championPickOf(record, event);
+};
+
+export const logosOfHistory = (records) => oldestFirst(records).reduce((logos, record) => (winnerOf(record) && historyPickOf(record) ? withLogo(logos, record) : logos), {});
+
 export const computeCatchUp = (records) => {
-    const sorted = withSeasonTags([...(records || [])].sort((a, b) => (Date.parse(a.finishedAt ?? "") || 0) - (Date.parse(b.finishedAt ?? "") || 0)));
+    const sorted = withSeasonTags(oldestFirst(records));
     let state = emptyProgress();
     const rows = [];
     const unlockedAll = [];
@@ -1174,10 +1207,18 @@ export const computeCatchUp = (records) => {
 
 const NO_HISTORY_FLAGS = new Set(["busyDay", "dayOff"]);
 
+const payLogoPrize = (input) => {
+    const startXp = input.xp;
+    const { state, gains } = withLogoPrize({ ...input, event: null });
+    const event = input.event ? { ...input.event, startXp: (input.event.startXp ?? startXp) + state.xp - startXp } : input.event;
+    return { state: { ...state, event }, gains, startXp, endXp: state.xp };
+};
+
 export const computeBackfill = (current, records) => {
+    const fromVersion = current.v ?? 1;
+    if (fromVersion === 9) return payLogoPrize({ ...current, stats: { ...current.stats, logos: logosOfHistory(records) }, v: PROGRESS_VERSION });
     const history = computeCatchUp(records).state;
     const stats = { ...current.stats };
-    const fromVersion = current.v ?? 1;
     const keys = [
         ...(fromVersion < 2 ? BACKFILL_STAT_KEYS : []),
         ...Object.entries(BACKFILL_STAT_KEYS_BY_VERSION).filter(([version]) => Number(version) > fromVersion).flatMap(([, list]) => list),
@@ -1208,8 +1249,9 @@ export const computeBackfill = (current, records) => {
     });
     state = pushGains({ ...state, achievements }, gains);
     const evaluated = evaluateAchievements(state, new Set());
-    state = evaluated.state;
-    const allGains = [...gains, ...evaluated.gains];
+    const prized = withLogoPrize(evaluated.state);
+    state = prized.state;
+    const allGains = [...gains, ...evaluated.gains, ...prized.gains];
     const gained = state.xp - startXp;
     state = { ...state, event: event ? { ...event, startXp: (event.startXp ?? startXp) + gained } : null };
     return { state, gains: allGains, startXp, endXp: state.xp };
@@ -1282,7 +1324,9 @@ export const lowerAchievementTier = (input, id, toTier) => {
 
 export const recheckAchievements = (input) => {
     const startXp = input.xp;
-    const evaluated = evaluateAchievements({ ...input, event: null }, new Set());
+    const checked = evaluateAchievements({ ...input, event: null }, new Set());
+    const prized = withLogoPrize(checked.state);
+    const evaluated = { state: prized.state, gains: [...checked.gains, ...prized.gains] };
     const gained = evaluated.state.xp - startXp;
     const event = input.event ? { ...input.event, startXp: (input.event.startXp ?? startXp) + gained } : input.event;
     return { state: { ...evaluated.state, event }, gains: evaluated.gains, startXp, endXp: evaluated.state.xp };

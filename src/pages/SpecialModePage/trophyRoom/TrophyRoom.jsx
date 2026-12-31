@@ -6,6 +6,7 @@ import { FaFeather, FaLightbulb, FaMedal, FaTrophy, FaCrown, FaRegLightbulb } fr
 import IconImage from "../../../components/EpicTrophyIcon/IconImage.jsx";
 import { IconEm, IconInk } from "../../../components/EpicTrophyIcon/trophyImages.js";
 import { PemGoldTrophy, PemSilverTrophy, FivefoldTrophy, NightfallTrophy, ClashTrophy, NorthlightTrophy, LotusAcTrophy, GplTrophy, PbsTrophy, PgxTrophy, EssTrophy, SwcTrophy, EwcTrophy, Tier15Medal, OfficialEditionTrophy, PlaceMedal, PremierSeasonTrophy, PremierWorldTrophy } from "../components/Trophies.jsx";
+import { TeamCloth } from "../../../teamLogos/TeamBanner.jsx";
 import { TournamentNumberText } from "../components/TournamentNumberText.jsx";
 import { LOW_EVENT_TROPHIES } from "../logic/placings.jsx";
 import { medalVariantOf } from "../logic/placeMedals.js";
@@ -392,10 +393,10 @@ export function TrophyRoom({ team, placings, cases, ewcTrophies, focus = null, o
                                     <span className={css.niche_light} />
                                 </span>
                                 <span className={css.banner} aria-hidden="true">
-                                    <span style={{ background: team.gradient || team.color }} />
+                                    <TeamCloth team={team} />
                                 </span>
                                 <span className={css.banner} data-right="" aria-hidden="true">
-                                    <span style={{ background: team.gradient || team.color }} />
+                                    <TeamCloth team={team} />
                                 </span>
                                 <span className={css.beam} aria-hidden="true" />
                                 <Motes />

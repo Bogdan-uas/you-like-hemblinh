@@ -7,20 +7,23 @@ import { Avatar, LevelText } from "./Avatar.jsx";
 import { Banner } from "./banners.jsx";
 import { TitleRibbon } from "./TitleRibbon.jsx";
 import { TeamPill } from "./TeamPill.jsx";
+import { TeamPennant } from "../../teamLogos/TeamBanner.jsx";
 import { dayText, teamOf } from "./format.js";
 import { lookNameOf, safeWorn } from "./worn.js";
 
 export const ProfileHeader = memo(function ProfileHeader({ profile }) {
     const { name, picture, banner, facts, since } = profile;
     const team = teamOf(profile.team);
+    const hung = team && profile.teamBanner !== false;
     const worn = safeWorn(facts?.worn);
     const info = levelInfo(facts?.xp ?? 0);
     const title = lookNameOf("title", worn.title);
     return (
-        <header className={css.header} style={{ "--accent": team?.color ?? "#747bff" }}>
+        <header className={css.header} data-hung={hung || undefined} style={{ "--accent": team?.color ?? "#747bff" }}>
             <div className={css.header_banner}>
                 <Banner banner={banner} />
             </div>
+            {hung ? <TeamPennant key={team.id} team={team} className={css.header_pennant} /> : null}
             <div className={css.header_main}>
                 <Avatar picture={picture} level={info.level} worn={worn} pantheon={!!facts?.pantheon} />
                 <div className={css.header_text}>

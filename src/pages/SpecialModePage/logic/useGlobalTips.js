@@ -44,12 +44,17 @@ const GAP = 8;
 const EDGE = 6;
 const SMALL_FONT_PX = 12.5;
 const SCROLL_QUIET_MS = 140;
-const SLOW_SCROLL_PX_PER_MS = 0.05;
+const WHEEL_QUIET_MS = 110;
+const FLYING_PX_PER_MS = 1.2;
+const STEADY_HAND_PX = 4;
+const RETRY_MS = 30;
+const TOUCH_DRIFT_PX_PER_MS = 0.05;
 const HOLD_MS = 450;
 const HOLD_MOVE_LIMIT = 10;
 const TAPPABLE = "button, a, input, textarea, select, label, summary, [role=button], [role=radio], [role=tab], [role=option]";
 
 const touchShowMs = (text) => Math.min(9000, 2200 + text.length * 45);
+const sharp = (px) => Math.round(px * window.devicePixelRatio) / window.devicePixelRatio;
 const reactsToTap = (el) => !!el.closest(TAPPABLE) || getComputedStyle(el).cursor === "pointer";
 
 const relativeFontPx = (el) => {
@@ -72,8 +77,15 @@ export function useGlobalTips() {
         let skipped = null;
         let mouseX = null;
         let mouseY = null;
-        let scrollTop = window.scrollY;
-        let scrollEventAt = -Infinity;
+        let wheelAt = -Infinity;
+        let wheelX = -Infinity;
+        let wheelY = -Infinity;
+        let speed = 0;
+        let width = 0;
+        let height = 0;
+        let followFrame = null;
+        let byTouch = false;
+        const lastTops = new WeakMap();
 
         const place = () => {
             if (!current || !current.isConnected) {
@@ -81,8 +93,6 @@ export function useGlobalTips() {
                 return;
             }
             const rect = current.getBoundingClientRect();
-            const width = tip.offsetWidth;
-            const height = tip.offsetHeight;
             let top = rect.top - height - GAP;
             let below = false;
             if (top < EDGE) {
@@ -90,14 +100,32 @@ export function useGlobalTips() {
                 below = true;
             }
             const left = Math.max(EDGE, Math.min(window.innerWidth - width - EDGE, rect.left + rect.width / 2 - width / 2));
-            tip.style.left = `${left}px`;
-            tip.style.top = `${top}px`;
+            tip.style.translate = `${sharp(left)}px ${sharp(top)}px`;
             tip.classList.toggle(css.below, below);
         };
 
         const hide = () => {
             current = null;
+            cancelAnimationFrame(followFrame);
+            followFrame = null;
             tip.classList.remove(css.shown);
+        };
+
+        const follow = () => {
+            followFrame = null;
+            if (!current?.isConnected) {
+                hide();
+                return;
+            }
+            const rect = current.getBoundingClientRect();
+            if (!byTouch && (mouseY < rect.top - 1 || mouseY > rect.bottom + 1 || mouseX < rect.left - 1 || mouseX > rect.right + 1)) hide();
+            else place();
+        };
+
+        const canShow = () => {
+            const now = performance.now();
+            if (now - scrolledAt >= SCROLL_QUIET_MS) return true;
+            return now - wheelAt >= WHEEL_QUIET_MS && speed <= FLYING_PX_PER_MS && Math.hypot(mouseX - wheelX, mouseY - wheelY) >= STEADY_HAND_PX;
         };
 
         const stopWaiting = () => {
@@ -113,10 +141,13 @@ export function useGlobalTips() {
             }
             stopWaiting();
             current = el;
+            byTouch = false;
             fillTip(tip, text);
             const size = el.getAttribute("data-tip-size") ?? (relativeFontPx(el) <= SMALL_FONT_PX ? "small" : "normal");
             tip.classList.toggle(css.small, size === "small");
             tip.classList.remove(css.shown);
+            width = tip.offsetWidth;
+            height = tip.offsetHeight;
             place();
             void tip.offsetWidth;
             tip.classList.add(css.shown);
@@ -162,14 +193,10 @@ export function useGlobalTips() {
         observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["title"] });
 
         const settle = () => {
-            const quietFor = performance.now() - scrolledAt;
-            if (quietFor < SCROLL_QUIET_MS) {
-                waitTimer = setTimeout(settle, SCROLL_QUIET_MS - quietFor + 10);
-                return;
-            }
             const el = waiting;
-            if (el?.isConnected && el.matches(":hover")) show(el);
-            else stopWaiting();
+            if (!el?.isConnected || !el.matches(":hover")) stopWaiting();
+            else if (canShow()) show(el);
+            else waitTimer = setTimeout(settle, RETRY_MS);
         };
 
         const showAfterScroll = (el) => {
@@ -186,6 +213,7 @@ export function useGlobalTips() {
         const showForTouch = (el) => {
             if (!el.isConnected) return;
             show(el);
+            byTouch = true;
             clearTimeout(fadeTimer);
             fadeTimer = setTimeout(hide, touchShowMs(el.getAttribute("data-tip") ?? ""));
         };
@@ -247,9 +275,14 @@ export function useGlobalTips() {
             handle(observer.takeRecords());
             const target = e.target instanceof Element ? e.target.closest("[data-tip]") : null;
             const moved = e.clientX !== mouseX || e.clientY !== mouseY;
+            const firstMove = mouseX === null;
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            if (byTouch && current && (firstMove || !moved)) return;
             stopWaiting();
             skipped = null;
-            if (performance.now() - scrolledAt < SCROLL_QUIET_MS) {
+            if (performance.now() - scrolledAt < SCROLL_QUIET_MS && target !== current) {
+                hide();
                 if (!target) return;
                 if (moved) showAfterScroll(target);
                 else skipped = target;
@@ -266,23 +299,30 @@ export function useGlobalTips() {
             if (next !== current) hide();
         };
 
+        const onWheel = (e) => {
+            wheelAt = performance.now();
+            wheelX = e.clientX;
+            wheelY = e.clientY;
+        };
+
         const onScroll = (e) => {
             const now = performance.now();
-            if (e.target === document) {
-                const slow = Math.abs(window.scrollY - scrollTop) < (now - scrollEventAt) * SLOW_SCROLL_PX_PER_MS;
-                scrollTop = window.scrollY;
-                scrollEventAt = now;
-                if (slow) {
-                    if (current) place();
-                    return;
-                }
-            }
+            const box = e.target === document ? document.scrollingElement : e.target;
+            const last = lastTops.get(box);
+            const passed = last ? now - last.at : Infinity;
+            speed = passed > SCROLL_QUIET_MS ? 0 : Math.hypot(box.scrollTop - last.top, box.scrollLeft - last.left) / Math.max(1, passed);
+            lastTops.set(box, { top: box.scrollTop, left: box.scrollLeft, at: now });
+            const drifts = speed < TOUCH_DRIFT_PX_PER_MS;
+            if (!drifts) endPress();
+            if (current && !box.contains(current)) return;
             scrolledAt = now;
-            endPress();
-            if (current) {
-                skipped = current;
-                hide();
+            if (!current) return;
+            if (byTouch ? drifts : now - wheelAt >= WHEEL_QUIET_MS && speed <= FLYING_PX_PER_MS) {
+                followFrame ??= requestAnimationFrame(follow);
+                return;
             }
+            skipped = current;
+            hide();
         };
 
         document.addEventListener("pointerover", onOver, true);
@@ -294,6 +334,7 @@ export function useGlobalTips() {
         document.addEventListener("click", onClick, true);
         document.addEventListener("contextmenu", onContextMenu, true);
         window.addEventListener("scroll", onScroll, true);
+        window.addEventListener("wheel", onWheel, { capture: true, passive: true });
         window.addEventListener("blur", hide);
 
         return () => {
@@ -310,6 +351,8 @@ export function useGlobalTips() {
             clearTimeout(holdTimer);
             clearTimeout(fadeTimer);
             window.removeEventListener("scroll", onScroll, true);
+            window.removeEventListener("wheel", onWheel, true);
+            cancelAnimationFrame(followFrame);
             window.removeEventListener("blur", hide);
             tip.remove();
         };

@@ -76,6 +76,7 @@ Tournaments are grouped into **Seasons**: a row of events in which no tournament
 
 ### Leaderboard, Hall of Fame and more
 
+- **Logo collection**: all 64 teams have their own logo. Pick the right winner of a Grand Final, and the logo of the champion joins the Logos tab of your Level screen. All 64 logos together have a prize: 64,000 XP and an exclusive set of looks.
 - **Leaderboard**: placement points from every tournament, with trophies and medals per team. It can be sorted and split by divider, and it opens each team's profile.
 - **Team profiles and match history**: recent form, head-to-head records, points over time, and every match a team ever played.
 - **Detailed Match Results**: a round-by-round replay of any finished match in its original HUD, mini-round by mini-round.
@@ -217,7 +218,7 @@ A save holds both games, both Halls of Fame, the Seasons, your level and your se
 
 ### Profiles and the Players page
 
-Every account has a profile with a name, a picture, a banner, a favourite team and a showcase of trophies, medals and achievements. It shows the level with the Showman look you wear and the numbers of both games, taken from your own save. A profile is private until you turn on **Public profile**; then it gets its own link (`/players/your-name`) and a row on the Players page. The username for the login, the email, and the name and picture from Google or Discord are never shown.
+Every account has a profile with a name, a picture, a banner, a favourite team and a showcase of trophies, medals and achievements. It shows the level with the Showman look you wear and the numbers of both games, taken from your own save. The banner with the logo of the favourite team hangs next to the name (it can be turned off), and the logos you have collected get their own section. A profile is private until you turn on **Public profile**; then it gets its own link (`/players/your-name`) and a row on the Players page. The username for the login, the email, and the name and picture from Google or Discord are never shown.
 
 - **Own picture and banner**: you can upload a JPG, PNG, WebP or GIF with up to 8 MB for each (best 384 x 384 px or bigger for the picture and 1536 x 320 px or bigger for the banner) and choose the part to show. GIFs and animated WebPs (up to 4 MB, 15 seconds and 300 frames) keep moving on the profile, and the Players page shows their first frame. The server redraws it as a small WebP, which also removes everything hidden in the file, like the place it was taken.
 - **Reports**: every public profile has a Report button for impossible numbers, bad names and pictures or banners that don't belong there. The reported player isn't told who sent it.

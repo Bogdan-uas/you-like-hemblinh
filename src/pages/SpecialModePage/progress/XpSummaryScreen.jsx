@@ -12,6 +12,7 @@ import { FaCheck } from "react-icons/fa6";
 import { useSpecialModeSettings } from "../logic/settings.js";
 import { barTargetOf, centerOf, flyToken, playLevelUp, tweenXp } from "./progressMotion.js";
 import { WinConfetti } from "./WinConfetti.jsx";
+import { NewLogo } from "./NewLogo.jsx";
 import { summaryClassOf, useWorn } from "./cosmeticLooks.js";
 import { SceneDecor } from "./sceneArt.jsx";
 import { trNumbers } from "../../../i18n/translate.js";
@@ -212,6 +213,7 @@ export function XpSummaryScreen({ mode, data, replay = false, onClose = null }) 
                         </span>
                     </motion.div>
                 ) : null}
+                {done && data.logo ? <NewLogo logo={data.logo} /> : null}
                 {isCatchUp && done && data.unlocked.length ? (
                     <>
                         <h3 className={css.section_title} data-sum="section">Achievements you already earned</h3>

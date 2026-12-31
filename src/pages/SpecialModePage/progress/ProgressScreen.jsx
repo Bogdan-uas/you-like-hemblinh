@@ -27,7 +27,7 @@ import {
 import { achievementEarnedXp, achievementValue } from "./progressEngine.js";
 import { openProgressScreen, progressMarkSeen, progressOpenLastSummary, unseenAchievementIds, unseenTaskIds, useProgress } from "./progressStore.js";
 import { AchievementMedal, DifficultyChip, LevelBar, LevelCircle, LevelNumber, XpNumbers } from "./ProgressParts.jsx";
-import { formatXp, levelFx, useLevelOf, useScreenLenis } from "./progressUi.js";
+import { formatXp, levelFx, progressTabsOf, useLevelOf, useScreenLenis } from "./progressUi.js";
 import { bridge } from "./progressMotion.js";
 import { GamblingTreeSection, ShowmanSection, SkillTreeSection } from "./SkillTree.jsx";
 import { GAMES, GAME_KEYS, useActiveGame } from "../../../components/GameShell/activeGame.js";
@@ -52,6 +52,7 @@ import { buildLeaderboard, loadTeamRatings } from "../logic/teamData.js";
 import { AchievementReset } from "./AchievementReset.jsx";
 import { TasksTab } from "./TasksTab.jsx";
 import { StatsTab } from "./StatsTab.jsx";
+import { LogosTab } from "./LogosTab.jsx";
 import { UnbeatenStreakFire } from "../components/StreakBadges.jsx";
 import { DailyStreakSection } from "./DailyStreak.jsx";
 import { PantheonSeal, PantheonSection } from "./PantheonAward.jsx";
@@ -647,7 +648,7 @@ function ShowmanTab({ progress }) {
     );
 }
 
-export function ProgressScreen({ tab, onTab }) {
+export function ProgressScreen({ tab: openTab, onTab }) {
     const { progress, ui } = useProgress();
     const { smoothScroll } = useSpecialModeSettings();
     const { wrapperRef, contentRef, lenisRef } = useScreenLenis(smoothScroll);
@@ -664,6 +665,7 @@ export function ProgressScreen({ tab, onTab }) {
     const pointsReady = special ? hasSkillToBuy(progress) : hasGSkillToBuy(progress);
     const showmanReady = hasShowmanToBuy(progress);
     const worn = wornOf(progress);
+    const tab = progressTabsOf(game).includes(openTab) ? openTab : "level";
 
     useEffect(() => {
         lenisRef.current?.scrollTo(0, { immediate: true });
@@ -692,6 +694,8 @@ export function ProgressScreen({ tab, onTab }) {
                     <ShowmanTab key="showman" progress={progress} />
                 ) : tab === "tasks" ? (
                     <TasksTab key={`tasks-${game}`} progress={progress} rootRef={wrapperRef} game={game} />
+                ) : tab === "logos" ? (
+                    <LogosTab key="logos" progress={progress} />
                 ) : tab === "stats" ? (
                     special ? <StatsTab key="stats" progress={progress} /> : <GamblingStatsTab key="gstats" progress={progress} />
                 ) : (

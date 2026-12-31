@@ -14,6 +14,7 @@ import { PANTHEON_SPECTRUM } from "./skillTreeData.js";
 import { UnbeatenStreakFire } from "../components/StreakBadges.jsx";
 import { FlameSkin } from "../components/flameSkin.js";
 import { ShowcasePreview } from "./Showcase.jsx";
+import { TEAM_SPECTRUM } from "../../../teamLogos/collectorArt.js";
 import { ShowStill } from "./shows/ShowStill.jsx";
 
 const rand = (i) => {
@@ -46,6 +47,15 @@ const FRAME_SVGS = {
                 <path d="M-2 -12 a3.4 3.4 0 1 0 3 -5 a2.6 2.6 0 1 1 -3 5 z" fill="#ffe39a" />
                 <circle cx="13.5" cy="-30" r="2.2" fill="#ffe39a" className={cos.twinkle} />
             </g>
+        </svg>
+    ),
+    logoCollector: () => (
+        <svg viewBox="0 0 100 100" className={cos.frame_svg}>
+            <circle cx="50" cy="50" r="42.6" fill="none" stroke="#7a5310" strokeWidth="2.6" />
+            <circle cx="50" cy="50" r="42.6" fill="none" stroke="#f0cd6d" strokeWidth="1.5" />
+            {TEAM_SPECTRUM.map((color, i) => (
+                <path key={i} d="M48.05 7.4 H51.95 V-0.2 L50 1.5 L48.05 -0.2 Z" fill={color} stroke="#20222f" strokeOpacity="0.45" strokeWidth="0.3" transform={`rotate(${i * 5.625} 50 50)`} />
+            ))}
         </svg>
     ),
     pantheon: () => (
@@ -109,11 +119,19 @@ export function PantheonCrown({ className = "" }) {
     );
 }
 
+const TEAM_STRIPES = `linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.16)), linear-gradient(105deg, ${TEAM_SPECTRUM.map((color, i) => `${color} ${(i * 100) / TEAM_SPECTRUM.length}% ${((i + 1) * 100) / TEAM_SPECTRUM.length}%`).join(", ")})`;
+
 export function BarDecor({ kind }) {
     if (kind === "pantheon")
         return (
             <span className={cos.bar_prism} aria-hidden="true">
                 <span className={cos.prism_rays} />
+            </span>
+        );
+    if (kind === "logoCollector")
+        return (
+            <span className={cos.bar_teams} style={{ backgroundImage: TEAM_STRIPES }} aria-hidden="true">
+                <span className={cos.teams_glint} />
             </span>
         );
     return <BarArt kind={kind} />;

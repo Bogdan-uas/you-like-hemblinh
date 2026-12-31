@@ -65,6 +65,7 @@ export const cleanFacts = (facts, now = Date.now()) => {
             const kept = cleanMap(awards, 40, AWARD, (value) => count(value, 1e6));
             return Object.keys(kept).length ? kept : null;
         }),
+        logos: cleanMap(facts?.logos, TEAM_COUNT, TEAM, (times) => count(times, 1e6)),
         champions: (Array.isArray(facts?.champions) ? facts.champions : [])
             .slice(0, 5)
             .map((entry) => ({

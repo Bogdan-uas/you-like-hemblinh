@@ -53,18 +53,28 @@ export const BannerChoice = memo(function BannerChoice({ value, onPick }) {
     );
 });
 
-export const TeamChoice = memo(function TeamChoice({ value, onPick }) {
+export const TeamChoice = memo(function TeamChoice({ value, banner, onPick }) {
     return (
-        <div className={css.team_grid}>
-            <button type="button" className={css.team_choice} aria-pressed={value === null} onClick={() => onPick({ team: null })}>
-                <span className={`${css.team_pill} ${css.team_none}`}>No favourite team</span>
-            </button>
-            {TEAMS.map((team) => (
-                <button key={team.id} type="button" className={css.team_choice} aria-pressed={value === team.id} onClick={() => onPick({ team: team.id })}>
-                    <TeamPill team={team} />
+        <>
+            <SettingsSwitch
+                id="profile-team-banner"
+                label="Banner of your favourite team"
+                hint="On: the banner with the logo of your favourite team hangs next to your name on your profile."
+                checked={banner && value !== null}
+                disabled={value === null}
+                onChange={(on) => onPick({ teamBanner: on })}
+            />
+            <div className={css.team_grid}>
+                <button type="button" className={css.team_choice} aria-pressed={value === null} onClick={() => onPick({ team: null })}>
+                    <span className={`${css.team_pill} ${css.team_none}`}>No favourite team</span>
                 </button>
-            ))}
-        </div>
+                {TEAMS.map((team) => (
+                    <button key={team.id} type="button" className={css.team_choice} aria-pressed={value === team.id} onClick={() => onPick({ team: team.id })}>
+                        <TeamPill team={team} />
+                    </button>
+                ))}
+            </div>
+        </>
     );
 });
 
@@ -140,7 +150,7 @@ export function ProfileEditor({ userId, profile, level, worn, onChange, onSave }
                         <BannerChoice value={profile.banner ?? BANNERS[0].key} onPick={onChange} />
                     </>
                 ) : null}
-                {tab === "team" ? <TeamChoice value={team} onPick={onChange} /> : null}
+                {tab === "team" ? <TeamChoice value={team} banner={profile.teamBanner !== false} onPick={onChange} /> : null}
                 {tab === "pins" ? <PinChoice pins={pins} facts={facts} team={team} onPick={onChange} /> : null}
             </div>
         </form>

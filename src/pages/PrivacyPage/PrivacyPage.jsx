@@ -56,7 +56,7 @@ export default function PrivacyPage() {
             <ul className={css.list}>
                 <li>the name, picture, banner, favourite team and showcase you chose, and since when your profile is there,</li>
                 <li>your Level, your Showman look and your achievements,</li>
-                <li>your results in Special Mode and on the Gambling Page, your last champions and the trophies of your favourite team,</li>
+                <li>your results in Special Mode and on the Gambling Page, your last champions, your logo collection and the trophies of your favourite team,</li>
                 <li>the date of your last save to the cloud.</li>
             </ul>
             <p>It never shows your username, your email address, or your name and picture from Google or Discord. Only upload pictures you&apos;re allowed to use, and no photos of other people without their permission. You can make it private again at any time, and it&apos;s gone from the website right away (an uploaded picture within a few minutes). Other people or search engines may have kept a copy by then.</p>

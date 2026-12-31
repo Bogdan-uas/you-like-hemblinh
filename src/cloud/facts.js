@@ -77,6 +77,7 @@ export const factsOfSave = ({ local, keys, summary }, recent = []) => {
                 .map(([id, placings]) => [id, compactPlacings(placings)])
                 .filter(([, placings]) => Object.keys(placings).length),
         ),
+        logos: Object.fromEntries(Object.entries(stats.logos).map(([id, { n }]) => [id, n])),
         champions: recent.map(championOf),
     };
 };

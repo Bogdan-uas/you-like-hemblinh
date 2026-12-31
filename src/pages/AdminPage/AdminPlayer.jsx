@@ -286,7 +286,7 @@ function Player({ data, setData, reload }) {
                         {EDITS.map(({ key, label }) => <button key={key} type="button" className={players.sort} aria-pressed={edit === key} onClick={() => setEdit(edit === key ? null : key)}>{label}</button>)}
                     </div>
                     {edit === "banner" ? <BannerChoice value={shown.banner ?? BANNERS[0].key} onPick={onPick} /> : null}
-                    {edit === "team" ? <TeamChoice value={shown.team} onPick={onPick} /> : null}
+                    {edit === "team" ? <TeamChoice value={shown.team} banner={shown.teamBanner !== false} onPick={onPick} /> : null}
                     {edit === "pins" ? <PinChoice pins={shown.pins} facts={shown.facts} team={shown.team} onPick={onPick} /> : null}
                 </Part>
 

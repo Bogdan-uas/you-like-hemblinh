@@ -1,9 +1,9 @@
 import { ACHIEVEMENTS, NO_PERKS, SIX_SEVEN_TITLE, hasSixSeven, levelInfo, totalXpForLevel } from "./progressConfig.js";
-import { CHEST_KEY, CHEST_PARTS, CHEST_POINTS, CHEST_SET, COSMETICS, COSMETIC_CATEGORIES, COSMETIC_COST, HAT_HOLIDAYS, HAT_KEY, HAT_SET, PANTHEON_KEY, PANTHEON_SET, RESPEC_XP_PER_POINT, SKILL_BRANCHES, SKILL_NODES, levelUpPoints, pointsForLevel, rankCost } from "./skillTreeData.js";
+import { CHEST_KEY, CHEST_PARTS, CHEST_POINTS, CHEST_SET, COLLECTOR_KEY, COLLECTOR_SET, COSMETICS, COSMETIC_CATEGORIES, COSMETIC_COST, HAT_HOLIDAYS, HAT_KEY, HAT_SET, PANTHEON_KEY, PANTHEON_SET, RESPEC_XP_PER_POINT, SKILL_BRANCHES, SKILL_NODES, levelUpPoints, pointsForLevel, rankCost } from "./skillTreeData.js";
 
 import { gBuySkill, gKeystoneTitles, gRefundStatus, gSkillById, gWithoutRank, gOwnedRanks, gTreeOf } from "./gamblingTree.js";
 
-export { CHEST_KEY, CHEST_PARTS, CHEST_POINTS, CHEST_SET, COSMETICS, COSMETIC_CATEGORIES, HAT_KEY, HAT_SET, PANTHEON_KEY, PANTHEON_SET, RESPEC_XP_PER_POINT, SKILL_BRANCHES, SKILL_NODES, levelUpPoints, rankCost };
+export { CHEST_KEY, CHEST_PARTS, CHEST_POINTS, CHEST_SET, COLLECTOR_KEY, COLLECTOR_SET, COSMETICS, COSMETIC_CATEGORIES, HAT_KEY, HAT_SET, PANTHEON_KEY, PANTHEON_SET, RESPEC_XP_PER_POINT, SKILL_BRANCHES, SKILL_NODES, levelUpPoints, rankCost };
 
 export const RESPEC_MAX_PER_RANK = 12000;
 
@@ -313,6 +313,10 @@ export const ownsChestLook = (state, category, key) => key === CHEST_KEY && !!ch
 
 export const ownsPantheonLook = (state, category, key) => key === PANTHEON_KEY && !!state?.pantheon && !!pantheonItemOf(category);
 
+export const collectorItemOf = (category) => COLLECTOR_SET.find((item) => item.category === category) ?? null;
+
+export const ownsCollectorLook = (state, category, key) => key === COLLECTOR_KEY && !!state?.logoPrize && !!collectorItemOf(category);
+
 const isHat = (category, key) => key === HAT_KEY && HAT_SET.some((item) => item.category === category);
 
 export const hatSeasonOf = (holiday) => HAT_HOLIDAYS.includes(holiday?.id);
@@ -328,7 +332,7 @@ export const wearCosmetic = (state, category, key) => {
     const worn = { ...tree.worn };
     if (key == null) delete worn[category];
     else {
-        const ownedKey = isHat(category, key) || ownsPantheonLook(state, category, key) || ownsChestLook(state, category, key) || (category === "title" && key === SIX_SEVEN_TITLE ? hasSixSeven(state) : category === "title" && String(key).startsWith("ks:") ? keystoneTitles(tree).some((title) => title.key === key) : category === "title" && String(key).startsWith("gks:") ? gKeystoneTitles(state).some((title) => title.key === key) : tree.cosmetics.includes(cosmeticId(category, key)));
+        const ownedKey = isHat(category, key) || ownsPantheonLook(state, category, key) || ownsChestLook(state, category, key) || ownsCollectorLook(state, category, key) || (category === "title" && key === SIX_SEVEN_TITLE ? hasSixSeven(state) : category === "title" && String(key).startsWith("ks:") ? keystoneTitles(tree).some((title) => title.key === key) : category === "title" && String(key).startsWith("gks:") ? gKeystoneTitles(state).some((title) => title.key === key) : tree.cosmetics.includes(cosmeticId(category, key)));
         if (!ownedKey) return state;
         worn[category] = key;
     }
@@ -347,6 +351,10 @@ export const wornOf = (state) => {
         }
         if (value === CHEST_KEY) {
             if (ownsChestLook(state, key, value)) worn[key] = value;
+            return;
+        }
+        if (value === COLLECTOR_KEY) {
+            if (ownsCollectorLook(state, key, value)) worn[key] = value;
             return;
         }
         if (key === "title" && value === SIX_SEVEN_TITLE) {
@@ -372,6 +380,7 @@ export const titleNameOf = (state) => {
     if (!value) return null;
     if (value === PANTHEON_KEY) return pantheonItemOf("title")?.name ?? null;
     if (value === CHEST_KEY) return chestItemOf("title")?.name ?? null;
+    if (value === COLLECTOR_KEY) return collectorItemOf("title")?.name ?? null;
     if (value === SIX_SEVEN_TITLE) return "67";
     if (String(value).startsWith("gks:")) return gSkillById[value.slice(4)]?.title ?? null;
     if (String(value).startsWith("ks:")) return skillById[value.slice(3)]?.title ?? null;
@@ -445,7 +454,7 @@ export const hasSkillToBuy = (state) => pointsOf(state).free > 0 && SKILL_NODES.
 
 export const hasShowmanToBuy = (state) => showmanPointsOf(state).free > 0 && COSMETICS.some((item) => cosmeticStatus(state, item.category, item.key).canBuy);
 
-const plainCosmetic = (category, value) => value != null && value !== PANTHEON_KEY && value !== CHEST_KEY && value !== SIX_SEVEN_TITLE && !(category === "title" && /^g?ks:/.test(String(value)));
+const plainCosmetic = (category, value) => value != null && value !== PANTHEON_KEY && value !== CHEST_KEY && value !== COLLECTOR_KEY && value !== SIX_SEVEN_TITLE && !(category === "title" && /^g?ks:/.test(String(value)));
 
 export const migrateShowman = (state) => {
     if (state?.showman && typeof state.showman === "object") return state;

@@ -1977,13 +1977,49 @@
     z-index: 300;
 }
 
+.winner_banner {
+    --banner-at: max(26vw, min(460px, 50vw - 11.8em));
+    position: absolute;
+    top: 4.6em;
+    font-size: min(1.72vh, 1.02vw);
+}
+
+.winner_banner[data-side="left"] {
+    right: calc(50% + var(--banner-at));
+}
+
+.winner_banner[data-side="right"] {
+    left: calc(50% + var(--banner-at));
+}
+
+.winner_banner_small {
+    display: none !important;
+    position: absolute;
+    top: 8px;
+    right: 18px;
+    font-size: 7.4px;
+}
+
+@media (max-width: 1023.98px), (max-height: 500px) {
+    .winner_banner {
+        display: none !important;
+    }
+
+    .winner_banner_small {
+        display: block !important;
+    }
+}
+
 .winnerPodium {
+    position: relative;
     display: flex;
     align-items: self-end;
     justify-content: flex-end;
 }
 
 .winnerHeadline {
+    position: relative;
+    z-index: 1;
     line-height: 1.5;
     letter-spacing: 0.02em;
     color: var(--ui-text);

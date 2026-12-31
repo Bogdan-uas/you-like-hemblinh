@@ -80,6 +80,7 @@ const SOURCE_LABELS = {
     giantSlayer: "Giant Slayer",
     marathon: "Marathon",
     podium: "Podium",
+    logoPrize: "Logo collection",
     festiveQuest: "Holiday quest",
     festiveStamp: "Holiday stamp",
     festiveMain: "Holiday main day",

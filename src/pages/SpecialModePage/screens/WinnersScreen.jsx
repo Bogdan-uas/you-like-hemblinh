@@ -3,6 +3,7 @@ import css from "../SpecialModePage.module.css";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ReactFitty } from "react-fitty";
 import { PemSeriesTrophy, OpsEventTrophy, GplTrophy, PbsTrophy, PgxTrophy, EssTrophy, SwcTrophy, EwcTrophy, OfficialEditionTrophy, OfficialHostTrophy, PlaceMedal, PremierSeasonTrophy, PremierWorldTrophy } from "../components/Trophies.jsx";
+import { UnfurlingBanner } from "../../../teamLogos/TeamBanner.jsx";
 import { TournamentNumberText } from "../components/TournamentNumberText.jsx";
 import { PodiumEffect, ConfettiRain } from "../components/PodiumEffects.jsx";
 import { useSpecialModeSettings } from "../logic/settings.js";
@@ -263,10 +264,18 @@ export function WinnersScreen({ winners, labels, actions }) {
     };
 
     const winnerLanded = (WINNERS_TIMELINE.winner.rise + WINNERS_TIMELINE.winner.duration) / 1000;
+    const banner = { team: tournamentResults.winner, live: animated ? (effects ? "unfurl" : "fade") : null, at: winnerLanded - 0.5 };
+    const showBanners = showPodium && !!tournamentResults.winner;
 
     return (
         <>
             <div className={css.winnerScreen}>
+                {showBanners ? (
+                    <>
+                        <UnfurlingBanner {...banner} className={css.winner_banner} side="left" />
+                        <UnfurlingBanner {...banner} className={css.winner_banner} side="right" />
+                    </>
+                ) : null}
                 {effects && showPodium && tournamentResults.winner ? (
                     <ConfettiRain
                         start={winnerLanded - 0.2}
@@ -297,6 +306,7 @@ export function WinnersScreen({ winners, labels, actions }) {
                 )}
                 <div className={css.winnerPodium}>
                     {showPodium && PLACES.map(renderPlace)}
+                    {showBanners && tournamentResults.fourthPlace ? <UnfurlingBanner {...banner} className={css.winner_banner_small} /> : null}
                 </div>
 
                 {showProceed && (

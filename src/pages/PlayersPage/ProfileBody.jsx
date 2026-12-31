@@ -7,8 +7,9 @@ import { GAMBLING_DIFFICULTY_ORDER } from "../SpecialModePage/progress/gamblingS
 import { DaysTile, DifficultyTile, StreakTile, Tile } from "../../components/StatTile/StatTile.jsx";
 import { TitleRibbon } from "./TitleRibbon.jsx";
 import { TeamPill } from "./TeamPill.jsx";
+import { TeamPennant } from "../../teamLogos/TeamBanner.jsx";
 import { achievementOf, awardsOf, itemsOf, pinOf, sized } from "./awards.jsx";
-import { dayText, numberText, shareText, teamOf } from "./format.js";
+import { TEAMS, dayText, numberText, shareText, teamOf } from "./format.js";
 import { looksOf, safeWorn } from "./worn.js";
 import { trAs } from "../../i18n/translate.js";
 
@@ -85,6 +86,26 @@ function Champions({ champions }) {
     );
 }
 
+function Logos({ logos }) {
+    const collected = TEAMS.filter(({ id }) => logos[id]).sort((a, b) => logos[b.id] - logos[a.id]);
+    return (
+        <Section title={`Logo collection · ${collected.length} of ${TEAMS.length}`} note={collected.length ? "The logos of all the champions this player guessed right" : null}>
+            {collected.length ? (
+                <div className={css.logos}>
+                    {collected.map((team) => (
+                        <span key={team.id} className={css.logo} title={`Team ${team.name}`}>
+                            <TeamPennant team={team} />
+                            <strong>{numberText(logos[team.id])}×</strong>
+                        </span>
+                    ))}
+                </div>
+            ) : (
+                <Empty>No logos collected yet.</Empty>
+            )}
+        </Section>
+    );
+}
+
 export const ProfileBody = memo(function ProfileBody({ facts, team: teamId, pins }) {
     const team = teamOf(teamId);
     const shown = pins.map(({ pin, count }) => pinOf(pin, count)).filter(Boolean);
@@ -134,6 +155,7 @@ export const ProfileBody = memo(function ProfileBody({ facts, team: teamId, pins
                     )}
                 </Section>
             ) : null}
+            {facts.logos ? <Logos logos={facts.logos} /> : null}
             <Champions champions={facts.champions} />
             <Section title={`Achievements · ${achievements.length} of ${TOTAL}`}>
                 {achievements.length ? (

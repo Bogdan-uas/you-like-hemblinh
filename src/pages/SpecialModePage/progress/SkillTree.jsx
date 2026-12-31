@@ -18,6 +18,8 @@ import { FadeOut } from "../components/FadeOut.jsx";
 import {
     CHEST_KEY,
     CHEST_SET,
+    COLLECTOR_KEY,
+    COLLECTOR_SET,
     HAT_KEY,
     HAT_SET,
     COSMETICS,
@@ -1028,6 +1030,29 @@ function ShowmanTree({ branch, progress, layerRef }) {
                             }}
                         >
                             {label}: {open ? item.name : "???"}
+                        </button>
+                    );
+                })}
+            </div>
+            <div className={`${sk.ks_titles} ${sk.pantheon_row}`}>
+                <span>Collector set:</span>
+                {COLLECTOR_SET.map((item) => {
+                    const label = COSMETIC_CATEGORIES.find((category) => category.key === item.category)?.label ?? item.category;
+                    const open = !!progress.logoPrize;
+                    const on = worn[item.category] === COLLECTOR_KEY;
+                    return (
+                        <button
+                            key={item.category}
+                            type="button"
+                            className={`${css.filter} ${on ? css.filter_active : ""} ${open ? "" : sk.ks_locked}`}
+                            disabled={!open}
+                            title={open ? item.describe : "Collect the logos of all 64 teams in the Logos tab"}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                progressWearCosmetic(item.category, on ? null : COLLECTOR_KEY);
+                            }}
+                        >
+                            {label}: {item.name}
                         </button>
                     );
                 })}

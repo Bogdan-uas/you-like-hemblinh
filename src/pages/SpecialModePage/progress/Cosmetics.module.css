@@ -770,6 +770,33 @@
     }
 }
 
+.frame_logoCollector {
+    inset: -5.5px;
+}
+
+.bar_teams {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+}
+
+.teams_glint {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -90px;
+    width: 70px;
+    background: linear-gradient(105deg, rgba(255, 255, 255, 0) 20%, rgba(255, 255, 255, 0.65) 50%, rgba(255, 255, 255, 0) 80%);
+    animation: teamsGlint 3.2s linear infinite;
+}
+
+@keyframes teamsGlint {
+    to {
+        transform: translateX(1100px);
+    }
+}
+
 .bar_prism {
     position: absolute;
     inset: 0;

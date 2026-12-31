@@ -4,6 +4,8 @@ import { startTransition, useLayoutEffect, useMemo, useRef, useState, useEffect 
 import { motion } from "framer-motion";
 import { FaArrowLeft, FaArrowRight, FaCrown, FaLock } from "react-icons/fa6";
 import { MdOutlineKeyboardDoubleArrowUp, MdOutlineKeyboardDoubleArrowDown } from "react-icons/md";
+import { TeamCover, TeamHeadCloth } from "../../../teamLogos/TeamLogo.jsx";
+import { inkOn, lookOf } from "../../../teamLogos/teamLook.js";
 import { rubberUnit } from "../../../rubber.js";
 import css from "./TeamHistory.module.css";
 import page from "../SpecialModePage.module.css";
@@ -656,6 +658,14 @@ export function ProfileFloodOverlay({ team, origin, onDone }) {
     );
 }
 
+const watchCloth = (mark) => {
+    const watcher = new IntersectionObserver(([entry]) => {
+        mark.nextElementSibling?.toggleAttribute("data-dressed", !entry.isIntersecting && entry.boundingClientRect.top < (entry.rootBounds?.top ?? 0));
+    }, { root: mark.closest("[data-profile-scroll]") });
+    watcher.observe(mark);
+    return () => watcher.disconnect();
+};
+
 export function TeamProfile({ team, history, origin, restored, rating, rank, rankColor, placings, stats: factorStats, streak, onOpenEntry, onOpenEvent, onClose, savedView, fromMatch = false, flooded = false, ewcTrophies = [], onOpenTrophyRoom = null, roomOpen = false, resting = false, onCovered = null }) {
     const { smoothScroll } = useSpecialModeSettings();
     const profileOverload = overloadInfoOf(useOverload(), team?.id);
@@ -753,6 +763,23 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
     useHiddenBehind(wrapperRef, resting);
 
     useEffect(() => {
+        const scroller = wrapperRef.current;
+        if (!scroller) return undefined;
+        let rested = null;
+        const settle = () => scroller.removeAttribute("data-moving");
+        const onScroll = () => {
+            clearTimeout(rested);
+            rested = setTimeout(settle, 160);
+            if (!scroller.hasAttribute("data-moving")) scroller.setAttribute("data-moving", "");
+        };
+        scroller.addEventListener("scroll", onScroll, { passive: true });
+        return () => {
+            clearTimeout(rested);
+            scroller.removeEventListener("scroll", onScroll);
+        };
+    }, [wrapperRef]);
+
+    useEffect(() => {
         if (!savedView?.scrollTop) return;
         lenisRef.current?.scrollTo(savedView.scrollTop, { immediate: true });
         if (wrapperRef.current) wrapperRef.current.scrollTop = savedView.scrollTop;
@@ -818,7 +845,7 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
                     }}
                 />
             ) : null}
-            <div ref={wrapperRef} className={css.profile_scroll} data-lenis-prevent>
+            <div ref={wrapperRef} className={css.profile_scroll} data-profile-scroll data-solid={phase === "shown" || undefined} data-lenis-prevent>
                 <motion.div
                     ref={contentRef}
                     className={css.profile_inner}
@@ -826,11 +853,16 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
                     animate={contentVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
                     transition={{ duration: 0.55, ease: [0.25, 0.8, 0.3, 1], delay: phase === "fly" ? 0.15 : 0 }}
                 >
-                    <div className={css.hero_sticky}>
-                        <span className={`${page.second_header} ${css.hero_bg}`} aria-hidden="true" />
+                    <div className={css.back_sticky}>
                         <button type="button" className={`${pcss.filter} ${css.profile_back}`} onClick={onClose}>
                             <FaArrowLeft aria-hidden="true" /> {fromMatch ? "Back to the match" : "Leaderboard"}
                         </button>
+                    </div>
+                    {lookOf(team) ? <TeamCover team={team} className={css.cover} /> : null}
+                    <span ref={watchCloth} className={css.cloth_mark} aria-hidden="true" />
+                    <div className={css.hero_sticky} data-cloth={lookOf(team) ? "" : undefined} style={lookOf(team) ? { "--cloth-ink": inkOn(lookOf(team).on) } : undefined}>
+                        <span className={`${page.second_header} ${css.hero_bg}`} aria-hidden="true" />
+                        {lookOf(team) ? <TeamHeadCloth team={team} className={css.hero_cloth} /> : null}
                         <div className={css.hero}>
                             <span className={css.hero_glow} style={{ background: `radial-gradient(closest-side, ${team.color}38, ${team.color}00)` }} aria-hidden="true" />
                             <div className={css.hero_medal} data-medal={heroMedal || undefined} data-shown={phase === "shown" || undefined}>
@@ -842,7 +874,7 @@ export function TeamProfile({ team, history, origin, restored, rating, rank, ran
                             </div>
                             <div className={css.hero_side}>
                                 <span className={css.hero_kicker}>
-                                    Team profile · <span className={heroMedal ? page.leaderboard_rank_medal : undefined} data-medal={heroMedal || undefined} style={heroMedal ? undefined : { color: rankTone }}>{formatOrdinal(rank)}</span> on the Leaderboard
+                                    Team profile · <span className={heroMedal ? page.leaderboard_rank_medal : css.hero_rank} data-medal={heroMedal || undefined} style={heroMedal ? undefined : { color: rankTone }}>{formatOrdinal(rank)}</span> on the Leaderboard
                                     {home ? (
                                         <span className={css.hero_home}>
                                             · <CountryFlag team={team} size={13} /> {home.country}

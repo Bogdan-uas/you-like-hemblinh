@@ -1,6 +1,6 @@
 import { COSMETIC_CATEGORIES } from "../SpecialModePage/progress/skillTreeData.js";
 import { SIX_SEVEN_TITLE } from "../SpecialModePage/progress/progressConfig.js";
-import { chestItemOf, cosmeticById, cosmeticId, pantheonItemOf, skillById } from "../SpecialModePage/progress/skillTree.js";
+import { chestItemOf, collectorItemOf, cosmeticById, cosmeticId, pantheonItemOf, skillById } from "../SpecialModePage/progress/skillTree.js";
 import { gSkillById } from "../SpecialModePage/progress/gamblingTree.js";
 
 const own = (map, key) => (Object.hasOwn(map, key) ? map[key] : null);
@@ -9,6 +9,7 @@ export const lookNameOf = (category, key) => {
     if (typeof key !== "string") return null;
     if (key === "pantheon") return pantheonItemOf(category)?.name ?? null;
     if (key === "wendelChest") return chestItemOf(category)?.name ?? null;
+    if (key === "logoCollector") return collectorItemOf(category)?.name ?? null;
     if (category === "title" && key === SIX_SEVEN_TITLE) return "67";
     if (category === "title" && key.startsWith("gks:")) return own(gSkillById, key.slice(4))?.title ?? null;
     if (category === "title" && key.startsWith("ks:")) return own(skillById, key.slice(3))?.title ?? null;

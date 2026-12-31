@@ -1198,6 +1198,9 @@ const LeaderboardExplained = ({ scrollToAnchor }) => {
             </p>
             <ProfileShot n={2} alt="Profile of Team Indigo with its head and the Match statistics" />
             <p className={css.info_text}>
+                Every one of the 64 teams has its own logo. The wide banner at the top of the profile shows it in the look of the team. While scrolling down, the banner slides away and smoothly appears again behind the head of the profile, which stays at the top.
+            </p>
+            <p className={css.info_text}>
                 "Points after each match" draws the Leaderboard points of the team after every one of its matches, and every match has its own dot on the line: green for a win, red for a loss and a gray ring for a tie. The dot follows the cursor along the line, the dot of the match below the cursor grows, and the hint tells, which match it was. The switch on the right shows only the matches of the last year, month or week, and if the team hasn&apos;t played any match in that time, the option is locked.
                 Below it, "Team stats" shows all 21 stats of the team at once:
             </p>
@@ -1367,7 +1370,7 @@ const OfficialHostsExplained = ({ scrollToAnchor }) => (
             The Original stays the most precious one: a team, which owns it, always has it on the pedestal of its Trophy room, above any other trophy (see{" "}
             <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("trophy-room")} href='#trophy-room'>The Trophy room</a>).
         </p>
-        <HostShot n={7} alt="The Winners' Screen of PEM Cologne Official #2 with The Paragon held behind Team Blue" width="26vw" />
+        <HostShot n={7} alt="The Winners' Screen of PEM Cologne Official #2 with The Paragon held behind Team Blue" width="34vw" />
         <p className={css.info_text}>
             And every host brings its own HUD to its Official, a special version of the HUD of its own tournaments. The breakdowns and the Detailed Match Results of an Official use the same HUD, while the matches of Official #1 keep the HUD of Fivefold. The pictures here are only examples of what the Official #3 would look like with different hosts (even with PEM, which would still be banned after Official #2). In my story, PGX is the host of Official #3:
             <br />• <b>PEM</b> plays its Official in its blue HUD with a background of big blue crystal shards and a simplified Paragon:
@@ -1436,6 +1439,9 @@ const TrophyRoomExplained = ({ scrollToAnchor }) => (
             It is a real hall in the color of the team, and you walk through it with the mouse wheel, by dragging, with the arrow keys or with the buttons at the bottom. The most valuable trophy stands on a pedestal under a spotlight with its nameplate (The Original of Official #1 always takes it, if the team owns it), all the other trophies stand in glass cabinets from the oldest to the newest, and the medals hang on velvet boards and swing, when the cursor passes them. The cabinets are closed: a click on the glass doors opens them, and only then the trophies can be taken out or dusted (another click on an open door closes the cabinet):
         </p>
         <RoomShot n={2} alt="The Trophy room of Team Blue with the Esports World Cup trophy on the pedestal" />
+        <p className={css.info_text}>
+            The two banners next to the pedestal carry the logo of the team.
+        </p>
         <p className={css.info_text}>
             The light switch at the top turns the lights off, and only the cabinets, the pedestal and the picture lamps keep glowing:
         </p>
@@ -2353,9 +2359,9 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 and at the end, there is the total. If I reached a new level during the tournament, its Level Up screen shows up once more at the right moment of the summary. "Continue" takes me to where I wanted to go, and the summary of the last tournament can be opened again later in the Level tab:
             </p>
             <LevelShot n={5} alt="XP summary of Official #1: the Grand Final, the tournament results and the first new achievements" />
-            <LevelShot n={6} alt="The end of the XP summary of Official #1 with the total XP earned" />
+            <LevelShot n={6} alt="The end of the XP summary of Official #1 with the total XP earned and the new logo of Team Indigo" />
             <p className={css.info_text}>
-                A click on the level button opens the <b>Level</b>, <b>Showman</b>, <b>Achievements</b>, <b>Tasks</b> and <b>Stats</b> screen. The Level tab shows my level, the XP bar with the total XP, my current pick streak with my best one so far (on the Gambling Page, my win streak of bets and series), the Pantheon with my progress to it, my daily streak with its calendar and my skill tree (more on all of them below). Below them, there are my overloaded teams and stats (more on the Stats&apos; Overload below), and the tables of "How to earn XP" tell every way to get XP and how much it gives. The Showman tab holds all my cosmetics and the door to the Showman shop (more on them below as well).
+                A click on the level button opens the <b>Level</b>, <b>Showman</b>, <b>Achievements</b>, <b>Tasks</b>, <b>Stats</b> and <b>Logos</b> screen. The Level tab shows my level, the XP bar with the total XP, my current pick streak with my best one so far (on the Gambling Page, my win streak of bets and series), the Pantheon with my progress to it, my daily streak with its calendar and my skill tree (more on all of them below). Below them, there are my overloaded teams and stats (more on the Stats&apos; Overload below), and the tables of "How to earn XP" tell every way to get XP and how much it gives. The Showman tab holds all my cosmetics and the door to the Showman shop (more on them below as well).
                 The Achievements, Tasks and Stats tabs always show the ones of the page I&apos;m on, so in the Special Mode, I see the Special Mode ones, and on the Gambling Page, the Gambling ones.
             </p>
             <p className={css.info_text}>
@@ -2482,7 +2488,7 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 It gives 163,000 XP (10 levels), the title "The Immortal", the <b>Pantheon set</b> in the Showman tab (a level frame, an emblem, a Prism XP bar and an achievement card, which no skill points can buy) and a small crown on my level button.
                 The trophy stands on its own pedestal in the Level tab with the date, when I earned it, and before that, the pedestal shows a dark trophy and how many steps are still missing. When new achievements come, The Pantheon waits until they are maxed as well, and earning it once more gives everything back except its XP, which I already got the first time.            </p>
             <p className={css.info_text}>
-                The last tab, <b>Stats</b>, is everything I have played, in numbers. On top, there are my Pick&apos;em score, the won and lost challenges, the win rate, the win streak, the share of my right picks and the number of tournaments and Seasons.
+                The <b>Stats</b> tab is everything I have played, in numbers. On top, there are my Pick&apos;em score, the won and lost challenges, the win rate, the win streak, the share of my right picks and the number of tournaments and Seasons.
                 Below, the <b>Pick&apos;em challenges</b> show my best and worst one, the closest win and the closest miss, all the Pick&apos;em points I earned compared to the needed ones, my longest dry spell and the last 24 challenges as a row of green Ws and red Ls.
                 Then the same challenges are split <b>by tier</b> (with the share of my right picks in each tier), <b>by tournament</b> (when I last played each one) and <b>by Season</b>.
                 <b>Your picks</b> counts every single pick: how many were right and wrong, my best pick streak and worst cold run, the underdogs, which won for me, the sweeps, comebacks, deciders and Overtime sets of my picks, and how good I am in every format from Best of 1 to Best of 9.
@@ -2492,6 +2498,15 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
                 <b>Tasks</b> keeps every task I&apos;ve completed: how many of each kind and how much XP they gave, and a list of them, the newest first, with the date, the kind, the task, its difficulty and its XP (it can be filtered by kind and shows more on a click).
                 And <b>Your journey</b> shows my days played, Seasons and my first and latest tournament.
             </p>
+            <p className={css.info_text}>
+                The last tab, <b>Logos</b>, is only there in the Special Mode, and it&apos;s my <b>logo collection</b>. All 64 teams have their own logo, and I can collect every one of them: whenever I pick the right winner of a Grand Final, the logo of the champion is mine, no matter which tournament it was.
+                Until then, its banner is grey.
+                The number below a banner tells how many times I&apos;ve guessed this champion, and hovering over it shows, in which tournament I did it for the first time.
+                The champions in my Hall of Fame count too, even the ones from the time before the collection.
+                All 64 logos together have a prize: 64,000 XP and the <b>Collector set</b> with a level frame, a level emblem, an XP bar and the title "The Curator", which no points can buy.
+                A new logo also gets its own card at the end of the XP summary, like the one of Team Indigo above:
+            </p>
+            <LevelShot n={23} alt="The Logos tab with 23 of 64 logos collected: the colorful banners of the guessed champions between the grey ones" width="40vw" />
         </section>
         <section>
             <div id="player-profiles" style={{ marginTop: '24px' }} className={css.divider_container}>
@@ -2500,15 +2515,19 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             </div>
             <p className={css.info_text}>
                 Once you are logged in to your account, you also have a <b>profile</b>. The round button in the top-right corner (the one with the <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("starting-off")} href='#starting-off'>Settings</a>) takes you there: "My profile" shows it the way everyone else would see it, "Edit my profile" changes it and "All players" opens the Players page.
-                It shows your level with the look you wear from the Showman tab, your numbers from the Special Mode and the Gambling Page, your achievements and the trophies of your favourite team:
+                It shows your level with the look you wear from the Showman tab, your numbers from the Special Mode and the Gambling Page, your achievements, your logo collection and the trophies of your favourite team:
             </p>
-            <PlayerShot n={2} alt="A player's profile: the banner, the picture, the favourite team, the level, the showcase and the Special Mode numbers" width="30vw" />
+            <PlayerShot n={2} alt="A player's profile: the banner, the picture, the favourite team with its logo, the level, the showcase and the Special Mode numbers" width="30vw" />
+            <p className={css.info_text}>
+                Further down, everyone can see your <b>logo collection</b>, so the logos of all the champions you picked right (more on it in <a style={{ color: 'Highlight', fontStyle: 'italic' }} onClick={scrollToAnchor("levels-explained")} href='#levels-explained'>Levels, XP, Tasks and Achievements</a>), the ones you guessed most often first:
+            </p>
+            <PlayerShot n={4} alt="The logo collection on a player's profile: the banners of nine champions with the number of right picks" width="30vw" />
             <p className={css.info_text}>
                 This is what you can change about it: <br />
                 <br />• <b>Name</b>: 3 to 20 letters and numbers, which nobody else has. It&apos;s also the end of the link to your profile
                 <br />• <b>Picture</b>: one of the ready ones (all of them are free) or <b>your own picture</b> with up to 8 MB, best 384 x 384 px or bigger. GIFs and animated WebPs with up to 4 MB and 15 seconds work too, and they move on your profile. You choose the part of it you want to show, and it&apos;s there right away
                 <br />• <b>Banner</b>: the big scene behind your picture. Here, too, you can take one of the ready ones or upload <b>your own banner</b> with up to 8 MB, best 1536 x 320 px or bigger. It can be animated too, just like the picture. The Players page shows both as a still picture
-                <br />• <b>Favourite team</b>: its color goes through the whole profile, and its trophies get a section of their own
+                <br />• <b>Favourite team</b>: its color goes through the whole profile, the banner with its logo hangs next to your name (you can turn it off), and its trophies get a section of their own
                 <br />• <b>Showcase</b>: your proudest trophies, medals and achievements, right under your name
                 <br />• <b>Public profile</b>: off at the beginning, so only you can see your profile until you turn it on. Your username for the login, your email, and your name and picture from Google or Discord are never shown to anyone
             </p>
@@ -2691,6 +2710,9 @@ const OfficialSubPage = ({ scrollToAnchor }) => (
             </div>
             <p className={css.info_text}>
                 Every team stands on its own metal column (gold, silver, bronze and steel blue) with its medal hanging right below its circle, and its quote is written on a small plaque under its place. The winner holds its trophy right behind itself.
+            </p>
+            <p className={css.info_text}>
+                While the Winner rises, two big banners with the logo of the champion roll down on both sides of the podium (on small screens, there is one small banner next to it instead).
             </p>
             <p className={css.info_text}>
                 After clicking "Proceed", we are redirected to the Pick&apos;em summary. On top, it shows how many matches I guessed in the whole tournament, and below that, every Stage and round gets its own card with the guessed matches and a bar (green, if I guessed all of them, red, if I guessed only a quarter or less). A single match, like the Grand Final, gets a card only if I guessed it.

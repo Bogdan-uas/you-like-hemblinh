@@ -1,0 +1,216 @@
+.cloth {
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%);
+    transition: none;
+}
+
+.cloth::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(90deg, var(--gold, #f0cc74) 0 0.35em, var(--edge) 0.35em 0.95em, transparent 0.95em calc(100% - 0.95em), var(--edge) calc(100% - 0.95em) calc(100% - 0.35em), var(--gold, #f0cc74) calc(100% - 0.35em)),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.26), rgba(255, 255, 255, 0.16) 26%, rgba(0, 0, 0, 0.13) 52%, rgba(255, 255, 255, 0.12) 76%, rgba(0, 0, 0, 0.26));
+    pointer-events: none;
+}
+
+.chevron {
+    position: absolute;
+    inset: 0;
+    background: var(--band);
+    clip-path: polygon(0 87%, 50% 73%, 100% 87%, 100% 91.5%, 50% 77.5%, 0 91.5%);
+}
+
+.chevron[data-gold] {
+    background: var(--gold, #f0cc74);
+    clip-path: polygon(0 93%, 50% 79%, 100% 93%, 100% 94.2%, 50% 80.2%, 0 94.2%);
+}
+
+.logo {
+    position: absolute;
+    top: var(--logo-top, 8.6em);
+    left: 50%;
+    width: 9.6em;
+    height: 9.6em;
+    margin-left: -4.8em;
+}
+
+.pennant {
+    --logo-top: 3.5em;
+    position: relative;
+    display: block;
+    width: 11em;
+    height: 20em;
+    pointer-events: none;
+}
+
+.pennant[data-empty] .shade {
+    display: none;
+}
+
+.pennant[data-empty] .rod {
+    background: linear-gradient(180deg, #f3f4f8 0%, #d5d8e2 38%, #adb2c1 72%, #cdd1dc 100%);
+}
+
+.hung {
+    display: block;
+    width: 11em;
+    height: 34em;
+    pointer-events: none;
+    transform-origin: 50% 0;
+    transition: none;
+}
+
+.rod {
+    position: absolute;
+    left: -0.8em;
+    right: -0.8em;
+    top: -0.8em;
+    height: 0.9em;
+    border-radius: 1em;
+    background: linear-gradient(180deg, #ffe9a8 0%, #e3b649 38%, #a87820 72%, #d9aa45 100%);
+    box-shadow: 0 0.2em 0.4em rgba(26, 28, 44, 0.25);
+}
+
+.cords {
+    position: absolute;
+    left: 0.9em;
+    right: 0.9em;
+    bottom: calc(100% + 0.3em);
+    height: 30em;
+    border: solid #c79a3a;
+    border-width: 0 0.22em;
+    box-sizing: border-box;
+}
+
+.window {
+    position: absolute;
+    top: 0;
+    left: -1em;
+    right: -1em;
+    height: 35em;
+    overflow: hidden;
+    transition: none;
+}
+
+.roll_out {
+    position: absolute;
+    inset: 0 1em 1em;
+    transition: none;
+}
+
+.shade {
+    position: absolute;
+    inset: 0;
+    background: rgba(26, 28, 44, 0.16);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%);
+    transform: translate(0.45em, 0.6em);
+}
+
+.roll {
+    position: absolute;
+    left: -0.25em;
+    right: -0.25em;
+    top: -0.2em;
+    height: 1.7em;
+    border-radius: 0.8em;
+    transition: none;
+}
+
+.hung[data-live="unfurl"] {
+    animation:
+        banner_drop 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) var(--at) backwards,
+        banner_swing 2.6s ease-in-out calc(var(--at) + 1.45s);
+}
+
+.hung[data-live="unfurl"] .window {
+    animation: banner_window 1.05s cubic-bezier(0.45, 0.05, 0.25, 1) calc(var(--at) + 0.45s) backwards;
+}
+
+.hung[data-live="unfurl"] .roll_out {
+    animation: banner_cloth 1.05s cubic-bezier(0.45, 0.05, 0.25, 1) calc(var(--at) + 0.45s) backwards;
+}
+
+.hung[data-live="unfurl"] .roll {
+    animation:
+        banner_roll 1.05s cubic-bezier(0.45, 0.05, 0.25, 1) calc(var(--at) + 0.45s) both,
+        banner_roll_end 0.3s linear calc(var(--at) + 1.2s) both;
+}
+
+.hung[data-live="unfurl"]:not([data-side]) {
+    animation:
+        banner_fade 0.35s ease var(--at) backwards,
+        banner_swing 2.6s ease-in-out calc(var(--at) + 1.45s);
+}
+
+.hung[data-live="fade"] {
+    animation: banner_fade 0.6s ease var(--at) backwards;
+}
+
+@keyframes banner_drop {
+    from {
+        transform: translateY(-48em);
+    }
+}
+
+@keyframes banner_swing {
+    0%,
+    100% {
+        rotate: 0deg;
+    }
+
+    18% {
+        rotate: 1.1deg;
+    }
+
+    42% {
+        rotate: -0.75deg;
+    }
+
+    66% {
+        rotate: 0.4deg;
+    }
+
+    85% {
+        rotate: -0.15deg;
+    }
+}
+
+@keyframes banner_window {
+    from {
+        transform: translateY(-35em);
+    }
+}
+
+@keyframes banner_cloth {
+    from {
+        transform: translateY(35em);
+    }
+}
+
+@keyframes banner_roll {
+    from {
+        transform: translateY(0);
+    }
+
+    to {
+        transform: translateY(34em);
+    }
+}
+
+@keyframes banner_roll_end {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes banner_fade {
+    from {
+        opacity: 0;
+    }
+}

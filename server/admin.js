@@ -7,7 +7,7 @@ import { ApiError } from "./respond.js";
 const PAGE = 30;
 const USER = /^[a-f0-9]{24}$/;
 const OUTCOMES = ["fine", "done"];
-const EDITABLE = ["name", "banner", "team", "pins", "picture"];
+const EDITABLE = ["name", "banner", "team", "teamBanner", "pins", "picture"];
 const UNDO = ["edit", "numbers", "flags", "photo-hidden", "photo-shown", "ban"];
 
 const isShown = (time) => ({ "profile.public": true, "profile.bannedUntil": { $not: { $gt: time } } });

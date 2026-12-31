@@ -362,6 +362,15 @@ export const CHEST_SET = [
     { category: "title", key: CHEST_KEY, name: "Keeper of the Key", describe: "Opened the old chest in Wendel's Wonders" },
 ];
 
+export const COLLECTOR_KEY = "logoCollector";
+
+export const COLLECTOR_SET = [
+    { category: "frame", key: COLLECTOR_KEY, name: "Banner Ring", describe: "64 small pennants around the level button, one for every team" },
+    { category: "emblem", key: COLLECTOR_KEY, name: "Hall of Banners", describe: "Eight banners with real team logos around your level" },
+    { category: "bar", key: COLLECTOR_KEY, name: "Team Colors", describe: "The colors of all 64 teams, side by side" },
+    { category: "title", key: COLLECTOR_KEY, name: "The Curator", describe: "Owns the logos of all 64 teams" },
+];
+
 export const HAT_KEY = "newYearHat";
 
 export const HAT_HOLIDAYS = ["christmas", "newYear"];

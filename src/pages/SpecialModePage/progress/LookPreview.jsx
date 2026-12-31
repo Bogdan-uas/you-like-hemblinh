@@ -20,7 +20,8 @@ import { achievementById, achievementXp, levelInfo, totalXpForLevel } from "./pr
 import { dayKey } from "./progressEngine.js";
 import { barTargetOf, centerOf, flyToken, tweenXp, wait } from "./progressMotion.js";
 import { useProgress } from "./progressStore.js";
-import { PROGRESS_TABS, formatXp, levelFx, taskPopHoldMs } from "./progressUi.js";
+import { formatXp, levelFx, progressTabsOf, taskPopHoldMs } from "./progressUi.js";
+import { useActiveGame } from "../../../components/GameShell/activeGame.js";
 import { TASK_POOLS, taskInfo } from "./tasks.js";
 import { useAnyKey } from "./useAnyKey.js";
 import { UnbeatenStreakFire } from "../components/StreakBadges.jsx";
@@ -395,11 +396,12 @@ function SummaryScene({ level, onDone }) {
 }
 
 function TabsScene() {
-    const step = useSteps(PROGRESS_TABS.length, 1300);
+    const tabs = progressTabsOf(useActiveGame());
+    const step = useSteps(tabs.length, 1300);
     const ref = useFitted(2.2);
     return (
         <span ref={ref} className={`${lp.spot} ${lp.nav}`}>
-            <ProgressNav tab={PROGRESS_TABS[step]} onTab={() => {}} unseen={3} unseenTasks={1} anchorId="progress-tabs-preview" />
+            <ProgressNav tab={tabs[step]} onTab={() => {}} unseen={3} unseenTasks={1} anchorId="progress-tabs-preview" />
         </span>
     );
 }
