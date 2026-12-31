@@ -925,7 +925,7 @@ export const progressWearCosmetic = (category, key) => {
 
 export const progressVisitShop = () => {
     const festive = getFestive();
-    const ctx = shopContextOf(progress, { now: Date.now(), dayKey: festive.dayKey, holiday: festive.event?.name ?? null, holidayId: festive.event?.id ?? null });
+    const ctx = shopContextOf(progress, { now: Date.now(), dayKey: festive.dayKey, holiday: festive.event?.name ?? null, holidayId: festive.event?.id ?? null, daysToHoliday: festive.event?.daysToMain ?? 0 });
     const line = chooseLine(ctx);
     return { ...line, ctx };
 };

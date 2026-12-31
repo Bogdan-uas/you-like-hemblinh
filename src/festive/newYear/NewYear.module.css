@@ -133,6 +133,81 @@
     background: linear-gradient(180deg, #fff3c8, #f8c553);
 }
 
+.says {
+    --wide: min(270px, 62vw);
+    --right: clamp(10px, var(--from-right) - var(--wide) / 2, 100vw - var(--wide) - 10px);
+    position: absolute;
+    right: var(--right);
+    bottom: var(--from-bottom);
+    width: var(--wide);
+    margin: 0;
+    padding: 10px 15px;
+    border-radius: 16px;
+    color: #3b2a14;
+    background: #fffaf0;
+    box-shadow: 0 0 0 2px #e8c36a, 0 8px 22px rgba(8, 6, 40, 0.45);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    text-wrap: balance;
+    pointer-events: none;
+    transform-origin: 50% 100%;
+    transition: none;
+    animation: saysIn 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+
+.says::after {
+    content: "";
+    position: absolute;
+    bottom: -9px;
+    right: calc(var(--from-right) - var(--right) - 8px);
+    width: 16px;
+    height: 16px;
+    border-right: 2px solid #e8c36a;
+    border-bottom: 2px solid #e8c36a;
+    background: #fffaf0;
+    transform: rotate(45deg);
+}
+
+.says[data-over] {
+    animation: saysOut 0.3s ease-in both;
+}
+
+@keyframes saysIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.8);
+    }
+}
+
+@keyframes saysOut {
+    to {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.95);
+    }
+}
+
+@media (max-aspect-ratio: 41 / 50) {
+    .wish {
+        top: 45%;
+    }
+
+    .says {
+        font-size: 14px;
+    }
+}
+
+@media (max-height: 500px) {
+    .title {
+        font-size: clamp(30px, min(7.2vw, 8vh), 84px);
+    }
+
+    .says {
+        --wide: 245px;
+    }
+}
+
 @keyframes wishIn {
     from {
         opacity: 0;
@@ -144,6 +219,7 @@
     .title,
     .line,
     .go,
+    .says,
     .pill {
         animation: none;
     }

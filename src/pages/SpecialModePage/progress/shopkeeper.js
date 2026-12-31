@@ -76,6 +76,13 @@ const L = {
         "Happy {holiday}! I'd give you a discount, but one for one is already a bargain.",
         "Welcome on this fine {holiday}! Mind the decorations, the cat already didn't.",
     ],
+    greetHolidaySoon: [
+        "{holiday} is just around the corner! The decorations are up, the prices are the same.",
+        "Come in, come in! I'm still getting the shop ready for {holiday}.",
+        "Not long until {holiday} now! Have you picked something nice to wear?",
+        "You're early for {holiday}! Good. The best looks go first.",
+        "I can smell {holiday} in the air already. Or that's the candles.",
+    ],
     greetBroke: [
         "Good day! Pockets empty, I see. Well, a visit costs nothing.",
         "Welcome, friend! No points on you today? Then we'll just chat.",
@@ -223,6 +230,12 @@ const L = {
         "Busy {holiday}, eh? Everyone wants to look their best for it.",
         "On {holiday}, even my old frames look new.",
     ],
+    holidaySoon: [
+        "Counting the days until {holiday}. The cat is counting the treats.",
+        "Everything's ready for {holiday}. Except me. And the cat. So, nothing.",
+        "I always dress up before {holiday}. Afterwards it's just laundry.",
+        "The decorations for {holiday} are up. The cat has already filed a complaint.",
+    ],
     pantheon: [
         "A Pantheon champion in my shop! I'm not worthy. Buy something anyway.",
         "The crown suits you. Very few have worn it through that door.",
@@ -296,6 +309,32 @@ const HOLIDAY_LINES = {
     midsummer: ["Happy Midsummer! The longest day, the longest queue. Well, just you.", "Midsummer! Flowers in the windows and sunshine on the shelves."],
 };
 
+const HOLIDAY_SOON_LINES = {
+    christmas: ["I'm hanging the stockings already. No peeking until Christmas!", "The cider is warming up and so am I. Christmas is coming!"],
+    newYear: [
+        "The old year is packing its bags. I put out a snack for its journey. The cat ate it.",
+        "Only a few pages left in this year's ledger! Let's fill them with something shiny.",
+        "New year, new look, they say. Why wait? Start with the look.",
+        "I'm saving my New Year's wishes for midnight. Saying them early brings bad luck. And bad trades.",
+        "The bubbly is chilling, the streamers are up. Now we wait.",
+    ],
+    halloween: ["Did you hear that creak? That's just me practising for Halloween.", "I'm carving pumpkins for Halloween. The cat wants one as a bed."],
+    valentine: ["Valentine's Day is coming! There's still time to pick a look someone will fall for.", "I'm writing cards for Valentine's Day. The cat gets one. So does my favourite customer."],
+    easter: ["I'm painting eggs for Easter. The cat has blue paws now. Don't ask.", "Easter is near! I'm still looking for a good place to hide the eggs."],
+    aprilFools: ["April Fools' Day is coming. Don't believe a word I say. Starting soon.", "I'm preparing my jokes for April Fools' Day. The cat has already heard them all."],
+    stPatrick: ["St. Patrick's Day is near! I'm polishing everything green I own.", "I'm looking for a four-leaf clover for St. Patrick's Day. So far: three leaves and a snail."],
+    lunarNewYear: ["The lanterns are going up for the Lunar New Year. Mind your head!", "I'm sweeping out the old luck before the Lunar New Year. Lift your feet, please."],
+    midsummer: ["The days are getting longer and so is my to-do list. Midsummer is coming!", "I'm weaving flower wreaths for Midsummer. The cat keeps eating the daisies."],
+};
+
+const HOLIDAY_EVE_LINES = {
+    newYear: [
+        "The last day of the year! Drop by at midnight tonight. I hear the whole town is throwing a party.",
+        "One more sunset and this year is history. Any last trades?",
+        "I'm staying up until midnight tonight. Biscuit says he will too. He's already asleep.",
+    ],
+};
+
 const POOL_WEIGHTS = { chatter: 5, sellHint: 3, unspent: 3, rich: 2, title: 2, level: 1.5, night: 2, holiday: 2, pantheon: 1, allOwned: 2 };
 
 const timeOfDay = (hour) => (hour >= 5 && hour < 12 ? "greetMorning" : hour >= 12 && hour < 18 ? "greetAfternoon" : hour >= 18 && hour < 23 ? "greetEvening" : "greetNight");
@@ -326,7 +365,7 @@ const weighted = (options, rng) => {
     return options[options.length - 1][0];
 };
 
-export const shopContextOf = (state, { now = Date.now(), dayKey, holiday = null, holidayId = null } = {}) => {
+export const shopContextOf = (state, { now = Date.now(), dayKey, holiday = null, holidayId = null, daysToHoliday = 0 } = {}) => {
     const showman = showmanOf(state);
     const special = pointsOf(state).free;
     const gambling = gPointsOf(state).free;
@@ -347,6 +386,7 @@ export const shopContextOf = (state, { now = Date.now(), dayKey, holiday = null,
         broke: own <= 0 && special <= 0 && gambling <= 0,
         holiday,
         holidayId,
+        daysToHoliday,
         title: titleNameOf(state),
         level: levelInfo(state?.xp ?? 0).level,
         pantheon: !!state?.pantheon,
@@ -364,20 +404,21 @@ export const chooseLine = (ctx, rng = Math.random) => {
         const entry = pickFrom(pool, ctx.recent, rng);
         return entry ? { id: entry.id, text: fill(entry.text, ctx) } : null;
     };
+    const isSoon = ctx.daysToHoliday > 0;
+    const ownLine = () => {
+        const [mark, own] = !isSoon ? ["h", HOLIDAY_LINES[ctx.holidayId]] : ctx.daysToHoliday === 1 && HOLIDAY_EVE_LINES[ctx.holidayId] ? ["e", HOLIDAY_EVE_LINES[ctx.holidayId]] : HOLIDAY_SOON_LINES[ctx.holidayId] ? ["s", HOLIDAY_SOON_LINES[ctx.holidayId]] : ["h", HOLIDAY_LINES[ctx.holidayId]];
+        const fresh = (own ?? []).map((text, i) => ({ id: `${mark}-${ctx.holidayId}:${i}`, text })).filter((entry) => !ctx.recent.includes(entry.id));
+        if (!fresh.length) return null;
+        const entry = fresh[Math.floor(rng() * fresh.length)];
+        return special(entry.id, entry.text);
+    };
     if (ctx.first) return take("intro");
     if (ctx.visit === 1) {
         if (ctx.broke) return take("greetBroke");
         if (ctx.away >= 7 * 86400000) return take("greetBack");
         if (ctx.holidayId && rng() < 0.6) {
-            const own = HOLIDAY_LINES[ctx.holidayId];
-            if (own?.length && rng() < 0.6) {
-                const fresh = own.map((text, i) => ({ id: `h-${ctx.holidayId}:${i}`, text })).filter((entry) => !ctx.recent.includes(entry.id));
-                if (fresh.length) {
-                    const entry = fresh[Math.floor(rng() * fresh.length)];
-                    return special(entry.id, entry.text);
-                }
-            }
-            return take("greetHoliday");
+            const own = rng() < 0.6 ? ownLine() : null;
+            return own ?? take(isSoon ? "greetHolidaySoon" : "greetHoliday");
         }
         return take(timeOfDay(ctx.hour));
     }
@@ -396,10 +437,12 @@ export const chooseLine = (ctx, rng = Math.random) => {
     if (ctx.title) options.push(["title", POOL_WEIGHTS.title]);
     if (ctx.level >= 10) options.push(["level", POOL_WEIGHTS.level]);
     if (ctx.hour >= 23 || ctx.hour < 5) options.push(["night", POOL_WEIGHTS.night]);
-    if (ctx.holiday) options.push(["holiday", POOL_WEIGHTS.holiday]);
+    if (ctx.holiday) options.push([isSoon ? "holidaySoon" : "holiday", POOL_WEIGHTS.holiday]);
     if (ctx.pantheon) options.push(["pantheon", POOL_WEIGHTS.pantheon]);
     if (ctx.allOwned) options.push(["allOwned", POOL_WEIGHTS.allOwned]);
-    return take(weighted(options, rng));
+    const pool = weighted(options, rng);
+    if (pool === "holidaySoon" && rng() < 0.6) return ownLine() ?? take(pool);
+    return take(pool);
 };
 
 export const RECENT_LINES = 60;
@@ -428,4 +471,4 @@ export const recordVisit = (state, ctx, line) => {
     };
 };
 
-export const SHOP_LINE_COUNT = Object.values(L).reduce((sum, pool) => sum + pool.length, 0) + Object.keys(TODAY_MILESTONES).length + Object.keys(TOTAL_MILESTONES).length + Object.values(HOLIDAY_LINES).reduce((sum, pool) => sum + pool.length, 0);
+export const SHOP_LINE_COUNT = Object.values(L).reduce((sum, pool) => sum + pool.length, 0) + Object.keys(TODAY_MILESTONES).length + Object.keys(TOTAL_MILESTONES).length + [HOLIDAY_LINES, HOLIDAY_SOON_LINES, HOLIDAY_EVE_LINES].flatMap(Object.values).reduce((sum, pool) => sum + pool.length, 0);

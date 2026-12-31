@@ -9,6 +9,9 @@ const JUST_NOW_MS = 60000;
 const RECHECK_MS = 10 * 60000;
 const LATE_LEAD = 1;
 const SETTLE_MS = 1300;
+const BEAT_MS = 10000;
+const SLEPT_MS = 60000;
+const AWAKE_EVENTS = ["pointermove", "pointerdown", "keydown"];
 const QUIET_PAGES = /^\/(admin|reset-password)/;
 
 const IDLE = { phase: "idle" };
@@ -99,7 +102,22 @@ const onVisibility = () => {
     check();
 };
 
+const onAwake = () => {
+    AWAKE_EVENTS.forEach((name) => window.removeEventListener(name, onAwake, true));
+    if (!document.hidden) check(true);
+};
+
+const watchSleep = () => {
+    let last = Date.now();
+    setInterval(() => {
+        const now = Date.now();
+        if (now - last > SLEPT_MS && !document.hidden) AWAKE_EVENTS.forEach((name) => window.addEventListener(name, onAwake, true));
+        last = now;
+    }, BEAT_MS);
+};
+
 if (typeof window !== "undefined") {
+    watchSleep();
     if (!document.hidden && isWelcome() && isDue(festiveToday())) {
         state = { phase: "wait" };
         timer = setTimeout(check, SETTLE_MS);

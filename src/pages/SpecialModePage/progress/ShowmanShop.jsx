@@ -61,7 +61,7 @@ const SLEEP_AFTER = 10 * 60000;
 
 const gestureOf = (id = "") => {
     const pool = id.split(":")[0];
-    if (pool.startsWith("greet") || pool === "intro" || pool === "title" || pool.startsWith("h-") || pool === "total") return pool === "greetBroke" ? "shrug" : "wave";
+    if (pool.startsWith("greet") || pool === "intro" || pool === "title" || /^[hes]-/.test(pool) || pool === "total") return pool === "greetBroke" ? "shrug" : "wave";
     if (pool === "broke") return "shrug";
     if (pool === "often" || pool === "tooOften" || pool === "obsessed" || pool === "quickReturn" || pool === "today") return "sigh";
     return "nod";

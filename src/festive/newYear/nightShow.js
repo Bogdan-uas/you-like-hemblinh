@@ -2,6 +2,8 @@ import { launchPaper, paperBits } from "../../pages/SpecialModePage/progress/sho
 import { fireworksOf, lit, skyOf, starfield } from "../../pages/SpecialModePage/progress/shows/levelShows.js";
 import { TAU, bake, clamp, easeOut, fade, glintOf, glowOf, hazeOf, lerp, mix, seeded, smooth, stamp } from "../../pages/SpecialModePage/progress/shows/paint.js";
 import { strokesOf, widthOf } from "./digits.js";
+import { TEAM_LIGHTS, partyOf } from "./party.js";
+import { partyPlan } from "./partyPlan.js";
 
 const COLORS = ["#ffd257", "#b76bff", "#ff5d8f", "#4fd8ff", "#ff8c42", "#5df0a5", "#fff1c9"];
 const PAPER = ["#ffd257", "#7a55d0", "#e3527a", "#3fa7d6", "#ffffff", "#f7b733"];
@@ -132,7 +134,20 @@ const driftOn = (g, w, h, base, rise, seed, from, to) => {
     g.fill();
 };
 
-const townOf = (env, tower) => {
+const moundOn = (g, x, top, foot, half, deep) => {
+    const paint = g.createLinearGradient(0, top, 0, foot);
+    paint.addColorStop(0, "#eef3ff");
+    paint.addColorStop(1, "#c3d3f5");
+    g.fillStyle = paint;
+    g.beginPath();
+    g.moveTo(x - half * 1.9, foot + deep);
+    g.bezierCurveTo(x - half * 1.25, foot, x - half * 1.15, top, x - half * 0.6, top);
+    g.quadraticCurveTo(x, top - (foot - top) * 0.12, x + half * 0.6, top);
+    g.bezierCurveTo(x + half * 1.15, top, x + half * 1.25, foot, x + half * 1.9, foot + deep);
+    g.fill();
+};
+
+const townOf = (env, tower, { floor, wendel, cat, snowman }) => {
     const { w, h, u, scale, random } = env;
     return bake(w, h, Math.min(1.6, scale), (g) => {
         const hills = Math.min(1, w / (1300 * u));
@@ -154,6 +169,11 @@ const townOf = (env, tower) => {
             houseOn(g, x, h * (0.895 + random() * 0.02), wide, (46 + random() * 52) * u, random, u);
         }
         towerOn(g, env, tower);
+        [
+            [snowman.x, snowman.tall * 0.42],
+            [cat.x, cat.tall * 0.72],
+            [wendel.x + (w - wendel.x) * 0.5, wendel.tall * 0.4 + (w - wendel.x) * 0.55],
+        ].forEach(([x, half]) => moundOn(g, x, floor - 5 * u, Math.max(floor + 14 * u, h * 0.915), half, 16 * u));
         driftOn(g, w, h, h * 0.915, 12 * u, 5.4, "#c9d8f8", "#6d82bd");
         for (let i = 0; i < 9; i += 1) pineOn(g, (i < 5 ? random() * 0.2 : 0.8 + random() * 0.2) * w, h * (0.955 + random() * 0.03), (74 + random() * 60) * u, random);
         driftOn(g, w, h, h * 0.97, 10 * u, 9.1, "#f0f5ff", "#a9bce6");
@@ -300,9 +320,10 @@ const snowOf = ({ w, h, u, random }) => {
     };
 };
 
-export const nightShow = ({ w, h, u: unit, scale, year, late }) => {
+export const nightShow = ({ w, h, u: unit, scale, year, late, label, names }) => {
     const random = seeded(year);
-    const u = Math.max(0.62, Math.min(1.5, Math.min(h / 900, Math.max(w / 1100, 0.72)))) * unit;
+    const plan = partyPlan({ w, h, u: unit });
+    const { u } = plan;
     const cx = w / 2;
     const env = { w, h, u, scale, random, cx, impact: 0 };
     const sky = skyOf(env, [[0, "#040619"], [0.45, "#101548"], [0.74, "#33246a"], [0.88, "#5a3372"], [1, "#2a1f55"]]);
@@ -311,7 +332,7 @@ export const nightShow = ({ w, h, u: unit, scale, year, late }) => {
     const r = wide * 0.38;
     const top = h * 0.93 - Math.min(h * 0.27, 250 * u);
     const tower = { x: w > 700 ? w * 0.145 : w * 0.16, wide, top, r, face: top + r * 1.25 };
-    const town = townOf(env, tower);
+    const town = townOf(env, tower, plan);
     const snow = snowOf(env);
     const dot = glowOf("#ffd257", scale, 40, 0.2);
     const tip = glowOf("#ffc14a", scale, 120, 0.2);
@@ -321,7 +342,7 @@ export const nightShow = ({ w, h, u: unit, scale, year, late }) => {
     const embers = embersOf(env, dot);
     const paper = paperBits(env, PAPER);
     VOLLEYS.forEach((at, i) => launchPaper(env, paper, i, at, w > 700 ? 90 : 46, 0.95));
-    const shells = fireworksOf(env, { colors: COLORS, from: 0.7, every: w > 700 ? 0.3 : 0.5, ground: 0.86 });
+    const shells = fireworksOf(env, { colors: [...COLORS, ...TEAM_LIGHTS], from: 0.7, every: w > 700 ? 0.3 : 0.5, ground: 0.86 });
 
     const text = String(year);
     const yearSize = Math.min(h * 0.33, (w * 0.86) / widthOf(text));
@@ -380,12 +401,17 @@ export const nightShow = ({ w, h, u: unit, scale, year, late }) => {
         return 0.74 * smooth((t + 10.3) / 1.5) + 0.26 * smooth((t + 1.3) / 1.15);
     };
 
+    const party = partyOf({ ...env, late, label, names }, plan, { sparks: embers.add, rocket: shells.launch });
     let drip = 0;
     let lastCount = null;
 
     return {
+        tap: party.tap,
+        point: party.point,
+        keepOff: party.keepOff,
         update: (dt, t) => {
             embers.update(dt);
+            party.update(dt, t);
             if (t < 0) {
                 const now = late ? null : countOf(t);
                 if (now) {
@@ -431,6 +457,7 @@ export const nightShow = ({ w, h, u: unit, scale, year, late }) => {
             handOn(g, tower.x, tower.face, (left / 3600) * TAU, r * 0.76, r * 0.08, "#3a2b52");
             handOn(g, tower.x, tower.face, (Math.floor(Math.min(0, t + 0.02)) / 60) * TAU, r * 0.82, r * 0.035, "#d8345f");
             g.restore();
+            party.draw(g, t, shift);
 
             lit(g, () => {
                 stamp(g, halo, tower.x, tower.face + shift, { sx: (r / 60) * (t >= 0 ? 1.5 + Math.sin(t * 5) * 0.12 : 1), alpha: 0.42 * night });

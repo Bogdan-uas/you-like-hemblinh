@@ -129,6 +129,7 @@ export const festiveOf = (date = new Date()) => {
             end: holiday.end,
             main: holiday.main,
             isMain: between(today, holiday.main) === 0,
+            daysToMain: between(today, holiday.main),
             daysLeft: between(today, holiday.end),
         },
         season,

@@ -4,19 +4,21 @@ const STEP = 1 / 90;
 const MAX_FRAME = 0.1;
 const STILL_AT = 5;
 
-export const playNight = ({ canvas, env: firstEnv, year, zeroAt, late }) => {
+export const playNight = ({ canvas, env: firstEnv, year, zeroAt, late, label, names }) => {
     const g = canvas.getContext("2d");
     const now = () => (performance.timeOrigin + performance.now() - zeroAt) / 1000;
     let env = null;
     let show = null;
     let frame = 0;
     let last = null;
+    let taken = null;
 
     const build = (next) => {
         env = next;
         canvas.width = Math.round(env.w * env.scale);
         canvas.height = Math.round(env.h * env.scale);
-        show = nightShow({ ...env, year, late });
+        show = nightShow({ ...env, year, late, label, names });
+        if (taken) show.keepOff(...taken);
     };
 
     const paint = (t) => {
@@ -51,6 +53,12 @@ export const playNight = ({ canvas, env: firstEnv, year, zeroAt, late }) => {
             build(next);
             if (env.still && now() >= 0) paintStill();
         },
+        tap: (x, y) => !env.still && show.tap(x, y, now()),
+        keepOff: (...area) => {
+            taken = area;
+            show.keepOff(...area);
+        },
+        point: (x, y) => !env.still && show.point(x, y, now()),
         stop: () => {
             clearTimeout(stillTimer);
             cancelAnimationFrame(frame);

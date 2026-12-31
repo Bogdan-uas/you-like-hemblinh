@@ -165,8 +165,7 @@ export const fireworksOf = (env, { colors = PARTY, from = 0.2, every = 0.62, vol
     let next = from;
     let count = 0;
     let fired = false;
-    const launch = (x) => {
-        const color = colors[count % colors.length];
+    const launch = (x, color = colors[count % colors.length]) => {
         const top = h * (0.1 + random() * 0.32);
         const flight = 0.78 + random() * 0.25;
         rockets.push({ x, y: h * ground, top, vx: (random() - 0.5) * 70 * u, vy: (-2 * (h * ground - top)) / flight, pull: (2 * (h * ground - top)) / flight ** 2, color, second: colors[(count + 3) % colors.length], shell: SHELLS[(count * 3 + Math.floor(random() * 3)) % SHELLS.length], tail: 0 });
@@ -203,6 +202,7 @@ export const fireworksOf = (env, { colors = PARTY, from = 0.2, every = 0.62, vol
         }
     };
     return {
+        launch,
         update: (dt, t) => {
             if (volley && !fired && t > env.impact - 0.75) {
                 fired = true;
